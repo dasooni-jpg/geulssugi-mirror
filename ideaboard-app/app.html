@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>우리 반 아이디어 보드</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#6c5ce7">
 <style>
   /* ═══════════════════════════════════════════════════════════
      🎨 디자인(색) 설정 — 여기 값만 바꾸면 앱 전체 색이 바뀝니다!
@@ -405,6 +409,48 @@
   .pf-cmts .pf-c { color: #556; margin-bottom: 3px; }
   .pf-cmts .pf-c b { color: #445; }
   .pf-empty { color: #99a; font-size: 13px; padding: 8px 0; }
+  /* 포트폴리오 (미리보기·PDF 공용) */
+  .pfx { color: #1d2130; }
+  .pfx-banner { display: flex; align-items: center; gap: 14px; padding: 22px 20px; border-radius: 16px; color: #fff;
+    background: linear-gradient(135deg, var(--brand-1, #6c5ce7), var(--accent, #8e44ad)); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pfx-banner img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)); }
+  .pfx-cls { font-size: 20px; font-weight: 800; }
+  .pfx-tch { font-size: 13px; opacity: .9; margin-top: 3px; }
+  .pfx-hero { text-align: center; margin: 22px 0 4px; }
+  .pfx-hero img { max-width: 100%; max-height: 360px; border-radius: 14px; box-shadow: 0 6px 18px rgba(30,35,60,.18); }
+  .cover-box { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .cover-prev { width: 120px; height: 80px; border-radius: 10px; background: #f2f4fb; border: 1.5px dashed #d3d7e3; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; flex: none; }
+  .cover-prev img { width: 100%; height: 100%; object-fit: cover; }
+  .cover-prev span { font-size: 12px; color: #99a; }
+  .cover-btns { display: flex; flex-direction: column; gap: 6px; }
+  .pfx-title { margin: 26px 0 14px; font-family: Georgia, "Times New Roman", serif; font-size: 40px; font-weight: 800; line-height: 1; }
+  .pfx-title small { display: block; font-size: 17px; letter-spacing: 2px; color: #667; margin-bottom: 4px; }
+  .pfx-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .pfx-who { display: flex; align-items: center; gap: 12px; background: #f3f4f8; border-radius: 16px; padding: 12px 22px 12px 14px; min-width: 200px;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pfx-who b { display: block; font-size: 18px; }
+  .pfx-who div span { font-size: 12px; color: #778; }
+  .pfx-av { width: 46px; height: 46px; border-radius: 50%; background: var(--accent, #8e44ad); color: #fff; font-weight: 800; font-size: 20px;
+    display: inline-flex; align-items: center; justify-content: center; flex: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pfx-av.sm { width: 26px; height: 26px; font-size: 12px; }
+  .pfx-stats { display: flex; gap: 10px; }
+  .pfx-stat { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 52px; }
+  .pfx-stat i { font-style: normal; font-size: 14px; }
+  .pfx-stat b { width: 40px; height: 40px; border-radius: 50%; background: #1fb5a8; color: #fff; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 0 #13877d; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .pfx-stat span { font-size: 11px; color: #778; }
+  .pfx-date { font-size: 12px; font-weight: 700; margin: 16px 0 0 4px; }
+  .pfx-tag { margin: 26px auto 6px; width: fit-content; border: 1.5px solid #c9ccd6; border-radius: 99px; padding: 7px 18px; font-size: 12px; color: #667; }
+  .pfx-sec { font-size: 16px; font-weight: 800; margin: 22px 0 10px; }
+  .pfx-card { border: 1px solid #e3e5ec; border-radius: 14px; padding: 14px 16px 10px; margin-bottom: 12px; box-shadow: 0 3px 8px rgba(30,35,60,.12); background: #fff; }
+  .pfx-img { text-align: center; margin-bottom: 10px; }
+  .pfx-img img { max-width: 100%; max-height: 340px; border-radius: 8px; }
+  .pfx-text { font-size: 14px; font-weight: 600; line-height: 1.6; white-space: pre-wrap; word-break: break-word; margin: 4px 0 10px; }
+  .pfx-files a { display: inline-block; background: #f2f4fb; border-radius: 8px; padding: 5px 10px; font-size: 13px; color: #445; text-decoration: none; margin: 0 6px 8px 0; }
+  .pfx-foot { display: flex; align-items: center; gap: 8px; border-top: 1px solid #eef0f4; padding-top: 8px; font-size: 11px; color: #889; }
+  .pfx-foot b { display: block; font-weight: 600; color: #667; }
+  .pfx-cnt { margin-left: auto; display: flex; gap: 12px; }
 
   /* ══════════ refined classroom UI ══════════ */
   button, input, textarea, select { transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease, transform .18s ease; }
@@ -595,7 +641,12 @@
     #print-area .pf-section-title { border-bottom: 1px solid #999; }
     #print-area .pf-item { border: 1px solid #bbb; page-break-inside: avoid; }
     #print-area .pf-item img { max-width: 260px; max-height: 260px; }
-    @page { margin: 14mm; }
+    #print-area .pfx-cover { break-after: page; padding-top: 10mm; }
+    #print-area .pfx-block { break-inside: avoid; }
+    #print-area .pfx-img img { max-height: 120mm; }
+    #print-area .pfx-hero img { max-height: 115mm; box-shadow: none; }
+    @page { margin: 14mm;
+      @bottom-right { content: "페이지 " counter(page) " / " counter(pages); font-size: 8pt; color: #555; } }
   }
 
   @media (max-width: 560px) {
@@ -888,10 +939,11 @@
       <!-- 관리자 계정에서만 보임: 서비스 전체 선생님 계정(보기 전용, 비밀번호 없음) -->
       <div id="admin-teachers" hidden>
         <div class="admin-head">🛡️ 전체 선생님 계정 <span id="admin-sum"></span></div>
-        <div class="admin-note">관리자 계정에서만 보이는 목록이에요. 비밀번호는 보이지 않아요.</div>
+        <div class="admin-note">관리자 계정에서만 보이는 목록이에요. 비밀번호는 보이지 않아요.<br>
+          안 쓰는 계정은 🗑로 지울 수 있어요. 반에 혼자인 선생님을 지우면 그 반의 학생·게시판·글도 함께 지워져요.</div>
         <div class="admin-wrap">
           <table class="admin-table">
-            <thead><tr><th>반</th><th>이름</th><th>아이디</th><th>학생</th><th>게시판</th><th>글</th><th>만든 날</th></tr></thead>
+            <thead><tr><th>반</th><th>이름</th><th>아이디</th><th>학생</th><th>게시판</th><th>글</th><th>만든 날</th><th>마지막 활동</th><th></th></tr></thead>
             <tbody id="admin-rows"></tbody>
           </table>
         </div>
@@ -909,6 +961,15 @@
       <input type="text" id="set-classname">
       <label>학급 코드 = 학년-반 (학생 로그인용, 예: 6-4)</label>
       <input type="text" id="set-classcode">
+      <label>학급 대표 이미지 (학생 포트폴리오 보고서 표지 가운데에 크게 들어가요)</label>
+      <div class="cover-box">
+        <div class="cover-prev" id="set-cover-prev"><span>아직 없어요</span></div>
+        <div class="cover-btns">
+          <button class="btn2" onclick="document.getElementById('set-cover-file').click()">🖼️ 이미지 고르기</button>
+          <button class="btn2" id="set-cover-del" onclick="IB.removeCover()" hidden>지우기</button>
+          <input type="file" id="set-cover-file" accept="image/*" hidden onchange="IB.uploadCover(this)">
+        </div>
+      </div>
       <label>내 비밀번호 바꾸기 (바꾸지 않으려면 비워 두세요)</label>
       <input type="password" id="set-newpw" placeholder="4자 이상 — 지금 로그인한 선생님 계정">
       <div class="invite-box">
@@ -983,6 +1044,7 @@ window.IB = (() => {
   let ME = null;            // {type, id, name}
   let HOME = null;          // /api/home 응답
   let BOARD = null;         // 현재 게시판 {board, posts}
+  let ADMIN_LIST = null;    // 관리자 화면의 전체 선생님 목록
   let loginRole = "student";
   let attachments = [];     // 글쓰기 첨부 (새 파일 {name,mime,data,isImage} | 기존 파일 {existing:true,id,name,isImage})
   let editingPostId = null; // 글 수정 중이면 그 글 id, 새 글이면 null
@@ -1031,10 +1093,9 @@ window.IB = (() => {
   }
   // 글쓴이 이름 (선생님이면 이름 옆에 '선생님' 표시)
   function authorLabel(author) {
-    // 선생님 화면에서는 학생 닉네임 옆에 번호를 붙여 누군지 바로 알 수 있게 함
+    // 학생 글은 닉네임만 보여 줌(번호 표시 없음). 선생님 화면에서 명단에서 빠진 학생만 따로 표시
     const forT = ME && ME.type === "teacher" && author.type === "student";
-    const no = forT && author.removed ? ' <span class="tag-no">명단에서 빠짐</span>'
-      : forT && author.number ? ' <span class="tag-no">' + Number(author.number) + "번</span>" : "";
+    const no = forT && author.removed ? ' <span class="tag-no">명단에서 빠짐</span>' : "";
     return esc(author.name) + (author.type === "teacher" ? ' <span class="tag-teacher">선생님</span>' : no);
   }
   function isMine(author) {
@@ -2130,60 +2191,74 @@ window.IB = (() => {
     guard((async () => {
       const r = await api("/api/teacher/portfolio", { studentId });
       portfolio = r;
-      $("pf-title").textContent = "📁 " + r.student.number + "번 " + r.student.name + " 포트폴리오";
+      $("pf-title").textContent = "📁 " + pfFileName(r);
       $("pf-content").innerHTML = portfolioHtml(r, false);
       show("md-portfolio");
     })());
   }
+  // 포트폴리오에 쓰는 이름: 선생님이 적어 둔 이름(실명) → 없으면 화면 이름(닉네임/N번)
+  function pfName(r) { return r.student.realName || r.student.name; }
+  function pfFileName(r) { return r.student.code + "(" + pfName(r) + ")의 포트폴리오"; }
+  // 표지(반·학생·통계) + 게시판별 번호 제목 + 글 카드. 잠긴(비공개) 글은 서버에서 이미 빠져 있음
   function portfolioHtml(r, forPrint) {
     const s = r.stats;
-    let h = "";
-    if (forPrint) {
-      h += '<div class="pf-print-head"><h1>' + esc(r.student.number + "번 " + r.student.name) + " 포트폴리오</h1>" +
-        '<div class="sub">' + esc(r.className) + " · 출력일 " + fmtTime(r.generatedAt) + "</div></div>";
-    }
-    h += '<div class="pf-stats">' +
-      '<div class="pf-stat"><b>' + s.postCount + '</b><span>올린 글</span></div>' +
-      '<div class="pf-stat"><b>' + s.fileCount + '</b><span>사진·파일</span></div>' +
-      '<div class="pf-stat"><b>' + s.likeTotal + '</b><span>받은 좋아요</span></div>' +
-      '<div class="pf-stat"><b>' + s.commentCount + '</b><span>쓴 댓글</span></div></div>';
+    const name = pfName(r);
+    const txt = t => forPrint ? esc(t) : linkify(t);
+    const stat = (icon, n, label) =>
+      '<div class="pfx-stat"><i>' + icon + "</i><b>" + n + "</b><span>" + label + "</span></div>";
+    let h = '<div class="pfx">';
+    h += '<section class="pfx-cover">' +
+      '<div class="pfx-banner"><img src="/mascot.png" alt="">' +
+        "<div><div class=\"pfx-cls\">" + esc(r.className) + "</div>" +
+        '<div class="pfx-tch">' + esc(r.classCode) + (r.teachers && r.teachers.length
+          ? " · " + esc(r.teachers.map(n => /선생님$/.test(n) ? n : n + " 선생님").join(", ")) : "") + "</div></div></div>" +
+      // 담임 선생님이 올린 학급 대표 이미지 — 표지 한가운데에 크게
+      (r.coverFileId ? '<div class="pfx-hero"><img src="/api/file/' + r.coverFileId + '" alt="학급 대표 이미지"></div>' : "") +
+      '<div class="pfx-title"><small>IDEA BOARD</small>Portfolio</div>' +
+      '<div class="pfx-row"><div class="pfx-who"><span class="pfx-av">' + esc(name.charAt(0)) + "</span>" +
+        "<div><b>" + esc(name) + "</b><span>" + esc(r.student.code) + "</span></div></div>" +
+        '<div class="pfx-stats">' + stat("📝", s.postCount, "올린 글") + stat("❤️", s.likeTotal, "받은 좋아요") +
+          stat("💬", s.receivedComments || 0, "받은 댓글") + stat("✍️", s.commentCount, "쓴 댓글") + "</div></div>" +
+      '<div class="pfx-date">작성일: ' + esc(r.generatedAt) + "</div>" +
+      '<div class="pfx-tag">💎 빛나는 아이디어와 함께한 시작과 끝! IDEA BOARD PORTFOLIO</div>' +
+      "</section>";
 
-    h += '<div class="pf-section-title">📝 올린 글 (' + r.posts.length + ")</div>";
-    if (r.posts.length === 0) h += '<div class="pf-empty">아직 올린 글이 없어요.</div>';
-    for (const p of r.posts) {
-      h += '<div class="pf-item"><div class="pf-meta"><b>' + esc(p.boardTitle) + "</b> · " +
-        fmtTime(p.createdAt) + (p.isNotice ? " · 📌공지" : "") + (p.locked ? " · 🔒잠김" : "") + " · ❤️ " + p.likeCount + "</div>";
-      if (p.text) h += '<div class="pf-text">' + (forPrint ? esc(p.text) : linkify(p.text)) + "</div>";
-      for (const f of p.files) {
-        if (f.isImage) h += '<img loading="lazy" src="/api/file/' + f.id + '" alt="' + esc(f.name) + '">';
-        else h += '<a class="pf-file" href="/api/file/' + f.id + '">📎 ' + esc(f.name) + "</a>";
-      }
-      if (p.comments.length) {
-        h += '<div class="pf-cmts">';
-        for (const c of p.comments) {
-          const cn = c.author.name + (c.author.type === "teacher" ? " 선생님" : "");
-          h += '<div class="pf-c"><b>' + esc(cn) + ":</b> " + esc(c.text) + "</div>";
-        }
-        h += "</div>";
-      }
-      h += "</div>";
-    }
-
-    if (r.comments.length) {
-      h += '<div class="pf-section-title">💬 다른 친구 글에 쓴 댓글 (' + r.comments.length + ")</div>";
-      for (const c of r.comments) {
-        h += '<div class="pf-item"><div class="pf-meta"><b>' + esc(c.onBoard) + "</b> · " +
-          fmtTime(c.createdAt) + ' · "' + esc(c.onPost) + '" 글에</div>' +
-          '<div class="pf-text">' + esc(c.text) + "</div></div>";
-      }
-    }
-    return h;
+    const sections = r.sections || [];
+    if (!sections.length) h += '<div class="pf-empty">아직 공개된 글이 없어요. (선생님이 잠근 글은 포트폴리오에 넣지 않아요)</div>';
+    sections.forEach((sec, i) => {
+      sec.posts.forEach((p, j) => {
+        // 게시판 제목은 첫 카드와 한 덩어리로(제목만 페이지 끝에 홀로 남지 않게)
+        h += '<div class="pfx-block">';
+        if (j === 0) h += '<h2 class="pfx-sec">' + (i + 1) + ". " + esc(sec.boardTitle) + "</h2>";
+        h += '<div class="pfx-card">';
+        for (const f of p.files) if (f.isImage)
+          h += '<div class="pfx-img"><img ' + (forPrint ? "" : 'loading="lazy" ') + 'src="/api/file/' + f.id + '" alt="' + esc(f.name) + '"></div>';
+        if (p.text) h += '<div class="pfx-text">' + txt(p.text) + "</div>";
+        const others = p.files.filter(f => !f.isImage);
+        if (others.length) h += '<div class="pfx-files">' + others.map(f =>
+          '<a href="/api/file/' + f.id + '">📎 ' + esc(f.name) + "</a>").join("") + "</div>";
+        h += '<div class="pfx-foot"><span class="pfx-av sm">' + esc(name.charAt(0)) + "</span>" +
+          "<div><b>" + esc(name) + " (" + esc(r.student.code) + ")</b><span>" + esc(p.createdAt.replace(/-/g, "/")) + "</span></div>" +
+          '<div class="pfx-cnt"><span>❤️ ' + p.likeCount + "</span><span>💬 " + p.comments.length + "</span></div></div>";
+        h += "</div></div>";
+      });
+    });
+    return h + "</div>";
   }
   function printPortfolio() {
     if (!portfolio) return;
-    $("print-area").innerHTML = portfolioHtml(portfolio, true);
-    // 인쇄 대화상자에서 "PDF로 저장"을 고르면 파일로 저장됩니다
-    setTimeout(() => window.print(), 150);
+    const area = $("print-area");
+    area.innerHTML = portfolioHtml(portfolio, true);
+    // PDF 파일 이름이 "6402(문시원)의 포트폴리오.pdf" 가 되도록 인쇄하는 동안만 제목을 바꿈
+    const oldTitle = document.title;
+    document.title = pfFileName(portfolio);
+    window.addEventListener("afterprint", () => { document.title = oldTitle; }, { once: true });
+    // 사진이 다 불러와진 뒤에 인쇄해야 PDF에 빈칸이 안 생김(최대 15초 기다림)
+    const imgs = [...area.querySelectorAll("img")].filter(i => !i.complete);
+    const loaded = Promise.all(imgs.map(i => new Promise(res => { i.onload = i.onerror = res; })));
+    if (imgs.length) toast("사진 " + imgs.length + "장을 불러오는 중이에요…");
+    Promise.race([loaded, new Promise(res => setTimeout(res, 15000))])
+      .then(() => setTimeout(() => window.print(), 150));
   }
 
   // ── 게시판 통째로 PDF 저장 ──
@@ -2243,6 +2318,7 @@ window.IB = (() => {
   // 관리자: 모든 반의 선생님 계정 목록
   async function loadAdminTeachers() {
     const r = await api("/api/teacher/admin/teachers");
+    ADMIN_LIST = r.teachers;
     $("admin-sum").textContent = "(" + r.teachers.length + "명 · 반 " + r.spaceCount + "개)";
     $("admin-rows").innerHTML = r.teachers.map(t =>
       "<tr" + (t.isAdmin ? ' class="me"' : "") + ">" +
@@ -2250,8 +2326,30 @@ window.IB = (() => {
       "<td>" + esc(t.name) + (t.isAdmin ? ' <span class="tag-teacher">관리자</span>' : "") + "</td>" +
       "<td>" + esc(t.loginId) + "</td>" +
       '<td class="n">' + t.studentCount + '</td><td class="n">' + t.boardCount + '</td><td class="n">' + t.postCount + "</td>" +
-      '<td class="d">' + (t.createdAt ? esc(t.createdAt.slice(0, 10)) : "-") + "</td></tr>").join("");
+      '<td class="d">' + (t.createdAt ? esc(t.createdAt.slice(0, 10)) : "-") + "</td>" +
+      '<td class="d">' + (t.lastActive ? esc(t.lastActive.slice(0, 10)) : "없음") + "</td>" +
+      "<td>" + (t.isAdmin ? "" : '<button class="del" title="계정 지우기" onclick="IB.adminDeleteTeacher(' + t.id + ')">🗑</button>') +
+      "</td></tr>").join("");
     $("admin-teachers").hidden = false;
+  }
+  function adminDeleteTeacher(id) {
+    const t = (ADMIN_LIST || []).find(x => x.id === id);
+    if (!t) return;
+    const who = t.classCode + " " + t.name + " 선생님(" + t.loginId + ")";
+    if (t.aloneInClass) {
+      if (!confirm(who + " 계정을 지울까요?\n\n⚠️ 이 반에 선생님이 혼자라서 반 전체가 함께 지워져요.\n" +
+        "학생 " + t.studentCount + "명 · 게시판 " + t.boardCount + "개 · 글 " + t.postCount + "개와 사진·파일 모두\n되돌릴 수 없어요!")) return;
+      const typed = prompt("정말 지우려면 아이디 '" + t.loginId + "'를 똑같이 입력하세요.");
+      if (typed === null) return;
+      if (typed.trim() !== t.loginId) { toast("아이디가 달라서 지우지 않았어요"); return; }
+    } else if (!confirm(who + " 계정을 지울까요?\n같은 반의 다른 선생님이 있어서 학생·게시판·글은 그대로 남아요.")) return;
+    guard((async () => {
+      const r = await api("/api/teacher/admin/teacher/delete", { teacherId: id });
+      toast(r.removedClass ? "계정과 " + t.classCode + " 반을 지웠어요" : "계정을 지웠어요");
+      await loadHome();  // 우리 반 선생님을 지웠을 수도 있으니 위쪽 표도 새로
+      $("tch-rows").innerHTML = (HOME.teachers || []).map(x => teacherRowHtml(x.id, x.name, x.loginId, x.pw)).join("");
+      await loadAdminTeachers();
+    })());
   }
   function teacherRowHtml(id, name, loginId, pw) {
     return '<tr data-id="' + (id || "") + '">' +
@@ -2294,7 +2392,36 @@ window.IB = (() => {
     $("set-classcode").value = HOME.classCode || "";
     $("set-newpw").value = "";
     $("set-invite").textContent = HOME.inviteCode || "------";
+    renderCoverPrev();
     show("md-settings");
+  }
+  // ── 학급 대표 이미지 (고르면 바로 올라감, 설정 '저장'과는 따로) ──
+  function renderCoverPrev() {
+    const id = HOME.coverFileId;
+    $("set-cover-prev").innerHTML = id ? '<img src="/api/file/' + id + '" alt="학급 대표 이미지">' : "<span>아직 없어요</span>";
+    $("set-cover-del").hidden = !id;
+  }
+  function uploadCover(input) {
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { toast("사진(이미지) 파일만 올릴 수 있어요"); return; }
+    guard((async () => {
+      const data = await compressImage(file);
+      const r = await api("/api/teacher/cover/save", { data });
+      HOME.coverFileId = r.coverFileId;
+      renderCoverPrev();
+      toast("학급 대표 이미지를 올렸어요");
+    })());
+  }
+  function removeCover() {
+    if (!confirm("학급 대표 이미지를 지울까요?")) return;
+    guard((async () => {
+      await api("/api/teacher/cover/save", { data: null });
+      HOME.coverFileId = null;
+      renderCoverPrev();
+      toast("학급 대표 이미지를 지웠어요");
+    })());
   }
   function saveSettings() {
     guard((async () => {
@@ -2361,8 +2488,8 @@ window.IB = (() => {
     openStudents, addStudentRow, addStudentRows, stepAddCount, clampAddCount, saveStudents, clearNick, removeStudentRow,
     openNick, saveNick,
     openPortfolio, printPortfolio,
-    openTeachers, addTeacherRow, saveTeachers,
-    openSettings, saveSettings,
+    openTeachers, addTeacherRow, saveTeachers, adminDeleteTeacher,
+    openSettings, saveSettings, uploadCover, removeCover,
     hide,
   };
 })();

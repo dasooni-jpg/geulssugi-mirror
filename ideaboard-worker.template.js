@@ -28,6 +28,23 @@
 const APP_HTML = __APP_HTML__;
 // 다람쌤 마스코트 (build 스크립트가 ideaboard-app/mascot.png 를 base64 로 넣어 줌)
 const MASCOT_PNG_B64 = "__MASCOT_B64__";
+// 전구 아이콘 (build 스크립트가 ideaboard-app/favicon.png · icon-180.png · icon-512.png 를 넣어 줌)
+const ICONS = {
+  "/favicon.png": "__FAVICON_B64__",
+  "/favicon.ico": "__FAVICON_B64__",       // 주소창에서 기본으로 찾는 경로(PNG 그대로 돌려줘도 브라우저가 읽음)
+  "/apple-touch-icon.png": "__ICON180_B64__",   // 아이폰용 — 흰 바탕(아이폰은 투명한 곳을 검게 칠함)
+  "/icon-192.png": "__ICON192_B64__",           // 컴퓨터 바탕화면·안드로이드 앱 아이콘 — 배경 투명
+  "/icon-512.png": "__ICON512_B64__",
+};
+// 휴대폰 "홈 화면에 추가" 때 쓰이는 앱 정보
+const MANIFEST = JSON.stringify({
+  name: "우리 반 아이디어 보드", short_name: "아이디어 보드", start_url: "/", display: "standalone",
+  background_color: "#ffffff", theme_color: "#6c5ce7",
+  icons: [
+    { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+  ],
+});
 
 // ── 기본 데이터 ──
 // "공간(space)" = 독립된 반 하나(학급 코드·이름·참여코드 + 그 반의 학생·게시판).
@@ -327,6 +344,7 @@ function handleApi(st, path, method, d, version) {
       // 선생님 계정 관리용 (교사에게만 비밀번호 포함) — 내 반 소속 선생님만
       res.teachers = spaceTeachers.map(t => ({ id: t.id, loginId: t.loginId, name: t.name, pw: t.pw }));
       res.isAdmin = isAdminTeacher(st, actor);
+      res.coverFileId = space.coverFileId || null;  // 학급 대표 이미지(보고서 표지용)
     }
     return ok(res);
   }
@@ -667,40 +685,71 @@ function handleApi(st, path, method, d, version) {
       return Object.assign(ok({ count: next.length }), { mutated: true });
     }
 
-    // 학생 포트폴리오: 한 학생이 올린 글·자료·댓글을 모두 모아서 반환
+    // 학급 대표 이미지 올리기/지우기 — 포트폴리오(보고서) 표지 가운데에 크게 들어감
+    if (path === "/api/teacher/cover/save") {
+      const space = getSpace(st, actor.spaceId);
+      const old = space.coverFileId || null;
+      if (!d.data) {
+        if (!old) return ok({ coverFileId: null });
+        space.coverFileId = null;
+        return Object.assign(ok({ coverFileId: null }), { mutated: true, deleteFiles: [old] });
+      }
+      const pf = parseFiles([{ name: "학급대표이미지.jpg", data: d.data }]);
+      if (pf.error) return fail(pf.error);
+      if (!pf.files[0].isImage) return fail("사진(이미지) 파일만 올릴 수 있어요.");
+      space.coverFileId = pf.files[0].id;
+      return Object.assign(ok({ coverFileId: space.coverFileId }),
+        { mutated: true, saveFiles: pf.files, deleteFiles: old ? [old] : [] });
+    }
+
+    // 학생 포트폴리오: 한 학생이 올린 공개 글을 게시판별로 모아서 반환
+    //  (선생님이 잠근 글과 그 글에 달린 댓글은 빼고, 지워진 게시판의 글도 뺌)
     if (path === "/api/teacher/portfolio") {
       const stu = st.students.find(s => s.id === Number(d.studentId));
       if (!stu || stu.spaceId !== actor.spaceId) return fail("학생을 찾을 수 없어요.", 404);
-      const boardTitle = id => (st.boards.find(b => b.id === Number(id)) || { title: "(지워진 게시판)" }).title;
+      const space = getSpace(st, actor.spaceId);
+      const boards = st.boards.filter(b => b.spaceId === actor.spaceId);
+      const boardById = new Map(boards.map(b => [b.id, b]));
       const isMe = a => a && a.type === "student" && Number(a.id) === Number(stu.id);
-      // 이 학생이 쓴 글 (오래된 → 최신)
-      const posts = st.posts.filter(p => isMe(p.author))
-        .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
+      const openPost = p => p && !p.locked && boardById.has(p.boardId);
+      // 이 학생이 쓴 공개 글 (오래된 → 최신)
+      const posts = st.posts.filter(p => isMe(p.author) && openPost(p))
+        .sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : a.id - b.id))
         .map(p => ({
-          id: p.id, boardId: p.boardId, boardTitle: boardTitle(p.boardId),
-          text: p.text, files: p.files, isNotice: !!p.isNotice, locked: !!p.locked, createdAt: p.createdAt,
-          likeCount: st.likes.filter(l => l.postId === p.id).length,
+          id: p.id, boardId: p.boardId, boardTitle: boardById.get(p.boardId).title,
+          text: p.text, files: p.files, isNotice: !!p.isNotice, createdAt: p.createdAt, editedAt: p.editedAt || null,
+          likeCount: postLikeCount(st, p),
           comments: st.comments.filter(c => c.postId === p.id)
             .map(c => ({ author: liveAuthor(st, c.author), text: c.text, createdAt: c.createdAt })),
         }));
-      // 이 학생이 남긴 댓글 (다른 사람 글에)
+      // 게시판별 묶음 — 게시판을 만든 순서(= 수업 순서)대로, 이 학생 글이 있는 게시판만
+      const sections = boards.slice().sort((a, b) => a.id - b.id)
+        .map(b => ({ boardId: b.id, boardTitle: b.title, boardDesc: b.desc || "", posts: posts.filter(p => p.boardId === b.id) }))
+        .filter(s => s.posts.length);
+      // 이 학생이 남긴 댓글 (공개 글에 단 것만)
       const comments = st.comments.filter(c => isMe(c.author))
         .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
-        .map(c => {
-          const p = st.posts.find(x => x.id === c.postId);
-          return {
-            text: c.text, createdAt: c.createdAt,
-            onBoard: p ? boardTitle(p.boardId) : "(지워진 글)",
-            onPost: p ? (p.text ? p.text.slice(0, 40) : "(사진/파일 글)") : "(지워진 글)",
-          };
-        });
+        .map(c => ({ c, p: st.posts.find(x => x.id === c.postId) }))
+        .filter(x => openPost(x.p))
+        .map(({ c, p }) => ({
+          text: c.text, createdAt: c.createdAt,
+          onBoard: boardById.get(p.boardId).title,
+          onPost: p.text ? p.text.slice(0, 40) : "(사진/파일 글)",
+        }));
       const fileCount = posts.reduce((n, p) => n + p.files.length, 0);
       const likeTotal = posts.reduce((n, p) => n + p.likeCount, 0);
+      const receivedComments = posts.reduce((n, p) => n + p.comments.filter(c => !isMe(c.author)).length, 0);
+      // 학번: 학급 코드가 "6-4" 꼴이면 6402 처럼(학년·반·두 자리 번호)
+      const m = normClassCode(space.classCode).match(/^(\d+)-(\d+)$/);
+      const studentCode = m ? m[1] + m[2] + String(stu.number).padStart(2, "0") : String(stu.number);
       return ok({
-        className: getSpace(st, actor.spaceId).className,
-        student: { id: stu.id, number: stu.number, name: stuName(stu) },
-        posts, comments,
-        stats: { postCount: posts.length, fileCount, likeTotal, commentCount: comments.length },
+        className: space.className,
+        classCode: space.classCode,
+        coverFileId: space.coverFileId || null,
+        teachers: st.teachers.filter(t => t.spaceId === actor.spaceId).map(t => t.name),
+        student: { id: stu.id, number: stu.number, name: stuName(stu), realName: stu.name || "", code: studentCode },
+        posts, sections, comments,
+        stats: { postCount: posts.length, fileCount, likeTotal, commentCount: comments.length, receivedComments },
         generatedAt: kst().datetime,
       });
     }
@@ -711,16 +760,61 @@ function handleApi(st, path, method, d, version) {
       const list = st.teachers.map(t => {
         const sp = getSpace(st, t.spaceId) || {};
         const boardIds = new Set(st.boards.filter(b => b.spaceId === t.spaceId).map(b => b.id));
+        const spacePosts = st.posts.filter(p => boardIds.has(p.boardId));
+        const postIds = new Set(spacePosts.map(p => p.id));
+        // 마지막 활동 = 그 반에서 가장 최근에 올라온 글·댓글 시각 (안 쓰는 계정 고를 때 참고)
+        let lastActive = "";
+        for (const p of spacePosts) if (p.createdAt > lastActive) lastActive = p.createdAt;
+        for (const c of st.comments) if (postIds.has(c.postId) && c.createdAt > lastActive) lastActive = c.createdAt;
         return {
           id: t.id, name: t.name, loginId: t.loginId, createdAt: t.createdAt || null,
           classCode: sp.classCode || "", className: sp.className || "",
           studentCount: st.students.filter(s => s.spaceId === t.spaceId && s.active).length,
           boardCount: boardIds.size,
-          postCount: st.posts.filter(p => boardIds.has(p.boardId)).length,
+          postCount: spacePosts.length,
+          lastActive: lastActive || null,
+          // 이 선생님이 반에 혼자면, 지울 때 반 전체(학생·게시판·글)가 함께 지워짐
+          aloneInClass: st.teachers.filter(x => x.spaceId === t.spaceId).length === 1,
           isAdmin: t.loginId === ADMIN_LOGIN_ID,
         };
       }).sort((a, b) => String(a.classCode).localeCompare(String(b.classCode), "ko", { numeric: true }) || a.id - b.id);
       return ok({ teachers: list, spaceCount: st.spaces.length });
+    }
+
+    // 관리자 전용: 안 쓰는 선생님 계정 지우기
+    //  - 같은 반에 다른 선생님이 남아 있으면 계정만 지움(반·학생·글은 그대로)
+    //  - 반에 혼자 있던 선생님이면 그 반 전체(학생·게시판·글·댓글·좋아요·쪽지·첨부 파일)도 함께 지움
+    if (path === "/api/teacher/admin/teacher/delete") {
+      if (!isAdminTeacher(st, actor)) return fail("관리자만 지울 수 있어요.", 403);
+      const t = st.teachers.find(x => x.id === Number(d.teacherId));
+      if (!t) return fail("없는 선생님 계정이에요.", 404);
+      if (t.id === actor.id || t.loginId === ADMIN_LOGIN_ID) return fail("관리자 계정은 지울 수 없어요.", 400);
+      const sid = t.spaceId;
+      const others = st.teachers.filter(x => x.spaceId === sid && x.id !== t.id);
+      const isT = a => a && a.type === "teacher" && Number(a.id) === t.id;
+      st.teachers = st.teachers.filter(x => x.id !== t.id);
+      st.likes = st.likes.filter(l => l.key !== "t" + t.id);
+      st.messages = st.messages.filter(m => !isT(m.from) && !(m.toType === "teacher" && Number(m.toId) === t.id));
+      if (others.length) return Object.assign(ok({ removedClass: false }), { mutated: true });
+
+      const boardIds = new Set(st.boards.filter(b => b.spaceId === sid).map(b => b.id));
+      const posts = st.posts.filter(p => boardIds.has(p.boardId));
+      const postIds = new Set(posts.map(p => p.id));
+      const fileIds = [];
+      for (const p of posts) for (const f of p.files) fileIds.push(f.id);
+      const sp = getSpace(st, sid);
+      if (sp && sp.coverFileId) fileIds.push(sp.coverFileId);
+      const stuIds = new Set(st.students.filter(s => s.spaceId === sid).map(s => s.id));
+      const isStu = a => a && a.type === "student" && stuIds.has(Number(a.id));
+      st.boards = st.boards.filter(b => b.spaceId !== sid);
+      st.posts = st.posts.filter(p => !postIds.has(p.id));
+      st.comments = st.comments.filter(c => !postIds.has(c.postId));
+      st.likes = st.likes.filter(l => !postIds.has(l.postId));
+      st.messages = st.messages.filter(m => !isStu(m.from) && !(m.toType === "student" && stuIds.has(Number(m.toId))));
+      st.students = st.students.filter(s => s.spaceId !== sid);
+      st.spaces = st.spaces.filter(s => s.id !== sid);
+      return Object.assign(ok({ removedClass: true, posts: posts.length, students: stuIds.size }),
+        { mutated: true, deleteFiles: fileIds });
     }
 
     // 선생님 계정 명단 일괄 저장 — 내 반 소속 선생님만 교체(다른 반 선생님은 안 건드림)
@@ -815,6 +909,12 @@ export default {
     if (method === "GET" || method === "HEAD") {
       if (path === "/" || path === "/index.html" || path === "/teacher.html")
         return new Response(APP_HTML, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+      if (ICONS[path]) {
+        const bytes = Uint8Array.from(atob(ICONS[path]), c => c.charCodeAt(0));
+        return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" } });
+      }
+      if (path === "/manifest.webmanifest")
+        return new Response(MANIFEST, { headers: { "Content-Type": "application/manifest+json; charset=utf-8", "Cache-Control": "public, max-age=86400" } });
       if (path === "/mascot.png") {
         const bytes = Uint8Array.from(atob(MASCOT_PNG_B64), c => c.charCodeAt(0));
         return new Response(bytes, { headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=31536000, immutable" } });

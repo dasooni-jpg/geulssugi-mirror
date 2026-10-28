@@ -90,6 +90,15 @@ try {
   check("교사 주소도 같은 화면", g.status === 200 && g.text.includes("아이디어 보드"));
   g = await get("/mascot.png");
   check("다람쌤 마스코트 서빙", g.status === 200 && g.headers.get("Content-Type") === "image/png");
+  for (const ip of ["/favicon.png", "/favicon.ico", "/apple-touch-icon.png", "/icon-192.png", "/icon-512.png"]) {
+    g = await get(ip);
+    check("전구 아이콘 서빙 " + ip, g.status === 200 && g.headers.get("Content-Type") === "image/png" && g.text.length > 500);
+  }
+  g = await get("/manifest.webmanifest");
+  check("홈 화면 앱 정보(manifest) — 배경 투명 아이콘 192·512", g.status === 200 &&
+    JSON.parse(g.text).icons.map(i => i.src).join() === "/icon-192.png,/icon-512.png");
+  g = await get("/");
+  check("화면에 파비콘 연결", g.text.includes('rel="icon"') && g.text.includes('rel="apple-touch-icon"'));
 
   // 1. 로그인
   let r = await post("/api/login", { role: "teacher", id: "teacher", pw: "0000" });
@@ -643,6 +652,95 @@ try {
   check("다른 선생님은 전체 목록 거부", !r.ok);
   r = await post("/api/teacher/admin/teachers", { auth: NK1 });
   check("학생은 전체 목록 거부", !r.ok);
+
+  // ── 관리자가 안 쓰는 선생님 계정 지우기 ──
+  // 혼자 쓰는 반 하나 만들기(학생·글·첨부 포함)
+  r = await post("/api/teacher/register", { name: "혼자쌤", loginId: "solo53", pw: "solo53", mode: "new", className: "5-3 보드", classCode: "5-3" });
+  const SOLO = { role: "teacher", id: "solo53", pw: "solo53" };
+  await post("/api/teacher/students/save", { auth: SOLO, students: [{ number: 1, name: "", pin: "5353" }] });
+  const BS = (await post("/api/teacher/board/create", { auth: SOLO, title: "혼자 반 게시판" })).board.id;
+  r = await post("/api/post/create", { auth: { role: "student", classCode: "5-3", number: 1, pin: "5353" }, boardId: BS, text: "사진 글", files: [{ name: "그림.png", data: PNG }] });
+  const parkFiles = r.ok ? r.post.files.map(f => f.id) : [];
+  r = await post("/api/teacher/admin/teachers", { auth: ADM });
+  const parkRow = r.teachers.find(t => t.loginId === "solo53");
+  const admRow = r.teachers.find(t => t.loginId === "teacher");
+  check("목록에 마지막 활동·혼자 여부", parkRow && !!parkRow.lastActive && parkRow.aloneInClass === true);
+  r = await post("/api/teacher/admin/teacher/delete", { auth: TK, teacherId: parkRow.id });
+  check("관리자 아니면 계정 지우기 거부", !r.ok);
+  r = await post("/api/teacher/admin/teacher/delete", { auth: ADM, teacherId: admRow.id });
+  check("관리자 자기 계정은 못 지움", !r.ok);
+  // 같은 반에 선생님이 둘이면 계정만 지워지고 반은 남음
+  const inv82 = (await post("/api/home", { auth: TK })).inviteCode;
+  r = await post("/api/teacher/register", { name: "전담", loginId: "sub82", pw: "sub82", mode: "join", inviteCode: inv82 });
+  check("8-2 반에 선생님 합류", r.ok);
+  r = await post("/api/teacher/admin/teachers", { auth: ADM });
+  const subRow = r.teachers.find(t => t.loginId === "sub82");
+  check("둘이 있는 반은 혼자 아님", subRow && subRow.aloneInClass === false);
+  r = await post("/api/teacher/admin/teacher/delete", { auth: ADM, teacherId: subRow.id });
+  check("합류 선생님 지우기 → 반은 그대로", r.ok && r.removedClass === false);
+  r = await post("/api/login", { role: "teacher", id: "sub82", pw: "sub82" });
+  check("지운 선생님은 로그인 못 함", !r.ok);
+  r = await post("/api/board", { auth: NK1, boardId: BK });
+  check("8-2 반 학생·글은 그대로", r.ok && r.posts.length > 0);
+  // 반에 혼자인 선생님 → 반 전체 삭제
+  g = await get("/api/file/" + parkFiles[0]);
+  check("지우기 전엔 첨부 파일 있음", parkFiles.length === 1 && g.status === 200);
+  r = await post("/api/teacher/admin/teacher/delete", { auth: ADM, teacherId: parkRow.id });
+  check("혼자인 선생님 지우기 → 반도 함께 삭제", r.ok && r.removedClass === true && r.students === 1 && r.posts === 1);
+  r = await post("/api/login", { role: "teacher", id: "solo53", pw: "solo53" });
+  check("지운 선생님 로그인 불가", !r.ok);
+  r = await post("/api/login", { role: "student", classCode: "5-3", number: 1, pin: "5353" });
+  check("지운 반 학생 로그인 불가", !r.ok);
+  g = await get("/api/file/" + parkFiles[0]);
+  check("지운 반의 첨부 파일도 삭제", g.status === 404);
+  r = await post("/api/teacher/register", { name: "새선생", loginId: "new53", pw: "new53", mode: "new", className: "새 반", classCode: "5-3" });
+  check("지운 반의 학급 코드를 다시 쓸 수 있음", r.ok && r.classCode === "5-3");
+  r = await post("/api/board", { auth: X, boardId: BX });
+  check("다른 반(9-9)은 영향 없음", r.ok);
+  r = await post("/api/home", { auth: ADM });
+  check("관리자 반은 영향 없음", r.ok && r.boards.length > 0);
+
+  // ── 포트폴리오: 공개 글만, 게시판별로, 학번(8201) ──
+  const BK2 = (await post("/api/teacher/board/create", { auth: TK, title: "두 번째 수업" })).board.id;
+  r = await post("/api/post/create", { auth: NK1, boardId: BK2, text: "두 번째 수업 글", files: [{ name: "그림.png", data: PNG }] });
+  r = await post("/api/post/lock", { auth: TK, postId: lockPid, locked: true });
+  r = await post("/api/comment/create", { auth: NK1, postId: kpid, text: "공개 글에 단 댓글" });
+  const stuNK1 = (await post("/api/home", { auth: TK })).students.find(s => s.number === 1);
+  r = await post("/api/teacher/portfolio", { auth: TK, studentId: stuNK1.id });
+  check("포트폴리오: 잠긴 글은 빠짐", r.ok && !r.posts.some(p => p.id === lockPid));
+  check("포트폴리오: 공개 글은 들어감", r.posts.some(p => p.text === "닉네임으로 쓴 글") && r.posts.some(p => p.text === "두 번째 수업 글"));
+  check("포트폴리오: 게시판 만든 순서대로 묶음", r.sections.length === 2 && r.sections[0].boardId === BK && r.sections[1].boardId === BK2 &&
+    r.sections[1].posts[0].files.length === 1);
+  check("포트폴리오: 학번 8201 + 선생님이 적은 이름", r.student.code === "8201" && r.student.realName === "철수");
+  check("포트폴리오: 통계(쓴 댓글·받은 댓글)", r.stats.postCount === 2 && r.stats.commentCount === 1 && typeof r.stats.receivedComments === "number");
+  check("포트폴리오: 반 이름·선생님 이름", r.className === "8-2 보드" && r.teachers.includes("김선생"));
+  r = await post("/api/post/lock", { auth: TK, postId: lockPid, locked: false });
+  r = await post("/api/teacher/portfolio", { auth: TK, studentId: stuNK1.id });
+  check("포트폴리오: 잠금 풀면 다시 들어감", r.posts.some(p => p.id === lockPid) && r.stats.postCount === 3);
+
+  // ── 학급 대표 이미지 (보고서 표지) ──
+  r = await post("/api/teacher/cover/save", { auth: NK1, data: PNG });
+  check("학생은 대표 이미지 못 올림", !r.ok);
+  r = await post("/api/teacher/cover/save", { auth: TK, data: PDF });
+  check("이미지가 아니면 거부", !r.ok);
+  r = await post("/api/teacher/cover/save", { auth: TK, data: PNG });
+  const cover1 = r.coverFileId;
+  check("대표 이미지 올리기", r.ok && !!cover1);
+  g = await get("/api/file/" + cover1);
+  check("대표 이미지 파일 받기", g.status === 200);
+  r = await post("/api/home", { auth: TK });
+  check("선생님 홈에 대표 이미지 id", r.coverFileId === cover1);
+  r = await post("/api/teacher/portfolio", { auth: TK, studentId: stuNK1.id });
+  check("포트폴리오에 대표 이미지 id", r.coverFileId === cover1);
+  r = await post("/api/teacher/cover/save", { auth: TK, data: PNG });
+  const cover2 = r.coverFileId;
+  g = await get("/api/file/" + cover1);
+  check("다시 올리면 예전 이미지는 지워짐", r.ok && cover2 !== cover1 && g.status === 404);
+  r = await post("/api/teacher/cover/save", { auth: TK, data: null });
+  g = await get("/api/file/" + cover2);
+  check("대표 이미지 지우기", r.ok && r.coverFileId === null && g.status === 404);
+  r = await post("/api/teacher/portfolio", { auth: TK, studentId: stuNK1.id });
+  check("지운 뒤 포트폴리오엔 대표 이미지 없음", r.coverFileId === null);
 
   document.getElementById("summary").textContent =
     `완료: ${pass} PASS / ${fail} FAIL` + (fail === 0 ? " 🎉" : " ⚠️");
