@@ -353,6 +353,11 @@ const APP_HTML = `<!DOCTYPE html>
   .stu-table .st-no::-webkit-outer-spin-button, .stu-table .st-no::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .stu-table input:focus { border-color: var(--brand-1); }
   .stu-table .del { color: #e74c3c; font-size: 15px; padding: 4px 7px; }
+  .stu-table .st-nick { font-size: 13px; color: var(--accent); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+  .stu-table .st-nick.none { color: #b5b9c6; font-weight: 400; }
+  .stu-table .st-nick.cleared { text-decoration: line-through; color: #b5b9c6; }
+  .stu-table .nick-x { font-size: 11px; color: #e74c3c; padding: 2px 4px; margin-left: 2px; }
+  .tag-no { background: #eef1f7; color: #667; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 99px; margin-left: 4px; }
   .add-n { display: inline-flex; align-items: center; border: 2px solid #e3e6ef; border-radius: 11px; overflow: hidden; }
   .add-n input { width: 46px; text-align: center; border: none; padding: 9px 0; outline: none; font-weight: 700; -moz-appearance: textfield; }
   .add-n input::-webkit-outer-spin-button, .add-n input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -657,7 +662,7 @@ const APP_HTML = `<!DOCTYPE html>
       <button id="tab-teacher" onclick="IB.setRole('teacher')">🧑‍🏫 선생님</button>
     </div>
     <div id="login-student">
-      <input id="in-class" type="text" placeholder="학급 코드 (예: 6-1)" autocomplete="off">
+      <input id="in-class" type="text" placeholder="학년-반 (예: 6-4)" autocomplete="off">
       <input id="in-number" type="number" placeholder="번호" min="1">
       <input id="in-pin" type="password" placeholder="PIN (숫자 4자리)" inputmode="numeric" maxlength="4">
     </div>
@@ -679,6 +684,7 @@ const APP_HTML = `<!DOCTYPE html>
     <span class="who" id="hd-who"></span>
     <span class="live" id="hd-live" hidden><i></i><span>실시간</span></span>
     <button class="icon-btn" title="쪽지" onclick="IB.openMsgs()">✉️<span class="badge" id="hd-badge" hidden></span></button>
+    <button class="icon-btn" id="hd-nick" title="내 닉네임 바꾸기" onclick="IB.openNick()" hidden>✏️</button>
     <button class="icon-btn" id="hd-students" title="학생 관리" onclick="IB.openStudents()" hidden>👥</button>
     <button class="icon-btn" id="hd-teachers" title="선생님 계정 관리" onclick="IB.openTeachers()" hidden>🧑‍🏫</button>
     <button class="icon-btn" id="hd-settings" title="설정" onclick="IB.openSettings()" hidden>⚙️</button>
@@ -825,10 +831,11 @@ const APP_HTML = `<!DOCTYPE html>
     <div class="m-head">👥 학생 관리 <button class="x" onclick="IB.hide('md-students')">✕</button></div>
     <div class="m-body">
       <div style="font-size:13px;color:#889;margin-bottom:8px">
-        학생은 <b>학급 코드 + 번호 + PIN</b> 으로 로그인해요. PIN은 숫자 4자리입니다.
+        학생은 <b>학년-반 + 번호 + PIN</b> 으로 로그인해요. PIN은 숫자 4자리입니다.<br>
+        닉네임은 학생이 들어와서 ✏️ 버튼으로 직접 정해요. 이름 칸은 선생님만 보는 메모(비워도 돼요)이고, 닉네임이 없을 때 대신 보여요.
       </div>
       <table class="stu-table">
-        <thead><tr><th style="width:76px">번호</th><th>이름</th><th style="width:74px">PIN</th><th style="width:64px"></th></tr></thead>
+        <thead><tr><th style="width:76px">번호</th><th>이름 (선택)</th><th style="width:120px">닉네임</th><th style="width:74px">PIN</th><th style="width:64px"></th></tr></thead>
         <tbody id="stu-rows"></tbody>
       </table>
       <div class="m-actions" style="align-items:center;flex-wrap:wrap">
@@ -839,6 +846,21 @@ const APP_HTML = `<!DOCTYPE html>
         </div>
         <button class="btn2" onclick="IB.addStudentRows()">명 추가 👥</button>
         <button class="btn-primary grow" onclick="IB.saveStudents()">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ 내 닉네임 (학생) ═══════════ -->
+<div class="overlay" id="md-nick" hidden>
+  <div class="modal" style="max-width:380px">
+    <div class="m-head">✏️ 내 닉네임 <button class="x" onclick="IB.hide('md-nick')">✕</button></div>
+    <div class="m-body">
+      <div style="font-size:13px;color:#889;margin-bottom:8px" id="nick-hint">친구들에게 보일 이름을 정해요. 예전에 쓴 글에도 새 닉네임이 보여요.</div>
+      <input type="text" id="nick-input" maxlength="12" placeholder="닉네임 (12자까지)" onkeydown="if(event.key==='Enter')IB.saveNick()">
+      <div class="login-err" id="nick-err"></div>
+      <div class="m-actions">
+        <button class="btn-primary grow" onclick="IB.saveNick()">저장</button>
       </div>
     </div>
   </div>
@@ -887,7 +909,7 @@ const APP_HTML = `<!DOCTYPE html>
     <div class="m-body">
       <label>우리 반 이름 (화면 맨 위에 표시)</label>
       <input type="text" id="set-classname">
-      <label>학급 코드 (학생 로그인용)</label>
+      <label>학급 코드 = 학년-반 (학생 로그인용, 예: 6-4)</label>
       <input type="text" id="set-classcode">
       <label>내 비밀번호 바꾸기 (바꾸지 않으려면 비워 두세요)</label>
       <input type="password" id="set-newpw" placeholder="4자 이상 — 지금 로그인한 선생님 계정">
@@ -921,8 +943,8 @@ const APP_HTML = `<!DOCTYPE html>
       <div id="reg-new-fields">
         <label>우리 반 이름</label>
         <input type="text" id="reg-classname" placeholder="예: 6학년 1반 아이디어 보드">
-        <label>학급 코드 (학생 로그인용, 다른 반과 겹치면 안 돼요)</label>
-        <input type="text" id="reg-classcode" placeholder="예: 6-1">
+        <label>학급 코드 = 학년-반 (학생 로그인용, 다른 반과 겹치면 안 돼요)</label>
+        <input type="text" id="reg-classcode" placeholder="예: 6-4">
       </div>
       <div id="reg-join-fields" hidden>
         <label>참여 코드 (초대한 선생님에게 받은 코드)</label>
@@ -1011,7 +1033,10 @@ window.IB = (() => {
   }
   // 글쓴이 이름 (선생님이면 이름 옆에 '선생님' 표시)
   function authorLabel(author) {
-    return esc(author.name) + (author.type === "teacher" ? ' <span class="tag-teacher">선생님</span>' : "");
+    // 선생님 화면에서는 학생 닉네임 옆에 번호를 붙여 누군지 바로 알 수 있게 함
+    const no = ME && ME.type === "teacher" && author.type === "student" && author.number
+      ? ' <span class="tag-no">' + Number(author.number) + "번</span>" : "";
+    return esc(author.name) + (author.type === "teacher" ? ' <span class="tag-teacher">선생님</span>' : no);
   }
   function isMine(author) {
     return ME && author.type === ME.type && Number(author.id) === Number(ME.id);
@@ -1073,6 +1098,34 @@ window.IB = (() => {
     show("scr-app");
     await loadHome();
     startPoll();
+    // 닉네임을 아직 안 정한 학생은 처음 들어올 때 한 번 물어봄
+    if (ME.type === "student" && !ME.nick) openNick(true);
+  }
+
+  // ── 학생: 내 닉네임 ──
+  function openNick(first) {
+    $("nick-input").value = (HOME && HOME.me.nick) || "";
+    $("nick-err").textContent = "";
+    $("nick-hint").textContent = first === true
+      ? "처음 오셨네요! 친구들에게 보일 닉네임을 정해 주세요. (나중에 ✏️ 버튼으로 바꿀 수 있어요)"
+      : "친구들에게 보일 이름을 정해요. 예전에 쓴 글에도 새 닉네임이 보여요.";
+    show("md-nick");
+    setTimeout(() => $("nick-input").focus(), 50);
+  }
+  function saveNick() {
+    const nick = $("nick-input").value.trim();
+    if (!nick) { $("nick-err").textContent = "닉네임을 써 주세요."; return; }
+    guard((async () => {
+      try {
+        await api("/api/student/nick", { nick });
+      } catch (e) { $("nick-err").textContent = e.message; return; }
+      hide("md-nick");
+      // 보고 있던 화면 그대로 다시 받아서 새 닉네임을 반영
+      const onBoard = !$("view-board").hidden && BOARD;
+      await loadHome();
+      if (onBoard) await openBoard(BOARD.board.id);
+      toast("닉네임을 '" + nick + "'(으)로 정했어요");
+    })());
   }
 
   // ── 선생님 계정 만들기 (새 반 / 참여 코드로 합류) ──
@@ -1144,6 +1197,7 @@ window.IB = (() => {
     $("hd-title").textContent = r.className;
     document.title = r.className;
     $("hd-who").textContent = (ME.type === "teacher" ? "🧑‍🏫 " : "🧑‍🎓 ") + ME.name;
+    $("hd-nick").hidden = ME.type !== "student";
     $("hd-students").hidden = ME.type !== "teacher";
     $("hd-teachers").hidden = ME.type !== "teacher";
     $("hd-settings").hidden = ME.type !== "teacher";
@@ -1981,19 +2035,32 @@ window.IB = (() => {
   // ── 교사: 학생 관리 ──
   function openStudents() {
     const rows = (HOME.students || []).map(s =>
-      studentRowHtml(s.id, s.number, s.name, s.pin)).join("");
+      studentRowHtml(s.id, s.number, s.name, s.pin, s.nick)).join("");
     $("stu-rows").innerHTML = rows;
     if (!rows) addStudentRow();
     show("md-students");
   }
-  function studentRowHtml(id, number, name, pin) {
+  function studentRowHtml(id, number, name, pin, nick) {
+    // 닉네임은 학생이 정하는 것이라 선생님은 보기만 하고, 부적절하면 ✕ 로 지울 수 있음(저장할 때 반영)
+    const nickCell = nick
+      ? '<span class="st-nick" title="' + esc(nick) + '">' + esc(nick) + "</span>" +
+        '<button class="nick-x" title="닉네임 지우기" onclick="IB.clearNick(this)">✕</button>'
+      : '<span class="st-nick none">아직 없음</span>';
     return '<tr data-id="' + (id || "") + '">' +
       '<td><input type="number" class="st-no" min="1" value="' + (number || "") + '"></td>' +
-      '<td><input type="text" class="st-name" maxlength="20" value="' + esc(name || "") + '"></td>' +
+      '<td><input type="text" class="st-name" maxlength="20" placeholder="(비워도 돼요)" value="' + esc(name || "") + '"></td>' +
+      '<td style="white-space:nowrap">' + nickCell + "</td>" +
       '<td><input type="text" class="st-pin" maxlength="4" inputmode="numeric" value="' + esc(pin || "0000") + '"></td>' +
       '<td style="white-space:nowrap">' +
       (id ? '<button class="pf" title="포트폴리오 보기" onclick="IB.openPortfolio(' + id + ')">📁</button>' : "") +
       '<button class="del" onclick="this.closest(\\'tr\\').remove()">🗑</button></td></tr>';
+  }
+  function clearNick(btn) {
+    const tr = btn.closest("tr");
+    tr.dataset.clearNick = "1";
+    tr.querySelector(".st-nick").classList.add("cleared");
+    btn.remove();
+    toast("저장하면 닉네임이 지워져요");
   }
   function addStudentRow() { addStudentRows(1); }
   // 원하는 인원수만큼 한 번에 추가 (번호는 이어서 자동 매김)
@@ -2027,6 +2094,7 @@ window.IB = (() => {
       number: Number(tr.querySelector(".st-no").value),
       name: tr.querySelector(".st-name").value.trim(),
       pin: tr.querySelector(".st-pin").value.trim(),
+      clearNick: tr.dataset.clearNick === "1" || undefined,
     }));
     guard((async () => {
       const r = await api("/api/teacher/students/save", { students });
@@ -2255,7 +2323,8 @@ window.IB = (() => {
     openDraw, closeDraw, drawColor: drawColorPick, drawSize, drawEraser, drawUndo, drawClear, finishDraw,
     openMsgs, msgTab, sendMsg, ackPopup,
     newBoard, editBoard, saveBoard, deleteBoard, togglePinBoard,
-    openStudents, addStudentRow, addStudentRows, stepAddCount, clampAddCount, saveStudents,
+    openStudents, addStudentRow, addStudentRows, stepAddCount, clampAddCount, saveStudents, clearNick,
+    openNick, saveNick,
     openPortfolio, printPortfolio,
     openTeachers, addTeacherRow, saveTeachers,
     openSettings, saveSettings,
@@ -2279,7 +2348,7 @@ function defaultState() {
     spaces: [{ id: 1, classCode: "6-1", className: "우리 반 아이디어 보드", inviteCode: "DEMO0001" }],
     // 선생님 계정(여러 명 가능). 각자 아이디·비밀번호·이름으로 로그인해 글·쪽지가 구분됨
     teachers: [{ id: 1, spaceId: 1, loginId: "teacher", pw: "0000", name: "선생님" }],
-    students: [],  // {id, spaceId, number, name, pin, active}
+    students: [],  // {id, spaceId, number, name, nick, pin, active} — name: 선생님이 적는 이름(선택), nick: 학생이 정하는 닉네임
     boards: [],    // {id, spaceId, title, desc, allowLikes, allowComments, createdAt}
     posts: [],     // {id, boardId, author:{type,id,name}, text, files:[{id,name,mime,isImage}], isNotice, likeAdjust, createdAt, editedAt}
     comments: [],  // {id, postId, author:{type,id,name}, text, createdAt}
@@ -2361,8 +2430,23 @@ function findTeacher(st, auth) {
 function getSpace(st, spaceId) {
   return st.spaces.find(s => s.id === Number(spaceId)) || null;
 }
+// 학년-반 표기 통일: "6-4", "6학년 4반", "6 4", "6.4", "6-04" → "6-4" (형식이 다르면 앞뒤 공백만 정리)
+function normClassCode(v) {
+  const t = String(v == null ? "" : v).trim();
+  const m = t.match(/^(\d{1,2})\s*(?:학년|[-./_\s])\s*(\d{1,2})\s*반?$/);
+  return m ? Number(m[1]) + "-" + Number(m[2]) : t;
+}
 function findSpaceByClassCode(st, classCode) {
-  return st.spaces.find(s => String(s.classCode) === String(classCode)) || null;
+  const c = normClassCode(classCode);
+  return st.spaces.find(s => normClassCode(s.classCode) === c) || null;
+}
+// 학생이 화면에 보이는 이름: 닉네임 → 선생님이 적은 이름 → "N번"
+function stuName(s) { return s.nick || s.name || (s.number + "번"); }
+// 글·댓글·쪽지에 저장된 글쓴이 이름 대신 지금 닉네임을 보여 줌(닉네임을 바꾸면 예전 글에도 반영)
+function liveAuthor(st, a) {
+  if (!a || a.type !== "student") return a;
+  const s = st.students.find(x => x.id === Number(a.id));
+  return s ? { type: a.type, id: a.id, name: stuName(s), number: s.number } : a;
 }
 function authStudent(st, auth) {
   if (!auth) return null;
@@ -2379,7 +2463,7 @@ function getActor(st, auth) {
     return t ? { type: "teacher", id: t.id, name: t.name, spaceId: t.spaceId } : null;
   }
   const s = authStudent(st, auth);
-  return s ? { type: "student", id: s.id, name: s.name, number: s.number, spaceId: s.spaceId } : null;
+  return s ? { type: "student", id: s.id, name: stuName(s), number: s.number, spaceId: s.spaceId } : null;
 }
 function likeKey(actor) { return (actor.type === "teacher" ? "t" : "s") + actor.id; }
 function sameAuthor(actor, author) {
@@ -2455,13 +2539,13 @@ function postLikeCount(st, p) {
 function postView(st, p, actor) {
   const likes = st.likes.filter(l => l.postId === p.id);
   return {
-    id: p.id, boardId: p.boardId, author: p.author, text: p.text,
+    id: p.id, boardId: p.boardId, author: liveAuthor(st, p.author), text: p.text,
     files: p.files, isNotice: !!p.isNotice, createdAt: p.createdAt, editedAt: p.editedAt || null,
     likeCount: Math.max(0, likes.length + (p.likeAdjust | 0)),
     liked: likes.some(l => l.key === likeKey(actor)),
     canEdit: actor.type === "teacher" || sameAuthor(actor, p.author),
     comments: st.comments.filter(c => c.postId === p.id)
-      .map(c => ({ id: c.id, author: c.author, text: c.text, createdAt: c.createdAt })),
+      .map(c => ({ id: c.id, author: liveAuthor(st, c.author), text: c.text, createdAt: c.createdAt })),
   };
 }
 
@@ -2476,8 +2560,8 @@ function handleApi(st, path, method, d, version) {
       return fail("아이디 또는 비밀번호가 맞지 않습니다.", 401);
     }
     const stu = authStudent(st, { classCode: d.classCode, number: d.number, pin: d.pin });
-    if (stu) return ok({ id: stu.id, number: stu.number, name: stu.name });
-    return fail("학급 코드, 번호, PIN을 다시 확인하세요.", 401);
+    if (stu) return ok({ id: stu.id, number: stu.number, name: stuName(stu) });
+    return fail("학년-반, 번호, PIN을 다시 확인하세요.", 401);
   }
 
   // ══════════ 선생님 계정 만들기 (아직 로그인 전 — 새 반 만들기 또는 참여 코드로 합류) ══════════
@@ -2496,9 +2580,9 @@ function handleApi(st, path, method, d, version) {
       if (!space) return fail("참여 코드를 다시 확인해 주세요.", 404);
     } else {
       const className = String(d.className || "").trim().slice(0, 40) || "우리 반 아이디어 보드";
-      const classCode = String(d.classCode || "").trim().slice(0, 20);
+      const classCode = normClassCode(d.classCode).slice(0, 20);
       if (!classCode) return fail("학급 코드를 정해 주세요.");
-      if (st.spaces.some(s => String(s.classCode) === classCode)) return fail("이 학급 코드는 이미 쓰고 있어요. 다른 코드로 정해 주세요.", 409);
+      if (findSpaceByClassCode(st, classCode)) return fail("이 학급 코드는 이미 쓰고 있어요. 다른 코드로 정해 주세요.", 409);
       space = { id: nextId(st), classCode, className, inviteCode: genCode(8) };
       st.spaces.push(space);
     }
@@ -2525,14 +2609,15 @@ function handleApi(st, path, method, d, version) {
     const spaceTeachers = st.teachers.filter(t => t.spaceId === actor.spaceId);
     const res = {
       className: space.className,
-      me: { type: actor.type, id: actor.id, name: actor.name },
+      me: { type: actor.type, id: actor.id, name: actor.name, number: actor.number,
+        nick: isTeacher ? undefined : (st.students.find(s => s.id === actor.id).nick || "") },
       boards, unread: unreadOf(st, actor).length,
       // 이름·id만 (비밀번호 제외) — 학생이 쪽지 받을 선생님을 고를 때 사용
       teacherList: spaceTeachers.map(t => ({ id: t.id, name: t.name })),
     };
     if (isTeacher) {
       res.students = st.students.filter(s => s.spaceId === actor.spaceId && s.active)
-        .map(s => ({ id: s.id, number: s.number, name: s.name, pin: s.pin }))
+        .map(s => ({ id: s.id, number: s.number, name: s.name, nick: s.nick || "", pin: s.pin }))
         .sort((a, b) => a.number - b.number);
       res.classCode = space.classCode;
       res.inviteCode = space.inviteCode; // 다른 선생님을 같은 반에 초대할 때 공유하는 코드
@@ -2707,7 +2792,7 @@ function handleApi(st, path, method, d, version) {
   if (path === "/api/msg/list") {
     const teacherName = id => (st.teachers.find(t => t.id === Number(id)) || { name: "선생님" }).name;
     const toName = m => m.toType === "teacher" ? teacherName(m.toId)
-      : (st.students.find(s => s.id === Number(m.toId)) || { name: "?" }).name;
+      : (s => s ? stuName(s) : "?")(st.students.find(s => s.id === Number(m.toId)));
     const receivedBy = m => actor.type === "teacher"
       ? (m.toType === "teacher" && Number(m.toId) === Number(actor.id))
       : (m.toType === "student" && Number(m.toId) === Number(actor.id));
@@ -2716,7 +2801,7 @@ function handleApi(st, path, method, d, version) {
       .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1) || (b.id - a.id))
       .slice(0, 200)
       .map(m => ({
-        id: m.id, from: m.from, toType: m.toType, toId: m.toId, toName: toName(m),
+        id: m.id, from: liveAuthor(st, m.from), toType: m.toType, toId: m.toId, toName: toName(m),
         text: m.text, createdAt: m.createdAt, read: !!m.read,
         received: receivedBy(m),
       }));
@@ -2739,7 +2824,7 @@ function handleApi(st, path, method, d, version) {
     const unread = unreadOf(st, actor)
       .sort((a, b) => (a.createdAt > b.createdAt ? 1 : -1))
       .slice(0, 10)
-      .map(m => ({ id: m.id, from: m.from, text: m.text, createdAt: m.createdAt }));
+      .map(m => ({ id: m.id, from: liveAuthor(st, m.from), text: m.text, createdAt: m.createdAt }));
     return ok({ unread: unreadOf(st, actor).length, messages: unread });
   }
   // 실시간 새로고침용 가벼운 신호.
@@ -2750,8 +2835,19 @@ function handleApi(st, path, method, d, version) {
     const messages = un
       .sort((a, b) => (a.createdAt > b.createdAt ? 1 : -1))
       .slice(0, 10)
-      .map(m => ({ id: m.id, from: m.from, text: m.text, createdAt: m.createdAt }));
+      .map(m => ({ id: m.id, from: liveAuthor(st, m.from), text: m.text, createdAt: m.createdAt }));
     return ok({ v: version | 0, unread: un.length, messages });
+  }
+
+  // ══════════ 학생 닉네임 바꾸기 (학생 본인) ══════════
+  if (path === "/api/student/nick") {
+    if (actor.type !== "student") return fail("학생만 닉네임을 바꿀 수 있어요.", 403);
+    const nick = String(d.nick || "").replace(/\s+/g, " ").trim();
+    if (nick.length > 12) return fail("닉네임은 12자까지 쓸 수 있어요.");
+    const me = st.students.find(s => s.id === actor.id);
+    if ((me.nick || "") === nick) return ok({ name: stuName(me), nick });
+    me.nick = nick;
+    return Object.assign(ok({ name: stuName(me), nick }), { mutated: true });
   }
 
   // ══════════ 교사 전용 ══════════
@@ -2836,20 +2932,22 @@ function handleApi(st, path, method, d, version) {
       const next = [];
       for (const s of d.students) {
         const number = Number(s.number);
-        const name = String(s.name || "").trim().slice(0, 20);
+        const name = String(s.name || "").trim().slice(0, 20);  // 이름은 선택(비우면 "N번" 또는 학생 닉네임으로 보임)
         const pin = String(s.pin || "").trim();
-        if (!number || number < 1 || !name) return fail("번호와 이름을 모두 채워 주세요.");
-        if (!/^\d{4}$/.test(pin)) return fail(number + "번 " + name + ": PIN은 숫자 4자리여야 해요.");
+        if (!number || number < 1) return fail("번호를 채워 주세요.");
+        if (!/^\d{4}$/.test(pin)) return fail(number + "번: PIN은 숫자 4자리여야 해요.");
         if (seen.has(number)) return fail("번호 " + number + "가 겹쳐요.");
         seen.add(number);
         // 기존 학생의 id 가 들어오면 반드시 내 반 소속인지 확인(다른 반 학생 id 도용 방지)
-        let id = null;
+        let id = null, nick = "";
         if (s.id) {
           const existing = st.students.find(x => x.id === Number(s.id));
           if (!existing || existing.spaceId !== actor.spaceId) return fail("잘못된 학생 정보예요.", 403);
           id = existing.id;
+          // 닉네임은 학생이 정한 것을 그대로 둠(선생님 화면을 연 사이 바뀌었어도 덮어쓰지 않게). clearNick 일 때만 지움
+          nick = s.clearNick ? "" : (existing.nick || "");
         }
-        next.push({ id: id || nextId(st), spaceId: actor.spaceId, number, name, pin, active: true });
+        next.push({ id: id || nextId(st), spaceId: actor.spaceId, number, name, nick, pin, active: true });
       }
       st.students = st.students.filter(x => x.spaceId !== actor.spaceId)
         .concat(next.sort((a, b) => a.number - b.number));
@@ -2870,7 +2968,7 @@ function handleApi(st, path, method, d, version) {
           text: p.text, files: p.files, isNotice: !!p.isNotice, createdAt: p.createdAt,
           likeCount: st.likes.filter(l => l.postId === p.id).length,
           comments: st.comments.filter(c => c.postId === p.id)
-            .map(c => ({ author: c.author, text: c.text, createdAt: c.createdAt })),
+            .map(c => ({ author: liveAuthor(st, c.author), text: c.text, createdAt: c.createdAt })),
         }));
       // 이 학생이 남긴 댓글 (다른 사람 글에)
       const comments = st.comments.filter(c => isMe(c.author))
@@ -2887,7 +2985,7 @@ function handleApi(st, path, method, d, version) {
       const likeTotal = posts.reduce((n, p) => n + p.likeCount, 0);
       return ok({
         className: getSpace(st, actor.spaceId).className,
-        student: { id: stu.id, number: stu.number, name: stu.name },
+        student: { id: stu.id, number: stu.number, name: stuName(stu) },
         posts, comments,
         stats: { postCount: posts.length, fileCount, likeTotal, commentCount: comments.length },
         generatedAt: kst().datetime,
@@ -2922,10 +3020,10 @@ function handleApi(st, path, method, d, version) {
 
     // 우리 반 만들기: 참여 코드를 발급해 다른 선생님을 초대할 수 있음
     if (path === "/api/teacher/settings/save") {
-      const classCode = String(d.classCode || "").trim().slice(0, 20);
+      const classCode = normClassCode(d.classCode).slice(0, 20);
       const className = String(d.className || "").trim().slice(0, 40);
       if (!classCode || !className) return fail("학급 코드와 이름을 채워 주세요.");
-      const dup = st.spaces.find(s => s.id !== actor.spaceId && String(s.classCode) === classCode);
+      const dup = st.spaces.find(s => s.id !== actor.spaceId && normClassCode(s.classCode) === classCode);
       if (dup) return fail("이 학급 코드는 다른 반에서 이미 쓰고 있어요.", 409);
       const space = getSpace(st, actor.spaceId);
       space.classCode = classCode;

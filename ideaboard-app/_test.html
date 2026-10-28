@@ -542,6 +542,48 @@ try {
   r = await post("/api/ping", {});
   check("ping: 로그인 안 하면 거부", !r.ok);
 
+  // ── 학년-반 로그인 + 학생 닉네임 ──
+  for (const code of ["9학년 9반", "9 9", "09-09", " 9-9 "]) {
+    r = await post("/api/login", { role: "student", classCode: code, number: 1, pin: "9191" });
+    check("학년-반 다르게 써도 로그인: '" + code + "'", r.ok);
+  }
+  r = await post("/api/teacher/register", { name: "김선생", loginId: "kim82", pw: "kim82", mode: "new", className: "8-2 보드", classCode: "8학년 2반" });
+  check("새 반 학급 코드를 6-4 꼴로 정리해 저장", r.ok && r.classCode === "8-2");
+  r = await post("/api/teacher/register", { name: "겹침", loginId: "kim82b", pw: "kim82", mode: "new", classCode: "8-02" });
+  check("표기만 다른 같은 학년-반은 겹침으로 거부", !r.ok);
+  const TK = { role: "teacher", id: "kim82", pw: "kim82" };
+  r = await post("/api/teacher/students/save", { auth: TK, students: [{ number: 1, name: "", pin: "1212" }, { number: 2, name: "", pin: "2323" }] });
+  check("이름 없이 번호+PIN만으로 학생 등록", r.ok && r.count === 2);
+  r = await post("/api/login", { role: "student", classCode: "8-2", number: 2, pin: "2323" });
+  check("이름 없는 학생은 'N번'으로 보임", r.ok && r.name === "2번");
+  const NK1 = { role: "student", classCode: "8-2", number: 1, pin: "1212" };
+  r = await post("/api/home", { auth: NK1 });
+  check("닉네임 정하기 전: me.nick 비어 있음", r.ok && r.me.nick === "" && r.me.name === "1번");
+  r = await post("/api/student/nick", { auth: NK1, nick: "  번개   다람이 " });
+  check("학생이 닉네임 정하기(공백 정리)", r.ok && r.nick === "번개 다람이" && r.name === "번개 다람이");
+  r = await post("/api/student/nick", { auth: NK1, nick: "열두글자를넘는아주긴닉네임입니다" });
+  check("닉네임 12자 넘으면 거부", !r.ok);
+  r = await post("/api/student/nick", { auth: TK, nick: "선생" });
+  check("선생님은 학생 닉네임 API 못 씀", !r.ok);
+  r = await post("/api/teacher/board/create", { auth: TK, title: "닉네임 게시판" });
+  const BK = r.board.id;
+  r = await post("/api/post/create", { auth: NK1, boardId: BK, text: "닉네임으로 쓴 글" });
+  check("닉네임 학생 글쓰기", r.ok);
+  r = await post("/api/student/nick", { auth: NK1, nick: "새닉" });
+  r = await post("/api/board", { auth: TK, boardId: BK });
+  const kp = r.posts.find(p => p.text === "닉네임으로 쓴 글");
+  check("닉네임 바꾸면 예전 글에도 새 닉네임 + 번호", kp && kp.author.name === "새닉" && kp.author.number === 1);
+  r = await post("/api/home", { auth: TK });
+  const ks = r.students.find(s => s.number === 1);
+  check("선생님 명단에 닉네임 보임", ks && ks.nick === "새닉");
+  r = await post("/api/teacher/students/save", { auth: TK, students: r.students.map(s => ({ id: s.id, number: s.number, name: s.name, pin: s.pin })) });
+  r = await post("/api/home", { auth: NK1 });
+  check("선생님이 명단을 다시 저장해도 닉네임 유지", r.me.name === "새닉");
+  const kh = await post("/api/home", { auth: TK });
+  r = await post("/api/teacher/students/save", { auth: TK, students: kh.students.map(s => ({ id: s.id, number: s.number, name: s.number === 1 ? "철수" : "", pin: s.pin, clearNick: s.number === 1 })) });
+  r = await post("/api/home", { auth: NK1 });
+  check("선생님이 닉네임 지우면 적어 둔 이름으로 돌아감", r.me.name === "철수" && r.me.nick === "");
+
   document.getElementById("summary").textContent =
     `완료: ${pass} PASS / ${fail} FAIL` + (fail === 0 ? " 🎉" : " ⚠️");
 } catch (e) {
