@@ -137,7 +137,8 @@ function stuName(s) { return s.nick || s.name || (s.number + "번"); }
 function liveAuthor(st, a) {
   if (!a || a.type !== "student") return a;
   const s = st.students.find(x => x.id === Number(a.id));
-  return s ? { type: a.type, id: a.id, name: stuName(s), number: s.number } : a;
+  // 명단에서 빠진 학생: 글은 남기고 그때 이름 그대로 보여 줌
+  return s ? { type: a.type, id: a.id, name: stuName(s), number: s.number } : { type: a.type, id: a.id, name: a.name, removed: true };
 }
 function authStudent(st, auth) {
   if (!auth) return null;
@@ -166,8 +167,12 @@ function findOwnPost(st, actor, postId) {
   if (!p) return null;
   const b = st.boards.find(x => x.id === p.boardId);
   if (!b || b.spaceId !== actor.spaceId) return null;
+  // 선생님이 잠근 글은 학생에게 없는 글처럼 취급(글쓴이 본인도 못 보고, 댓글·좋아요·수정도 막힘)
+  if (p.locked && actor.type !== "teacher") return null;
   return p;
 }
+// 이 사람에게 보이는 글인지 (잠긴 글은 선생님만)
+function canSeePost(actor, p) { return !p.locked || actor.type === "teacher"; }
 function findOwnBoard(st, actor, boardId) {
   const b = st.boards.find(x => x.id === Number(boardId));
   return (b && b.spaceId === actor.spaceId) ? b : null;
@@ -231,7 +236,7 @@ function postView(st, p, actor) {
   const likes = st.likes.filter(l => l.postId === p.id);
   return {
     id: p.id, boardId: p.boardId, author: liveAuthor(st, p.author), text: p.text,
-    files: p.files, isNotice: !!p.isNotice, createdAt: p.createdAt, editedAt: p.editedAt || null,
+    files: p.files, isNotice: !!p.isNotice, locked: !!p.locked, createdAt: p.createdAt, editedAt: p.editedAt || null,
     likeCount: Math.max(0, likes.length + (p.likeAdjust | 0)),
     liked: likes.some(l => l.key === likeKey(actor)),
     canEdit: actor.type === "teacher" || sameAuthor(actor, p.author),
@@ -295,7 +300,7 @@ function handleApi(st, path, method, d, version) {
       id: b.id, title: b.title, desc: b.desc, createdAt: b.createdAt,
       allowLikes: b.allowLikes !== false, allowComments: b.allowComments !== false,
       pinned: !!b.pinned,
-      postCount: st.posts.filter(p => p.boardId === b.id).length,
+      postCount: st.posts.filter(p => p.boardId === b.id && canSeePost(actor, p)).length,
     }));
     const spaceTeachers = st.teachers.filter(t => t.spaceId === actor.spaceId);
     const res = {
@@ -322,7 +327,7 @@ function handleApi(st, path, method, d, version) {
   if (path === "/api/board") {
     const b = st.boards.find(x => x.id === Number(d.boardId));
     if (!b || b.spaceId !== actor.spaceId) return fail("없는 게시판입니다.", 404);
-    const posts = st.posts.filter(p => p.boardId === b.id)
+    const posts = st.posts.filter(p => p.boardId === b.id && canSeePost(actor, p))
       .sort((a, x) => (!!x.isNotice - !!a.isNotice) || (a.createdAt < x.createdAt ? 1 : -1) || (x.id - a.id))
       .map(p => postView(st, p, actor));
     return ok({
@@ -395,6 +400,15 @@ function handleApi(st, path, method, d, version) {
     if (!p) return fail("없는 글입니다.", 404);
     p.isNotice = !!d.isNotice;
     return Object.assign(ok({ isNotice: p.isNotice }), { mutated: true });
+  }
+
+  // ══════════ 글 잠그기 (교사) — 잠근 글은 선생님만 보임 ══════════
+  if (path === "/api/post/lock") {
+    if (!isTeacher) return fail("선생님만 할 수 있어요.", 403);
+    const p = findOwnPost(st, actor, d.postId);
+    if (!p) return fail("없는 글입니다.", 404);
+    p.locked = !!d.locked;
+    return Object.assign(ok({ locked: p.locked }), { mutated: true });
   }
 
   // ══════════ 댓글 ══════════
@@ -656,7 +670,7 @@ function handleApi(st, path, method, d, version) {
         .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
         .map(p => ({
           id: p.id, boardId: p.boardId, boardTitle: boardTitle(p.boardId),
-          text: p.text, files: p.files, isNotice: !!p.isNotice, createdAt: p.createdAt,
+          text: p.text, files: p.files, isNotice: !!p.isNotice, locked: !!p.locked, createdAt: p.createdAt,
           likeCount: st.likes.filter(l => l.postId === p.id).length,
           comments: st.comments.filter(c => c.postId === p.id)
             .map(c => ({ author: liveAuthor(st, c.author), text: c.text, createdAt: c.createdAt })),

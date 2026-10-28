@@ -230,6 +230,7 @@ const APP_HTML = `<!DOCTYPE html>
     100% { transform: scale(1); box-shadow: 0 3px 12px rgba(50, 50, 100, .09); }
   }
   @media (prefers-reduced-motion: reduce) { .post.just-in { animation: none; } .live i { animation: none; } }
+  .chip-locked { background: #4a5168; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
   .chip-notice { background: #ffc93c; color: #6b4b00; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; }
   .tag-teacher { background: #ece4ff; color: var(--accent); font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; margin-left: 4px; }
   .p-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -567,6 +568,7 @@ const APP_HTML = `<!DOCTYPE html>
   }
   .post:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(43,48,80,.11); }
   .post.notice { border: 1px solid #e6c766; background: linear-gradient(145deg, #fffdf5, #fffaf0); }
+  .post.locked { border: 2px dashed #9aa3b8; background: linear-gradient(145deg, #f4f5f9, #eceef4); }
   .avatar { width: 36px; height: 36px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
   .p-name { color: #2b344a; }
   .p-time { color: #969daf; }
@@ -1034,8 +1036,9 @@ window.IB = (() => {
   // 글쓴이 이름 (선생님이면 이름 옆에 '선생님' 표시)
   function authorLabel(author) {
     // 선생님 화면에서는 학생 닉네임 옆에 번호를 붙여 누군지 바로 알 수 있게 함
-    const no = ME && ME.type === "teacher" && author.type === "student" && author.number
-      ? ' <span class="tag-no">' + Number(author.number) + "번</span>" : "";
+    const forT = ME && ME.type === "teacher" && author.type === "student";
+    const no = forT && author.removed ? ' <span class="tag-no">명단에서 빠짐</span>'
+      : forT && author.number ? ' <span class="tag-no">' + Number(author.number) + "번</span>" : "";
     return esc(author.name) + (author.type === "teacher" ? ' <span class="tag-teacher">선생님</span>' : no);
   }
   function isMine(author) {
@@ -1337,14 +1340,17 @@ window.IB = (() => {
     let html = "";
     for (const p of BOARD.posts) {
       const isTeacherPost = p.author.type === "teacher";
-      html += '<div class="post' + (p.isNotice ? " notice" : "") + '" id="post-' + p.id + '">';
+      html += '<div class="post' + (p.isNotice ? " notice" : "") + (p.locked ? " locked" : "") + '" id="post-' + p.id + '">';
       html += '<div class="p-head">' + avatarHtml(p.author) +
         '<div class="p-who"><div class="p-name">' + authorLabel(p.author) +
         (p.isNotice ? ' <span class="chip-notice">📌 공지</span>' : "") +
+        (p.locked ? ' <span class="chip-locked">🔒 선생님만 보기</span>' : "") +
         '</div><div class="p-time">' + fmtTime(p.createdAt) +
         (p.editedAt ? ' <span class="edited">(수정됨)</span>' : "") + "</div></div>" +
         '<div class="p-tools">' +
         (isT ? '<button title="공지 고정" onclick="IB.toggleNotice(' + p.id + ',' + (p.isNotice ? "false" : "true") + ')">📌</button>' : "") +
+        (isT ? '<button title="' + (p.locked ? "잠금 풀기 (학생에게 다시 보이기)" : "잠그기 (선생님만 보기)") +
+          '" onclick="IB.toggleLock(' + p.id + ',' + (p.locked ? "false" : "true") + ')">' + (p.locked ? "🔓" : "🔒") + "</button>" : "") +
         (p.canEdit ? '<button title="고치기" onclick="IB.editPost(' + p.id + ')">✏️</button>' : "") +
         (p.canEdit ? '<button title="지우기" onclick="IB.deletePost(' + p.id + ')">🗑</button>' : "") +
         "</div></div>";
@@ -1448,6 +1454,15 @@ window.IB = (() => {
     guard((async () => {
       await api("/api/post/notice", { postId: pid, isNotice: on });
       await refreshBoard();
+    })());
+  }
+  // 글 잠그기: 잠근 글은 학생 화면에서 사라지고(글쓴이 본인 포함) 선생님만 볼 수 있음
+  function toggleLock(pid, on) {
+    if (on && !confirm("이 글을 잠글까요?\\n학생들(글쓴이 포함)에게는 안 보이고 선생님만 볼 수 있어요.")) return;
+    guard((async () => {
+      await api("/api/post/lock", { postId: pid, locked: on });
+      await refreshBoard();
+      toast(on ? "🔒 잠갔어요 — 선생님만 볼 수 있어요" : "🔓 잠금을 풀었어요");
     })());
   }
   // ── 사진 크게 보기(돌리기 · 저장) ──
@@ -1914,7 +1929,7 @@ window.IB = (() => {
   }
   function boardSignature(b) {
     return JSON.stringify((b.posts || []).map(p =>
-      [p.id, p.text, p.likeCount, p.editedAt, p.isNotice, p.files.length,
+      [p.id, p.text, p.likeCount, p.editedAt, p.isNotice, p.locked, p.files.length,
        p.comments.map(c => c.id + ":" + c.text)]));
   }
   async function refreshBoard() {
@@ -2053,7 +2068,16 @@ window.IB = (() => {
       '<td><input type="text" class="st-pin" maxlength="4" inputmode="numeric" value="' + esc(pin || "0000") + '"></td>' +
       '<td style="white-space:nowrap">' +
       (id ? '<button class="pf" title="포트폴리오 보기" onclick="IB.openPortfolio(' + id + ')">📁</button>' : "") +
-      '<button class="del" onclick="this.closest(\\'tr\\').remove()">🗑</button></td></tr>';
+      '<button class="del" onclick="IB.removeStudentRow(this)">🗑</button></td></tr>';
+  }
+  // 명단에서 빼도 그 학생이 올린 글·댓글은 게시판에 그대로 남음(로그인만 못 하게 됨)
+  function removeStudentRow(btn) {
+    const tr = btn.closest("tr");
+    if (tr.dataset.id) {
+      const no = tr.querySelector(".st-no").value;
+      if (!confirm(no + "번 학생을 명단에서 뺄까요?\\n이 학생이 올린 글과 댓글은 게시판에 그대로 남아요. (저장해야 반영돼요)")) return;
+    }
+    tr.remove();
   }
   function clearNick(btn) {
     const tr = btn.closest("tr");
@@ -2132,7 +2156,7 @@ window.IB = (() => {
     if (r.posts.length === 0) h += '<div class="pf-empty">아직 올린 글이 없어요.</div>';
     for (const p of r.posts) {
       h += '<div class="pf-item"><div class="pf-meta"><b>' + esc(p.boardTitle) + "</b> · " +
-        fmtTime(p.createdAt) + (p.isNotice ? " · 📌공지" : "") + " · ❤️ " + p.likeCount + "</div>";
+        fmtTime(p.createdAt) + (p.isNotice ? " · 📌공지" : "") + (p.locked ? " · 🔒잠김" : "") + " · ❤️ " + p.likeCount + "</div>";
       if (p.text) h += '<div class="pf-text">' + (forPrint ? esc(p.text) : linkify(p.text)) + "</div>";
       for (const f of p.files) {
         if (f.isImage) h += '<img loading="lazy" src="/api/file/' + f.id + '" alt="' + esc(f.name) + '">';
@@ -2184,7 +2208,7 @@ window.IB = (() => {
     for (const p of posts) {
       const authorName = p.author.name + (p.author.type === "teacher" ? " 선생님" : "");
       h += '<div class="pf-item"><div class="pf-meta"><b>' + esc(authorName) + "</b> · " + fmtTime(p.createdAt) +
-        (p.isNotice ? " · 📌공지" : "") + (p.editedAt ? " · (수정됨)" : "") +
+        (p.isNotice ? " · 📌공지" : "") + (p.locked ? " · 🔒잠김" : "") + (p.editedAt ? " · (수정됨)" : "") +
         (b.board.allowLikes !== false ? " · ❤️ " + p.likeCount : "") + "</div>";
       if (p.text) h += '<div class="pf-text">' + esc(p.text) + "</div>";
       for (const f of p.files) {
@@ -2318,12 +2342,12 @@ window.IB = (() => {
   return {
     setRole, login, logout, goHome, openBoard, printBoard,
     openRegister, regSetMode, submitRegister,
-    toggleComments, toggleLike, adjustLike, addComment, deleteComment, deletePost, editPost, toggleNotice, zoom, turn, saveImage,
+    toggleComments, toggleLike, adjustLike, addComment, deleteComment, deletePost, editPost, toggleNotice, toggleLock, zoom, turn, saveImage,
     openComposer, closeComposer, removeAttach, submitPost,
     openDraw, closeDraw, drawColor: drawColorPick, drawSize, drawEraser, drawUndo, drawClear, finishDraw,
     openMsgs, msgTab, sendMsg, ackPopup,
     newBoard, editBoard, saveBoard, deleteBoard, togglePinBoard,
-    openStudents, addStudentRow, addStudentRows, stepAddCount, clampAddCount, saveStudents, clearNick,
+    openStudents, addStudentRow, addStudentRows, stepAddCount, clampAddCount, saveStudents, clearNick, removeStudentRow,
     openNick, saveNick,
     openPortfolio, printPortfolio,
     openTeachers, addTeacherRow, saveTeachers,
@@ -2446,7 +2470,8 @@ function stuName(s) { return s.nick || s.name || (s.number + "번"); }
 function liveAuthor(st, a) {
   if (!a || a.type !== "student") return a;
   const s = st.students.find(x => x.id === Number(a.id));
-  return s ? { type: a.type, id: a.id, name: stuName(s), number: s.number } : a;
+  // 명단에서 빠진 학생: 글은 남기고 그때 이름 그대로 보여 줌
+  return s ? { type: a.type, id: a.id, name: stuName(s), number: s.number } : { type: a.type, id: a.id, name: a.name, removed: true };
 }
 function authStudent(st, auth) {
   if (!auth) return null;
@@ -2475,8 +2500,12 @@ function findOwnPost(st, actor, postId) {
   if (!p) return null;
   const b = st.boards.find(x => x.id === p.boardId);
   if (!b || b.spaceId !== actor.spaceId) return null;
+  // 선생님이 잠근 글은 학생에게 없는 글처럼 취급(글쓴이 본인도 못 보고, 댓글·좋아요·수정도 막힘)
+  if (p.locked && actor.type !== "teacher") return null;
   return p;
 }
+// 이 사람에게 보이는 글인지 (잠긴 글은 선생님만)
+function canSeePost(actor, p) { return !p.locked || actor.type === "teacher"; }
 function findOwnBoard(st, actor, boardId) {
   const b = st.boards.find(x => x.id === Number(boardId));
   return (b && b.spaceId === actor.spaceId) ? b : null;
@@ -2540,7 +2569,7 @@ function postView(st, p, actor) {
   const likes = st.likes.filter(l => l.postId === p.id);
   return {
     id: p.id, boardId: p.boardId, author: liveAuthor(st, p.author), text: p.text,
-    files: p.files, isNotice: !!p.isNotice, createdAt: p.createdAt, editedAt: p.editedAt || null,
+    files: p.files, isNotice: !!p.isNotice, locked: !!p.locked, createdAt: p.createdAt, editedAt: p.editedAt || null,
     likeCount: Math.max(0, likes.length + (p.likeAdjust | 0)),
     liked: likes.some(l => l.key === likeKey(actor)),
     canEdit: actor.type === "teacher" || sameAuthor(actor, p.author),
@@ -2604,7 +2633,7 @@ function handleApi(st, path, method, d, version) {
       id: b.id, title: b.title, desc: b.desc, createdAt: b.createdAt,
       allowLikes: b.allowLikes !== false, allowComments: b.allowComments !== false,
       pinned: !!b.pinned,
-      postCount: st.posts.filter(p => p.boardId === b.id).length,
+      postCount: st.posts.filter(p => p.boardId === b.id && canSeePost(actor, p)).length,
     }));
     const spaceTeachers = st.teachers.filter(t => t.spaceId === actor.spaceId);
     const res = {
@@ -2631,7 +2660,7 @@ function handleApi(st, path, method, d, version) {
   if (path === "/api/board") {
     const b = st.boards.find(x => x.id === Number(d.boardId));
     if (!b || b.spaceId !== actor.spaceId) return fail("없는 게시판입니다.", 404);
-    const posts = st.posts.filter(p => p.boardId === b.id)
+    const posts = st.posts.filter(p => p.boardId === b.id && canSeePost(actor, p))
       .sort((a, x) => (!!x.isNotice - !!a.isNotice) || (a.createdAt < x.createdAt ? 1 : -1) || (x.id - a.id))
       .map(p => postView(st, p, actor));
     return ok({
@@ -2704,6 +2733,15 @@ function handleApi(st, path, method, d, version) {
     if (!p) return fail("없는 글입니다.", 404);
     p.isNotice = !!d.isNotice;
     return Object.assign(ok({ isNotice: p.isNotice }), { mutated: true });
+  }
+
+  // ══════════ 글 잠그기 (교사) — 잠근 글은 선생님만 보임 ══════════
+  if (path === "/api/post/lock") {
+    if (!isTeacher) return fail("선생님만 할 수 있어요.", 403);
+    const p = findOwnPost(st, actor, d.postId);
+    if (!p) return fail("없는 글입니다.", 404);
+    p.locked = !!d.locked;
+    return Object.assign(ok({ locked: p.locked }), { mutated: true });
   }
 
   // ══════════ 댓글 ══════════
@@ -2965,7 +3003,7 @@ function handleApi(st, path, method, d, version) {
         .sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1))
         .map(p => ({
           id: p.id, boardId: p.boardId, boardTitle: boardTitle(p.boardId),
-          text: p.text, files: p.files, isNotice: !!p.isNotice, createdAt: p.createdAt,
+          text: p.text, files: p.files, isNotice: !!p.isNotice, locked: !!p.locked, createdAt: p.createdAt,
           likeCount: st.likes.filter(l => l.postId === p.id).length,
           comments: st.comments.filter(c => c.postId === p.id)
             .map(c => ({ author: liveAuthor(st, c.author), text: c.text, createdAt: c.createdAt })),

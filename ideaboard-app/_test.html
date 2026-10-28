@@ -584,6 +584,50 @@ try {
   r = await post("/api/home", { auth: NK1 });
   check("선생님이 닉네임 지우면 적어 둔 이름으로 돌아감", r.me.name === "철수" && r.me.nick === "");
 
+  // ── 학생을 명단에서 빼도 글은 남음 ──
+  const NK2 = { role: "student", classCode: "8-2", number: 2, pin: "2323" };
+  r = await post("/api/post/create", { auth: NK2, boardId: BK, text: "곧 전학 가는 친구의 글" });
+  const leftPost = r.ok;
+  const kh2 = await post("/api/home", { auth: TK });
+  r = await post("/api/post/create", { auth: NK1, boardId: BK, text: "남는 친구 글" });
+  const kpid = (await post("/api/board", { auth: TK, boardId: BK })).posts.find(p => p.text === "곧 전학 가는 친구의 글").id;
+  r = await post("/api/comment/create", { auth: NK2, postId: kpid, text: "전학생 댓글" });
+  r = await post("/api/teacher/students/save", { auth: TK, students: kh2.students.filter(s => s.number === 1).map(s => ({ id: s.id, number: s.number, name: s.name, pin: s.pin })) });
+  check("학생 1명 명단에서 빼기", leftPost && r.ok && r.count === 1);
+  r = await post("/api/login", { role: "student", classCode: "8-2", number: 2, pin: "2323" });
+  check("빠진 학생은 로그인 못 함", !r.ok);
+  r = await post("/api/board", { auth: TK, boardId: BK });
+  const gone = r.posts.find(p => p.text === "곧 전학 가는 친구의 글");
+  check("빠진 학생 글은 그대로 남음(그때 이름 + 빠짐 표시)", gone && gone.author.name === "2번" && gone.author.removed === true);
+  check("빠진 학생 댓글도 남음", gone && gone.comments.some(c => c.text === "전학생 댓글"));
+  r = await post("/api/board", { auth: NK1, boardId: BK });
+  check("다른 학생에게도 빠진 학생 글이 보임", r.posts.some(p => p.text === "곧 전학 가는 친구의 글"));
+
+  // ── 글 잠그기 (선생님만 보기) ──
+  const lockPid = (await post("/api/board", { auth: TK, boardId: BK })).posts.find(p => p.text === "남는 친구 글").id;
+  r = await post("/api/post/lock", { auth: NK1, postId: lockPid, locked: true });
+  check("학생은 글 잠그기 못 함", !r.ok);
+  const cntBefore = (await post("/api/home", { auth: NK1 })).boards.find(b => b.id === BK).postCount;
+  r = await post("/api/post/lock", { auth: TK, postId: lockPid, locked: true });
+  check("선생님이 글 잠그기", r.ok && r.locked === true);
+  r = await post("/api/board", { auth: TK, boardId: BK });
+  check("선생님에게는 잠긴 글이 보이고 locked 표시", r.posts.some(p => p.id === lockPid && p.locked === true));
+  r = await post("/api/board", { auth: NK1, boardId: BK });
+  check("글쓴이 학생에게도 잠긴 글이 안 보임", !r.posts.some(p => p.id === lockPid));
+  r = await post("/api/home", { auth: NK1 });
+  check("학생 홈 글 수에서도 잠긴 글 빠짐", r.boards.find(b => b.id === BK).postCount === cntBefore - 1);
+  r = await post("/api/comment/create", { auth: NK1, postId: lockPid, text: "몰래 댓글" });
+  check("잠긴 글에 학생 댓글 막힘", !r.ok);
+  r = await post("/api/like/toggle", { auth: NK1, postId: lockPid });
+  check("잠긴 글에 학생 좋아요 막힘", !r.ok);
+  r = await post("/api/post/update", { auth: NK1, postId: lockPid, text: "고쳐 보기" });
+  check("잠긴 글은 글쓴이도 못 고침", !r.ok);
+  r = await post("/api/post/delete", { auth: NK1, postId: lockPid });
+  check("잠긴 글은 글쓴이도 못 지움", !r.ok);
+  r = await post("/api/post/lock", { auth: TK, postId: lockPid, locked: false });
+  r = await post("/api/board", { auth: NK1, boardId: BK });
+  check("잠금 풀면 학생에게 다시 보임", r.ok && r.posts.some(p => p.id === lockPid && !p.locked));
+
   document.getElementById("summary").textContent =
     `완료: ${pass} PASS / ${fail} FAIL` + (fail === 0 ? " 🎉" : " ⚠️");
 } catch (e) {
