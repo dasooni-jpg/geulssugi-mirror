@@ -157,6 +157,13 @@ function getActor(st, auth) {
   const s = authStudent(st, auth);
   return s ? { type: "student", id: s.id, name: stuName(s), number: s.number, spaceId: s.spaceId } : null;
 }
+// 서비스 관리자: 이 아이디로 로그인한 선생님만 모든 반의 선생님 계정 목록을 볼 수 있음
+const ADMIN_LOGIN_ID = "teacher";
+function isAdminTeacher(st, actor) {
+  if (!actor || actor.type !== "teacher") return false;
+  const t = st.teachers.find(x => x.id === actor.id);
+  return !!t && t.loginId === ADMIN_LOGIN_ID;
+}
 function likeKey(actor) { return (actor.type === "teacher" ? "t" : "s") + actor.id; }
 function sameAuthor(actor, author) {
   return author && author.type === actor.type && Number(author.id) === Number(actor.id);
@@ -282,7 +289,7 @@ function handleApi(st, path, method, d, version) {
       space = { id: nextId(st), classCode, className, inviteCode: genCode(8) };
       st.spaces.push(space);
     }
-    const teacher = { id: nextId(st), spaceId: space.id, loginId, pw, name };
+    const teacher = { id: nextId(st), spaceId: space.id, loginId, pw, name, createdAt: kst().datetime };
     st.teachers.push(teacher);
     return Object.assign(ok({ id: teacher.id, name: teacher.name, classCode: space.classCode, inviteCode: space.inviteCode }),
       { mutated: true });
@@ -319,6 +326,7 @@ function handleApi(st, path, method, d, version) {
       res.inviteCode = space.inviteCode; // 다른 선생님을 같은 반에 초대할 때 공유하는 코드
       // 선생님 계정 관리용 (교사에게만 비밀번호 포함) — 내 반 소속 선생님만
       res.teachers = spaceTeachers.map(t => ({ id: t.id, loginId: t.loginId, name: t.name, pw: t.pw }));
+      res.isAdmin = isAdminTeacher(st, actor);
     }
     return ok(res);
   }
@@ -697,6 +705,24 @@ function handleApi(st, path, method, d, version) {
       });
     }
 
+    // 관리자 전용: 서비스에 만들어진 모든 선생님 계정(비밀번호 제외)과 반별 현황
+    if (path === "/api/teacher/admin/teachers") {
+      if (!isAdminTeacher(st, actor)) return fail("관리자만 볼 수 있어요.", 403);
+      const list = st.teachers.map(t => {
+        const sp = getSpace(st, t.spaceId) || {};
+        const boardIds = new Set(st.boards.filter(b => b.spaceId === t.spaceId).map(b => b.id));
+        return {
+          id: t.id, name: t.name, loginId: t.loginId, createdAt: t.createdAt || null,
+          classCode: sp.classCode || "", className: sp.className || "",
+          studentCount: st.students.filter(s => s.spaceId === t.spaceId && s.active).length,
+          boardCount: boardIds.size,
+          postCount: st.posts.filter(p => boardIds.has(p.boardId)).length,
+          isAdmin: t.loginId === ADMIN_LOGIN_ID,
+        };
+      }).sort((a, b) => String(a.classCode).localeCompare(String(b.classCode), "ko", { numeric: true }) || a.id - b.id);
+      return ok({ teachers: list, spaceCount: st.spaces.length });
+    }
+
     // 선생님 계정 명단 일괄 저장 — 내 반 소속 선생님만 교체(다른 반 선생님은 안 건드림)
     if (path === "/api/teacher/teachers/save") {
       if (!Array.isArray(d.teachers)) return fail("목록이 올바르지 않아요.");
@@ -715,7 +741,8 @@ function handleApi(st, path, method, d, version) {
         if (dup) return fail("아이디 '" + loginId + "'는 이미 다른 곳에서 쓰고 있어요.", 409);
         const id = t.id ? Number(t.id) : nextId(st);
         seenIds.add(id);
-        next.push({ id, spaceId: actor.spaceId, loginId, pw, name });
+        const old = st.teachers.find(o => o.id === id);
+        next.push({ id, spaceId: actor.spaceId, loginId, pw, name, createdAt: (old && old.createdAt) || kst().datetime });
       }
       if (next.length === 0) return fail("선생님은 최소 한 명은 있어야 해요.");
       if (!seenIds.has(actor.id)) return fail("본인 계정은 목록에서 지울 수 없어요.", 400);

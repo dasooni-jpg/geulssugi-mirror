@@ -628,6 +628,22 @@ try {
   r = await post("/api/board", { auth: NK1, boardId: BK });
   check("잠금 풀면 학생에게 다시 보임", r.ok && r.posts.some(p => p.id === lockPid && !p.locked));
 
+  // ── 관리자(teacher 아이디)만 전체 선생님 계정 보기 ──
+  const ADM = { role: "teacher", id: "teacher", pw: "abcd" };  // 앞에서 비밀번호를 abcd 로 바꿈
+  r = await post("/api/home", { auth: ADM });
+  check("관리자 홈에 isAdmin 표시", r.ok && r.isAdmin === true);
+  r = await post("/api/home", { auth: TK });
+  check("다른 선생님은 isAdmin 아님", r.ok && r.isAdmin === false);
+  r = await post("/api/teacher/admin/teachers", { auth: ADM });
+  check("관리자: 모든 반 선생님 목록", r.ok && ["teacher", "park", "kim82"].every(id => r.teachers.some(t => t.loginId === id)));
+  check("관리자 목록에 비밀번호 없음", r.ok && r.teachers.every(t => !("pw" in t)));
+  const k82 = r.teachers.find(t => t.loginId === "kim82");
+  check("관리자 목록: 반·학생·글 수·만든 날", k82 && k82.classCode === "8-2" && k82.studentCount === 1 && k82.postCount >= 3 && !!k82.createdAt);
+  r = await post("/api/teacher/admin/teachers", { auth: TK });
+  check("다른 선생님은 전체 목록 거부", !r.ok);
+  r = await post("/api/teacher/admin/teachers", { auth: NK1 });
+  check("학생은 전체 목록 거부", !r.ok);
+
   document.getElementById("summary").textContent =
     `완료: ${pass} PASS / ${fail} FAIL` + (fail === 0 ? " 🎉" : " ⚠️");
 } catch (e) {
