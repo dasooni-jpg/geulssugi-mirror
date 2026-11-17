@@ -3903,7 +3903,7 @@ function init() {
 }
 /* 점검용 손잡이 (콘솔에서 __dq.G 로 지금 판을 들여다볼 수 있음) */
 window.__dq = { get G() { return G; }, get STATE() { return STATE; }, step, startStage, kill, hurt, INPUT, CAM, QUAL, STAGES, UNITS, PADS, SAVE: () => SAVE,
-  get QUIZ() { return QUIZ; }, set QUIZ(v) { QUIZ = cleanQuiz(v); QZ.deck = []; }, QZ, askQuiz, answerQuiz, closeQuiz, sameAns };
+  get QUIZ() { return QUIZ; }, set QUIZ(v) { QUIZ = cleanQuiz(v); QZ.deck = []; }, QZ, askQuiz, answerQuiz, closeQuiz, sameAns, spawnAlly, layoutBase };
 try { init(); } catch (e) { console.error(e); show('#loading', false); show('#nogl', true); }
 </script>
 </body>
