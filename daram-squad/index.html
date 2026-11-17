@@ -196,6 +196,31 @@ h2.ttl{margin:0 0 4px;font-size:30px;font-weight:900}
 #loading i{font-style:normal;font-size:46px;animation:pulse 1s ease-in-out infinite}
 
 /* 기기에서 '움직임 줄이기'를 켠 경우: 깜빡이는 꾸밈과 화면 흔들림을 끔 */
+/* ══════════════ 다람쌤 퀴즈 ══════════════ */
+#quiz{background:rgba(40,25,14,.55);backdrop-filter:blur(3px);z-index:25}
+#quiz .card{width:min(560px,100%);text-align:left}
+.qz-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.qz-top img{width:64px;height:auto;flex:none;margin:-8px 0 -6px -6px}
+.qz-tag{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--brand);color:#fff;font-size:13px;font-weight:900}
+.qz-why{display:block;font-size:13px;font-weight:800;color:var(--ink-2);margin-top:4px}
+.qz-q{margin:4px 0 14px;font-size:clamp(20px,4.4vw,26px);font-weight:900;line-height:1.45;color:var(--ink);white-space:pre-wrap;word-break:keep-all}
+.qz-ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qz-ch button{min-height:62px;padding:10px 12px;border-radius:16px;border:3px solid #c9a56a;background:#fff;font-size:19px;font-weight:900;color:var(--ink);text-align:center;word-break:keep-all}
+.qz-ch button:hover{border-color:var(--brand)}
+.qz-ch button.ok{border-color:var(--green);background:#e6f8e9}
+.qz-ch button.no{border-color:var(--red);background:#ffe8e5}
+.qz-ch button:disabled{cursor:default}
+.qz-in{display:flex;gap:8px}
+.qz-in input{flex:1;min-width:0;height:58px;border-radius:16px;border:3px solid #c9a56a;padding:0 16px;font-size:22px;font-weight:900;color:var(--ink);background:#fff}
+.qz-in input:focus{outline:none;border-color:var(--brand)}
+.qz-in button{min-width:96px}
+.qz-fb{margin-top:14px;padding:12px 16px;border-radius:16px;font-size:17px;font-weight:900;line-height:1.5}
+.qz-fb.ok{background:#e6f8e9;color:#22703a}
+.qz-fb.no{background:#fff1e0;color:#8a4a12}
+.qz-fb small{display:block;font-size:14px;font-weight:700;color:var(--ink-2);margin-top:4px;white-space:pre-wrap}
+.qz-go{display:flex;justify-content:center;margin-top:14px}
+@media (max-width:520px){ .qz-ch{grid-template-columns:1fr} }
+
 @media (prefers-reduced-motion:reduce){
   .toast,.pill.bump,#track .nd.now,#loading i{animation:none}
 }
@@ -303,6 +328,7 @@ h2.ttl{margin:0 0 4px;font-size:30px;font-weight:900}
       <div>이 길 최고 기록<b id="resBest">-</b></div>
       <div>모은 도토리<b id="resAcorn">0</b></div>
       <div>물리친 슬라임<b id="resKill">0</b></div>
+      <div class="hidden" id="resQuizBox" style="grid-column:1 / -1">다람쌤 퀴즈<b id="resQuiz">-</b></div>
     </div>
     <p class="sub" id="resTip" style="font-size:13px;margin-top:8px"></p>
     <div class="btn-row">
@@ -312,6 +338,24 @@ h2.ttl{margin:0 0 4px;font-size:30px;font-weight:900}
       <button class="big-btn alt sm" id="btnAgain">↻ 다시 도전</button>
       <button class="big-btn alt sm" id="btnHome">🏠 첫 화면</button>
     </div>
+  </div>
+</div>
+
+<!-- ══════════════ 다람쌤 퀴즈 ══════════════ -->
+<div id="quiz" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="qzQ">
+  <div class="card">
+    <div class="qz-top">
+      <img src="mascot.png" alt="" onerror="this.style.display='none'">
+      <div><span class="qz-tag" id="qzTag">다람쌤 퀴즈</span><span class="qz-why" id="qzWhy"></span></div>
+    </div>
+    <p class="qz-q" id="qzQ"></p>
+    <div class="qz-ch" id="qzCh"></div>
+    <form class="qz-in" id="qzIn" autocomplete="off">
+      <input id="qzAns" inputmode="text" placeholder="답을 적어요" aria-label="답">
+      <button class="big-btn sm" id="qzSubmit" type="submit">확인</button>
+    </form>
+    <div class="qz-fb hidden" id="qzFb"></div>
+    <div class="qz-go hidden" id="qzGoRow"><button class="big-btn sm" id="qzGo">계속하기 ▶</button></div>
   </div>
 </div>
 
@@ -1260,6 +1304,16 @@ function mTree() {           // 새총 나무집
   b.ell(0.62, 1.15, 0.83, 0.2, 0.2, 0.05, 10, 5, C('#ffe27a'));                // 창
   return b;
 }
+function mChest() {         // 보물 상자 (가운데 바닥이 원점)
+  const b = new MB(), gold = K.gold, wd = C('#a5622e'), wdD = C('#7a4420');
+  b.box(0, 0.32, 0, 0.62, 0.32, 0.42, wd, 0, C('#b8733a'));
+  b.at(0, 0.64, 0, Math.PI / 2, Math.PI / 2, 0, 1, (q) => q.tube(0, -0.62, 0, 0.42, 0.42, 1.24, 10, wdD, 0, true, true, C('#c47d3e')));
+  for (const x of [-0.42, 0.42]) b.box(x, 0.5, 0, 0.07, 0.52, 0.44, gold);
+  b.box(0, 0.6, 0.44, 0.12, 0.14, 0.04, gold);
+  b.ell(0, 1.28, 0, 0.22, 0.22, 0.06, 8, 4, C('#8a5cf5'));       // 물음표 대신 보라 보석
+  b.ell(0, 1.28, 0.05, 0.1, 0.1, 0.04, 6, 4, K.white);
+  return b;
+}
 function mFire() {           // 모닥불 받침(돌·장작)
   const b = new MB(), rng = makeRng(77);
   for (let i = 0; i < 8; i++) { const a = TAU * i / 8; b.rock(Math.cos(a) * 0.72, 0.1, Math.sin(a) * 0.72, 0.22, 0.2, 0.22, rng, K.stoneD, K.stone); }
@@ -1891,6 +1945,7 @@ function newGame(si, demo, cp) {
     trainT: { tent: 0, hut: 0, tree: 0 },
     fire: [0, 0], dyn: [], fh: [0, -1], hero: null,
     moved: false, shake: 0, leaves: [], bossOn: false, flagPop: 1, hudT: 0, payFx: 0, gate: 1e9, wallT: -99,
+    chests: [], quizAt: null, quizKind: null,
   };
   const hp = W.at(st.home, 0, 1.5);
   const h = G.hero = mkUnit('hero', hp[0], hp[1]);
@@ -1908,6 +1963,10 @@ function newGame(si, demo, cp) {
     }
     if (cp) applyCheckpoint(cp);
     G.gate = gateS();
+    placeChests();
+    if (cp) for (const c of G.chests) if (c.s < baseS()) c.open = true;
+    QZ.ok = 0; QZ.tried = 0; QZ.everyT = 0; QZ.open = null;
+    G.quizAt = quizWants('start') ? (G.t + 1.6) : null; G.quizKind = 'start';
   } else {
     // 첫 화면 뒤 배경: 진지에 친구들이 모여 있는 모습
     G.lv.tent = 2; G.lv.hut = 1; G.lv.tree = 1; G.unlocked.guard = G.unlocked.slinger = true;
@@ -2197,6 +2256,7 @@ function liberate(c) {
   if (c.def.unlock === 'slinger') UI.toast('🎯 새 건물: 새총 나무집');
   UI.track();
   saveCheckpoint();
+  if (quizWants('nest')) { G.quizAt = G.t + 1.4; G.quizKind = 'nest'; }
 }
 function heroDown() {
   const h = G.hero;
@@ -2216,6 +2276,9 @@ function heroDown() {
   for (const c of G.camps) c.alert = 0;
   for (const e of G.enemies) e.tgt = null;
   UI.down(true);
+  if (quizWants('revive') && STATE === 'play') {
+    askQuiz('revive', (ok) => { if (ok && G.hero.down > 0) G.hero.down = 0.01; });
+  }
 }
 function respawn() {
   const h = G.hero, p = G.W.at(baseS(), 0, -2.5);
@@ -2790,7 +2853,7 @@ function initMeshes() {
   mk('turret', mTurret(), 20); mk('nest', mNest(), 8);
   mk('acorn', mAcorn(), 420); mk('ball', mPuff(), 140);
   mk('tent', mTent(), 2); mk('hut', mHut(), 2); mk('tree', mTree(), 2);
-  mk('fire', mFire(), 2); mk('flame', mFlame(), 4, false); mk('pole', mFlagPole(), 2); mk('cloth', mFlagCloth(), 2);
+  mk('chest', mChest(), 12); mk('fire', mFire(), 2); mk('flame', mFlame(), 4, false); mk('pole', mFlagPole(), 2); mk('cloth', mFlagCloth(), 2);
   mk('puff', mPuff(), 360, false, true); mk('leaf', mLeaf(), 440, false, true);
 
   // 땅의 잔무늬(되풀이되는 얼룩)
@@ -3022,6 +3085,14 @@ function collectScene(t, zf, zn) {
     const big = c.v > 1, s = big ? 1.75 : 1.2;
     A3.compose(_R, c.x, c.y + (c.rest ? Math.sin(t * 3 + c.spin) * 0.06 : 0), c.z, 0.4, c.spin + t * 2, 0, s, s, s);
     if (big) inst(BAT.acorn, _R, 1.3, 1.08, 0.42, 1, 0, 0.6); else inst(BAT.acorn, _R, 1, 1, 1, 1, 0, 0.18);
+  }
+  // 보물 상자
+  if (!G.demo && quizWants('chest')) for (const c of G.chests) {
+    if (c.z < zf || c.z > zn) continue;
+    if (c.open) { c.openT += 1 / 60; if (c.openT > 1.2) continue; }
+    const k = c.open ? Math.max(0.01, 1 - c.openT / 1.2) : 1, bob = c.open ? 0 : Math.abs(Math.sin(t * 2.4 + c.s)) * 0.12;
+    A3.compose(_R, c.x, bob, c.z, 0, c.yaw + (c.open ? c.openT * 6 : Math.sin(t * 1.3) * 0.15), 0, k, k, k);
+    inst(BAT.chest, _R, 1, 1, 1, 1, 0, th.glow ? 0.35 : 0.08);
   }
   // 끈적 벽: 둥지 뒤를 가로막은 방울 줄
   if (G.gate < G.W.n - 1 && !G.demo) {
@@ -3499,6 +3570,7 @@ function showResult() {
   $('#resBest').textContent = fmtTime(SAVE.best[st.id]);
   $('#resAcorn').textContent = G.earned;
   $('#resKill').textContent = G.kills;
+  show('#resQuizBox', QZ.tried > 0); $('#resQuiz').textContent = QZ.ok + ' / ' + QZ.tried + ' 맞힘';
   $('#resTip').textContent = (n === 3 ? '별 3개! 완벽한 원정이었어요.' : '별 3개는 ' + fmtTime(st.par[0]) + ' 안에 끝내면 받아요.') +
     (G.downs ? ' (지쳐서 쉰 횟수 ' + G.downs + '번)' : '');
   show('#btnNext', G.si + 1 < STAGES.length);
@@ -3535,6 +3607,225 @@ function bindUI() {
   for (const id of ['#btnSnd', '#btnPause']) $(id).addEventListener('pointerdown', (e) => e.stopPropagation());
 }
 
+
+/* ══════════════════════════════════════════════════════════════════
+   11-1. 다람쌤 퀴즈 — 선생님이 넣은 문제를 놀이 중간에 냄
+   ──────────────────────────────────────────────────────────────────
+   · 문제는 서버의 /api/quiz 에서 받음(선생님 페이지 /teacher 에서 저장).
+     서버가 없을 때(파일로 열기·Pages)는 아래 기본 문제를 씀.
+   · 언제 낼지(moments)와 보상(reward)은 모두 선생님 설정값임.
+   · 학생의 답은 어디로도 보내지 않음. 맞힌 개수는 그 판 결과 화면에만 보임.
+   ══════════════════════════════════════════════════════════════════ */
+const QUIZ_DEFAULT = {
+  title: '6학년 수학 다람쌤 퀴즈',
+  on: true,
+  moments: { start: false, nest: true, chest: true, revive: true, every: 0 },
+  reward: { start: 10, nest: 15, chest: 10, every: 10 },
+  questions: [
+    { type: 'choice', q: '4 : 5 에서 기준량은 얼마일까요?', a: '5', wrong: ['4', '9', '20'], why: '비 ■ : ● 에서 ●(뒤의 수)가 기준량이에요.' },
+    { type: 'choice', q: '비 3 : 4 를 분수로 나타내면?', a: '3/4', wrong: ['4/3', '3/7', '7/4'], why: '비교하는 양 ÷ 기준량 = 3 ÷ 4' },
+    { type: 'choice', q: '비율 0.35 를 백분율로 나타내면?', a: '35%', wrong: ['3.5%', '0.35%', '350%'], why: '0.35 × 100 = 35' },
+    { type: 'short',  q: '20 의 15% 는 얼마일까요?', a: '3', why: '20 × 0.15 = 3' },
+    { type: 'choice', q: '소금 20g 을 물 80g 에 녹였어요.\n소금물의 진하기는 몇 % 일까요?', a: '20%', wrong: ['25%', '80%', '2%'], why: '소금물은 20 + 80 = 100g → 20 ÷ 100 = 20%' },
+    { type: 'choice', q: '5000원짜리 물건을 20% 할인하면 얼마일까요?', a: '4000원', wrong: ['1000원', '4800원', '3000원'], why: '5000 × 0.2 = 1000원을 깎아요.' },
+    { type: 'short',  q: '비례식 2 : 3 = 8 : □ 에서 □ 는?', a: '12', why: '외항의 곱 = 내항의 곱 → 2 × □ = 3 × 8' },
+    { type: 'short',  q: '1.8 ÷ 0.6 = ?', a: '3', why: '18 ÷ 6 = 3' },
+    { type: 'short',  q: '7.2 ÷ 0.9 = ?', a: '8', why: '72 ÷ 9 = 8' },
+    { type: 'choice', q: '3/5 ÷ 3 = ?', a: '1/5', wrong: ['9/5', '5/3', '1/15'], why: '3/5 × 1/3 = 1/5' },
+    { type: 'short',  q: '2와 1/2 ÷ 1/4 = ?', a: '10', why: '5/2 × 4 = 10' },
+    { type: 'choice', q: '가로 3cm, 세로 4cm, 높이 5cm 인 직육면체의 부피는?', a: '60 cm³', wrong: ['12 cm³', '47 cm³', '94 cm³'], why: '3 × 4 × 5 = 60' },
+    { type: 'choice', q: '지름이 10cm 인 원의 원주는?\n(원주율 3.14)', a: '31.4 cm', wrong: ['15.7 cm', '78.5 cm', '314 cm'], why: '10 × 3.14 = 31.4' },
+    { type: 'choice', q: '반지름이 10cm 인 원의 넓이는?\n(원주율 3.14)', a: '314 cm²', wrong: ['62.8 cm²', '31.4 cm²', '628 cm²'], why: '10 × 10 × 3.14 = 314' },
+  ],
+};
+const QUIZ_WHY = {
+  start: '출발 전 몸풀기 문제!', nest: '둥지를 무너뜨렸어요! 보급 문제', chest: '보물 상자를 찾았어요!',
+  revive: '맞히면 바로 다시 일어나요', every: '잠깐! 다람쌤 퀴즈 시간',
+};
+let QUIZ = JSON.parse(JSON.stringify(QUIZ_DEFAULT));
+let QUIZ_FROM = 'default';
+const QZ = { deck: [], open: null, ok: 0, tried: 0, everyT: 0 };
+
+/** 받아 온 설정을 안전한 꼴로 다듬음(이상한 값은 기본값으로) */
+function cleanQuiz(raw) {
+  const d = QUIZ_DEFAULT, o = raw && typeof raw === 'object' ? raw : {};
+  const num = (v, lo, hi, def) => { v = Number(v); return isFinite(v) ? clamp(Math.round(v), lo, hi) : def; };
+  const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const m = o.moments || {}, r = o.reward || {};
+  const qs = Array.isArray(o.questions) ? o.questions : d.questions;
+  return {
+    title: str(o.title || d.title, 40),
+    on: o.on !== false,
+    moments: { start: !!m.start, nest: m.nest != null ? !!m.nest : d.moments.nest, chest: m.chest != null ? !!m.chest : d.moments.chest,
+               revive: m.revive != null ? !!m.revive : d.moments.revive, every: num(m.every, 0, 30, 0) },
+    reward: { start: num(r.start, 0, 200, d.reward.start), nest: num(r.nest, 0, 200, d.reward.nest),
+              chest: num(r.chest, 0, 200, d.reward.chest), every: num(r.every, 0, 200, d.reward.every) },
+    questions: qs.slice(0, 300).map((q) => ({
+      type: q && q.type === 'short' ? 'short' : 'choice',
+      q: str(q && q.q, 300), a: str(q && q.a, 60), why: str(q && q.why, 200),
+      alt: (Array.isArray(q && q.alt) ? q.alt : []).map((x) => str(x, 60)).filter(Boolean).slice(0, 6),
+      wrong: (Array.isArray(q && q.wrong) ? q.wrong : []).map((x) => str(x, 60)).filter(Boolean).slice(0, 5),
+    })).filter((q) => q.q && q.a && (q.type === 'short' || q.wrong.length >= 1)),
+  };
+}
+/** 서버에서 선생님 문제를 받아 옴. 실패하면 기본 문제 그대로 */
+function loadQuiz() {
+  if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
+  const ctl = window.AbortController ? new AbortController() : null;
+  const tm = setTimeout(() => { if (ctl) ctl.abort(); }, 5000);
+  fetch('api/quiz', { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (j && j.ok && j.quiz) { QUIZ = cleanQuiz(j.quiz); QUIZ_FROM = j.saved ? 'teacher' : 'default'; QZ.deck = []; }
+    })
+    .catch(() => {})
+    .then(() => clearTimeout(tm));
+}
+const quizReady = () => QUIZ.on && QUIZ.questions.length > 0;
+const quizWants = (k) => quizReady() && (k === 'every' ? QUIZ.moments.every > 0 : !!QUIZ.moments[k]);
+/** 문제를 섞어 한 바퀴 다 낸 뒤에야 같은 문제가 다시 나옴 */
+function nextQuestion() {
+  if (!QZ.deck.length) {
+    QZ.deck = QUIZ.questions.map((_, i) => i);
+    for (let i = QZ.deck.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = QZ.deck[i]; QZ.deck[i] = QZ.deck[j]; QZ.deck[j] = t; }
+  }
+  return QUIZ.questions[QZ.deck.pop()];
+}
+/** 답 견주기: 띄어쓰기·대소문자·숫자 쉼표를 무시하고, 숫자끼리는 값으로 견줌 */
+function normAns(v) {
+  return String(v).normalize('NFKC').replace(/\s+/g, '').toLowerCase()
+    .replace(/[．。]/g, '.').replace(/^(\d{1,3}(,\d{3})+)(\.\d+)?/, (m) => m.replace(/,/g, ''));
+}
+function sameAns(given, q) {
+  const g = normAns(given);
+  if (!g) return false;
+  for (const a of [q.a].concat(q.alt || [])) {
+    const t = normAns(a);
+    if (g === t) return true;
+    if (/^-?\d+(\.\d+)?$/.test(g) && /^-?\d+(\.\d+)?$/.test(t) && Math.abs(+g - +t) < 1e-9) return true;
+  }
+  return false;
+}
+
+/** 퀴즈 창을 엶. 놀이는 멈추고, 끝나면 done(맞혔는지)을 부름 */
+function askQuiz(kind, done) {
+  if (!quizReady() || STATE !== 'play' || QZ.open) { if (done) done(null); return false; }
+  const q = nextQuestion();
+  QZ.open = { kind, q, done, answered: false };
+  STATE = 'quiz';
+  INPUT.joy = null; INPUT.jx = INPUT.jz = 0; INPUT.keys = {};
+  const rw = QUIZ.reward[kind];
+  $('#qzTag').textContent = QUIZ.title || '다람쌤 퀴즈';
+  $('#qzWhy').textContent = QUIZ_WHY[kind] + (rw ? ' · 맞히면 도토리 +' + rw : '');
+  $('#qzQ').textContent = q.q;
+  const ch = $('#qzCh'); ch.innerHTML = '';
+  show('#qzFb', false); show('#qzGoRow', false);
+  if (q.type === 'choice') {
+    const opts = [q.a].concat(q.wrong);
+    for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = opts[i]; opts[i] = opts[j]; opts[j] = t; }
+    for (const o of opts) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = o;
+      b.onclick = () => answerQuiz(o, b);
+      ch.appendChild(b);
+    }
+    show('#qzCh', true); show('#qzIn', false);
+  } else {
+    show('#qzCh', false); show('#qzIn', true);
+    $('#qzAns').value = ''; $('#qzAns').disabled = false; $('#qzSubmit').disabled = false;
+    setTimeout(() => { try { $('#qzAns').focus(); } catch (e) {} }, 60);
+  }
+  show('#quiz', true);
+  SND.play('ui');
+  return true;
+}
+function answerQuiz(given, btn) {
+  const o = QZ.open;
+  if (!o || o.answered) return;
+  if (o.q.type === 'short' && !normAns(given)) return;      // 빈칸은 무시
+  o.answered = true;
+  const ok = sameAns(given, o.q);
+  o.ok = ok; QZ.tried++; if (ok) QZ.ok++;
+  for (const b of $('#qzCh').querySelectorAll('button')) {
+    b.disabled = true;
+    if (b.textContent === o.q.a) b.classList.add('ok');
+  }
+  if (btn && !ok) btn.classList.add('no');
+  $('#qzAns').disabled = true; $('#qzSubmit').disabled = true;
+  const rw = QUIZ.reward[o.kind] || 0, fb = $('#qzFb');
+  fb.className = 'qz-fb ' + (ok ? 'ok' : 'no');
+  let msg = ok ? '🎉 정답이에요!' : '🤔 아쉬워요! 정답은 「' + o.q.a + '」';
+  if (ok && o.kind === 'revive') msg += ' 바로 다시 일어나요!';
+  else if (ok && rw) msg += ' 도토리 +' + rw;
+  else if (!ok && o.kind === 'revive') msg += ' — 잠깐 쉬었다가 일어나요';
+  fb.textContent = msg;
+  if (o.q.why) { const sm = document.createElement('small'); sm.textContent = '💡 ' + o.q.why; fb.appendChild(sm); }
+  show('#qzFb', true); show('#qzGoRow', true);
+  SND.play(ok ? 'up' : 'warn');
+  setTimeout(() => { try { $('#qzGo').focus(); } catch (e) {} }, 60);
+}
+function closeQuiz() {
+  const o = QZ.open;
+  if (!o || !o.answered) return;
+  QZ.open = null;
+  show('#quiz', false);
+  if (STATE === 'quiz') STATE = 'play';
+  const rw = QUIZ.reward[o.kind] || 0, h = G && G.hero;
+  if (o.ok && rw && o.kind !== 'revive' && G) {
+    G.acorns += rw; G.earned += rw; UI.bump(); SND.play('coin');
+    floatText(h.x, 2.6, h.z, '+' + rw + ' 🌰', '#ffd24a');
+    confetti(h.x, 1.4, h.z, 14, [K.gold, [1, 1, 1], HOOD.hero], 3);
+  }
+  if (o.done) o.done(!!o.ok);
+}
+function bindQuiz() {
+  $('#qzIn').addEventListener('submit', (e) => { e.preventDefault(); answerQuiz($('#qzAns').value, null); });
+  $('#qzGo').onclick = () => closeQuiz();
+  window.addEventListener('keydown', (e) => {
+    if (STATE !== 'quiz' || !QZ.open) return;
+    if (QZ.open.answered && (e.code === 'Enter' || e.code === 'Space')) { e.preventDefault(); closeQuiz(); }
+    else if (!QZ.open.answered && QZ.open.q.type === 'choice' && /^Digit[1-5]$/.test(e.code)) {
+      const b = $('#qzCh').querySelectorAll('button')[+e.code.slice(5) - 1];
+      if (b) b.click();
+    }
+  });
+  for (const id of ['#quiz']) $(id).addEventListener('pointerdown', (e) => e.stopPropagation());
+}
+/** 놀이 중 때가 된 퀴즈를 냄 (둥지 직후·몇 분마다·출발 전) */
+function quizTick(dt) {
+  if (!G || G.demo || G.won || STATE !== 'play' || G.hero.down > 0) return;
+  if (G.quizAt != null && G.t >= G.quizAt) {
+    const k = G.quizKind; G.quizAt = null;
+    askQuiz(k, null);
+    return;
+  }
+  if (quizWants('every')) {
+    QZ.everyT += dt;
+    if (QZ.everyT >= QUIZ.moments.every * 60) { QZ.everyT = 0; askQuiz('every', null); }
+  }
+  // 보물 상자
+  if (quizWants('chest')) {
+    const h = G.hero;
+    for (const c of G.chests) {
+      if (c.open || Math.hypot(h.x - c.x, h.z - c.z) > 1.5) continue;
+      c.open = true; c.openT = 0;
+      puff(c.x, 0.8, c.z, 10, K.gold, 0.6, 2.5, 0.6);
+      askQuiz('chest', null);
+      break;
+    }
+  }
+}
+/** 길에 보물 상자를 놓음: 진지와 둥지 사이마다 하나씩, 길 가장자리 쪽 */
+function placeChests() {
+  G.chests = [];
+  const W = G.W, ss = [G.st.home].concat(G.st.camps.map((c) => c.s));
+  for (let i = 0; i < ss.length - 1; i++) {
+    const s = Math.round((ss[i] + ss[i + 1]) / 2) + 4, side = i % 2 ? 1 : -1;
+    const p = W.at(s, side * Math.min(5.2, W.hw[clamp(s, 0, W.n - 1)] - 2.2), 0);
+    G.chests.push({ x: p[0], z: p[1], yaw: Math.atan2(-W.tz[s] * side, -W.tx[s] * side) + Math.PI / 2, open: false, openT: 0, s });
+  }
+}
+
 /* ═════════ 12. 매 프레임 · 시작 ═════════ */
 let lastT = 0, saveT = 0;
 function frame(now) {
@@ -3545,7 +3836,8 @@ function frame(now) {
   if (!G) return;
   readInput();
   // 화면이 느린 기기에서도 놀이 속도는 그대로: 한 프레임의 시간을 작은 걸음 여러 번으로 나눠 계산
-  if (STATE !== 'pause') { let left = dt; while (left > 0.0005) { const d = Math.min(left, 0.034); step(d); left -= d; } }
+  if (STATE !== 'pause' && STATE !== 'quiz') { let left = dt; while (left > 0.0005) { const d = Math.min(left, 0.034); step(d); left -= d; } }
+  if (STATE === 'play') quizTick(dt);
   render(now / 1000);
   if (STATE === 'play') {
     UI.hud(dt);
@@ -3573,6 +3865,8 @@ function init() {
   cv.addEventListener('webglcontextrestored', () => location.reload());
   OV.cv = $('#ov'); OV.g = OV.cv.getContext('2d');
   initMeshes();
+  bindQuiz();
+  loadQuiz();
   initInput();
   bindUI();
   $('#btnSnd').textContent = SND.on ? '🔊' : '🔇';
@@ -3585,7 +3879,8 @@ function init() {
   requestAnimationFrame(frame);
 }
 /* 점검용 손잡이 (콘솔에서 __dq.G 로 지금 판을 들여다볼 수 있음) */
-window.__dq = { get G() { return G; }, get STATE() { return STATE; }, step, startStage, kill, hurt, INPUT, CAM, QUAL, STAGES, UNITS, PADS, SAVE: () => SAVE };
+window.__dq = { get G() { return G; }, get STATE() { return STATE; }, step, startStage, kill, hurt, INPUT, CAM, QUAL, STAGES, UNITS, PADS, SAVE: () => SAVE,
+  get QUIZ() { return QUIZ; }, set QUIZ(v) { QUIZ = cleanQuiz(v); QZ.deck = []; }, QZ, askQuiz, answerQuiz, closeQuiz, sameAns };
 try { init(); } catch (e) { console.error(e); show('#loading', false); show('#nogl', true); }
 </script>
 </body>
