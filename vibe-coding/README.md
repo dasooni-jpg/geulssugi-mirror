@@ -44,6 +44,20 @@ AI 사전: 캐릭터·물건·나쁜 것 216종(알아듣는 낱말 320개), 배
 
 GitHub Pages가 켜져 있다면 `https://dasooni-jpg.github.io/geulssugi-mirror/vibe-coding/` 주소로 학생 패드에서 바로 열 수 있음(Pages 설정 여부는 확인 필요).
 
+## ☁️ Cloudflare에 올리기
+
+`vibe-coding-cloudflare.zip`을 풀면 안내문(`1-읽어보세요.txt`)과 두 가지 방법이 들어 있음.
+
+- **방법 A (추천)** — Pages에 `방법A-페이지스에-올리기` 폴더를 끌어다 놓기 → `https://<이름>.pages.dev`
+- **방법 B** — Worker 편집기에 `vibe-worker.js` 내용을 붙여넣기 → `https://<이름>.<계정>.workers.dev`
+
+두 방법 모두 그림과 프로그램을 **파일 하나에 모두 넣은 판**이라 다른 파일이 필요 없음.
+화면이나 사전을 고친 뒤에는 이 폴더에서 아래를 실행해 압축 파일을 새로 만듦.
+
+```bash
+node build-vibe-cloudflare.mjs   # → vibe-worker.js, vibe-coding-cloudflare.zip 갱신
+```
+
 ## 🔒 안전 설계
 
 - **실제 생성형 AI를 부르지 않음.** 규칙으로 동작하는 연습용 AI(`parser.js`)라서 학생이 외부 AI를 직접 호출하지 않음 → 연령 약관 문제 없음, API 비용 없음.
@@ -60,3 +74,8 @@ GitHub Pages가 켜져 있다면 `https://dasooni-jpg.github.io/geulssugi-mirror
 | `engine.js` | 게임 엔진(9종 게임, 자동 시범 플레이) |
 | `app.js` | 만들기·미션·비교 실험실·비법·내 작품 화면 |
 | `mascot.png` | 다람쌤 캐릭터 |
+| `build-vibe-cloudflare.mjs` | Cloudflare용 파일 하나짜리 화면·워커·압축 파일을 만드는 빌드 스크립트 |
+| `vibe-worker.template.js` | 워커 원본 (빌드 시 화면이 안에 들어감) |
+| `vibe-worker.js` | 빌드 결과 — 워커 편집기에 붙여넣는 파일 |
+| `cloudflare-guide.txt` | 압축 파일 안의 `1-읽어보세요.txt` 원본 |
+| `vibe-coding-cloudflare.zip` | 선생님께 드리는 업로드용 압축 파일 |
