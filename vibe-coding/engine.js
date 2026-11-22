@@ -104,6 +104,10 @@
     cave: { top: "#1c1917", bot: "#57534e", ground: "#3f3a36" },
     rainbow: { top: "#fbe7ff", bot: "#e0f2fe", ground: "#a7f3d0" },
     candyland: { top: "#ffd6ec", bot: "#fff1c7", ground: "#f9a8d4" },
+    road: { top: "#bfe3ff", bot: "#eaf6ff", ground: "#4b5563" },
+    castle: { top: "#c4b5fd", bot: "#fde7f3", ground: "#8b7fa8" },
+    park: { top: "#93d5ff", bot: "#fff3d6", ground: "#7cc96a" },
+    home: { top: "#fff6dd", bot: "#ffe9b8", ground: "#b7834a" },
   };
   function mkRng(seed) { let s = seed >>> 0 || 1; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
   function makeDeco(bg, seed) {
@@ -149,6 +153,10 @@
     if (k === "field") { ctx.fillStyle = "#86d17a"; ctx.beginPath(); ctx.moveTo(0, H - 60); ctx.quadraticCurveTo(160, H - 110, 300, H - 70); ctx.quadraticCurveTo(400, H - 40, W, H - 80); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill(); d.flowers.forEach((f) => { ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x, f.y, 3, 0, Math.PI * 2); ctx.fill(); }); }
     if (k === "cave") { ctx.fillStyle = "#292524"; for (let i = 0; i < 12; i++) { ctx.beginPath(); const x = i * 42; ctx.moveTo(x, 0); ctx.lineTo(x + 21, 30 + ((i * 37) % 40)); ctx.lineTo(x + 42, 0); ctx.fill(); } }
     if (k === "candyland") { for (let i = 0; i < 7; i++) { const x = 30 + i * 70; ctx.fillStyle = "#fff"; ctx.fillRect(x - 2, H - 90, 4, 60); ctx.fillStyle = ["#f472b6", "#60a5fa", "#facc15", "#34d399"][i % 4]; ctx.beginPath(); ctx.arc(x, H - 96, 14, 0, Math.PI * 2); ctx.fill(); } }
+    if (k === "road") { ctx.fillStyle = "#86d17a"; ctx.fillRect(0, H * 0.42, W, H * 0.58); ctx.fillStyle = "#4b5563"; ctx.beginPath(); ctx.moveTo(W * 0.38, H * 0.42); ctx.lineTo(W * 0.62, H * 0.42); ctx.lineTo(W * 0.98, H); ctx.lineTo(W * 0.02, H); ctx.fill(); ctx.fillStyle = "#fde047"; for (let i = 0; i < 8; i++) { const f = ((i / 8 + t * 0.35) % 1); const y = H * 0.42 + f * f * H * 0.58, w = 2 + f * 8, h = 6 + f * 26; ctx.fillRect(W / 2 - w / 2, y, w, h); } }
+    if (k === "castle") { ctx.fillStyle = "#a78bfa"; const cx = W / 2; ctx.fillRect(cx - 120, H - 170, 240, 170); [[-150, 200], [-40, 250], [100, 210]].forEach(([dx, h]) => { ctx.fillStyle = "#8b5cf6"; ctx.fillRect(cx + dx, H - h, 50, h); ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.moveTo(cx + dx - 6, H - h); ctx.lineTo(cx + dx + 25, H - h - 46); ctx.lineTo(cx + dx + 56, H - h); ctx.fill(); }); ctx.fillStyle = "#4c1d95"; ctx.beginPath(); ctx.arc(cx, H - 50, 26, Math.PI, 0); ctx.fillRect(cx - 26, H - 50, 52, 50); ctx.fill(); ctx.fillStyle = "#fef3c7"; for (let i = 0; i < 4; i++) ctx.fillRect(cx - 95 + i * 56, H - 130, 14, 20); }
+    if (k === "park") { d.clouds.forEach((c) => { const x = ((c.x + t * c.v) % (W + 120)) - 60; cloud(ctx, x, c.y, c.s); }); const fx = 360, fy = 150, R = 90; ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(fx, fy, R, 0, Math.PI * 2); ctx.stroke(); for (let i = 0; i < 8; i++) { const a = t * 0.4 + (i * Math.PI) / 4; ctx.strokeStyle = "rgba(244,114,182,.6)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + Math.cos(a) * R, fy + Math.sin(a) * R); ctx.stroke(); ctx.fillStyle = ["#facc15", "#60a5fa", "#34d399", "#fb923c"][i % 4]; ctx.fillRect(fx + Math.cos(a) * R - 8, fy + Math.sin(a) * R - 4, 16, 14); } ctx.strokeStyle = "#9d174d"; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(fx - 50, H - 40); ctx.lineTo(fx, fy); ctx.lineTo(fx + 50, H - 40); ctx.stroke(); ctx.fillStyle = st.ground; ctx.fillRect(0, H - 40, W, 40); }
+    if (k === "home") { ctx.fillStyle = "#bae6fd"; ctx.fillRect(300, 50, 130, 100); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 8; ctx.strokeRect(300, 50, 130, 100); ctx.beginPath(); ctx.moveTo(365, 50); ctx.lineTo(365, 150); ctx.moveTo(300, 100); ctx.lineTo(430, 100); ctx.stroke(); ctx.fillStyle = "#fca5a5"; ctx.fillRect(70, 70, 90, 70); ctx.strokeStyle = "#a16207"; ctx.lineWidth = 6; ctx.strokeRect(70, 70, 90, 70); ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(115, 105, 16, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = st.ground; ctx.fillRect(0, H - 44, W, 44); ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.lineWidth = 2; for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, H - 44); ctx.lineTo(x, H); ctx.stroke(); } }
     if (sp.bgColor && sp.bg !== "plain") { ctx.globalAlpha = 0.28; ctx.fillStyle = colorHex(sp.bgColor); ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   }
   function cloud(ctx, x, y, s) { ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(x, y, 16 * s, 0, Math.PI * 2); ctx.arc(x + 18 * s, y - 8 * s, 20 * s, 0, Math.PI * 2); ctx.arc(x + 40 * s, y, 16 * s, 0, Math.PI * 2); ctx.fill(); }
@@ -200,6 +208,9 @@
       this.isz = ISIZE[sp.itemSize] || 34;
       if (sp.genre === "runner") { this.ground = H - 46; this.p.x = 90; this.p.y = this.ground - ps / 2; }
       if (sp.genre === "collect") { this.p.x = W / 2; this.p.y = H / 2 + 20; this._initCollect(); }
+      if (sp.genre === "maze") this._initMaze();
+      if (sp.genre === "memory") this._initMemory();
+      if (sp.genre === "fly") { this.p.x = 110; this.p.y = H / 2; }
       if (sp.genre === "whack") { this.holes = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) this.holes.push({ x: 90 + c * 150, y: 120 + r * 85, busy: false }); this.cursor = 4; }
     }
     start() { if (this.running) return; this.running = true; this.last = performance.now(); const loop = (now) => { if (!this.running) return; const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; if (!document.hidden) { this.update(dt); this.draw(); } this.raf = requestAnimationFrame(loop); }; this.raf = requestAnimationFrame(loop); }
@@ -232,6 +243,12 @@
       const wasDown = this.keys[name];
       this.keys[name] = down;
       if (down && !wasDown && name === "action") this._action();
+      if (down && !wasDown && this.spec.genre === "memory" && this.cards) {
+        const c = this.cursor, C = this.memCols, N = this.cards.length;
+        if (name === "left" && c % C > 0) this.cursor--; if (name === "right" && c % C < C - 1 && c + 1 < N) this.cursor++;
+        if (name === "up" && c - C >= 0) this.cursor -= C; if (name === "down" && c + C < N) this.cursor += C;
+        this.showCursor = true;
+      }
       if (down && !wasDown && this.spec.genre === "whack") {
         const c = this.cursor;
         if (name === "left" && c % 3 > 0) this.cursor--; if (name === "right" && c % 3 < 2) this.cursor++;
@@ -243,12 +260,16 @@
       if (g === "runner") this._jump();
       else if (g === "shooter") this._fire();
       else if (g === "whack") { const h = this.holes[this.cursor]; this._whackAt(h.x, h.y - 10); }
+      else if (g === "memory") this._flipCard(this.cursor);
+      else if (g === "fly") this._flap();
     }
     _tap(x, y) {
       const g = this.spec.genre;
       if (g === "runner") this._jump();
       else if (g === "shooter") this._fire();
       else if (g === "whack") this._whackAt(x, y);
+      else if (g === "fly") this._flap();
+      else if (g === "memory") { const i = (this.cards || []).findIndex((c) => x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h); if (i >= 0) { this.cursor = i; this._flipCard(i); } }
     }
 
     // ── 업데이트 ──
@@ -277,9 +298,10 @@
       if (sp.lives > 0 && this.livesLeft <= 0) return this._end("lose");
       if (sp.goal > 0 && this.score >= sp.goal) return this._end("win");
       if (sp.timeLimit > 0 && this.elapsed >= sp.timeLimit) return this._end(sp.goal > 0 && this.score < sp.goal ? "lose" : "win");
-      if (this.autoplay && !sp.timeLimit && !sp.goal && !sp.lives && this.elapsed > 30) this.reset();
+      if (this.autoplay && !sp.timeLimit && !sp.goal && !sp.lives && this.elapsed > (sp.genre === "maze" || sp.genre === "memory" ? 90 : 30)) this.reset();
     }
     _end(r) {
+      if (this.state !== "play") return;
       this.state = r; this.endT = 0;
       if (this.spec.sound && !this.autoplay) (r === "win" ? SFX.win : SFX.lose)();
       if (r === "win" && this.spec.effect) for (let i = 0; i < 40; i++) this._particle(W / 2, H / 2, ["#f472b6", "#facc15", "#60a5fa", "#4ade80"][i % 4], 260);
@@ -458,6 +480,214 @@
       });
     }
 
+    // ── 미로 게임 ──
+    _initMaze() {
+      const sp = this.spec, [cw, ch] = { S: [6, 4], M: [8, 5], L: [11, 7] }[sp.mazeSize || "M"] || [8, 5];
+      const TW = 2 * cw + 1, TH = 2 * ch + 1;
+      const tile = Math.floor(Math.min((W - 16) / TW, (H - 52) / TH));
+      const ox = Math.floor((W - tile * TW) / 2), oy = 44 + Math.floor((H - 48 - tile * TH) / 2);
+      const g = []; for (let y = 0; y < TH; y++) { g.push([]); for (let x = 0; x < TW; x++) g[y].push(1); }
+      const seen = {}, stack = [[0, 0]]; seen["0,0"] = 1; g[1][1] = 0;
+      while (stack.length) {
+        const [cx, cy] = stack[stack.length - 1];
+        const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [cx + dx, cy + dy, dx, dy]).filter(([x, y]) => x >= 0 && y >= 0 && x < cw && y < ch && !seen[x + "," + y]);
+        if (!nb.length) { stack.pop(); continue; }
+        const [nx, ny, dx, dy] = nb[Math.floor(Math.random() * nb.length)];
+        seen[nx + "," + ny] = 1; g[cy * 2 + 1 + dy][cx * 2 + 1 + dx] = 0; g[ny * 2 + 1][nx * 2 + 1] = 0; stack.push([nx, ny]);
+      }
+      // 막다른 길만 있으면 술래를 피할 곳이 없어서 벽을 조금 뚫음
+      for (let k = 0; k < Math.floor((cw * ch) / 5); k++) { const x = 1 + Math.floor(Math.random() * (TW - 2)), y = 1 + Math.floor(Math.random() * (TH - 2)); if ((x % 2) !== (y % 2)) g[y][x] = 0; }
+      this.mz = { g, TW, TH, tile, ox, oy };
+      this.p.size = tile * 0.9; this.isz = tile * 0.78;
+      this.mp = { x: 1, y: 1, tx: 1, ty: 1 };
+      this.exit = { tx: TW - 2, ty: TH - 2, ent: sp.goods[0] };
+      const open = []; for (let y = 1; y < TH - 1; y++) for (let x = 1; x < TW - 1; x++) if (!g[y][x] && !(x === 1 && y === 1) && !(x === TW - 2 && y === TH - 2)) open.push([x, y]);
+      const extra = sp.goods.slice(1);
+      this.objs = [];
+      if (extra.length) for (let i = 0; i < 1 + (sp.density || 3); i++) { const [x, y] = open.splice(Math.floor(Math.random() * open.length), 1)[0] || [1, 1]; this.objs.push({ tx: x, ty: y, ent: extra[i % extra.length], bad: false }); }
+      this.enemies = [];
+      const far = open.filter(([x, y]) => x + y > (TW + TH) / 2);
+      if (sp.bads.length) for (let i = 0; i < (sp.enemyCount || 2); i++) { const [x, y] = far[Math.floor(Math.random() * far.length)] || [TW - 2, 1]; this.enemies.push({ x, y, tx: x, ty: y, dx: 0, dy: 0, ent: sp.bads[i % sp.bads.length], wob: Math.random() * 6 }); }
+      this._mzPix();
+    }
+    _mzOpen(x, y) { const m = this.mz; return x >= 0 && y >= 0 && x < m.TW && y < m.TH && !m.g[y][x]; }
+    _mzPix() { const m = this.mz; this.p.x = m.ox + (this.mp.x + 0.5) * m.tile; this.p.y = m.oy + (this.mp.y + 0.5) * m.tile; this.objs.forEach((o) => { o.x = m.ox + (o.tx + 0.5) * m.tile; o.y = m.oy + (o.ty + 0.5) * m.tile; }); }
+    _maze(dt) {
+      const m = this.mz, mp = this.mp, sp = this.spec;
+      const spd = Math.max(4, Math.min(10, 6.5 * this.sf));
+      if (mp.x === mp.tx && mp.y === mp.ty) {
+        let dx = 0, dy = 0;
+        if (this.keys.left) dx = -1; else if (this.keys.right) dx = 1; else if (this.keys.up) dy = -1; else if (this.keys.down) dy = 1;
+        if (this.ptr.down && this._ptrOk() && !this.autoplay) { const ddx = this.ptr.x - this.p.x, ddy = this.ptr.y - this.p.y; if (Math.hypot(ddx, ddy) > m.tile * 0.4) { if (Math.abs(ddx) > Math.abs(ddy)) { dx = Math.sign(ddx); dy = 0; } else { dy = Math.sign(ddy); dx = 0; } if (!this._mzOpen(mp.x + dx, mp.y + dy)) { const alt = Math.abs(ddx) > Math.abs(ddy) ? [0, Math.sign(ddy)] : [Math.sign(ddx), 0]; if (Math.abs(alt[0]) + Math.abs(alt[1]) && this._mzOpen(mp.x + alt[0], mp.y + alt[1])) { dx = alt[0]; dy = alt[1]; } } } }
+        if (this.autoplay && this.botDir) { dx = this.botDir[0]; dy = this.botDir[1]; }
+        if ((dx || dy) && this._mzOpen(mp.x + dx, mp.y + dy)) { mp.tx = mp.x + dx; mp.ty = mp.y + dy; if (dx) this.p.face = dx; }
+      }
+      const step = spd * dt;
+      if (mp.x !== mp.tx) mp.x = Math.abs(mp.tx - mp.x) <= step ? mp.tx : mp.x + Math.sign(mp.tx - mp.x) * step;
+      if (mp.y !== mp.ty) mp.y = Math.abs(mp.ty - mp.y) <= step ? mp.ty : mp.y + Math.sign(mp.ty - mp.y) * step;
+      this._mzPix();
+      this.objs.forEach((o) => { if (!o.dead && Math.hypot(o.tx - mp.x, o.ty - mp.y) < 0.5) { o.dead = true; this._good(o); } });
+      this.objs = this.objs.filter((o) => !o.dead);
+      const es = Math.max(1.2, Math.min(5, 2.4 * this.sf));
+      this.enemies.forEach((e) => {
+        if (e.x === e.tx && e.y === e.ty) {
+          let dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => this._mzOpen(e.x + dx, e.y + dy));
+          const fwd = dirs.filter(([dx, dy]) => !(dx === -e.dx && dy === -e.dy));
+          if (fwd.length) dirs = fwd;
+          const d = dirs[Math.floor(Math.random() * dirs.length)] || [0, 0];
+          e.dx = d[0]; e.dy = d[1]; e.tx = e.x + d[0]; e.ty = e.y + d[1];
+        }
+        const st = es * dt;
+        if (e.x !== e.tx) e.x = Math.abs(e.tx - e.x) <= st ? e.tx : e.x + Math.sign(e.tx - e.x) * st;
+        if (e.y !== e.ty) e.y = Math.abs(e.ty - e.y) <= st ? e.ty : e.y + Math.sign(e.ty - e.y) * st;
+        e.px = m.ox + (e.x + 0.5) * m.tile; e.py = m.oy + (e.y + 0.5) * m.tile;
+        if (this.inv <= 0 && Math.hypot(e.x - mp.x, e.y - mp.y) < 0.6) {
+          this._hit({ x: e.px, y: e.py });
+          if (!sp.lives) { mp.x = mp.tx = 1; mp.y = mp.ty = 1; this._mzPix(); this._hint("술래에게 잡혀서 처음 자리로 돌아갔어요!"); }
+        }
+      });
+      if (Math.abs(mp.x - this.exit.tx) < 0.3 && Math.abs(mp.y - this.exit.ty) < 0.3) { this.score += 5; if (this.spec.sound && !this.autoplay) SFX.good(); this._end("win"); }
+    }
+    _mazeBot() {
+      const m = this.mz, mp = this.mp;
+      if (mp.x !== mp.tx || mp.y !== mp.ty) return;
+      const goals = this.objs.map((o) => [o.tx, o.ty]).concat([[this.exit.tx, this.exit.ty]]);
+      const prev = {}, q = [[mp.x, mp.y]]; prev[mp.x + "," + mp.y] = null; let hit = null;
+      while (q.length && !hit) { const [x, y] = q.shift(); if (goals.some(([gx, gy]) => gx === x && gy === y) && !(x === mp.x && y === mp.y)) { hit = [x, y]; break; } [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const k = (x + dx) + "," + (y + dy); if (this._mzOpen(x + dx, y + dy) && !(k in prev)) { prev[k] = [x, y]; q.push([x + dx, y + dy]); } }); }
+      if (!hit) { this.botDir = null; return; }
+      let cur = hit; while (prev[cur[0] + "," + cur[1]] && !(prev[cur[0] + "," + cur[1]][0] === mp.x && prev[cur[0] + "," + cur[1]][1] === mp.y)) cur = prev[cur[0] + "," + cur[1]];
+      const dir = [cur[0] - mp.x, cur[1] - mp.y];
+      const danger = (this.enemies || []).some((e) => Math.hypot(e.x - cur[0], e.y - cur[1]) < 1.3);
+      this.botDir = danger && Math.random() < 0.85 ? null : dir;
+    }
+    _drawMaze(ctx) {
+      const m = this.mz, sp = this.spec, st = BG_STYLE[sp.bg] || BG_STYLE.plain;
+      ctx.fillStyle = "rgba(255,255,255,.28)"; ctx.fillRect(m.ox, m.oy, m.TW * m.tile, m.TH * m.tile);
+      const wall = sp.bg === "plain" && sp.bgColor ? shade(colorHex(sp.bgColor), -0.45) : shade(st.ground, -0.15);
+      ctx.fillStyle = wall;
+      for (let y = 0; y < m.TH; y++) for (let x = 0; x < m.TW; x++) if (m.g[y][x]) ctx.fillRect(m.ox + x * m.tile, m.oy + y * m.tile, m.tile + 0.5, m.tile + 0.5);
+      const ex = m.ox + (this.exit.tx + 0.5) * m.tile, ey = m.oy + (this.exit.ty + 0.5) * m.tile;
+      ctx.fillStyle = `rgba(250,204,21,${0.35 + 0.25 * Math.sin(this.t * 5)})`; ctx.beginPath(); ctx.arc(ex, ey, m.tile * 0.65, 0, Math.PI * 2); ctx.fill();
+      drawEnt(ctx, this.exit.ent, ex, ey, m.tile * 0.85, 0);
+      ctx.fillStyle = "rgba(34,197,94,.35)"; ctx.fillRect(m.ox + m.tile, m.oy + m.tile, m.tile, m.tile);
+      (this.enemies || []).forEach((e) => drawEnt(ctx, e.ent, e.px || 0, e.py || 0, m.tile * 0.85, Math.sin(this.t * 4 + e.wob) * 0.12));
+    }
+
+    // ── 짝 맞추기 게임 ──
+    _initMemory() {
+      const sp = this.spec;
+      const faces = sp.goods.slice(0, sp.pairs || 6);
+      const cards = [];
+      faces.forEach((e) => { const key = e.key + "|" + (e.color || ""); cards.push({ ent: e, key }, { ent: e, key }); });
+      sp.bads.slice(0, 2).forEach((e) => cards.push({ ent: e, key: "bad|" + e.key, bad: true }));
+      for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
+      const n = cards.length, cols = Math.min(6, Math.max(2, Math.ceil(Math.sqrt(n * 1.5)))), rows = Math.ceil(n / cols);
+      const gap = 8, top = 48, aw = W - 24, ah = H - top - 10;
+      let cw = (aw - gap * (cols - 1)) / cols, chh = (ah - gap * (rows - 1)) / rows;
+      cw = Math.min(cw, chh * 0.85); chh = Math.min(chh, cw / 0.75);
+      const ox = (W - (cw * cols + gap * (cols - 1))) / 2, oy = top + (ah - (chh * rows + gap * (rows - 1))) / 2;
+      cards.forEach((c, i) => { c.x = ox + (i % cols) * (cw + gap); c.y = oy + Math.floor(i / cols) * (chh + gap); c.w = cw; c.h = chh; c.open = false; c.matched = false; c.flip = 0; });
+      this.cards = cards; this.memCols = cols; this.opened = []; this.lock = 0; this.cursor = 0; this.seen = {}; this.showCursor = false;
+    }
+    _flipCard(i) {
+      const c = this.cards && this.cards[i];
+      if (!c || this.lock > 0 || c.open || c.matched || this.state !== "play") return;
+      c.open = true;
+      if (this.spec.sound && !this.autoplay) beep(660, 0.05, "triangle", 0.05);
+      (this.seen[c.key] = this.seen[c.key] || []).includes(i) || this.seen[c.key].push(i);
+      const pos = { x: c.x + c.w / 2, y: c.y + c.h / 2 };
+      if (c.bad) { c.matched = true; c.trap = true; this.inv = 0; this._hit(pos); return; }
+      this.opened.push(i);
+      if (this.opened.length === 2) {
+        const [a, b] = this.opened.map((k) => this.cards[k]);
+        if (a.key === b.key) { a.matched = b.matched = true; this.opened = []; this._good({ x: b.x + b.w / 2, y: b.y + b.h / 2 }); if (this.cards.every((k) => k.matched || k.bad)) this._end("win"); }
+        else { this.lock = 0.85; this.missPos = pos; }
+      }
+    }
+    _memory(dt) {
+      (this.cards || []).forEach((c) => { c.flip = Math.max(0, Math.min(1, c.flip + (c.open || c.matched ? 1 : -1) * dt * 7)); });
+      if (this.lock > 0) {
+        this.lock -= dt;
+        if (this.lock <= 0) {
+          this.opened.forEach((k) => (this.cards[k].open = false)); this.opened = [];
+          if (this.spec.lives > 0) { this.inv = 0; this._hit(this.missPos); }
+        }
+      }
+    }
+    _memoryBot() {
+      if (this.lock > 0) return;
+      this.botT -= 1 / 60;
+      if (this.botT > 0) return;
+      this.botT = 0.55;
+      const C = this.cards, avail = (i) => !C[i].open && !C[i].matched;
+      const pairOf = (key, not) => (this.seen[key] || []).find((i) => i !== not && avail(i));
+      let pickI = -1;
+      if (this.opened.length === 1) { const f = C[this.opened[0]]; const k = pairOf(f.key, this.opened[0]); if (k != null && Math.random() < 0.85) pickI = k; }
+      else { for (const key in this.seen) { const l = (this.seen[key] || []).filter(avail); if (!key.startsWith("bad") && l.length >= 2) { pickI = l[0]; break; } } }
+      if (pickI < 0) {
+        const seenSet = new Set([].concat(...Object.values(this.seen)));
+        const unknown = C.map((c, i) => i).filter((i) => avail(i) && !seenSet.has(i));
+        const any = C.map((c, i) => i).filter((i) => avail(i) && !(C[i].bad && seenSet.has(i)));
+        const list = unknown.length ? unknown : any;
+        if (list.length) pickI = list[Math.floor(Math.random() * list.length)];
+      }
+      if (pickI >= 0) this._flipCard(pickI);
+    }
+    _drawMemory(ctx) {
+      const sp = this.spec;
+      (this.cards || []).forEach((c, i) => {
+        const sx = Math.abs(Math.cos(c.flip * Math.PI)) || 0.02, face = c.flip > 0.5;
+        ctx.save(); ctx.translate(c.x + c.w / 2, c.y + c.h / 2); ctx.scale(sx, 1);
+        const r = Math.min(10, c.w * 0.15);
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-c.w / 2, -c.h / 2, c.w, c.h, r); else ctx.rect(-c.w / 2, -c.h / 2, c.w, c.h);
+        if (face) {
+          ctx.fillStyle = c.trap ? "#fee2e2" : c.matched ? "#dcfce7" : "#ffffff"; ctx.fill();
+          ctx.strokeStyle = c.trap ? "#ef4444" : c.matched ? "#22c55e" : "#c4b5fd"; ctx.lineWidth = 3; ctx.stroke();
+          ctx.globalAlpha = c.matched && !c.trap ? 0.75 : 1;
+          drawEnt(ctx, c.ent, 0, 0, Math.min(c.w, c.h) * 0.62, 0); ctx.globalAlpha = 1;
+        } else {
+          const gr = ctx.createLinearGradient(0, -c.h / 2, 0, c.h / 2); gr.addColorStop(0, "#8b7cf6"); gr.addColorStop(1, "#5b49d6");
+          ctx.fillStyle = gr; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,.6)"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = `900 ${Math.round(c.h * 0.36)}px ${KFONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("?", 0, 2); ctx.textBaseline = "alphabetic";
+        }
+        ctx.restore();
+        if (!this.autoplay && this.showCursor && this.cursor === i) { ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; ctx.strokeRect(c.x - 3, c.y - 3, c.w + 6, c.h + 6); }
+      });
+    }
+
+    // ── 날기 게임 ──
+    _flap() { if (this.state !== "play") return; this.p.vy = -310; if (this.spec.sound && !this.autoplay) SFX.jump(); }
+    _fly(dt) {
+      const p = this.p, sp = this.spec;
+      p.vy = Math.min(420, p.vy + 820 * dt); p.y += p.vy * dt;
+      if (p.y < 44 + p.size / 2) { p.y = 44 + p.size / 2; p.vy = Math.max(0, p.vy); }
+      if (p.y > H - p.size / 2) { p.y = H - p.size / 2; p.vy = 0; }
+      this.spawnT -= dt;
+      if (this.spawnT <= 0) {
+        this.spawnT = (1.3 / Math.sqrt(this.df)) * (0.7 + Math.random() * 0.6) / Math.min(1.6, this.sf);
+        if (sp.bads.length) { const e = sp.bads[Math.floor(Math.random() * sp.bads.length)]; this.objs.push({ x: W + 30, y: 70 + Math.random() * (H - 100), ent: e, bad: true, ph: Math.random() * 6 }); }
+        if (sp.goods.length && Math.random() < 0.4) { const e = sp.goods[Math.floor(Math.random() * sp.goods.length)]; this.objs.push({ x: W + 90, y: 70 + Math.random() * (H - 100), ent: e, bad: false, ph: 0 }); }
+      }
+      const vx = 175 * this.sf;
+      this.objs.forEach((o) => {
+        o.x -= vx * dt; if (o.bad) o.y += Math.sin(this.t * 2 + o.ph) * 14 * dt;
+        if (!o.dead && this._touch(o, -6)) { o.dead = true; o.bad ? this._hit(o) : this._good(o); }
+        if (o.bad && !o.passed && o.x < p.x - p.size / 2) { o.passed = true; if (!o.dead) { this.score += 1; this.fx.push({ kind: "text", x: o.x, y: o.y - 24, txt: "+1", c: "#16a34a", life: 0.6 }); } }
+        if (o.x < -40) o.dead = true;
+      });
+      this.objs = this.objs.filter((o) => !o.dead);
+    }
+    _flyBot() {
+      const p = this.p;
+      this.botT -= 1 / 60;
+      const ahead = this.objs.filter((o) => o.x > p.x - 20 && o.x < p.x + 220).sort((a, b) => a.x - b.x);
+      let aim = H / 2;
+      const bad = ahead.find((o) => o.bad), good = ahead.find((o) => !o.bad);
+      if (good && (!bad || good.x < bad.x)) aim = good.y;
+      else if (bad) aim = bad.y > H / 2 ? bad.y - 95 : bad.y + 95;
+      if (p.y > aim + 6 && p.vy > -40 && this.botT <= 0) { this._flap(); this.botT = 0.16; }
+    }
+
     // ── 자동 플레이(미리보기용 컴퓨터) ──
     _bot(dt) {
       const g = this.spec.genre, p = this.p;
@@ -488,6 +718,9 @@
       } else if (g === "runner") {
         const o = this.objs.find((o) => o.bad && !o.passed && o.x > p.x && o.x - p.x < 70 + 40 * this.sf);
         if (o && p.onGround && Math.random() < 0.9) this._jump();
+      } else if (g === "maze") { this._mazeBot();
+      } else if (g === "memory") { this._memoryBot();
+      } else if (g === "fly") { this._flyBot();
       } else if (g === "whack") {
         this.objs.forEach((o) => { if (!o.dead && !o.bad && o.up >= 1 && o.age > 0.35 && !o.tried) { o.tried = true; if (Math.random() < 0.85) this._whackAt(o.x, o.y - 8); } });
       } else if (g === "collect") {
@@ -516,6 +749,8 @@
         const off = (this.scroll || 0) % 40;
         for (let x = -off; x < W; x += 40) ctx.fillRect(x, this.ground + 10, 20, 4);
       }
+      if (g === "maze") this._drawMaze(ctx);
+      if (g === "memory") this._drawMemory(ctx);
       if (g === "whack") {
         this.holes.forEach((h, i) => {
           ctx.fillStyle = "rgba(60,35,20,.85)"; ctx.beginPath(); ctx.ellipse(h.x, h.y + 22, 46, 14, 0, 0, Math.PI * 2); ctx.fill();
@@ -528,20 +763,20 @@
           ctx.restore();
           ctx.fillStyle = "rgba(60,35,20,1)"; ctx.beginPath(); ctx.ellipse(h.x, h.y + 26, 46, 8, 0, 0, Math.PI); ctx.fill();
         });
-      } else {
+      } else if (g !== "memory") {
         this.objs.forEach((o) => drawEnt(ctx, o.ent, o.x, o.y, this.isz, o.rot || 0));
       }
       if (g === "collect") (this.enemies || []).forEach((e) => drawEnt(ctx, e.ent, e.x, e.y, this.isz * 1.1, Math.sin(this.t * 4 + e.wob) * 0.12));
       this.shots.forEach((s) => { ctx.fillStyle = "#fde047"; ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });
       // 주인공
-      if (g !== "whack") {
+      if (g !== "whack" && g !== "memory") {
         if (!(this.inv > 0 && Math.floor(this.t * 12) % 2 === 0)) {
           ctx.save();
           if (p.face < 0 && !(sp.player.pic || "").startsWith("shape:")) { ctx.translate(p.x, 0); ctx.scale(-1, 1); ctx.translate(-p.x, 0); }
-          drawEnt(ctx, sp.player, p.x, p.y + (g === "runner" ? 0 : Math.sin(this.t * 6) * 1.5), p.size, 0);
+          drawEnt(ctx, sp.player, p.x, p.y + (g === "runner" || g === "fly" || g === "maze" ? 0 : Math.sin(this.t * 6) * 1.5), p.size, g === "fly" ? Math.max(-0.5, Math.min(0.6, p.vy / 700)) * p.face : 0);
           ctx.restore();
         }
-      } else if (!this.autoplay && sp.control !== "keys" && this.ptr.active) {
+      } else if (g === "whack" && !this.autoplay && sp.control !== "keys" && this.ptr.active) {
         drawEnt(ctx, sp.player, this.ptr.x + 14, this.ptr.y - 14, 34, -0.4);
       }
       // 효과
@@ -565,8 +800,8 @@
       const ctx = this.ctx, sp = this.spec;
       ctx.textBaseline = "middle";
       // 점수
-      const scoreTxt = sp.goal > 0 ? `⭐ ${Math.max(0, this.score)} / ${sp.goal}` : `⭐ ${Math.max(0, this.score)}`;
-      this._pill(8, 8, 96 + (sp.goal > 0 ? 28 : 0), 28, "rgba(255,255,255,.85)");
+      const scoreTxt = sp.genre === "memory" ? `🃏 ${Math.max(0, this.score)} / ${sp.pairs}` : sp.goal > 0 ? `⭐ ${Math.max(0, this.score)} / ${sp.goal}` : `⭐ ${Math.max(0, this.score)}`;
+      this._pill(8, 8, 96 + (sp.goal > 0 || sp.genre === "memory" ? 28 : 0), 28, "rgba(255,255,255,.85)");
       ctx.fillStyle = "#1f2937"; ctx.font = `800 15px ${KFONT}`; ctx.textAlign = "left"; ctx.fillText(scoreTxt, 18, 23);
       let x = W - 8;
       if (sp.timeLimit > 0) {
@@ -581,7 +816,7 @@
         this._pill(x - w, 8, w, 28, "rgba(255,255,255,.85)");
         ctx.font = `14px ${EMOJI_FONT}`; ctx.textAlign = "center"; ctx.fillText(txt, x - w / 2, 23); x -= w + 8;
       }
-      if (!sp.timeLimit && !sp.lives && !sp.goal && this.state === "play") {
+      if (!sp.timeLimit && !sp.lives && !sp.goal && this.state === "play" && sp.genre !== "maze" && sp.genre !== "memory") {
         this._pill(8, H - 30, 168, 22, "rgba(0,0,0,.45)");
         ctx.fillStyle = "#fff"; ctx.font = `700 11px ${KFONT}`; ctx.textAlign = "left"; ctx.fillText("♾ 끝나는 규칙이 없는 게임이에요", 16, H - 19);
       }
@@ -601,6 +836,9 @@
       if (g === "shooter") return mv + " · " + (K ? "스페이스로 쏘기" : P ? "누르면 쏘기" : "스페이스나 화면 누르기로 쏘기");
       if (g === "runner") return K ? "스페이스·↑ 키로 점프" : P ? "화면을 눌러서 점프" : "스페이스·↑ 키 또는 화면을 눌러 점프";
       if (g === "whack") return K ? "방향키로 고르고 스페이스로 뿅!" : P ? "튀어나온 것을 눌러요" : "튀어나온 것을 누르거나, 방향키+스페이스";
+      if (g === "maze") return K ? "방향키로 한 칸씩 움직여 출구로!" : P ? "가고 싶은 쪽 화면을 누르고 있어요" : "방향키 또는 가고 싶은 쪽 화면을 눌러요";
+      if (g === "memory") return K ? "방향키로 고르고 스페이스로 뒤집어요" : P ? "카드를 눌러서 뒤집어요" : "카드를 누르거나, 방향키+스페이스로 뒤집어요";
+      if (g === "fly") return K ? "스페이스·↑ 키를 누를 때마다 날아올라요" : P ? "화면을 누를 때마다 날아올라요" : "스페이스·↑ 키나 화면을 눌러 날아올라요";
       if (g === "collect") return K ? "방향키로 위아래·좌우 이동" : P ? "가고 싶은 곳을 누르고 있어요" : "방향키 또는 가고 싶은 곳을 눌러 이동";
       return "";
     }
@@ -613,6 +851,8 @@
       if (sp.timeLimit) r.push(`⏱ ${sp.timeLimit}초`);
       if (sp.lives) r.push(`❤️ 목숨 ${sp.lives}`);
       if (sp.goal) r.push(`🎯 ${sp.goal}점이면 성공`);
+      if (sp.genre === "maze") r.unshift("🚪 목표에 닿으면 성공");
+      if (sp.genre === "memory") r.unshift(`🃏 ${sp.pairs}쌍을 다 찾으면 성공`);
       return { things: a.join("   "), rules: r.length ? r.join(" · ") : "♾ 끝나는 규칙 없음" };
     }
     _overlayReady() {
@@ -662,7 +902,7 @@
     if (!k) return;
     e.preventDefault();
     if (e.repeat && down) return;
-    if (g.spec.genre === "runner" && k === "up" && down) { g.press("action", true); g.press("action", false); return; }
+    if ((g.spec.genre === "runner" || g.spec.genre === "fly") && k === "up" && down) { g.press("action", true); g.press("action", false); return; }
     g.press(k, down);
   }
   document.addEventListener("keydown", (e) => onKey(e, true));

@@ -20,13 +20,15 @@
   // 동음이의어용 특수 낱말(해석기 안에서 문맥을 보고 정함)
   const HOMONYMS = ["배", "눈", "밤", "말"];
   // 다른 낱말 속에 숨어 있어 잘못 알아듣기 쉬운 말 → 먼저 자리를 차지해 막음
-  const BLOCKERS = ["아이템", "특별", "불가능", "불가", "공부", "공간", "공격", "성공", "별로", "차례", "차가", "차이", "눈치", "배터리", "배우", "용도", "산책", "원래", "원하", "가시오", "점점", "벌써", "말고", "말해", "말하", "돈다", "책상", "불러", "불편", "하트비트", "배열", "곰곰"];
+  const BLOCKERS = ["아이템", "특별", "불가능", "불가", "공부", "공간", "공격", "성공", "별로", "차례", "차가", "차이", "눈치", "배우", "종이", "종류", "나오는 양", "떨어지는 양", "양을 늘", "양을 줄", "양이 많", "공작", "약속", "약간", "문제", "새로", "용도", "산책", "원래", "원하", "가시오", "점점", "벌써", "말고", "말해", "말하", "돈다", "책상", "불러", "불편", "하트비트", "배열", "곰곰"];
 
   const TERMS = [];
   L.ENTITIES.forEach(([key, , , , words]) => words.forEach((w) => TERMS.push({ w, kind: "ent", ref: key })));
   L.BACKGROUNDS.forEach(([key, , words]) => words.forEach((w) => TERMS.push({ w, kind: "bg", ref: key })));
   L.COLORS.forEach(([key, , , words]) => words.forEach((w) => TERMS.push({ w, kind: "color", ref: key })));
   HOMONYMS.forEach((w) => TERMS.push({ w, kind: "homo", ref: w }));
+  const CAT = {};
+  L.CATEGORIES.forEach(([key, name, type, words, members]) => { CAT[key] = { key, name, type, members }; words.forEach((w) => TERMS.push({ w, kind: "cat", ref: key })); });
   BLOCKERS.forEach((w) => TERMS.push({ w, kind: "block", ref: null }));
   TERMS.push({ w: "배경", kind: "bgword", ref: null });
   TERMS.push({ w: "주인공", kind: "heroword", ref: null });
@@ -37,7 +39,7 @@
   const BG = {};
   L.BACKGROUNDS.forEach(([key, name]) => (BG[key] = { key, name }));
 
-  const PARTICLE_START = "가이을를은는도와과랑만에의로으들처까부마야아께";
+  const PARTICLE_START = "가이을를은는도와과랑만에의로으들처까부마께";
   const isSpaceOrPunct = (ch) => !ch || /[\s.,!?~'"“”‘’()\[\]{}…·:;\-]/.test(ch);
   const ADJ_TAIL = "간란은는운얀큰색";
 
@@ -118,8 +120,28 @@
         }
       }
     };
+    // 카드 짝 수
+    takeRe(new RegExp(NUM_RE + "\\s*(쌍|짝)", "g"), (m) => {
+      const v = parseNum(m[1]); if (!(v >= 2 && v <= 8)) return false;
+      found.pairs = { value: v, word: m[0] }; mark(m.index, m.index + m[0].length, "rule", `카드 ${v}쌍`);
+    });
+    takeRe(new RegExp("카드\\s*(?:를|가|는)?\\s*" + NUM_RE + "\\s*장", "g"), (m) => {
+      const v = Math.round(parseNum(m[1]) / 2); if (!(v >= 2 && v <= 8)) return false;
+      found.pairs = { value: v, word: m[0] }; mark(m.index, m.index + m[0].length, "rule", `카드 ${v * 2}장(${v}쌍)`);
+    });
+    takeRe(new RegExp(NUM_RE + "\\s*번\\s*(?:까지)?\\s*(?:틀리|틀려|실수)", "g"), (m) => {
+      const v = parseNum(m[1]); if (!(v >= 1 && v <= 20)) return false;
+      found.lives = { value: v, word: m[0] }; mark(m.index, m.index + m[0].length, "rule", `기회 ${v}번`);
+    });
+    // 미로 크기
+    takeRe(/(아주\s*|엄청\s*)?(큰|커다란|넓은|복잡한|어려운|거대한)\s*미로/g, (m) => {
+      found.mazeSize = { value: "L", word: m[0] }; mark(m.index, m.index + m[0].length - 2, "style", "큰 미로");
+    });
+    takeRe(/(작은|쉬운|간단한|좁은|조그만)\s*미로/g, (m) => {
+      found.mazeSize = { value: "S", word: m[0] }; mark(m.index, m.index + m[0].length - 2, "style", "작은 미로");
+    });
     // 목숨
-    takeRe(new RegExp("(목숨|생명|하트|라이프|기회|체력)\\s*(?:은|는|이|가|을|를)?\\s*" + NUM_RE + "\\s*(개|번|칸|번의)?", "g"), (m) => {
+    takeRe(new RegExp("(목숨|생명|하트|라이프|기회|체력|실수)\\s*(?:은|는|이|가|을|를|도)?\\s*" + NUM_RE + "\\s*(개|번|칸|번의)?", "g"), (m) => {
       const v = parseNum(m[2]); if (!(v >= 1 && v <= 20)) return false;
       found.lives = { value: v, word: m[0] }; mark(m.index, m.index + m[0].length, "rule", `목숨 ${v}개`);
     });
@@ -276,16 +298,20 @@
       tk.connector = /^\s*(와|과|랑|이랑|하고|,|및|또는|이나|나|그리고|도|)\s*,?\s*$/.test(win) && !!nx && !isClauseEnd(text[tk.e] || "");
       const pre = text.slice(Math.max(0, tk.s - 6), tk.s);
       tk.particle = (win.match(/^(이|가|은|는|을|를|도|와|과|랑)/) || [""])[0];
+      // '짝 맞추기'의 '맞추'를 '쏘아 맞추기'로 착각하지 않도록 지움
+      const winC = win.replace(/짝\s?맞추기|짝\s?맞추는|짝\s?찾기|짝\s?맞춰/g, (m) => " ".repeat(m.length));
       const cues = [
-        ["remove", firstCue(win, L.REMOVE_CUES)],
-        ["target", firstCue(win, L.TARGET_CUES)],
-        ["bad", firstCue(win, L.BAD_CUES)],
-        ["good", firstCue(win, L.GOOD_CUES)],
+        ["remove", firstCue(winC, L.REMOVE_CUES)],
+        ["target", firstCue(winC, L.TARGET_CUES)],
+        ["bad", firstCue(winC, L.BAD_CUES)],
+        ["good", firstCue(winC, L.GOOD_CUES)],
         ["ride", /^\s*(을|를)\s*타/.test(win) ? { i: 0, word: "타" } : null],
       ].filter((c) => c[1]);
       cues.sort((a, b) => a[1].i - b[1].i);
       tk.cue = cues.length ? cues[0][0] : null;
       tk.cueWord = cues.length ? cues[0][1].word : null;
+      // "로봇이 출구를 찾아"처럼 '○○이/가 □□을/를 ~' 이면 ○○은 하는 쪽(주어)임
+      if (/^(이|가)$/.test(tk.particle) && ["good", "target"].includes(tk.cue) && /(을|를)(\s|$)/.test(winC.slice(0, cues[0][1].i))) { tk.cue = null; tk.cueWord = null; }
       if (tk.cue !== "remove" && /(안\s?돼|안\s?되|면\s?안|지\s?마|말아야|금지)/.test(win)) { tk.cue = "bad"; tk.cueWord = "안 돼"; }
       if (L.BAD_PREFIX.some((p) => pre.includes(p))) { tk.cue = "bad"; tk.cueWord = L.BAD_PREFIX.find((p) => pre.includes(p)); }
       // "주인공은 고양이" / "고양이가 주인공"
@@ -350,6 +376,24 @@
       const tip = tk.role === "player" ? `주인공 ${pic(e)}` : tk.role === "bad" ? `나쁜 것 ${pic(e)}` : tk.role === "remove" ? `빼기 ${pic(e)}` : `좋은 것 ${pic(e)}`;
       mark(tk.s, tk.e, tk.role === "player" ? "hero" : tk.role === "bad" ? "bad" : tk.role === "remove" ? "remove" : "thing", tip);
     });
+    // 묶음 낱말(과일·동물…) 역할
+    tokens.filter((t) => t.kind === "cat").forEach((tk) => {
+      const nxt = tokens.find((t) => t.s >= tk.e && (t.kind === "ent" || t.kind === "cat"));
+      let end = nxt ? nxt.s : n;
+      for (let j = tk.e; j < end; j++) if (isClauseEnd(text[j])) { end = j; break; }
+      const win = text.slice(tk.e, Math.min(end, tk.e + 24)).replace(/짝\s?맞추기|짝\s?찾기|짝맞추기/g, (m) => " ".repeat(m.length));
+      const c = CAT[tk.ref];
+      const cs = [["remove", firstCue(win, L.REMOVE_CUES)], ["bad", firstCue(win, L.TARGET_CUES)], ["bad", firstCue(win, L.BAD_CUES)], ["good", firstCue(win, L.GOOD_CUES)]].filter((x) => x[1]).sort((a, b) => a[1].i - b[1].i);
+      let role = cs.length ? cs[0][0] : null;
+      const subj = /^\s*(이|가|들이)/.test(win);
+      if (subj && role === "good" && /(을|를)(\s|$)/.test(win.slice(0, cs[0][1].i))) role = null;
+      if (!role) role = c.type === "char" && subj && !player ? "player" : "good";
+      if (role === "remove") return;
+      const key = role === "player" ? "catPlayer" : role === "bad" ? "catBads" : "catGoods";
+      found[key] = found[key] || [];
+      if (!found[key].includes(tk.ref)) found[key].push(tk.ref);
+      mark(tk.s, tk.e, role === "player" ? "hero" : role === "bad" ? "bad" : "thing", `${c.name} 중 하나(무엇인지는 AI가 고름)`);
+    });
     if (player) { player.how = playerHow; found.player = player; }
     if (goods.length) found.goods = goods;
     if (bads.length) found.bads = bads;
@@ -357,8 +401,8 @@
     if (/(나쁜\s?것|피할\s?것|장애물|방해물)\s*(은|는|이|가)?\s*(없이|없게|빼|없어)/.test(text)) found.noBads = true;
 
     // (7) 장르 점수 매기기
-    const gScore = { catch: 0, dodge: 0, runner: 0, shooter: 0, whack: 0, collect: 0 };
-    const gWords = { catch: [], dodge: [], runner: [], shooter: [], whack: [], collect: [] };
+    const gScore = {}, gWords = {};
+    Object.keys(L.GENRES).forEach((g) => { gScore[g] = 0; gWords[g] = []; });
     const cueList = [];
     Object.keys(L.GENRE_CUES).forEach((g) => L.GENRE_CUES[g].forEach(([w, sc]) => cueList.push({ g, w, sc })));
     cueList.sort((a, b) => b.w.length - a.w.length);
@@ -376,7 +420,7 @@
     });
     const fall = L.FALL_CUES.filter((w) => findAll(text, w).some((s) => !overlaps(claimed, s, s + w.length)));
     fall.forEach((w) => findAll(text, w).forEach((s) => { if (!overlaps(claimed, s, s + w.length)) mark(s, s + w.length, "genre", "떨어지는 방향"); }));
-    const strongCollect = /돌아다니|돌아다녀|미로|쫓아|술래|수집 게임|모으기 게임|따라오|따라와/.test(text) || (!!found.enemyCount && bads.some((b) => ENT[b.key].type === "char"));
+    const strongCollect = /돌아다니|돌아다녀|쫓아|술래|수집 게임|모으기 게임|따라오|따라와/.test(text) || (!!found.enemyCount && bads.some((b) => ENT[b.key].type === "char"));
     if (fall.length && gScore.collect > 0 && !strongCollect) { gScore.catch += gScore.collect; gScore.collect = 0; }
     if (fall.length && !gScore.catch && !gScore.dodge && !gScore.shooter && !gScore.whack && !gScore.runner) {
       if (goods.length || !bads.length) gScore.catch += 2; else gScore.dodge += 2;
@@ -385,7 +429,10 @@
     if (gScore.collect > 0 && gScore.dodge > 0 && strongCollect) gScore.collect += 2;
     if (gScore.runner > 0 && gScore.dodge > 0) gScore.runner += 1;
     if (gScore.whack > 0 && gScore.collect > 0 && !strongCollect) gScore.whack += 1;
-    const order = ["whack", "shooter", "runner", "catch", "dodge", "collect"];
+    if (gScore.maze > 0) { gScore.maze += gScore.collect; gScore.collect = 0; }
+    if (gScore.memory > 0 && gScore.whack > 0) gScore.memory += 1;
+    if (gScore.fly > 0 && gScore.dodge > 0) gScore.fly += 1;
+    const order = ["memory", "maze", "whack", "shooter", "fly", "runner", "catch", "dodge", "collect"];
     let best = null;
     order.forEach((g) => { if (gScore[g] >= 2 && (!best || gScore[g] > gScore[best])) best = g; });
     if (best) found.genre = { value: best, word: gWords[best].join(", ") || fall.join(", "), explicit: /게임|잡기/.test(gWords[best].join(" ")) };
@@ -518,7 +565,7 @@
   const BG_AFFINITY = { penguin: "snow", rocket: "space", alien: "space", fish: "underwater", shark: "underwater", octopus: "underwater", whale: "underwater", dolphin: "underwater", dino: "desert", cactus: "desert", squirrel: "forest", acorn: "forest", ghost: "night", owl: "night", snowman: "snow", star: "night", meteor: "space", robot: "city", car: "city", bus: "city", kid: "school", pencil: "school", book: "school", boat: "beach", ship: "beach", candy: "candyland", unicorn: "rainbow", bat: "cave", monkey: "forest", frog: "field", rabbit: "field", carrot: "field", plane: "sky", heli: "sky", balloon: "sky", bee: "field", flower: "field" };
   const RUNNER_BADS = ["cactus", "rock", "block", "fire", "poop"];
 
-  const DEFAULTS = { bgColor: null, density: 3, accel: false, more: false, control: "both", playerSize: "M", itemSize: "M", sound: false, effect: false, shake: false, winText: "🎉 성공!", loseText: "💥 게임 끝!", enemyCount: 2 };
+  const DEFAULTS = { pairs: 6, mazeSize: "M", bgColor: null, density: 3, accel: false, more: false, control: "both", playerSize: "M", itemSize: "M", sound: false, effect: false, shake: false, winText: "🎉 성공!", loseText: "💥 게임 끝!", enemyCount: 2 };
 
   function pick(arr, rng) { return arr[Math.floor(rng() * arr.length)]; }
   function entObj(key, color) { const e = ENT[key]; return { key, name: e.name, pic: e.pic, type: e.type, color: color || null }; }
@@ -543,7 +590,8 @@
     const edit = !!base;
     const spec = edit ? cloneSpec(base) : { src: {} };
     const src = spec.src;
-    const changed = [], guessed = [], notes = [];
+    const changed = [], notes = [];
+    let guessed = [];
     const set = (k, v) => { spec[k] = v; src[k] = "prompt"; changed.push(k); };
 
     // 장르
@@ -553,7 +601,7 @@
     // 주인공 (두더지 게임에서 '누르는 대상'을 주인공으로 착각한 경우 바로잡음)
     let fPlayer = f.player, fGoods = f.goods ? f.goods.slice() : null;
     const G0 = (f.genre && f.genre.value) || spec.genre;
-    if (G0 === "whack" && fPlayer && fPlayer.how !== "hero" && !["hammer", "hand"].includes(fPlayer.key)) {
+    if ((G0 === "whack" || G0 === "memory") && fPlayer && fPlayer.how !== "hero" && !["hammer", "hand"].includes(fPlayer.key)) {
       fGoods = (fGoods || []).concat(fGoods && fGoods.some((g) => g.key === fPlayer.key) ? [] : [fPlayer]);
       fPlayer = null;
     }
@@ -604,6 +652,8 @@
       else set(k, f[k].value);
     });
     if (f.enemyCount) set("enemyCount", f.enemyCount.value);
+    if (f.pairs) set("pairs", f.pairs.value);
+    if (f.mazeSize) set("mazeSize", f.mazeSize.value);
 
     // 규칙(시간·목숨·목표)
     const ruleFound = ["timeLimit", "lives", "goal"].filter((k) => f[k]);
@@ -627,6 +677,7 @@
       const G = spec.genre;
       // 주인공
       if (!spec.player && G === "whack") { spec.player = entObj("hammer"); src.player = "default"; }
+      if (!spec.player && G === "memory") { spec.player = entObj("hand"); src.player = "default"; }
       if (!spec.player) {
         const pool = (spec.goods || []).concat(spec.bads || []).map((x) => x.key);
         let k = pick(PLAYER_POOL.filter((p) => !pool.includes(p)), rng);
@@ -634,32 +685,37 @@
         const g0 = spec.goods && spec.goods[0] && spec.goods[0].key;
         const fit = Object.keys(GOOD_AFFINITY).filter((p) => GOOD_AFFINITY[p] === g0 && PLAYER_POOL.includes(p));
         if (fit.length && rng() < 0.75) k = pick(fit, rng);
+        if (f.catPlayer) k = pick(CAT[f.catPlayer[0]].members.filter((x) => !pool.includes(x)), rng);
         spec.player = entObj(k); src.player = "guess";
-        guessed.push({ field: "player", label: "주인공", value: entLabel(spec.player), why: "누가 주인공인지 명령어에 없어서" });
+        guessed.push({ field: "player", label: "주인공", value: entLabel(spec.player), why: f.catPlayer ? `‘${CAT[f.catPlayer[0]].name}’이라고만 해서 그중 하나를` : "누가 주인공인지 명령어에 없어서" });
       }
       // 좋은 것
-      const needGoods = ["catch", "whack", "collect"].includes(G);
+      const needGoods = ["catch", "whack", "collect", "maze", "memory"].includes(G);
       if (!spec.goods || (!spec.goods.length && needGoods && src.goods !== "prompt")) {
         spec.goods = [];
-        if (needGoods || (G !== "shooter" && rng() < 0.5)) {
+        if (G !== "memory" && (needGoods || (G !== "shooter" && rng() < 0.5))) {
           let k = GOOD_AFFINITY[spec.player.key];
-          if (!k || rng() < 0.3) k = pick(GOOD_POOL, rng);
+          const catG = f.catGoods ? CAT[f.catGoods[0]] : null;
+          if (!k || rng() < 0.3) k = G === "maze" && rng() < 0.6 ? "door" : pick(GOOD_POOL, rng);
           if ((spec._removed || []).includes(k)) k = pick(GOOD_POOL.filter((x) => !(spec._removed || []).includes(x)), rng);
+          if (catG) k = pick(catG.members.filter((x) => x !== spec.player.key), rng);
           spec.goods = [entObj(k)];
-          guessed.push({ field: "goods", label: L.ROLE_LABELS[G].goods, value: entLabel(spec.goods[0]), why: GOOD_AFFINITY[spec.player.key] === k ? `${spec.player.name}에게 어울릴 것 같아서` : "명령어에 없어서" });
+          guessed.push({ field: "goods", label: L.ROLE_LABELS[G].goods, value: entLabel(spec.goods[0]), why: catG ? `‘${catG.name}’이라고만 해서 그중 하나를` : GOOD_AFFINITY[spec.player.key] === k ? `${spec.player.name}에게 어울릴 것 같아서` : "명령어에 없어서" });
         }
         src.goods = "guess";
       }
+      if (G === "maze" && src.goods !== "prompt" && /출구|탈출구/.test(analysis.text) && !f.catGoods) { spec.goods = [entObj("door")]; src.goods = "prompt"; guessed = guessed.filter((g) => g.field !== "goods"); }
       // 나쁜 것
-      const needBads = ["dodge", "runner", "shooter"].includes(G);
+      const needBads = ["dodge", "runner", "shooter", "fly"].includes(G);
       if (G === "shooter" && (!spec.bads || !spec.bads.length) && spec.goods && spec.goods.length && src.goods === "prompt") {
         spec.bads = spec.goods; spec.goods = []; src.bads = "prompt"; src.goods = "default";
       }
       if (!spec.bads || (!spec.bads.length && needBads)) {
         spec.bads = [];
-        if (needBads || rng() < 0.55) {
-          let pool = G === "runner" ? RUNNER_BADS : G === "collect" ? ENEMY_POOL : BAD_POOL;
+        if (needBads || (G !== "memory" && rng() < 0.55)) {
+          let pool = G === "runner" ? RUNNER_BADS : G === "collect" || G === "maze" ? ENEMY_POOL : BAD_POOL;
           pool = pool.filter((x) => !(spec._removed || []).includes(x) && x !== spec.player.key);
+          if (f.catBads) pool = CAT[f.catBads[0]].members.filter((x) => x !== spec.player.key);
           spec.bads = [entObj(pick(pool, rng))];
           guessed.push({ field: "bads", label: L.ROLE_LABELS[G].bads, value: entLabel(spec.bads[0]), why: needBads ? "이 게임에는 꼭 필요한데 명령어에 없어서" : "명령어에 없어서 넣어 봤어요" });
         }
@@ -680,19 +736,22 @@
       }
       // 규칙
       if (!ruleFound.length) {
-        const combos = G === "dodge" ? [{ lives: 3 }, { timeLimit: 30 }, { lives: 1 }, { timeLimit: 20, lives: 3 }]
+        const combos = G === "maze" ? [{ timeLimit: 60 }, { timeLimit: 90 }, { lives: 3 }]
+          : G === "memory" ? [{ timeLimit: 60 }, { lives: 5 }, { timeLimit: 90 }, {}]
+          : G === "fly" ? [{ lives: 3 }, { timeLimit: 30 }, { lives: 1 }, { goal: 10, lives: 3 }]
+          : G === "dodge" ? [{ lives: 3 }, { timeLimit: 30 }, { lives: 1 }, { timeLimit: 20, lives: 3 }]
           : G === "runner" ? [{ lives: 3 }, { lives: 1 }, { goal: 10, lives: 3 }]
           : [{ timeLimit: 30 }, { lives: 3 }, { timeLimit: 30, goal: 10 }, { goal: 15, lives: 3 }, { timeLimit: 45 }];
         const c = pick(combos, rng);
         ["timeLimit", "lives", "goal"].forEach((k) => { spec[k] = c[k] || 0; src[k] = "guess"; });
-        const txt = [c.timeLimit ? `${c.timeLimit}초` : "", c.lives ? `목숨 ${c.lives}개` : "", c.goal ? `${c.goal}점 모으면 성공` : ""].filter(Boolean).join(", ");
+        const txt = [c.timeLimit ? `${c.timeLimit}초` : "", c.lives ? `목숨 ${c.lives}개` : "", c.goal ? `${c.goal}점 모으면 성공` : ""].filter(Boolean).join(", ") || (G === "memory" ? "짝을 다 찾으면 끝" : "없음");
         guessed.push({ field: "rule", label: "규칙", value: txt, why: "언제 이기고 지는지 명령어에 없어서" });
       } else {
         ["timeLimit", "lives", "goal"].forEach((k) => { if (spec[k] == null) { spec[k] = 0; src[k] = "default"; } });
       }
       // 기본값
       Object.keys(DEFAULTS).forEach((k) => { if (spec[k] === undefined) { spec[k] = DEFAULTS[k]; src[k] = "default"; } });
-      if (G === "collect" && spec.bads.length && src.enemyCount !== "prompt") spec.enemyCount = 2;
+      if ((G === "collect" || G === "maze") && spec.bads.length && src.enemyCount !== "prompt") spec.enemyCount = 2;
       delete spec._removed;
     } else {
       // 고치기: 장르를 바꿨는데 꼭 필요한 것이 없으면 채움
@@ -707,9 +766,26 @@
         guessed.push({ field: "goods", label: L.ROLE_LABELS[G].goods, value: entLabel(spec.goods[0]), why: "바뀐 게임에 꼭 필요해서" });
       }
     }
+    // 짝 맞추기: 카드 그림 수와 짝 수를 맞춤
+    if (spec.genre === "memory") {
+      if (spec.pairs == null) { spec.pairs = 6; src.pairs = "default"; }
+      if (src.pairs !== "prompt" && src.goods === "prompt" && spec.goods.length >= 2) spec.pairs = clamp(spec.goods.length, 2, 8);
+      spec.pairs = clamp(spec.pairs, 2, 8);
+      if (spec.goods.length > spec.pairs) spec.goods = spec.goods.slice(0, spec.pairs);
+      if (spec.goods.length < spec.pairs) {
+        const have = spec.goods.map((x) => x.key);
+        const catPool = (f.catGoods || []).reduce((a, c) => a.concat(CAT[c].members), []).filter((k) => !have.includes(k));
+        const pool = catPool.length >= spec.pairs - have.length ? catPool : catPool.concat(GOOD_POOL.concat(["grape", "cherry", "peach", "watermelon", "lemon", "pizza", "icecream", "cake"]).filter((k) => !have.includes(k) && !catPool.includes(k)));
+        const add = [];
+        while (spec.goods.length < spec.pairs && pool.length) { const k = pool.splice(Math.floor(rng() * pool.length), 1)[0]; spec.goods.push(entObj(k)); add.push(entLabel(entObj(k))); }
+        if (src.goods !== "prompt") src.goods = "guess";
+        guessed.push({ field: "goods", label: "카드 그림", value: add.join(" "), why: f.catGoods ? `‘${f.catGoods.map((c) => CAT[c].name).join("·")}’이라고만 해서 그중에서` : `카드가 ${spec.pairs}쌍인데 정해 준 그림이 ${spec.pairs - add.length}가지뿐이라서` });
+      }
+      if (spec.bads.length > 2) spec.bads = spec.bads.slice(0, 2);
+    }
     // 제목 자동
     if (!spec.title || src.title !== "prompt") {
-      spec.title = spec.genre === "whack" && spec.player.key === "hammer" && spec.goods[0] ? `뿅뿅 ${spec.goods[0].name.replace(/\(.+\)/, "")} 잡기` : `${spec.player.name.replace(/\(.+\)/, "")}의 ${L.GENRES[spec.genre].name}`;
+      spec.title = spec.genre === "memory" ? `${spec.goods[0] ? spec.goods[0].name.replace(/\(.+\)/, "") : "그림"} 카드 짝 맞추기` : spec.genre === "maze" ? `${spec.player.name.replace(/\(.+\)/, "")}의 미로 탈출` : spec.genre === "whack" && spec.player.key === "hammer" && spec.goods[0] ? `뿅뿅 ${spec.goods[0].name.replace(/\(.+\)/, "")} 잡기` : `${spec.player.name.replace(/\(.+\)/, "")}의 ${L.GENRES[spec.genre].name}`;
       if (!src.title || src.title !== "prompt") src.title = "default";
     }
     return { spec, changed: Array.from(new Set(changed)), guessed, notes };
@@ -719,11 +795,11 @@
   const ELEMENTS = [
     { id: "genre", icon: "🎯", name: "할 일(게임 종류)", pts: 20, ok: (s) => s.genre === "prompt", tip: "무엇을 하는 게임인지 써 보세요. 예) ‘떨어지는 것을 받는 게임’, ‘장애물을 뛰어넘는 점프 게임’" },
     { id: "player", icon: "🦸", name: "주인공", pts: 15, ok: (s) => s.player === "prompt", tip: "누가 주인공인지 써 보세요. 예) ‘펭귄이 주인공이야’, ‘빨간 네모가’" },
-    { id: "things", icon: "🍎", name: "등장하는 것", pts: 15, ok: (s) => s.goods === "prompt" || s.bads === "prompt", tip: "무엇을 받거나 피하는지 써 보세요. 예) ‘물고기는 받고 폭탄은 피해’" },
+    { id: "things", icon: "🍎", name: "등장하는 것", pts: 15, ok: (s) => s.goods === "prompt" || s.bads === "prompt" || s.pairs === "prompt", tip: "무엇을 받거나 피하는지 써 보세요. 예) ‘물고기는 받고 폭탄은 피해’" },
     { id: "control", icon: "🎮", name: "조작 방법", pts: 10, ok: (s) => s.control === "prompt", tip: "어떻게 움직이는지 써 보세요. 예) ‘방향키로 움직여’, ‘화면을 끌어서 움직여’" },
     { id: "rule", icon: "🏁", name: "규칙(이기고 지기)", pts: 20, ok: (s) => s.timeLimit === "prompt" || s.lives === "prompt" || s.goal === "prompt", tip: "언제 이기고 지는지 써 보세요. 예) ‘30초 안에 10개 모으면 성공, 목숨은 3개’" },
     { id: "scene", icon: "🖼️", name: "배경", pts: 10, ok: (s) => s.bg === "prompt" || s.bgColor === "prompt", tip: "어디에서 하는지 써 보세요. 예) ‘배경은 우주’, ‘눈 내리는 겨울에서’" },
-    { id: "style", icon: "✨", name: "꾸미기(속도·크기·효과)", pts: 10, ok: (s) => ["speed", "density", "accel", "more", "playerSize", "itemSize", "sound", "effect", "shake", "title"].some((k) => s[k] === "prompt"), tip: "속도·크기·효과를 정해 보세요. 예) ‘점점 빨라지게’, ‘주인공은 크게’, ‘효과음 넣어 줘’" },
+    { id: "style", icon: "✨", name: "꾸미기(속도·크기·효과)", pts: 10, ok: (s) => ["speed", "density", "accel", "more", "playerSize", "itemSize", "sound", "effect", "shake", "title", "mazeSize"].some((k) => s[k] === "prompt"), tip: "속도·크기·효과를 정해 보세요. 예) ‘점점 빨라지게’, ‘주인공은 크게’, ‘효과음 넣어 줘’" },
   ];
   const LEVELS = [
     { min: 0, icon: "🥚", name: "알" },
@@ -762,7 +838,9 @@
     L1(`게임.주인공.크기 = ${q({ S: "작게", M: "보통", L: "크게" }[spec.playerSize])};`, "playerSize");
     L1(`게임.${R.goods.replace(/\s/g, "_")} = [${spec.goods.map(ent).join(", ")}];`, "goods");
     L1(`게임.${R.bads.replace(/\s/g, "_")} = [${spec.bads.map(ent).join(", ")}];`, "bads");
-    if (spec.genre === "collect" && spec.bads.length) L1(`게임.술래수 = ${spec.enemyCount};`, "enemyCount");
+    if ((spec.genre === "collect" || spec.genre === "maze") && spec.bads.length) L1(`게임.술래수 = ${spec.enemyCount};`, "enemyCount");
+    if (spec.genre === "memory") L1(`게임.카드짝수 = ${spec.pairs};       // 카드 ${spec.pairs * 2}장`, "pairs");
+    if (spec.genre === "maze") L1(`게임.미로크기 = ${q({ S: "작게", M: "보통", L: "크게" }[spec.mazeSize || "M"])};`, "mazeSize");
     L1(`게임.물건크기 = ${q({ S: "작게", M: "보통", L: "크게" }[spec.itemSize])};`, "itemSize");
     L1(``, null);
     L1(`게임.속도 = ${spec.speed};          // 1(느림) ~ 5(빠름)`, "speed");
@@ -786,6 +864,9 @@
       runner: ["게임.매순간(() => {", "  오른쪽에서_다가오기(게임.장애물);", "  if (눌렀다(\"점프\")) 주인공.점프();", "  if (뛰어넘었다(장애물)) 점수 += 1;", "  if (닿았다(주인공, 장애물)) 목숨 -= 1;", "});"],
       shooter: ["게임.매순간(() => {", "  위에서_내려오기(게임.맞힐_것);", "  if (눌렀다(\"발사\")) 주인공.쏘기();", "  if (맞았다(총알, 맞힐_것)) 점수 += 1;", "  if (바닥에_닿았다(맞힐_것)) 목숨 -= 1;", "});"],
       whack: ["게임.매순간(() => {", "  구멍에서_튀어나오기(게임.누를_것, 게임.누르면_안_되는_것);", "  if (눌렀다(누를_것)) 점수 += 1;", "  if (눌렀다(누르면_안_되는_것)) 목숨 -= 1;", "});"],
+      maze: ["게임.미로_만들기(게임.미로크기);", "게임.매순간(() => {", "  주인공.한칸씩_움직이기(방향키_또는_손가락);", "  if (닿았다(주인공, 출구)) 게임.이겼다();", "  if (닿았다(주인공, 술래)) 목숨 -= 1;", "});"],
+      memory: ["게임.카드_섞어서_놓기(게임.카드_그림, 게임.카드짝수);", "게임.카드를_눌렀을때((카드1, 카드2) => {", "  if (같은그림(카드1, 카드2)) 점수 += 1;", "  else { 다시_뒤집기(카드1, 카드2); 목숨 -= 1; }", "  if (모든_짝_찾음()) 게임.이겼다();", "});"],
+      fly: ["게임.매순간(() => {", "  주인공.떨어지기(중력);", "  if (눌렀다(\"날기\")) 주인공.날아오르기();", "  오른쪽에서_다가오기(게임.피할_것);", "  if (닿았다(주인공, 피할_것)) 목숨 -= 1;", "});"],
       collect: ["게임.매순간(() => {", "  주인공.움직이기(방향키_또는_손가락);", "  술래.주인공_쫓아가기();", "  if (닿았다(주인공, 모을_것)) 점수 += 1;", "  if (닿았다(주인공, 술래)) 목숨 -= 1;", "});"],
     };
     rules[spec.genre].forEach((c) => L1(c, "genre"));
@@ -794,5 +875,5 @@
     return lines;
   }
 
-  window.VIBE = { analyze, buildSpec, scoreSpec, genCode, ENT, BG, COLOR, ELEMENTS, entObj, entLabel, pic, shapeIcon, cloneSpec, parseNum };
+  window.VIBE = { CAT, analyze, buildSpec, scoreSpec, genCode, ENT, BG, COLOR, ELEMENTS, entObj, entLabel, pic, shapeIcon, cloneSpec, parseNum };
 })();

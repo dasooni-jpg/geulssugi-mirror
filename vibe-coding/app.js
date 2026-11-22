@@ -21,7 +21,7 @@
   const SIZE_TXT = { S: "작게", M: "보통", L: "크게" };
   const SPEED_TXT = ["", "아주 느림", "느림", "보통", "빠름", "아주 빠름"];
   const CONTROL_TXT = { keys: "⌨️ 방향키(키보드)", pointer: "👆 터치·마우스", both: "⌨️ 방향키 + 👆 터치 둘 다" };
-  const FIELD_LABEL = { genre: "게임 종류", player: "주인공", goods: "좋은 것", bads: "나쁜 것", bg: "배경", bgColor: "배경색", speed: "속도", density: "나오는 양", accel: "점점 빨라짐", more: "점점 많아짐", control: "조작", timeLimit: "제한 시간", lives: "목숨", goal: "목표 점수", playerSize: "주인공 크기", itemSize: "물건 크기", sound: "효과음", effect: "반짝 효과", shake: "화면 흔들림", title: "제목", winText: "이겼을 때 문구", loseText: "졌을 때 문구", enemyCount: "술래 수" };
+  const FIELD_LABEL = { genre: "게임 종류", player: "주인공", goods: "좋은 것", bads: "나쁜 것", bg: "배경", bgColor: "배경색", speed: "속도", density: "나오는 양", accel: "점점 빨라짐", more: "점점 많아짐", control: "조작", timeLimit: "제한 시간", lives: "목숨", goal: "목표 점수", playerSize: "주인공 크기", itemSize: "물건 크기", sound: "효과음", effect: "반짝 효과", shake: "화면 흔들림", title: "제목", winText: "이겼을 때 문구", loseText: "졌을 때 문구", enemyCount: "술래 수", pairs: "카드 짝 수", mazeSize: "미로 크기" };
   const colorName = (k) => (V.COLOR[k] ? V.COLOR[k].name : k);
   const bgName = (s) => (s.bg === "plain" ? "단색" : V.BG[s.bg] ? V.BG[s.bg].name : s.bg) + (s.bgColor ? ` (${colorName(s.bgColor)})` : "");
   function fieldText(s, k) {
@@ -40,6 +40,8 @@
       case "lives": return v ? `${v}개` : "없음";
       case "goal": return v ? `${v}점` : "없음";
       case "enemyCount": return `${v}마리`;
+      case "pairs": return `${v}쌍 (카드 ${v * 2}장)`;
+      case "mazeSize": return { S: "작게", M: "보통", L: "크게" }[v] || "보통";
       case "playerSize": case "itemSize": return SIZE_TXT[v];
       default: return String(v);
     }
@@ -54,7 +56,8 @@
   function thingsTxt(s) {
     const R = L.ROLE_LABELS[s.genre], a = [];
     if (s.goods.length) a.push(`${R.goods}: ${s.goods.map(V.entLabel).join(", ")}`);
-    if (s.bads.length) a.push(`${R.bads}: ${s.bads.map(V.entLabel).join(", ")}${s.genre === "collect" ? ` × ${s.enemyCount}마리` : ""}`);
+    if (s.bads.length) a.push(`${R.bads}: ${s.bads.map(V.entLabel).join(", ")}${s.genre === "collect" || s.genre === "maze" ? ` × ${s.enemyCount}마리` : ""}`);
+    if (s.genre === "memory") a.push(`${s.pairs}쌍`);
     return a.join(" / ") || "없음";
   }
   function styleTxt(s) {
@@ -67,6 +70,7 @@
     if (s.sound) a.push("효과음");
     if (s.effect) a.push("반짝 효과");
     if (s.shake) a.push("흔들림");
+    if (s.genre === "maze" && s.mazeSize !== "M") a.push(`미로 ${SIZE_TXT[s.mazeSize]}`);
     if (s.src.title === "prompt") a.push(`제목 ‘${s.title}’`);
     return a.join(" · ");
   }
@@ -75,11 +79,11 @@
   const ELEMENT_ROWS = [
     { id: "genre", keys: ["genre"], val: (s) => fieldText(s, "genre") },
     { id: "player", keys: ["player"], val: (s) => fieldText(s, "player") },
-    { id: "things", keys: ["goods", "bads", "enemyCount"], val: thingsTxt },
+    { id: "things", keys: ["goods", "bads", "enemyCount", "pairs"], val: thingsTxt },
     { id: "control", keys: ["control"], val: (s) => CONTROL_TXT[s.control] },
     { id: "rule", keys: ["timeLimit", "lives", "goal"], val: ruleTxt },
     { id: "scene", keys: ["bg", "bgColor"], val: bgName },
-    { id: "style", keys: ["speed", "density", "accel", "more", "playerSize", "itemSize", "sound", "effect", "shake", "title"], val: styleTxt },
+    { id: "style", keys: ["speed", "density", "accel", "more", "playerSize", "itemSize", "sound", "effect", "shake", "title", "mazeSize"], val: styleTxt },
   ];
 
   // ── 하이라이트 ──
@@ -118,6 +122,9 @@
     if (!show) { padEl.innerHTML = ""; return; }
     const g = s.genre;
     const btns = g === "runner" ? [["action", "⬆ 점프", "act"]]
+      : g === "fly" ? [["action", "🕊️ 날기", "act"]]
+      : g === "maze" ? [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"]]
+      : g === "memory" ? [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"], ["action", "🃏 뒤집기", "act"]]
       : g === "shooter" ? [["left", "◀"], ["action", "💥 쏘기", "act"], ["right", "▶"]]
       : g === "whack" ? [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"], ["action", "🔨 뿅", "act"]]
       : g === "collect" ? [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"]]
@@ -170,6 +177,9 @@
     ["🦖", "공룡이 사막에서 선인장을 뛰어넘는 점프 게임. 화면을 눌러서 점프해. 선인장 10개를 뛰어넘으면 이겨."],
     ["🔨", "두더지 잡기 게임. 들판에서 두더지가 튀어나오면 눌러. 폭탄은 누르면 안 돼. 30초 동안 해."],
     ["🌰", "다람쥐가 숲에서 도토리를 모으는 게임. 여우 2마리가 쫓아와. 도토리 10개를 모으면 이겨."],
+    ["🌀", "생쥐가 미로를 빠져나가 치즈를 찾는 게임. 고양이 1마리가 돌아다녀. 1분 안에 탈출해야 해."],
+    ["🃏", "사과, 바나나, 포도, 딸기, 수박, 체리 카드로 짝 맞추기 게임. 3번 틀리면 끝."],
+    ["🕊️", "앵무새가 하늘을 날며 번개를 피하는 날기 게임. 화면을 누르면 날아올라. 목숨은 3개."],
   ];
   const EXAMPLES_EDIT = [["⚡", "더 빠르게 해 줘"], ["🌌", "배경을 우주로 바꿔 줘"], ["🗑", "폭탄은 빼 줘"], ["🔍", "주인공을 크게 해 줘"], ["🔔", "효과음이랑 반짝 효과 넣어 줘"], ["⏱", "시간은 20초로 하고 점점 빨라지게 해 줘"], ["🦄", "주인공을 유니콘으로 바꿔 줘"], ["🏷", "제목은 '나의 첫 게임'으로 해 줘"]];
   function renderExamples() {
@@ -353,7 +363,7 @@
   // ════════════════ 도전 미션 ════════════════
   const E = (k, c) => V.entObj(k, c);
   function mk(o) {
-    const s = Object.assign({ goods: [], bads: [], bgColor: null, speed: 3, density: 3, accel: false, more: false, control: "both", playerSize: "M", itemSize: "M", sound: false, effect: false, shake: false, winText: "🎉 성공!", loseText: "💥 게임 끝!", enemyCount: 2, timeLimit: 0, lives: 0, goal: 0 }, o);
+    const s = Object.assign({ goods: [], bads: [], bgColor: null, speed: 3, density: 3, accel: false, more: false, control: "both", playerSize: "M", itemSize: "M", sound: false, effect: false, shake: false, winText: "🎉 성공!", loseText: "💥 게임 끝!", enemyCount: 2, timeLimit: 0, lives: 0, goal: 0, pairs: 6, mazeSize: "M" }, o);
     s.title = s.title || "목표 게임"; s.src = {};
     return s;
   }
@@ -367,6 +377,9 @@
     { id: "m7", icon: "🟥", name: "도형 나라", lv: 3, spec: mk({ genre: "catch", player: E("square", "red"), goods: [E("circle", "yellow")], bads: [E("triangle", "blue")], bg: "plain", bgColor: "black", lives: 3 }), checks: ["genre", "player", "goods", "bads", "bgColor", "lives"], hints: ["모양과 색깔을 함께 말해야 해요. 예) ○○색 네모", "배경색도 말해야 해요."] },
     { id: "m8", icon: "🐧", name: "눈밭 펭귄", lv: 3, spec: mk({ genre: "catch", player: E("penguin"), goods: [E("fish")], bads: [E("bomb")], bg: "snow", lives: 3, timeLimit: 60, accel: true }), checks: ["genre", "player", "goods", "bads", "bg", "lives", "timeLimit", "accel"], hints: ["시간이 지날수록 떨어지는 속도가 어떻게 변하나요?", "시간은 1분이에요. ‘60초’나 ‘1분’ 모두 알아들어요."] },
     { id: "m9", icon: "👻", name: "유령의 밤", lv: 3, spec: mk({ genre: "collect", player: E("wizard"), goods: [E("star")], bads: [E("ghost")], enemyCount: 3, bg: "night", goal: 15, speed: 4 }), checks: ["genre", "player", "goods", "bads", "enemyCount", "bg", "goal", "speed"], hints: ["유령이 움직이는 속도를 보세요. 보통보다 빠른가요?", "달이 떠 있는 하늘이에요."] },
+    { id: "m11", icon: "🧀", name: "생쥐의 미로 탈출", lv: 2, spec: mk({ genre: "maze", player: E("mouse"), goods: [E("cheese")], bg: "field", timeLimit: 60 }), checks: ["genre", "player", "goods", "timeLimit"], hints: ["주인공은 길을 따라 무엇을 찾아가나요?", "오른쪽 위 ⏱ 숫자를 보세요. 1분은 60초예요."] },
+    { id: "m12", icon: "🃏", name: "과일 짝 맞추기", lv: 3, spec: mk({ genre: "memory", player: E("hand"), goods: [E("apple"), E("banana"), E("grape"), E("strawberry")], pairs: 4, bg: "candyland", lives: 3 }), checks: ["genre", "goods", "pairs", "bg", "lives"], hints: ["카드에 나오는 그림을 하나도 빠짐없이 말해야 해요. ‘과일’이라고만 하면 AI가 마음대로 골라요!", "카드가 모두 몇 장인지 세어 보세요. ‘○쌍’ 또는 ‘카드 ○장’으로 말할 수 있어요.", "틀리면 하트가 줄어요. 하트가 몇 개인지 보세요."] },
+    { id: "m13", icon: "🦜", name: "앵무새 비행", lv: 3, spec: mk({ genre: "fly", player: E("parrot"), bads: [E("lightning")], goods: [E("star")], bg: "sky", lives: 3 }), checks: ["genre", "player", "bads", "goods", "bg", "lives"], hints: ["주인공은 달리지 않고 하늘을 ○○요.", "피하는 것 말고 가끔 나오는 보너스도 있어요."] },
     { id: "m10", icon: "🐶", name: "교실 대소동", lv: 4, spec: mk({ genre: "dodge", player: E("dog"), playerSize: "L", bads: [E("poop")], goods: [E("bone")], bg: "school", timeLimit: 45, more: true }), checks: ["genre", "player", "playerSize", "bads", "goods", "bg", "timeLimit", "more"], hints: ["주인공의 크기를 잘 보세요.", "시간이 지날수록 떨어지는 개수가 어떻게 변하나요?", "가끔 떨어지는 좋은 것(보너스)도 있어요."] },
   ];
   MISSIONS.forEach((m) => { m.spec.title = m.name; });
@@ -386,6 +399,8 @@
     more: { lb: () => "📈 점점 많아짐", ok: (s, t) => s.more === t.more, keys: ["more"] },
     enemyCount: { lb: () => "🔢 술래 수", ok: (s, t) => s.enemyCount === t.enemyCount, keys: ["enemyCount"] },
     playerSize: { lb: () => "🔍 주인공 크기", ok: (s, t) => s.playerSize === t.playerSize, keys: ["playerSize"] },
+    pairs: { lb: () => "🃏 카드 짝 수", ok: (s, t) => s.pairs === t.pairs, keys: ["pairs"] },
+    mazeSize: { lb: () => "🌀 미로 크기", ok: (s, t) => s.mazeSize === t.mazeSize, keys: ["mazeSize"] },
   };
   const M = { cur: null, target: null, mine: null, tries: 0, hintLv: 0 };
   function missionState() { return store.get("vibe.missions.v1", {}); }
@@ -456,7 +471,7 @@
     $("#m-empty").style.display = "none"; $("#m-play-m").style.display = ""; $("#m-play-m").textContent = "🎮 직접 해 보기"; renderPad($("#pad-m"), M.mine);
     const results = m.checks.map((k) => {
       const c = CHECK[k];
-      const fromPrompt = c.keys.some((x) => s.src[x] === "prompt") || (k === "bg" && s.src.bgColor === "prompt" && t.bg === "plain");
+      const fromPrompt = c.keys.some((x) => s.src[x] === "prompt") || (k === "bg" && s.src.bgColor === "prompt" && t.bg === "plain") || (k === "pairs" && s.src.goods === "prompt");
       const ok = c.ok(s, t);
       const lb = c.lb(t);
       const cur = fieldText(s, k);
@@ -495,6 +510,7 @@
     { name: "🔀 헷갈리는 말(배)", a: "배를 모으는 게임", b: "배를 타고 바다를 다니며 물고기를 모으는 게임", q: "같은 ‘배’인데 왼쪽은 과일 🍐, 오른쪽은 타는 배 ⛵가 되었어요. AI는 앞뒤 말(문맥)을 보고 뜻을 짐작해요." },
     { name: "🎨 색과 모양", a: "공이 점프하는 게임", b: "빨간 공이 점프해서 파란 네모를 뛰어넘는 게임. 배경은 노란색. 목숨은 3개.", q: "색깔과 모양을 말해 주면 AI는 그대로 그려 줘요. 말하지 않은 부분은 어떻게 되었나요?" },
     { name: "🎮 조작 방법", a: "로봇이 사과를 받는 게임. 방향키로 움직여.", b: "로봇이 사과를 받는 게임. 화면을 끌어서 움직여.", q: "두 게임을 ‘직접 해 보기’로 바꿔서 화면을 눌러 보세요. 명령어에 쓴 조작 방법대로만 움직여요. 패드에서는 어떤 명령어가 더 알맞을까요?" },
+    { name: "🧺 묶음 말(과일)", a: "과일 카드 짝 맞추기 게임", b: "사과, 바나나, 포도, 딸기 카드로 짝 맞추기 게임. 4쌍", q: "‘과일’이라고만 하면 어떤 과일인지는 AI가 골라요. 왼쪽을 ‘🎲 같은 명령어로 다시’로 여러 번 만들어 보세요. 카드 그림이 어떻게 되나요?" },
     { name: "🎲 같은 명령어 두 번", a: "동물이 나오는 게임", b: "동물이 나오는 게임", q: "똑같은 명령어인데 결과가 다를 수 있어요! 진짜 AI도 그래요. 결과를 내 마음대로 정하려면 어떻게 해야 할까요?" },
   ];
   const C = { a: null, b: null };
@@ -537,6 +553,7 @@
     const groups = [["🦸 캐릭터", "char"], ["🍎 좋은 물건", "item"], ["💣 나쁜 물건", "hazard"], ["🔷 도형 (색을 붙여 보세요)", "shape"]];
     const ents = L.ENTITIES.filter((e) => e[4].length);
     const dict = groups.map(([t, ty]) => `<div class="dict-group">${t}</div><div class="dict">${ents.filter((e) => e[3] === ty).map((e) => `<button data-w="${esc(e[4][0])}">${V.pic({ pic: e[2] })} ${esc(e[4][0])}</button>`).join("")}</div>`).join("")
+      + `<div class="dict-group">🧺 묶음 말 (이 안에서 AI가 골라요)</div><div class="dict">${L.CATEGORIES.map((c) => `<button data-w="${esc(c[3][0])}">${esc(c[3][0])} <span class="muted">(${c[4].slice(0, 3).map((k) => V.pic(V.ENT[k])).join("")}…)</span></button>`).join("")}</div>`
       + `<div class="dict-group">🖼️ 배경</div><div class="dict">${L.BACKGROUNDS.map((b) => `<button data-w="${esc(b[2][0])}">${esc(b[2][0])}</button>`).join("")}<button data-w="밤하늘">밤하늘</button></div>`
       + `<div class="dict-group">🎨 색깔</div><div class="dict">${L.COLORS.map((c) => `<button data-w="${esc(c[3][0])}"><span style="color:${c[2]};text-shadow:0 0 1px #000">●</span> ${esc(c[3][0])}</button>`).join("")}</div>`
       + `<div class="dict-group">🎯 게임 종류를 정하는 말</div><div class="dict">${Object.keys(L.GENRES).map((g) => `<button data-w="${esc(L.GENRES[g].name)}">${L.GENRES[g].icon} ${esc(L.GENRES[g].name)}</button>`).join("")}</div>`;
@@ -557,7 +574,8 @@
       <div class="panel gcard"><h3>🌫️ AI가 헷갈리는 말</h3>
         <p><b>① 모호한 말</b> — ‘재밌는’, ‘멋진’, ‘예쁜’, ‘적당히’, ‘알아서’는 사람마다 뜻이 달라서 AI가 정할 수 없어요. → 숫자·이름·색깔로 바꿔 말해요.</p>
         <p><b>② 뜻이 여러 개인 말</b> — ‘배’(🍐/⛵), ‘눈’(❄️/👀), ‘밤’(🌙/🌰)은 앞뒤 말을 보고 뜻을 짐작해요. → ‘배를 타고’, ‘알밤’처럼 분명하게!</p>
-        <p><b>③ AI가 모르는 말</b> — AI는 <b>배운 말만</b> 알아들어요. 아래 ‘AI 사전’에 없는 말은 비슷한 말로 바꿔요.</p></div>
+        <p><b>③ 묶음 말</b> — ‘과일’, ‘동물’처럼 종류만 말하면 그 안에서 <b>무엇을 고를지는 AI가 정해요</b>. 원하는 것이 있으면 ‘사과’, ‘토끼’처럼 이름으로!</p>
+        <p><b>④ AI가 모르는 말</b> — AI는 <b>배운 말만</b> 알아들어요. 아래 ‘AI 사전’에 없는 말은 비슷한 말로 바꿔요.</p></div>
       <div class="panel gcard"><h3>🔧 고쳐 달라고 할 때</h3><ul style="padding-left:18px;margin:0">
         <li><b>한 번에 한두 가지씩</b> 고쳐 달라고 해요. 무엇이 바뀌었는지 확인하기 쉬워요.</li>
         <li><b>무엇을 어떻게</b> 바꿀지 말해요. ‘이상해’보다 ‘배경을 우주로 바꿔 줘’.</li>
