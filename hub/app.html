@@ -110,6 +110,18 @@ dialog::backdrop{background:hsl(var(--h) 30% 10% / .45)}
 .qr-ov .qh{color:#666;font-size:.95rem}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--main-dark);color:var(--bg);padding:10px 20px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 .toast.show{opacity:1}
+.color-panel{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.cp-title{margin-bottom:10px;color:var(--main-dark)}
+.cp-title small{color:var(--muted);font-size:.85rem;margin-left:6px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:0;font-size:.82rem;color:var(--muted)}
+.sw i{display:block;width:38px;height:38px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line)}
+.sw.on i{box-shadow:0 0 0 2.5px var(--text)}
+.sw.on{color:var(--text)}
+.cp-range{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)}
+.cp-range input{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:12px;border-radius:999px;background:linear-gradient(to right,hsl(0 48% 50%),hsl(30 48% 50%),hsl(60 48% 50%),hsl(90 48% 50%),hsl(120 48% 50%),hsl(150 48% 50%),hsl(180 48% 50%),hsl(210 48% 50%),hsl(240 48% 50%),hsl(270 48% 50%),hsl(300 48% 50%),hsl(330 48% 50%),hsl(360 48% 50%));outline:none}
+.cp-range input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--main);cursor:pointer}
+.cp-range input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--main);cursor:pointer}
 @media (max-width:520px){ h1{font-size:1.5rem} .grid{grid-template-columns:1fr} }
 </style>
 </head>
@@ -135,10 +147,17 @@ dialog::backdrop{background:hsl(var(--h) 30% 10% / .45)}
       <button class="btn" id="btn-edit">편집 모드</button>
       <button class="btn" id="btn-export">목록 내보내기</button>
       <button class="btn" id="btn-import">목록 불러오기</button>
+      <button class="btn" id="btn-color">색 바꾸기</button>
       <button class="btn danger" id="btn-reset">처음 목록으로</button>
       <span class="saving" id="saving"></span>
       <input type="file" id="file-import" accept="application/json,.json" hidden>
     </div>
+  </div>
+
+  <div class="color-panel" id="color-panel" hidden>
+    <div class="cp-title">화면 색 고르기 <small>누르면 모든 기기에 바로 바뀌어요</small></div>
+    <div class="swatches" id="swatches"></div>
+    <label class="cp-range">직접 고르기 <input type="range" id="hue-range" min="0" max="359" step="1"></label>
   </div>
 
   <div class="toolbar">
@@ -245,6 +264,7 @@ function loadApps(){
   return api("GET", "/api/apps").then(function(d){
     if (!d.ok) throw new Error(d.error || "불러오기 실패");
     apps = d.apps || []; ui.storage = d.storage !== false; ui.loaded = true;
+    if (typeof d.hue === "number") setHue(d.hue);
     if (teacherCode && !d.teacher) { forgetCode(); }        // 비밀번호가 바뀐 경우
     ui.teacher = !!d.teacher; if (!ui.teacher) ui.edit = false;
     render();
@@ -345,6 +365,7 @@ function render(){
 $("btn-mode").onclick = function(){
   if (ui.teacher) {                                   // 끄기
     forgetCode(); ui.teacher = false; ui.edit = false; $("saving").textContent = "";
+    $("color-panel").hidden = true; $("btn-color").classList.remove("on");
     loadApps(); toast("선생님 모드를 껐어요"); return;
   }
   $("login-err").textContent = ""; $("f-code").value = ""; $("f-remember").checked = false;
@@ -471,6 +492,35 @@ $("file-import").onchange = function(){
   };
   r.readAsText(f); this.value = "";
 };
+/* ── 화면 색(원톤) 고르기 — 서버에 저장되어 모든 기기에 같은 색 ── */
+var HUES = [ {h:205,n:"하늘"}, {h:225,n:"파랑"}, {h:265,n:"보라"}, {h:335,n:"분홍"},
+             {h:22,n:"주황"}, {h:40,n:"노랑"}, {h:145,n:"초록"}, {h:178,n:"청록"} ];
+var curHue = 205;
+function setHue(h){
+  curHue = h; document.documentElement.style.setProperty("--h", h);
+  $("hue-range").value = h;
+  var sw = document.querySelectorAll(".sw");
+  for (var i=0;i<sw.length;i++) sw[i].classList.toggle("on", +sw[i].getAttribute("data-h") === h);
+}
+$("swatches").innerHTML = HUES.map(function(x){
+  return '<button class="sw" data-h="'+x.h+'" title="'+x.n+'"><i style="background:hsl('+x.h+' 48% 48%)"></i>'+x.n+'</button>';
+}).join("");
+var hueTimer = null;
+function saveHue(h){
+  setHue(h); clearTimeout(hueTimer);
+  hueTimer = setTimeout(function(){
+    $("saving").textContent = "저장 중…";
+    api("PUT", "/api/settings", { hue:h }).then(function(d){
+      if (!d.ok) { $("saving").textContent = ""; alert("색을 저장하지 못했어요: " + (d.error || "")); return; }
+      $("saving").textContent = "모든 기기에 저장됨 ✓";
+    }).catch(function(){ $("saving").textContent = ""; alert("인터넷 연결 문제로 색을 저장하지 못했어요."); });
+  }, 500);
+}
+$("swatches").addEventListener("click", function(e){ var b = e.target.closest(".sw"); if (b) saveHue(+b.getAttribute("data-h")); });
+$("hue-range").addEventListener("input", function(){ saveHue(+this.value); });
+$("btn-color").onclick = function(){ var p = $("color-panel"); p.hidden = !p.hidden; $("btn-color").classList.toggle("on", !p.hidden); };
+setHue(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--h"), 10) || 205);
+
 var THEMES = ["auto","light","dark"];
 function applyTheme(t){ if (t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t); }
 applyTheme(getPref("theme","auto"));

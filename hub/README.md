@@ -12,8 +12,24 @@
 | `hub-worker.js` | **Cloudflare에 붙여넣는 완성 파일** (빌드 결과) |
 | `fonts/` | 배민 주아체 조각 85개 + `jua.css` + 라이선스(SIL OFL 1.1) — 빌드 때 Worker 안에 함께 들어감 |
 | `build-hub-worker.mjs` | 빌드 스크립트: `node build-hub-worker.mjs` |
+| `deploy-hub.bat` | **윈도우에서 더블클릭하면 빌드+배포까지 한 번에** |
+| `deploy-hub.mjs` | 위 배포의 실제 내용 (`node deploy-hub.mjs`, 점검만: `--check`) |
 
-## Cloudflare에 올리는 순서 (처음 한 번)
+## 방법 A — 더블클릭 배포 (권장)
+
+1. 컴퓨터에 **Node.js(LTS)** 가 없으면 <https://nodejs.org> 에서 설치
+2. `hub` 폴더의 **`deploy-hub.bat` 더블클릭**
+3. 처음이면 브라우저에 Cloudflare 로그인 창이 뜸 → **Allow**
+4. 처음이면 "교사 비밀번호"를 물음 → 입력 후 Enter (글자는 화면에 안 보임)
+5. 마지막에 나온 `https://hub.(계정).workers.dev` 주소로 접속
+
+- KV 저장소 `daram-hub` 가 이미 있으면 **그것을 그대로 씀** → 저장된 앱 목록·색이 유지됨
+- 화면을 고친 뒤에도 같은 파일을 더블클릭하면 다시 빌드해서 올림
+- 올리지 않고 점검만: `node deploy-hub.mjs --check`
+
+## 방법 B — 대시보드에 붙여넣기
+
+### 처음 한 번
 
 1. **KV 저장소 만들기**
    Cloudflare 대시보드 → Storage & Databases → **KV** → Create → 이름 `daram-hub` → Create
@@ -37,8 +53,8 @@
 
 ## 디자인
 
-- **원톤:** 한 가지 색의 진하기만 바꿔 씀. 색을 바꾸려면 `app.html` 맨 위 `--h:205;` 숫자만 바꾸고 빌드함
-  (205 하늘 · 150 초록 · 260 보라 · 340 분홍 · 30 주황)
+- **원톤:** 한 가지 색의 진하기만 바꿔 씀. 선생님 모드 → **[색 바꾸기]** 에서 8가지 색 또는 무지개 막대로 고름
+  (서버에 저장되어 모든 기기에 같은 색으로 보임. 기본값은 `app.html` 의 `--h:205;`)
 - **글꼴:** 배민 주아체. Worker가 `/fonts/` 주소로 직접 내려주므로 학교망에서 구글 폰트가 막혀도 나옴
   (상용 한글 2,350자 + 영문·숫자를 담은 조각만 넣음. 그 밖의 드문 글자는 기기 기본 글꼴로 보임)
 - `hub-worker.js` 크기 약 1.2MB(압축 약 0.9MB) — Cloudflare 무료 한도 3MB 안

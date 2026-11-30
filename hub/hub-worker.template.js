@@ -19,6 +19,8 @@ const APP_HTML = __APP_HTML__;
 const FONTS = __FONTS__;
 
 const KV_KEY = "apps.v1";
+const KV_SETTINGS = "settings.v1";   // 화면 색(hue) 등
+const DEFAULT_HUE = 205;
 const MAX_APPS = 100;
 const CATS = ["learn", "class", "manage", "play", "etc"];
 
@@ -86,6 +88,15 @@ async function readApps(env) {
   try { return cleanApps(JSON.parse(raw)) || DEFAULT_APPS; } catch (e) { return DEFAULT_APPS; }
 }
 
+async function readHue(env) {
+  if (!env.HUB) return DEFAULT_HUE;
+  try {
+    const st = JSON.parse((await env.HUB.get(KV_SETTINGS)) || "{}");
+    const h = Number(st.hue);
+    return Number.isInteger(h) && h >= 0 && h < 360 ? h : DEFAULT_HUE;
+  } catch (e) { return DEFAULT_HUE; }
+}
+
 // 학생에게는 선생님 전용 앱·선생님 주소·주소 없는 카드를 보내지 않음
 function forStudents(apps) {
   return apps
@@ -99,9 +110,20 @@ export default {
     const path = url.pathname;
 
     if (path === "/api/apps" && request.method === "GET") {
-      const apps = await readApps(env);
+      const [apps, hue] = await Promise.all([readApps(env), readHue(env)]);
       const teacher = isTeacher(request, env);
-      return json({ ok: true, teacher, storage: !!env.HUB, apps: teacher ? apps : forStudents(apps) });
+      return json({ ok: true, teacher, storage: !!env.HUB, hue, apps: teacher ? apps : forStudents(apps) });
+    }
+
+    if (path === "/api/settings" && request.method === "PUT") {
+      if (!isTeacher(request, env)) return json({ ok: false, error: "선생님 모드에서만 바꿀 수 있어요." }, 401);
+      if (!env.HUB) return json({ ok: false, error: "저장소(KV 바인딩 HUB)가 연결되지 않았어요." }, 503);
+      let body = {};
+      try { body = await request.json(); } catch (e) {}
+      const hue = Number(body.hue);
+      if (!Number.isInteger(hue) || hue < 0 || hue >= 360) return json({ ok: false, error: "색 값이 올바르지 않아요." }, 400);
+      await env.HUB.put(KV_SETTINGS, JSON.stringify({ hue }));
+      return json({ ok: true, hue });
     }
 
     if (path === "/api/login" && request.method === "POST") {
@@ -145,7 +167,9 @@ export default {
     if (path.startsWith("/api/")) return json({ ok: false, error: "없는 주소예요." }, 404);
 
     if (request.method === "GET" && (path === "/" || path === "/index.html")) {
-      return new Response(APP_HTML, {
+      // 저장된 색을 처음부터 넣어 보내 깜빡임 없이 그 색으로 뜨게 함
+      const hue = await readHue(env);
+      return new Response(APP_HTML.replace("--h:205;", "--h:" + hue + ";"), {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
       });
     }
