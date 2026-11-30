@@ -10,7 +10,7 @@
 | `app.html` | 화면 원본 (고칠 때는 이 파일) |
 | `hub-worker.template.js` | 서버 원본 (고칠 때는 이 파일) |
 | `hub-worker.js` | **Cloudflare에 붙여넣는 완성 파일** (빌드 결과) |
-| `fonts/` | 프리텐다드 400·600·700 + `fonts.css` + 라이선스(SIL OFL 1.1) — 빌드 때 Worker 안에 함께 들어감 |
+| `fonts/` | 프리텐다드 가변 글꼴(굵기 전부 한 파일) + `fonts.css` + 라이선스(SIL OFL 1.1) — 빌드 때 Worker 안에 함께 들어감 |
 | `build-hub-worker.mjs` | 빌드 스크립트: `node build-hub-worker.mjs` |
 | `deploy-hub.bat` | **윈도우에서 더블클릭하면 빌드+배포까지 한 번에** |
 | `deploy-hub.mjs` | 위 배포의 실제 내용 (`node deploy-hub.mjs`, 점검만: `--check`) |
@@ -55,9 +55,9 @@
 
 - **원톤:** 한 가지 색의 진하기만 바꿔 씀. 선생님 모드 → **[색 바꾸기]** 에서 8가지 색 또는 무지개 막대로 고름
   (서버에 저장되어 모든 기기에 같은 색으로 보임. 기본값은 `app.html` 의 `--h:205;`)
-- **글꼴:** 프리텐다드(Pretendard) 보통·조금 굵게·굵게 3가지. Worker가 `/fonts/` 주소로 직접 내려주므로 학교망에서 외부 글꼴이 막혀도 나옴
+- **글꼴:** 프리텐다드(Pretendard) 가변 글꼴 하나로 모든 굵기를 씀. Worker가 `/fonts/` 주소로 직접 내려주므로 학교망에서 외부 글꼴이 막혀도 나옴
   (상용 한글 2,780자 + 영문·숫자·기호. 그 밖의 드문 글자는 기기 기본 글꼴로 보임)
-- `hub-worker.js` 크기 약 1.1MB — Cloudflare 무료 한도 3MB 안
+- `hub-worker.js` 크기 약 0.9MB — Cloudflare 무료 한도 3MB 안
 
 ## 화면을 고친 뒤
 

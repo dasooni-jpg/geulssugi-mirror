@@ -1,6 +1,6 @@
 /*
  * hub-worker.js 빌드 스크립트 (윈도우/맥/리눅스 공통)
- *   app.html + fonts/(프리텐다드 400·600·700) + hub-worker.template.js → hub-worker.js
+ *   app.html + fonts/(프리텐다드 가변 글꼴) + hub-worker.template.js → hub-worker.js
  * 실행:  node build-hub-worker.mjs
  */
 import { readFileSync, writeFileSync, statSync, readdirSync } from "node:fs";
