@@ -1,4 +1,19 @@
-<!DOCTYPE html>
+/*
+ * 다람쌤 앱 허브 — Cloudflare Worker
+ * ──────────────────────────────────────────────────────────
+ * 이 파일은 원본(템플릿)임. 화면(app.html)을 고친 뒤
+ *   node build-hub-worker.mjs
+ * 를 실행하면 hub-worker.js 가 새로 만들어짐.
+ * Cloudflare 에는 hub-worker.js 를 올림.
+ *
+ * 필요한 설정 (Cloudflare 대시보드 → 이 Worker → Settings)
+ *   1) Bindings → KV namespace → 변수 이름: HUB   (앱 목록 저장소)
+ *   2) Variables and Secrets → Secret → 이름: TEACHER_CODE  (교사 모드 비밀번호)
+ *
+ * 저장하는 것: 앱 이름·아이콘·설명·주소 목록뿐. 학생 개인정보는 받지도 저장하지도 않음.
+ */
+
+const APP_HTML = `<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -91,6 +106,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .toast.show{opacity:1}
 @media (max-width:520px){ h1{font-size:1.3rem} .grid{grid-template-columns:1fr} }
 </style>
+<style>
+.banner{border-radius:12px;padding:10px 14px;font-size:.9rem;margin-bottom:12px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--text)}
+.saving{font-size:.85rem;color:var(--muted)}
+.check{display:flex;gap:6px;align-items:center;font-size:.9rem;margin-bottom:10px}
+.err{color:#C62828;font-size:.88rem;min-height:1.2em;margin:0 0 6px}
+.loading{color:var(--muted);text-align:center;padding:40px 0}
+.del-x{color:#C62828}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -105,50 +128,68 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
     </div>
   </header>
 
+  <div id="banner"></div>
+
   <div id="teacher-bar" hidden>
-    <div class="notice">선생님 모드: 선생님 화면 버튼·편집 버튼이 보여요. 학생에게 TV로 보여 줄 때는 다시 눌러 끄세요.</div>
+    <div class="notice">선생님 모드: 앱을 추가·삭제·고칠 수 있고, 바꾼 내용은 <b>모든 기기에 바로 반영</b>돼요. 학생에게 TV로 보여 줄 때는 모드를 끄세요.</div>
     <div class="toolbar" style="margin-bottom:8px">
       <button class="btn primary" id="btn-add">＋ 앱 추가</button>
       <button class="btn" id="btn-edit">✏️ 편집 모드</button>
       <button class="btn" id="btn-export">💾 목록 내보내기</button>
       <button class="btn" id="btn-import">📂 목록 불러오기</button>
       <button class="btn danger" id="btn-reset">↺ 처음 목록으로</button>
+      <span class="saving" id="saving"></span>
       <input type="file" id="file-import" accept="application/json,.json" hidden>
     </div>
   </div>
 
   <div class="toolbar">
-    <input class="search" id="search" type="search" placeholder="🔍 앱 이름으로 찾기 (예: 연산, 장기)" autocomplete="off">
+    <input class="search" id="search" type="search" placeholder="🔍 앱 이름으로 찾기" autocomplete="off">
   </div>
   <div class="tabs" id="tabs" role="tablist"></div>
-  <main id="list"></main>
+  <main id="list"><p class="loading">앱 목록을 불러오는 중…</p></main>
 
   <footer>
-    목록은 이 기기(브라우저)에만 저장돼요. 다른 기기로 옮길 때는 [목록 내보내기]→[목록 불러오기]를 쓰세요.<br>
+    앱 목록은 선생님 모드에서만 바꿀 수 있어요. ⭐ 즐겨찾기는 이 기기에만 저장돼요.<br>
     학생 개인정보는 이 허브에 저장하지 않아요.
   </footer>
 </div>
+
+<!-- 선생님 모드 로그인 -->
+<dialog id="dlg-login">
+  <form class="dlg" id="form-login" method="dialog">
+    <h2>🔒 선생님 모드</h2>
+    <div class="field"><label for="f-code">교사 비밀번호</label>
+      <input id="f-code" type="password" autocomplete="current-password" required></div>
+    <label class="check"><input type="checkbox" id="f-remember"> 이 기기에서 비밀번호 기억하기 (교사용 기기에서만)</label>
+    <p class="err" id="login-err"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="login-cancel">취소</button>
+      <button type="submit" class="btn primary">들어가기</button>
+    </div>
+  </form>
+</dialog>
 
 <!-- 앱 추가·편집 -->
 <dialog id="dlg">
   <form class="dlg" id="form" method="dialog">
     <h2 id="dlg-title">앱 추가</h2>
     <div class="row2">
-      <div class="field"><label for="f-icon">아이콘</label><input id="f-icon" maxlength="4" placeholder="🐿️"></div>
+      <div class="field"><label for="f-icon">아이콘</label><input id="f-icon" maxlength="8" placeholder="📦"></div>
       <div class="field"><label for="f-name">이름 *</label><input id="f-name" required maxlength="30"></div>
     </div>
     <div class="field"><label for="f-desc">한 줄 설명</label><input id="f-desc" maxlength="60"></div>
     <div class="field"><label for="f-url">학생용 주소</label><input id="f-url" type="url" placeholder="https://...">
-      <small>비워 두면 '주소 입력 필요' 카드로 남아요.</small></div>
+      <small>비워 두면 '주소 입력 필요' 카드로 남고, 학생 화면에는 보이지 않아요.</small></div>
     <div class="field"><label for="f-turl">선생님용 주소 (선택)</label><input id="f-turl" type="url" placeholder="https://.../teacher.html">
-      <small>선생님 모드에서만 버튼이 보여요.</small></div>
+      <small>선생님 모드에서만 버튼이 보이고, 학생 기기에는 주소가 전송되지 않아요.</small></div>
     <div class="row2" style="grid-template-columns:1fr 1fr">
       <div class="field"><label for="f-cat">분류</label><select id="f-cat"></select></div>
       <div class="field"><label for="f-teacherOnly">누가 쓰나요?</label>
         <select id="f-teacherOnly"><option value="0">학생도 사용</option><option value="1">선생님만 사용</option></select></div>
     </div>
     <div class="dlg-actions">
-      <button type="button" class="btn danger" id="dlg-del" hidden>삭제</button>
+      <button type="button" class="btn danger" id="dlg-del" hidden>🗑️ 삭제</button>
       <span style="flex:1"></span>
       <button type="button" class="btn" id="dlg-cancel">취소</button>
       <button type="submit" class="btn primary" id="dlg-save">저장</button>
@@ -168,106 +209,108 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 (function(){
 "use strict";
 
-/* ─────────────────────────────────────────────
-   기본 앱 목록 — 저장소에서 확인한 배포 주소만 넣음.
-   주소를 모르는 앱은 url 을 비워 두면 '주소 입력 필요' 카드가 됨.
-   ───────────────────────────────────────────── */
-var PAGES = "https://dasooni-jpg.github.io/geulssugi-mirror/";
 var CATS = [
-  { id:"learn", name:"📚 공부해요" },
-  { id:"class", name:"🧑‍🏫 수업 도구" },
+  { id:"learn",  name:"📚 공부해요" },
+  { id:"class",  name:"🧑‍🏫 수업 도구" },
   { id:"manage", name:"🏦 학급 운영" },
-  { id:"play",  name:"🎲 쉬는 시간" }
-];
-var DEFAULT_APPS = [
-  { id:"daram",   icon:"🐿️", name:"다람연산",     cat:"learn", desc:"레벨·코인으로 키우는 연산 연습",
-    url:"https://darammath2.dasooni.workers.dev/", turl:"https://darammath2.dasooni.workers.dev/teacher.html" },
-  { id:"tamsu",   icon:"🦦", name:"탐수학",       cat:"learn", desc:"수탐이와 함께 자라는 수학 공부",
-    url:"https://tamsu.pinkdal1213.workers.dev/", turl:"https://tamsu.pinkdal1213.workers.dev/teacher.html" },
-  { id:"engvoca", icon:"🔤", name:"매일 영단어",   cat:"learn", desc:"별명만 적으면 바로 시작하는 영단어",
-    url:"https://engvoca10.dasooni.workers.dev/" },
-  { id:"taming",  icon:"🅰️", name:"탐잉글리시",   cat:"learn", desc:"탐수학과 이어지는 매일 영단어",
-    url:"https://taminglish.pinkdal1213.workers.dev/" },
-  { id:"hanja",   icon:"🈶", name:"오늘의 한자",   cat:"learn", desc:"하루 한 자씩 익히는 한자",
-    url:"https://tamhanja.pinkdal1213.workers.dev/" },
-  { id:"geul",    icon:"🪞", name:"글쓰기 거울",   cat:"learn", desc:"계획→초고→피드백→돌아보기 글쓰기",
-    url:PAGES+"app/", turl:PAGES+"app/teacher.html" },
-  { id:"idea",    icon:"💡", name:"우리 반 아이디어 보드", cat:"class", desc:"글·그림·파일을 함께 올리는 게시판",
-    url:"" },
-  { id:"vote",    icon:"❤️", name:"라운드 좋아요", cat:"class", desc:"라운드마다 좋아요 한 번, 결과는 선생님이 공개",
-    url:"https://safety-edu-copier.dasooni.workers.dev/vote", turl:"https://safety-edu-copier.dasooni.workers.dev/vote/teacher" },
-  { id:"safety",  icon:"🦺", name:"안전교육 문구 복사기", cat:"class", desc:"주간학습안내 안전교육 문구 복사",
-    url:"https://safety-edu-copier.dasooni.workers.dev/", teacherOnly:true },
-  { id:"bank",    icon:"🏦", name:"학급은행",     cat:"manage", desc:"우리 반 화폐·통장 관리",
-    url:"" },
-  { id:"typing",  icon:"⌨️", name:"타닥타닥 타자", cat:"play", desc:"낱말 비·문장 쓰기 타자 연습",
-    url:PAGES+"typing-rain/" },
-  { id:"chess",   icon:"🏰", name:"어린이 체스 교실", cat:"play", desc:"체스 규칙부터 대국까지",
-    url:PAGES+"chess/" },
-  { id:"omok",    icon:"⚫", name:"오목 대회",     cat:"play", desc:"친구와 겨루는 오목",
-    url:PAGES+"omok/" },
-  { id:"janggi",  icon:"🀄", name:"장기 한판",     cat:"play", desc:"AI 4단계 + 묘수풀이",
-    url:PAGES+"janggi/" },
-  { id:"kart",    icon:"🏎️", name:"카트 그랑프리", cat:"play", desc:"우리 반 3D 카트 레이싱",
-    url:PAGES+"kart/" }
+  { id:"play",   name:"🎲 쉬는 시간" },
+  { id:"etc",    name:"📦 기타" }
 ];
 
-/* ── 저장소(브라우저) — 막혀 있어도 화면은 기본 목록으로 동작 ── */
-var KEY = "daramHub.v1";
-function load(){
-  try { var raw = localStorage.getItem(KEY); if (raw) { var d = JSON.parse(raw); if (d && Array.isArray(d.apps)) return d; } } catch(e){}
-  return { apps: clone(DEFAULT_APPS), favs: [] };
-}
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+/* ── 브라우저 저장(즐겨찾기·화면 설정·교사 비밀번호) — 막혀 있어도 동작 ── */
 function getPref(k, def){ try { var v = localStorage.getItem("daramHub."+k); return v === null ? def : v; } catch(e){ return def; } }
-function setPref(k, v){ try { localStorage.setItem("daramHub."+k, v); } catch(e){} }
-function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function setPref(k, v){ try { if (v === null) localStorage.removeItem("daramHub."+k); else localStorage.setItem("daramHub."+k, v); } catch(e){} }
+function getSess(k){ try { return sessionStorage.getItem("daramHub."+k); } catch(e){ return null; } }
+function setSess(k, v){ try { if (v === null) sessionStorage.removeItem("daramHub."+k); else sessionStorage.setItem("daramHub."+k, v); } catch(e){} }
 
-var state = load();
-var ui = { teacher: getPref("teacher","0")==="1", edit:false, cat:getPref("cat","all"), q:"" };
+var favs = []; try { favs = JSON.parse(getPref("favs","[]")) || []; } catch(e){ favs = []; }
+var apps = [];
+var ui = { teacher:false, edit:false, cat:getPref("cat","all"), q:"", storage:true, loaded:false };
+var teacherCode = getSess("code") || getPref("code", null);
 
 var $ = function(id){ return document.getElementById(id); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
-function safeUrl(u){ u = String(u||"").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
-function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove("show");},1800); }
+function safeUrl(u){ u = String(u||"").trim(); return /^https?:\\/\\//i.test(u) ? u : ""; }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove("show");},2000); }
+function find(id){ for (var i=0;i<apps.length;i++) if (apps[i].id===id) return apps[i]; return null; }
+function saveFavs(){ setPref("favs", JSON.stringify(favs)); }
+
+/* ── 서버와 주고받기 ── */
+function api(method, path, body){
+  var h = { "content-type":"application/json" };
+  if (teacherCode) h["x-teacher-code"] = teacherCode;
+  return fetch(path, { method:method, headers:h, body: body ? JSON.stringify(body) : undefined, cache:"no-store" })
+    .then(function(r){ return r.json().catch(function(){ return { ok:false, error:"서버 응답을 읽지 못했어요." }; })
+      .then(function(d){ d._status = r.status; return d; }); });
+}
+function loadApps(){
+  return api("GET", "/api/apps").then(function(d){
+    if (!d.ok) throw new Error(d.error || "불러오기 실패");
+    apps = d.apps || []; ui.storage = d.storage !== false; ui.loaded = true;
+    if (teacherCode && !d.teacher) { forgetCode(); }        // 비밀번호가 바뀐 경우
+    ui.teacher = !!d.teacher; if (!ui.teacher) ui.edit = false;
+    render();
+  }).catch(function(){
+    ui.loaded = true;
+    $("list").innerHTML = '<p class="empty">앱 목록을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';
+  });
+}
+function forgetCode(){ teacherCode = null; setSess("code", null); setPref("code", null); }
+
+var saveSeq = 0;
+function pushApps(msg){
+  var my = ++saveSeq;
+  $("saving").textContent = "저장 중…";
+  return api("PUT", "/api/apps", { apps: apps }).then(function(d){
+    if (my !== saveSeq) return;
+    if (!d.ok) {
+      $("saving").textContent = "";
+      alert("저장하지 못했어요: " + (d.error || "알 수 없는 오류"));
+      if (d._status === 401) { forgetCode(); }
+      return loadApps();
+    }
+    apps = d.apps; $("saving").textContent = "✔ 모든 기기에 저장됨"; render(); if (msg) toast(msg);
+  }).catch(function(){ $("saving").textContent = ""; alert("인터넷 연결 문제로 저장하지 못했어요."); return loadApps(); });
+}
 
 /* ── 화면 그리기 ── */
 function renderTabs(){
-  var tabs = [{id:"all",name:"전체"},{id:"fav",name:"⭐ 즐겨찾기"}].concat(CATS);
+  var used = {}; apps.forEach(function(a){ used[a.cat] = true; });
+  var tabs = [{id:"all",name:"전체"},{id:"fav",name:"⭐ 즐겨찾기"}].concat(CATS.filter(function(c){ return used[c.id] || ui.cat === c.id; }));
   $("tabs").innerHTML = tabs.map(function(t){
     return '<button class="tab" role="tab" data-cat="'+t.id+'" aria-selected="'+(ui.cat===t.id)+'">'+esc(t.name)+'</button>';
   }).join("");
 }
 function visibleApps(){
   var q = ui.q.trim().toLowerCase();
-  return state.apps.filter(function(a){
-    if (!ui.teacher && a.teacherOnly) return false;
-    if (!ui.teacher && !safeUrl(a.url)) return false;          // 학생에게는 빈 카드 숨김
-    if (ui.cat === "fav" && state.favs.indexOf(a.id) < 0) return false;
+  return apps.filter(function(a){
+    if (!ui.teacher && (a.teacherOnly || !safeUrl(a.url))) return false;
+    if (ui.cat === "fav" && favs.indexOf(a.id) < 0) return false;
     if (ui.cat !== "all" && ui.cat !== "fav" && a.cat !== ui.cat) return false;
     if (q && (a.name+" "+(a.desc||"")).toLowerCase().indexOf(q) < 0) return false;
     return true;
   });
 }
 function cardHtml(a){
-  var url = safeUrl(a.url), turl = safeUrl(a.turl), fav = state.favs.indexOf(a.id) >= 0;
+  var url = safeUrl(a.url), turl = safeUrl(a.turl), fav = favs.indexOf(a.id) >= 0, id = esc(a.id);
   var b = [];
   if (a.teacherOnly) b.push('<span class="badge t">선생님용</span>');
   if (!url) b.push('<span class="badge w">주소 입력 필요</span>');
   var acts = [];
   if (url) acts.push('<a class="btn primary open" href="'+esc(url)+'" target="_blank" rel="noopener">열기</a>');
-  else if (ui.teacher) acts.push('<button class="btn open" data-act="edit" data-id="'+esc(a.id)+'">주소 넣기</button>');
+  else if (ui.teacher) acts.push('<button class="btn open" data-act="edit" data-id="'+id+'">주소 넣기</button>');
   if (ui.teacher && turl) acts.push('<a class="btn teacher" href="'+esc(turl)+'" target="_blank" rel="noopener" title="선생님 화면">🧑‍🏫</a>');
-  if (url && !a.teacherOnly) acts.push('<button class="btn" data-act="qr" data-id="'+esc(a.id)+'" title="QR 크게 보기">QR</button>');
-  if (url) acts.push('<button class="btn" data-act="copy" data-id="'+esc(a.id)+'" title="주소 복사">🔗</button>');
+  if (url && !a.teacherOnly) acts.push('<button class="btn" data-act="qr" data-id="'+id+'" title="QR 크게 보기">QR</button>');
+  if (url) acts.push('<button class="btn" data-act="copy" data-id="'+id+'" title="주소 복사">🔗</button>');
   var edit = (ui.teacher && ui.edit) ?
     '<div class="edit-row">'+
-      '<button class="btn small" data-act="up" data-id="'+esc(a.id)+'">◀ 앞으로</button>'+
-      '<button class="btn small" data-act="down" data-id="'+esc(a.id)+'">뒤로 ▶</button>'+
-      '<button class="btn small" data-act="edit" data-id="'+esc(a.id)+'">✏️ 고치기</button>'+
+      '<button class="btn small" data-act="up" data-id="'+id+'">◀ 앞으로</button>'+
+      '<button class="btn small" data-act="down" data-id="'+id+'">뒤로 ▶</button>'+
+      '<button class="btn small" data-act="edit" data-id="'+id+'">✏️ 고치기</button>'+
+      '<button class="btn small del-x" data-act="del" data-id="'+id+'">🗑️ 삭제</button>'+
     '</div>' : '';
   return '<article class="card'+(url?'':' need')+'">'+
-    '<button class="star'+(fav?' on':'')+'" data-act="fav" data-id="'+esc(a.id)+'" aria-label="즐겨찾기">⭐</button>'+
+    '<button class="star'+(fav?' on':'')+'" data-act="fav" data-id="'+id+'" aria-label="즐겨찾기">⭐</button>'+
     '<div class="card-top"><div class="icon">'+esc(a.icon||"📦")+'</div>'+
       '<div style="min-width:0;padding-right:22px"><div class="name">'+esc(a.name)+'</div><div class="desc">'+esc(a.desc||"")+'</div></div></div>'+
     (b.length?'<div class="badges">'+b.join("")+'</div>':'')+
@@ -275,29 +318,53 @@ function cardHtml(a){
   '</article>';
 }
 function render(){
-  document.body.classList.toggle("is-teacher", ui.teacher);
   $("teacher-bar").hidden = !ui.teacher;
   $("btn-mode").textContent = ui.teacher ? "🔓 선생님 모드 끄기" : "🔒 선생님 모드";
   $("btn-mode").classList.toggle("on", ui.teacher);
   $("btn-edit").classList.toggle("on", ui.edit);
+  $("banner").innerHTML = (ui.teacher && !ui.storage) ?
+    '<div class="banner">⚠️ 저장소(KV)가 연결되지 않아 바꾼 내용을 저장할 수 없어요. Cloudflare에서 KV 바인딩 이름을 <b>HUB</b>로 연결해 주세요.</div>' : '';
   renderTabs();
-  var apps = visibleApps(), html = "";
-  if (!apps.length) {
-    html = '<p class="empty">'+(ui.cat==="fav" ? "카드 오른쪽 위 ⭐을 누르면 여기에 모여요." : "찾는 앱이 없어요.")+'</p>';
+  var list = visibleApps(), html = "";
+  if (!list.length) {
+    if (ui.cat === "fav") html = '<p class="empty">카드 오른쪽 위 ⭐을 누르면 여기에 모여요.</p>';
+    else if (ui.q.trim()) html = '<p class="empty">찾는 앱이 없어요.</p>';
+    else html = '<p class="empty">아직 등록된 앱이 없어요.'+(ui.teacher?'<br>[＋ 앱 추가]를 눌러 넣어 보세요.':'<br>선생님이 곧 앱을 넣어 주실 거예요.')+'</p>';
   } else if (ui.cat === "all" && !ui.q.trim()) {
-    var favApps = apps.filter(function(a){ return state.favs.indexOf(a.id) >= 0; });
+    var favApps = list.filter(function(a){ return favs.indexOf(a.id) >= 0; });
     if (favApps.length) html += '<h2 class="section-title">⭐ 즐겨찾기</h2><div class="grid">'+favApps.map(cardHtml).join("")+'</div>';
     CATS.forEach(function(c){
-      var g = apps.filter(function(a){ return a.cat === c.id; });
+      var g = list.filter(function(a){ return a.cat === c.id; });
       if (g.length) html += '<h2 class="section-title">'+esc(c.name)+'</h2><div class="grid">'+g.map(cardHtml).join("")+'</div>';
     });
-    var etc = apps.filter(function(a){ return !CATS.some(function(c){return c.id===a.cat;}); });
-    if (etc.length) html += '<h2 class="section-title">📦 기타</h2><div class="grid">'+etc.map(cardHtml).join("")+'</div>';
   } else {
-    html = '<div class="grid">'+apps.map(cardHtml).join("")+'</div>';
+    html = '<div class="grid">'+list.map(cardHtml).join("")+'</div>';
   }
   $("list").innerHTML = html;
 }
+
+/* ── 선생님 모드 로그인 ── */
+$("btn-mode").onclick = function(){
+  if (ui.teacher) {                                   // 끄기
+    forgetCode(); ui.teacher = false; ui.edit = false; $("saving").textContent = "";
+    loadApps(); toast("선생님 모드를 껐어요"); return;
+  }
+  $("login-err").textContent = ""; $("f-code").value = ""; $("f-remember").checked = false;
+  $("dlg-login").showModal(); setTimeout(function(){ $("f-code").focus(); }, 30);
+};
+$("login-cancel").onclick = function(){ $("dlg-login").close(); };
+$("form-login").addEventListener("submit", function(e){
+  e.preventDefault();
+  var code = $("f-code").value; if (!code) return;
+  $("login-err").textContent = "확인 중…";
+  api("POST", "/api/login", { code: code }).then(function(d){
+    if (!d.ok) { $("login-err").textContent = d.error || "들어가지 못했어요."; return; }
+    teacherCode = code;
+    if ($("f-remember").checked) setPref("code", code); else setSess("code", code);
+    $("dlg-login").close(); toast("선생님 모드를 켰어요");
+    loadApps();
+  }).catch(function(){ $("login-err").textContent = "인터넷 연결을 확인해 주세요."; });
+});
 
 /* ── 앱 추가·편집 대화상자 ── */
 var editingId = null;
@@ -313,7 +380,13 @@ function openDialog(id){
   $("dlg").showModal();
   setTimeout(function(){ (a.name ? $("f-url") : $("f-name")).focus(); }, 30);
 }
-function find(id){ for (var i=0;i<state.apps.length;i++) if (state.apps[i].id===id) return state.apps[i]; return null; }
+function deleteApp(id){
+  var a = find(id); if (!a) return false;
+  if (!confirm("'"+a.name+"' 카드를 지울까요?\\n모든 기기에서 사라져요.")) return false;
+  apps = apps.filter(function(x){ return x.id !== id; });
+  favs = favs.filter(function(x){ return x !== id; }); saveFavs();
+  render(); pushApps("지웠어요"); return true;
+}
 $("form").addEventListener("submit", function(e){
   e.preventDefault();
   var name = $("f-name").value.trim(); if (!name) return;
@@ -323,33 +396,28 @@ $("form").addEventListener("submit", function(e){
   var data = { icon:$("f-icon").value.trim()||"📦", name:name, desc:$("f-desc").value.trim(), url:url, turl:turl,
                cat:$("f-cat").value, teacherOnly:$("f-teacherOnly").value==="1" };
   if (editingId) { var a = find(editingId); Object.keys(data).forEach(function(k){ a[k]=data[k]; }); }
-  else { data.id = "app" + Date.now().toString(36); state.apps.push(data); }
-  save(); $("dlg").close(); render(); toast("저장했어요");
+  else { data.id = "app" + Date.now().toString(36); apps.push(data); }
+  $("dlg").close(); render(); pushApps(editingId ? "고쳤어요" : "추가했어요");
 });
 $("dlg-cancel").onclick = function(){ $("dlg").close(); };
-$("dlg-del").onclick = function(){
-  var a = find(editingId); if (!a) return;
-  if (!confirm("'"+a.name+"' 카드를 지울까요?")) return;
-  state.apps = state.apps.filter(function(x){ return x.id !== editingId; });
-  state.favs = state.favs.filter(function(x){ return x !== editingId; });
-  save(); $("dlg").close(); render(); toast("지웠어요");
-};
+$("dlg-del").onclick = function(){ if (deleteApp(editingId)) $("dlg").close(); };
 
 /* ── 카드 버튼 ── */
 $("list").addEventListener("click", function(e){
   var el = e.target.closest("[data-act]"); if (!el) return;
   var id = el.getAttribute("data-id"), act = el.getAttribute("data-act"), a = find(id); if (!a) return;
   if (act === "fav") {
-    var i = state.favs.indexOf(id); if (i>=0) state.favs.splice(i,1); else state.favs.push(id);
-    save(); render();
+    var i = favs.indexOf(id); if (i>=0) favs.splice(i,1); else favs.push(id);
+    saveFavs(); render();
   } else if (act === "edit") openDialog(id);
+  else if (act === "del") deleteApp(id);
   else if (act === "copy") copyText(safeUrl(a.url));
   else if (act === "qr") showQr(a);
   else if (act === "up" || act === "down") {
-    var idx = state.apps.indexOf(a), dir = act === "up" ? -1 : 1, j = idx + dir;
-    while (j >= 0 && j < state.apps.length && state.apps[j].cat !== a.cat) j += dir;   // 같은 분류 안에서만 이동
-    if (j < 0 || j >= state.apps.length) return;
-    state.apps[idx] = state.apps[j]; state.apps[j] = a; save(); render();
+    var idx = apps.indexOf(a), dir = act === "up" ? -1 : 1, j = idx + dir;
+    while (j >= 0 && j < apps.length && apps[j].cat !== a.cat) j += dir;   // 같은 분류 안에서만 이동
+    if (j < 0 || j >= apps.length) return;
+    apps[idx] = apps[j]; apps[j] = a; render(); pushApps();
   }
 });
 function copyText(t){
@@ -377,15 +445,17 @@ $("tabs").addEventListener("click", function(e){
   ui.cat = t.getAttribute("data-cat"); setPref("cat", ui.cat); render();
 });
 $("search").addEventListener("input", function(){ ui.q = this.value; render(); });
-$("btn-mode").onclick = function(){ ui.teacher = !ui.teacher; if (!ui.teacher) ui.edit = false; setPref("teacher", ui.teacher?"1":"0"); render(); };
 $("btn-edit").onclick = function(){ ui.edit = !ui.edit; render(); };
 $("btn-add").onclick = function(){ openDialog(null); };
 $("btn-reset").onclick = function(){
-  if (!confirm("직접 넣은 주소와 추가한 앱이 모두 지워지고 처음 목록으로 돌아가요. 계속할까요?")) return;
-  state = { apps: clone(DEFAULT_APPS), favs: [] }; save(); render(); toast("처음 목록으로 돌렸어요");
+  if (!confirm("추가·수정한 앱이 모두 지워지고 처음 목록(다람연산·아이디어 보드·학급은행)으로 돌아가요.\\n먼저 [목록 내보내기]로 백업해 두는 것을 권해요. 계속할까요?")) return;
+  api("POST", "/api/apps/reset").then(function(d){
+    if (!d.ok) { alert(d.error || "되돌리지 못했어요."); return; }
+    toast("처음 목록으로 돌렸어요"); loadApps();
+  });
 };
 $("btn-export").onclick = function(){
-  var blob = new Blob([JSON.stringify({ type:"daram-hub", version:1, apps:state.apps, favs:state.favs }, null, 2)], {type:"application/json"});
+  var blob = new Blob([JSON.stringify({ type:"daram-hub", version:1, apps:apps }, null, 2)], {type:"application/json"});
   var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "앱허브-목록.json";
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
 };
@@ -397,8 +467,8 @@ $("file-import").onchange = function(){
     try {
       var d = JSON.parse(r.result);
       if (!d || !Array.isArray(d.apps)) throw 0;
-      state = { apps: d.apps.filter(function(a){ return a && a.id && a.name; }), favs: Array.isArray(d.favs) ? d.favs : [] };
-      save(); render(); toast("목록을 불러왔어요");
+      if (!confirm("지금 목록을 파일의 앱 " + d.apps.length + "개로 바꿀까요?")) return;
+      apps = d.apps; render(); pushApps("목록을 불러왔어요");
     } catch(e){ alert("앱 허브 목록 파일이 아니에요."); }
   };
   r.readAsText(f); this.value = "";
@@ -650,8 +720,135 @@ $("btn-theme").onclick = function(){
       '<path d="' + d + '" fill="#000000"/></svg>';
   }
 
-render();
+loadApps();
 })();
 </script>
 </body>
 </html>
+`;
+
+const KV_KEY = "apps.v1";
+const MAX_APPS = 100;
+const CATS = ["learn", "class", "manage", "play", "etc"];
+
+// 처음 설치했을 때(저장된 목록이 없을 때) 보여 줄 목록
+const DEFAULT_APPS = [
+  { id: "daram", icon: "🐿️", name: "다람연산", cat: "learn", desc: "레벨·코인으로 키우는 연산 연습",
+    url: "https://darammath2.dasooni.workers.dev/", turl: "https://darammath2.dasooni.workers.dev/teacher.html", teacherOnly: false },
+  { id: "idea", icon: "💡", name: "우리 반 아이디어 보드", cat: "class", desc: "글·그림·파일을 함께 올리는 게시판",
+    url: "", turl: "", teacherOnly: false },
+  { id: "bank", icon: "🏦", name: "학급은행", cat: "manage", desc: "우리 반 화폐·통장 관리",
+    url: "", turl: "", teacherOnly: false },
+];
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });
+
+// 길이가 같을 때 끝까지 비교하는 문자열 비교 (비밀번호 비교용)
+function sameText(a, b) {
+  a = String(a || ""); b = String(b || "");
+  let diff = a.length ^ b.length;
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
+function isTeacher(request, env) {
+  if (!env.TEACHER_CODE) return false;
+  return sameText(request.headers.get("x-teacher-code"), env.TEACHER_CODE);
+}
+
+const cut = (s, n) => String(s == null ? "" : s).trim().slice(0, n);
+const httpsOnly = (u) => { u = cut(u, 500); return /^https?:\/\/[^\s]+$/i.test(u) ? u : ""; };
+
+// 받은 목록을 검사해서 안전한 모양으로만 저장
+function cleanApps(list) {
+  if (!Array.isArray(list)) return null;
+  const seen = new Set();
+  const out = [];
+  for (const a of list.slice(0, MAX_APPS)) {
+    if (!a || typeof a !== "object") continue;
+    const name = cut(a.name, 30);
+    if (!name) continue;
+    let id = cut(a.id, 40).replace(/[^a-zA-Z0-9_-]/g, "");
+    if (!id || seen.has(id)) id = "app" + Date.now().toString(36) + out.length;
+    seen.add(id);
+    out.push({
+      id, name,
+      icon: cut(a.icon, 8) || "📦",
+      desc: cut(a.desc, 60),
+      url: httpsOnly(a.url),
+      turl: httpsOnly(a.turl),
+      cat: CATS.includes(a.cat) ? a.cat : "etc",
+      teacherOnly: !!a.teacherOnly,
+    });
+  }
+  return out;
+}
+
+async function readApps(env) {
+  if (!env.HUB) return DEFAULT_APPS;
+  const raw = await env.HUB.get(KV_KEY);
+  if (!raw) return DEFAULT_APPS;
+  try { return cleanApps(JSON.parse(raw)) || DEFAULT_APPS; } catch (e) { return DEFAULT_APPS; }
+}
+
+// 학생에게는 선생님 전용 앱·선생님 주소·주소 없는 카드를 보내지 않음
+function forStudents(apps) {
+  return apps
+    .filter((a) => !a.teacherOnly && a.url)
+    .map(({ turl, teacherOnly, ...rest }) => rest);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    if (path === "/api/apps" && request.method === "GET") {
+      const apps = await readApps(env);
+      const teacher = isTeacher(request, env);
+      return json({ ok: true, teacher, storage: !!env.HUB, apps: teacher ? apps : forStudents(apps) });
+    }
+
+    if (path === "/api/login" && request.method === "POST") {
+      if (!env.TEACHER_CODE) return json({ ok: false, error: "교사 비밀번호(TEACHER_CODE)가 아직 설정되지 않았어요." }, 503);
+      let body = {};
+      try { body = await request.json(); } catch (e) {}
+      if (!sameText(body.code, env.TEACHER_CODE)) {
+        await new Promise((r) => setTimeout(r, 800));   // 마구 넣어 보기 늦추기
+        return json({ ok: false, error: "비밀번호가 맞지 않아요." }, 401);
+      }
+      return json({ ok: true });
+    }
+
+    if (path === "/api/apps" && request.method === "PUT") {
+      if (!isTeacher(request, env)) return json({ ok: false, error: "선생님 모드에서만 바꿀 수 있어요." }, 401);
+      if (!env.HUB) return json({ ok: false, error: "저장소(KV 바인딩 HUB)가 연결되지 않았어요." }, 503);
+      let body = {};
+      try { body = await request.json(); } catch (e) {}
+      const apps = cleanApps(body.apps);
+      if (!apps) return json({ ok: false, error: "목록 형식이 올바르지 않아요." }, 400);
+      await env.HUB.put(KV_KEY, JSON.stringify(apps));
+      return json({ ok: true, apps });
+    }
+
+    if (path === "/api/apps/reset" && request.method === "POST") {
+      if (!isTeacher(request, env)) return json({ ok: false, error: "선생님 모드에서만 바꿀 수 있어요." }, 401);
+      if (!env.HUB) return json({ ok: false, error: "저장소(KV 바인딩 HUB)가 연결되지 않았어요." }, 503);
+      await env.HUB.delete(KV_KEY);
+      return json({ ok: true, apps: DEFAULT_APPS });
+    }
+
+    if (path.startsWith("/api/")) return json({ ok: false, error: "없는 주소예요." }, 404);
+
+    if (request.method === "GET" && (path === "/" || path === "/index.html")) {
+      return new Response(APP_HTML, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
+      });
+    }
+    return Response.redirect(url.origin + "/", 302);
+  },
+};
