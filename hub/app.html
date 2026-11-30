@@ -5,99 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>다람쌤 앱 허브</title>
 <style>
-/* 외부 글꼴·라이브러리 없음 — 학교망에서 CDN이 막혀도 그대로 뜸 */
+/*__FONT_FACES__*/
+/* ─────────────────────────────────────────────
+   한 가지 색(원톤)으로만 꾸민 화면.
+   색을 바꾸고 싶으면 아래 --h 숫자 하나만 바꾸면 됨.
+   예) 205 하늘 · 150 초록 · 260 보라 · 340 분홍 · 30 주황
+   ───────────────────────────────────────────── */
 :root{
-  --bg:#FBF4E9; --card:#FFFDF8; --line:#E8DCC8; --text:#3D2B1F; --muted:#8A7562;
-  --brown:#8B4513; --brown-dark:#5C2E0D; --orange:#E8871E; --orange-soft:#FDEBD3;
-  --teacher:#2F6F8F; --teacher-soft:#E2F0F6; --warn:#B4541A; --warn-soft:#FFF1E0;
-  --shadow:0 2px 8px rgba(92,46,13,.08);
+  --h:205;
+  --bg:hsl(var(--h) 35% 97%);
+  --card:#fff;
+  --soft:hsl(var(--h) 55% 93%);
+  --line:hsl(var(--h) 30% 86%);
+  --text:hsl(var(--h) 30% 20%);
+  --muted:hsl(var(--h) 12% 48%);
+  --main:hsl(var(--h) 48% 44%);
+  --main-dark:hsl(var(--h) 52% 32%);
+  --on-main:#fff;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#1F1A16; --card:#2A231E; --line:#40362E; --text:#F1E6DA; --muted:#B5A390;
-    --brown:#E0A26B; --brown-dark:#F1C08F; --orange:#F2A04A; --orange-soft:#3D2C1C;
-    --teacher:#7FC0DE; --teacher-soft:#1E3440; --warn:#F2A365; --warn-soft:#3B2718;
-    --shadow:0 2px 8px rgba(0,0,0,.3);
+    --bg:hsl(var(--h) 22% 11%); --card:hsl(var(--h) 20% 15%); --soft:hsl(var(--h) 28% 22%);
+    --line:hsl(var(--h) 18% 27%); --text:hsl(var(--h) 25% 92%); --muted:hsl(var(--h) 12% 66%);
+    --main:hsl(var(--h) 55% 66%); --main-dark:hsl(var(--h) 60% 78%); --on-main:hsl(var(--h) 40% 12%);
   }
 }
 :root[data-theme="dark"]{
-  --bg:#1F1A16; --card:#2A231E; --line:#40362E; --text:#F1E6DA; --muted:#B5A390;
-  --brown:#E0A26B; --brown-dark:#F1C08F; --orange:#F2A04A; --orange-soft:#3D2C1C;
-  --teacher:#7FC0DE; --teacher-soft:#1E3440; --warn:#F2A365; --warn-soft:#3B2718;
-  --shadow:0 2px 8px rgba(0,0,0,.3);
+  --bg:hsl(var(--h) 22% 11%); --card:hsl(var(--h) 20% 15%); --soft:hsl(var(--h) 28% 22%);
+  --line:hsl(var(--h) 18% 27%); --text:hsl(var(--h) 25% 92%); --muted:hsl(var(--h) 12% 66%);
+  --main:hsl(var(--h) 55% 66%); --main-dark:hsl(var(--h) 60% 78%); --on-main:hsl(var(--h) 40% 12%);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-  font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",sans-serif;line-height:1.5}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.55;
+  font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+  font-weight:400;font-synthesis:none;letter-spacing:.01em}
+b,strong,h1,h2{font-weight:400}
 button,input,select,textarea{font:inherit;color:inherit}
-.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:16px}
-h1{margin:0;font-size:1.6rem;color:var(--brown-dark);display:flex;align-items:center;gap:8px}
-.sub{margin:2px 0 0;color:var(--muted);font-size:.92rem}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 16px 60px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;margin-bottom:20px}
+h1{margin:0;font-size:1.9rem;color:var(--main-dark);display:flex;align-items:center;gap:10px}
+.sub{margin:2px 0 0;color:var(--muted);font-size:1rem}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px;cursor:pointer;
-  box-shadow:var(--shadow);font-weight:600;white-space:nowrap}
-.btn:hover{border-color:var(--orange)}
-.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
-.btn.teacher{background:var(--teacher-soft);border-color:var(--teacher);color:var(--teacher)}
-.btn.small{padding:5px 10px;font-size:.85rem;box-shadow:none}
-.btn.danger{color:#C62828;border-color:#E7B4B4}
-.btn.on{background:var(--teacher);border-color:var(--teacher);color:#fff}
-.search{flex:1 1 220px;min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
-.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}
-.tab[aria-selected="true"]{background:var(--brown);border-color:var(--brown);color:#fff}
-.section-title{margin:22px 0 10px;font-size:1.05rem;color:var(--brown);display:flex;align-items:center;gap:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);
-  display:flex;flex-direction:column;gap:8px;min-width:0;position:relative}
-.card.need{border-style:dashed;border-color:var(--warn);background:var(--warn-soft)}
-.card-top{display:flex;gap:10px;align-items:flex-start}
-.icon{font-size:2rem;line-height:1;width:44px;height:44px;display:grid;place-items:center;background:var(--orange-soft);border-radius:12px;flex:none}
-.name{font-weight:800;font-size:1.05rem;word-break:keep-all}
-.desc{color:var(--muted);font-size:.86rem;word-break:keep-all}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:8px 16px;cursor:pointer;
+  white-space:nowrap;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--main)}
+.btn.primary{background:var(--main);border-color:var(--main);color:var(--on-main)}
+.btn.primary:hover{background:var(--main-dark);border-color:var(--main-dark)}
+.btn.teacher{border-color:var(--main);color:var(--main-dark)}
+.btn.on{background:var(--main);border-color:var(--main);color:var(--on-main)}
+.btn.small{padding:4px 11px;font-size:.88rem;border-radius:11px}
+.btn.danger,.del-x{color:var(--muted)}
+.search{flex:1 1 220px;min-width:0;padding:11px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card)}
+.search:focus,.field input:focus,.field select:focus{outline:none;border-color:var(--main)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 20px}
+.tab{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;cursor:pointer;color:var(--muted)}
+.tab:hover{border-color:var(--main);color:var(--text)}
+.tab[aria-selected="true"]{background:var(--main);border-color:var(--main);color:var(--on-main)}
+.section-title{margin:26px 0 12px;font-size:1.15rem;color:var(--main-dark);display:flex;align-items:center;gap:8px}
+.section-title::after{content:"";flex:1;height:1.5px;background:var(--line);border-radius:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px;
+  display:flex;flex-direction:column;gap:10px;min-width:0;position:relative;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--main);transform:translateY(-2px)}
+.card.need{border-style:dashed;background:var(--soft)}
+.card-top{display:flex;gap:12px;align-items:center}
+.icon{font-size:1.9rem;line-height:1;width:52px;height:52px;display:grid;place-items:center;background:var(--soft);border-radius:50%;flex:none}
+.name{font-size:1.15rem;word-break:keep-all;color:var(--text)}
+.desc{color:var(--muted);font-size:.9rem;word-break:keep-all}
 .badges{display:flex;gap:4px;flex-wrap:wrap}
-.badge{font-size:.72rem;padding:1px 8px;border-radius:999px;background:var(--orange-soft);color:var(--brown)}
-.badge.t{background:var(--teacher-soft);color:var(--teacher)}
-.badge.w{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+.badge{font-size:.78rem;padding:1px 10px;border-radius:999px;background:var(--soft);color:var(--main-dark)}
+.badge.w{background:transparent;border:1.5px dashed var(--main)}
 .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
 .actions a,.actions button{text-decoration:none}
+.actions .btn{padding:7px 11px}
 .open{flex:1;text-align:center}
-.star{position:absolute;top:10px;right:10px;border:none;background:none;cursor:pointer;font-size:1.15rem;opacity:.35;padding:2px}
-.star.on{opacity:1}
-.edit-row{display:flex;gap:4px;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:8px}
-.empty{color:var(--muted);text-align:center;padding:40px 0}
-.notice{background:var(--teacher-soft);border:1px solid var(--teacher);color:var(--text);border-radius:12px;padding:10px 14px;font-size:.9rem;margin-bottom:12px}
-footer{margin-top:40px;color:var(--muted);font-size:.82rem;text-align:center}
+.star{position:absolute;top:12px;right:12px;border:none;background:none;cursor:pointer;font-size:1.15rem;padding:2px;
+  color:var(--line);line-height:1}
+.star.on{color:var(--main)}
+.edit-row{display:flex;gap:4px;flex-wrap:wrap;border-top:1.5px dashed var(--line);padding-top:10px}
+.empty,.loading{color:var(--muted);text-align:center;padding:48px 0}
+.notice,.banner{background:var(--soft);border-radius:14px;padding:10px 16px;font-size:.95rem;margin-bottom:12px;color:var(--text)}
+.banner{border:1.5px dashed var(--main)}
+.saving{font-size:.9rem;color:var(--muted)}
+footer{margin-top:44px;color:var(--muted);font-size:.88rem;text-align:center}
 /* 대화상자 */
-dialog{border:none;border-radius:16px;padding:0;background:var(--card);color:var(--text);width:min(520px,calc(100% - 32px));box-shadow:0 10px 40px rgba(0,0,0,.3)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
-.dlg{padding:18px}
-.dlg h2{margin:0 0 12px;font-size:1.2rem}
-.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
-.field label{font-weight:700;font-size:.88rem}
-.field input,.field select,.field textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
-.field small{color:var(--muted)}
+dialog{border:none;border-radius:22px;padding:0;background:var(--card);color:var(--text);width:min(520px,calc(100% - 32px));box-shadow:0 12px 40px hsl(var(--h) 40% 10% / .25)}
+dialog::backdrop{background:hsl(var(--h) 30% 10% / .45)}
+.dlg{padding:22px}
+.dlg h2{margin:0 0 14px;font-size:1.3rem;color:var(--main-dark)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:.95rem}
+.field input,.field select,.field textarea{padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);width:100%}
+.field small{color:var(--muted);font-size:.82rem}
 .row2{display:grid;grid-template-columns:90px 1fr;gap:10px}
-.dlg-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.dlg-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.check{display:flex;gap:6px;align-items:center;font-size:.92rem;margin-bottom:10px}
+.err{color:var(--main-dark);font-size:.92rem;min-height:1.3em;margin:0 0 6px}
 /* QR 전체화면 */
 .qr-ov{position:fixed;inset:0;background:#fff;color:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:50;cursor:pointer;padding:16px}
 .qr-ov.show{display:flex}
 .qr-ov svg{width:min(70vmin,560px);height:auto}
-.qr-ov .qn{font-size:clamp(1.4rem,4vw,2.4rem);font-weight:800}
+.qr-ov .qn{font-size:clamp(1.5rem,4vw,2.6rem)}
 .qr-ov .qu{font-size:clamp(.9rem,2vw,1.2rem);word-break:break-all;text-align:center}
-.qr-ov .qh{color:#666;font-size:.9rem}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--brown-dark);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+.qr-ov .qh{color:#666;font-size:.95rem}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--main-dark);color:var(--bg);padding:10px 20px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
 .toast.show{opacity:1}
-@media (max-width:520px){ h1{font-size:1.3rem} .grid{grid-template-columns:1fr} }
-</style>
-<style>
-.banner{border-radius:12px;padding:10px 14px;font-size:.9rem;margin-bottom:12px;border:1px solid var(--warn);background:var(--warn-soft);color:var(--text)}
-.saving{font-size:.85rem;color:var(--muted)}
-.check{display:flex;gap:6px;align-items:center;font-size:.9rem;margin-bottom:10px}
-.err{color:#C62828;font-size:.88rem;min-height:1.2em;margin:0 0 6px}
-.loading{color:var(--muted);text-align:center;padding:40px 0}
-.del-x{color:#C62828}
+@media (max-width:520px){ h1{font-size:1.5rem} .grid{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -108,34 +121,34 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <p class="sub">우리 반에서 쓰는 앱을 한곳에 모았어요. 카드를 눌러 바로 들어가요.</p>
     </div>
     <div class="toolbar">
-      <button class="btn" id="btn-theme" title="화면 밝기 바꾸기">🌓</button>
-      <button class="btn teacher" id="btn-mode">🔒 선생님 모드</button>
+      <button class="btn" id="btn-theme" title="화면 밝기 바꾸기">밝기</button>
+      <button class="btn teacher" id="btn-mode">선생님 모드</button>
     </div>
   </header>
 
   <div id="banner"></div>
 
   <div id="teacher-bar" hidden>
-    <div class="notice">선생님 모드: 앱을 추가·삭제·고칠 수 있고, 바꾼 내용은 <b>모든 기기에 바로 반영</b>돼요. 학생에게 TV로 보여 줄 때는 모드를 끄세요.</div>
+    <div class="notice">선생님 모드: 앱을 추가·삭제·고칠 수 있고, 바꾼 내용은 모든 기기에 바로 반영돼요. 학생에게 TV로 보여 줄 때는 모드를 끄세요.</div>
     <div class="toolbar" style="margin-bottom:8px">
-      <button class="btn primary" id="btn-add">＋ 앱 추가</button>
-      <button class="btn" id="btn-edit">✏️ 편집 모드</button>
-      <button class="btn" id="btn-export">💾 목록 내보내기</button>
-      <button class="btn" id="btn-import">📂 목록 불러오기</button>
-      <button class="btn danger" id="btn-reset">↺ 처음 목록으로</button>
+      <button class="btn primary" id="btn-add">+ 앱 추가</button>
+      <button class="btn" id="btn-edit">편집 모드</button>
+      <button class="btn" id="btn-export">목록 내보내기</button>
+      <button class="btn" id="btn-import">목록 불러오기</button>
+      <button class="btn danger" id="btn-reset">처음 목록으로</button>
       <span class="saving" id="saving"></span>
       <input type="file" id="file-import" accept="application/json,.json" hidden>
     </div>
   </div>
 
   <div class="toolbar">
-    <input class="search" id="search" type="search" placeholder="🔍 앱 이름으로 찾기" autocomplete="off">
+    <input class="search" id="search" type="search" placeholder="앱 이름으로 찾기" autocomplete="off">
   </div>
   <div class="tabs" id="tabs" role="tablist"></div>
   <main id="list"><p class="loading">앱 목록을 불러오는 중…</p></main>
 
   <footer>
-    앱 목록은 선생님 모드에서만 바꿀 수 있어요. ⭐ 즐겨찾기는 이 기기에만 저장돼요.<br>
+    앱 목록은 선생님 모드에서만 바꿀 수 있어요. ★ 즐겨찾기는 이 기기에만 저장돼요.<br>
     학생 개인정보는 이 허브에 저장하지 않아요.
   </footer>
 </div>
@@ -143,7 +156,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 <!-- 선생님 모드 로그인 -->
 <dialog id="dlg-login">
   <form class="dlg" id="form-login" method="dialog">
-    <h2>🔒 선생님 모드</h2>
+    <h2>선생님 모드</h2>
     <div class="field"><label for="f-code">교사 비밀번호</label>
       <input id="f-code" type="password" autocomplete="current-password" required></div>
     <label class="check"><input type="checkbox" id="f-remember"> 이 기기에서 비밀번호 기억하기 (교사용 기기에서만)</label>
@@ -174,7 +187,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
         <select id="f-teacherOnly"><option value="0">학생도 사용</option><option value="1">선생님만 사용</option></select></div>
     </div>
     <div class="dlg-actions">
-      <button type="button" class="btn danger" id="dlg-del" hidden>🗑️ 삭제</button>
+      <button type="button" class="btn danger" id="dlg-del" hidden>삭제</button>
       <span style="flex:1"></span>
       <button type="button" class="btn" id="dlg-cancel">취소</button>
       <button type="submit" class="btn primary" id="dlg-save">저장</button>
@@ -195,11 +208,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 "use strict";
 
 var CATS = [
-  { id:"learn",  name:"📚 공부해요" },
-  { id:"class",  name:"🧑‍🏫 수업 도구" },
-  { id:"manage", name:"🏦 학급 운영" },
-  { id:"play",   name:"🎲 쉬는 시간" },
-  { id:"etc",    name:"📦 기타" }
+  { id:"learn",  name:"공부해요" },
+  { id:"class",  name:"수업 도구" },
+  { id:"manage", name:"학급 운영" },
+  { id:"play",   name:"쉬는 시간" },
+  { id:"etc",    name:"기타" }
 ];
 
 /* ── 브라우저 저장(즐겨찾기·화면 설정·교사 비밀번호) — 막혀 있어도 동작 ── */
@@ -254,14 +267,14 @@ function pushApps(msg){
       if (d._status === 401) { forgetCode(); }
       return loadApps();
     }
-    apps = d.apps; $("saving").textContent = "✔ 모든 기기에 저장됨"; render(); if (msg) toast(msg);
+    apps = d.apps; $("saving").textContent = "모든 기기에 저장됨 ✓"; render(); if (msg) toast(msg);
   }).catch(function(){ $("saving").textContent = ""; alert("인터넷 연결 문제로 저장하지 못했어요."); return loadApps(); });
 }
 
 /* ── 화면 그리기 ── */
 function renderTabs(){
   var used = {}; apps.forEach(function(a){ used[a.cat] = true; });
-  var tabs = [{id:"all",name:"전체"},{id:"fav",name:"⭐ 즐겨찾기"}].concat(CATS.filter(function(c){ return used[c.id] || ui.cat === c.id; }));
+  var tabs = [{id:"all",name:"전체"},{id:"fav",name:"★ 즐겨찾기"}].concat(CATS.filter(function(c){ return used[c.id] || ui.cat === c.id; }));
   $("tabs").innerHTML = tabs.map(function(t){
     return '<button class="tab" role="tab" data-cat="'+t.id+'" aria-selected="'+(ui.cat===t.id)+'">'+esc(t.name)+'</button>';
   }).join("");
@@ -284,18 +297,18 @@ function cardHtml(a){
   var acts = [];
   if (url) acts.push('<a class="btn primary open" href="'+esc(url)+'" target="_blank" rel="noopener">열기</a>');
   else if (ui.teacher) acts.push('<button class="btn open" data-act="edit" data-id="'+id+'">주소 넣기</button>');
-  if (ui.teacher && turl) acts.push('<a class="btn teacher" href="'+esc(turl)+'" target="_blank" rel="noopener" title="선생님 화면">🧑‍🏫</a>');
+  if (ui.teacher && turl) acts.push('<a class="btn teacher" href="'+esc(turl)+'" target="_blank" rel="noopener" title="선생님 화면">선생님</a>');
   if (url && !a.teacherOnly) acts.push('<button class="btn" data-act="qr" data-id="'+id+'" title="QR 크게 보기">QR</button>');
-  if (url) acts.push('<button class="btn" data-act="copy" data-id="'+id+'" title="주소 복사">🔗</button>');
+  if (url) acts.push('<button class="btn" data-act="copy" data-id="'+id+'" title="주소 복사">복사</button>');
   var edit = (ui.teacher && ui.edit) ?
     '<div class="edit-row">'+
       '<button class="btn small" data-act="up" data-id="'+id+'">◀ 앞으로</button>'+
       '<button class="btn small" data-act="down" data-id="'+id+'">뒤로 ▶</button>'+
-      '<button class="btn small" data-act="edit" data-id="'+id+'">✏️ 고치기</button>'+
-      '<button class="btn small del-x" data-act="del" data-id="'+id+'">🗑️ 삭제</button>'+
+      '<button class="btn small" data-act="edit" data-id="'+id+'">고치기</button>'+
+      '<button class="btn small del-x" data-act="del" data-id="'+id+'">삭제</button>'+
     '</div>' : '';
   return '<article class="card'+(url?'':' need')+'">'+
-    '<button class="star'+(fav?' on':'')+'" data-act="fav" data-id="'+id+'" aria-label="즐겨찾기">⭐</button>'+
+    '<button class="star'+(fav?' on':'')+'" data-act="fav" data-id="'+id+'" aria-label="즐겨찾기">★</button>'+
     '<div class="card-top"><div class="icon">'+esc(a.icon||"📦")+'</div>'+
       '<div style="min-width:0;padding-right:22px"><div class="name">'+esc(a.name)+'</div><div class="desc">'+esc(a.desc||"")+'</div></div></div>'+
     (b.length?'<div class="badges">'+b.join("")+'</div>':'')+
@@ -304,20 +317,20 @@ function cardHtml(a){
 }
 function render(){
   $("teacher-bar").hidden = !ui.teacher;
-  $("btn-mode").textContent = ui.teacher ? "🔓 선생님 모드 끄기" : "🔒 선생님 모드";
+  $("btn-mode").textContent = ui.teacher ? "선생님 모드 끄기" : "선생님 모드";
   $("btn-mode").classList.toggle("on", ui.teacher);
   $("btn-edit").classList.toggle("on", ui.edit);
   $("banner").innerHTML = (ui.teacher && !ui.storage) ?
-    '<div class="banner">⚠️ 저장소(KV)가 연결되지 않아 바꾼 내용을 저장할 수 없어요. Cloudflare에서 KV 바인딩 이름을 <b>HUB</b>로 연결해 주세요.</div>' : '';
+    '<div class="banner">저장소(KV)가 연결되지 않아 바꾼 내용을 저장할 수 없어요. Cloudflare에서 KV 바인딩 이름을 HUB로 연결해 주세요.</div>' : '';
   renderTabs();
   var list = visibleApps(), html = "";
   if (!list.length) {
-    if (ui.cat === "fav") html = '<p class="empty">카드 오른쪽 위 ⭐을 누르면 여기에 모여요.</p>';
+    if (ui.cat === "fav") html = '<p class="empty">카드 오른쪽 위 ★을 누르면 여기에 모여요.</p>';
     else if (ui.q.trim()) html = '<p class="empty">찾는 앱이 없어요.</p>';
-    else html = '<p class="empty">아직 등록된 앱이 없어요.'+(ui.teacher?'<br>[＋ 앱 추가]를 눌러 넣어 보세요.':'<br>선생님이 곧 앱을 넣어 주실 거예요.')+'</p>';
+    else html = '<p class="empty">아직 등록된 앱이 없어요.'+(ui.teacher?'<br>[+ 앱 추가]를 눌러 넣어 보세요.':'<br>선생님이 곧 앱을 넣어 주실 거예요.')+'</p>';
   } else if (ui.cat === "all" && !ui.q.trim()) {
     var favApps = list.filter(function(a){ return favs.indexOf(a.id) >= 0; });
-    if (favApps.length) html += '<h2 class="section-title">⭐ 즐겨찾기</h2><div class="grid">'+favApps.map(cardHtml).join("")+'</div>';
+    if (favApps.length) html += '<h2 class="section-title">★ 즐겨찾기</h2><div class="grid">'+favApps.map(cardHtml).join("")+'</div>';
     CATS.forEach(function(c){
       var g = list.filter(function(a){ return a.cat === c.id; });
       if (g.length) html += '<h2 class="section-title">'+esc(c.name)+'</h2><div class="grid">'+g.map(cardHtml).join("")+'</div>';
@@ -335,7 +348,7 @@ $("btn-mode").onclick = function(){
     loadApps(); toast("선생님 모드를 껐어요"); return;
   }
   $("login-err").textContent = ""; $("f-code").value = ""; $("f-remember").checked = false;
-  $("dlg-login").showModal(); setTimeout(function(){ $("f-code").focus(); }, 30);
+  $("dlg-login").showModal(); $("f-code").focus();
 };
 $("login-cancel").onclick = function(){ $("dlg-login").close(); };
 $("form-login").addEventListener("submit", function(e){
@@ -363,7 +376,7 @@ function openDialog(id){
   $("f-teacherOnly").value = a.teacherOnly ? "1" : "0";
   $("dlg-del").hidden = !id;
   $("dlg").showModal();
-  setTimeout(function(){ (a.name ? $("f-url") : $("f-name")).focus(); }, 30);
+  (a.name ? $("f-url") : $("f-name")).focus();
 }
 function deleteApp(id){
   var a = find(id); if (!a) return false;

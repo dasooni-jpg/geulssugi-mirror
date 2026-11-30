@@ -15,6 +15,9 @@
 
 const APP_HTML = __APP_HTML__;
 
+// 배민 주아체 조각들 (SIL OFL 1.1) — 파일 이름 → base64
+const FONTS = __FONTS__;
+
 const KV_KEY = "apps.v1";
 const MAX_APPS = 100;
 const CATS = ["learn", "class", "manage", "play", "etc"];
@@ -128,6 +131,15 @@ export default {
       if (!env.HUB) return json({ ok: false, error: "저장소(KV 바인딩 HUB)가 연결되지 않았어요." }, 503);
       await env.HUB.delete(KV_KEY);
       return json({ ok: true, apps: DEFAULT_APPS });
+    }
+
+    if (path.startsWith("/fonts/") && request.method === "GET") {
+      const b64 = FONTS[path.slice(7)];
+      if (!b64) return new Response("not found", { status: 404 });
+      const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      return new Response(bin, {
+        headers: { "content-type": "font/woff2", "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" },
+      });
     }
 
     if (path.startsWith("/api/")) return json({ ok: false, error: "없는 주소예요." }, 404);
