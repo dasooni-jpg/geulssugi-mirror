@@ -1,6 +1,6 @@
 /*
  * hub-worker.js 빌드 스크립트 (윈도우/맥/리눅스 공통)
- *   app.html + fonts/(주아체 조각) + hub-worker.template.js → hub-worker.js
+ *   app.html + fonts/(프리텐다드 400·600·700) + hub-worker.template.js → hub-worker.js
  * 실행:  node build-hub-worker.mjs
  */
 import { readFileSync, writeFileSync, statSync, readdirSync } from "node:fs";
@@ -14,7 +14,7 @@ const read = (p) => readFileSync(join(root, p), "utf8");
 // 1) 화면 + 글꼴 선언
 let html = read("app.html");
 if (!html.includes("/*__FONT_FACES__*/")) throw new Error("app.html 에 /*__FONT_FACES__*/ 자리가 없습니다.");
-html = html.replace("/*__FONT_FACES__*/", read("fonts/jua.css"));
+html = html.replace("/*__FONT_FACES__*/", read("fonts/fonts.css"));
 
 // 2) 글꼴 조각 (base64)
 const fonts = {};
@@ -30,4 +30,4 @@ out = out.replace("__FONTS__", () => JSON.stringify(fonts));
 
 const dest = join(root, "hub-worker.js");
 writeFileSync(dest, out, "utf8");
-console.log(`OK: ${dest} (${Math.round(statSync(dest).size / 1024)} KB, 글꼴 조각 ${Object.keys(fonts).length}개)`);
+console.log(`OK: ${dest} (${Math.round(statSync(dest).size / 1024)} KB, 글꼴 파일 ${Object.keys(fonts).length}개)`);

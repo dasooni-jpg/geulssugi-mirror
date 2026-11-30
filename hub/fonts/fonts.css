@@ -1,0 +1,5 @@
+/* 프리텐다드 (Pretendard) — SIL Open Font License 1.1, 출처: npm pretendard (상용 한글 2,780자 + 영문 부분 글꼴)
+   학교망에서 외부 글꼴이 막혀도 되도록 Worker가 직접 /fonts/ 로 내려줌. */
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/pretendard-400.woff2) format('woff2')}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/pretendard-600.woff2) format('woff2')}
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/pretendard-700.woff2) format('woff2')}

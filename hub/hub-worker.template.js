@@ -15,7 +15,7 @@
 
 const APP_HTML = __APP_HTML__;
 
-// 배민 주아체 조각들 (SIL OFL 1.1) — 파일 이름 → base64
+// 프리텐다드 글꼴 (SIL OFL 1.1) — 파일 이름 → base64
 const FONTS = __FONTS__;
 
 const KV_KEY = "apps.v1";
