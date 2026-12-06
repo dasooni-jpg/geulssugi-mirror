@@ -40,6 +40,7 @@ for fn in sorted(os.listdir("icons")) if os.path.isdir("icons") else []:
     if fn.endswith(".webp"):
         icons[fn[:-5]] = base64.b64encode(open(os.path.join("icons", fn), "rb").read()).decode()
 
+html = html.replace("__ICON_IDS__", json.dumps(sorted(icons)))
 out = (tpl.replace("__APP_HTML__", json.dumps(html, ensure_ascii=False))
           .replace("__SEED__", json.dumps(seed, ensure_ascii=False))
           .replace("__ICON_PNG__", json.dumps(icon))
