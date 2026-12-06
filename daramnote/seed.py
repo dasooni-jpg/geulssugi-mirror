@@ -143,6 +143,9 @@ data = dict(
     ]),
     pageNames=["📚 학습", "🏫 학급", "🎮 게임", "🧩 기타"],
     theme=dict(accent="sage"),
+    # 체험판 문의 안내 (관리 → 설정에서 바꿀 수 있음)
+    contact="인스타그램 DM @daramssam33333",
+    contactUrl="https://ig.me/m/daramssam33333",
 )
 
 # 짧은 주소 (○○.daramnote.com)

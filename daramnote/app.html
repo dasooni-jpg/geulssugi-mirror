@@ -152,6 +152,15 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
 .ftitle input{flex:1;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:18px;font-weight:700}
 .fbox{max-height:60vh;overflow-y:auto}
 .fbox .grid{--cols:4}
+.selecting .cell .ic{animation:none}
+.selecting .cell .del{display:none}
+.selmark{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;z-index:3}
+.cell.sel .ic{outline:3px solid var(--accent);outline-offset:3px}
+#selbar{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top, 0px));z-index:40;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:12px;display:flex;flex-direction:column;gap:8px;max-width:620px;margin:0 auto}
+.selcount{font-weight:800;font-size:15px;padding:0 4px}
+.selbtns{display:flex;gap:6px;flex-wrap:wrap}
+.selbtns .btn{flex:1 1 auto;padding:10px 12px;font-size:14px}
+.selbtns .btn:disabled{opacity:.4}
 #fTools{margin-top:14px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
 .qhead{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
 .qhead .ic{--ic:56px}
@@ -233,6 +242,7 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
     </div>
   </header>
   <div id="editbar">
+    <button class="chip" data-act="select">☑️ 여러 개 선택</button>
     <button class="chip" data-act="addApp">＋ 앱</button>
     <button class="chip" data-act="addFolder">＋ 폴더</button>
     <button class="chip" data-act="addPage">＋ 탭</button>
@@ -362,7 +372,8 @@ function cellEl(id, ctx, idx) {
   const ic = iconEl(id);
   if (it.badge) ic.append(el("span", { class: "badge", text: it.badge }));
   if (it.adminOnly) ic.append(el("span", { class: "lockmark", text: "🔒", title: "관리자만 보임" }));
-  return el("div", { class: "cell", tabindex: "0", role: "button", "data-id": id, "data-ctx": ctx, "data-idx": idx, "aria-label": it.name },
+  if (S.sel && S.sel.has(id)) ic.append(el("span", { class: "selmark", text: "✓" }));
+  return el("div", { class: "cell" + (S.sel && S.sel.has(id) ? " sel" : ""), tabindex: "0", role: "button", "data-id": id, "data-ctx": ctx, "data-idx": idx, "aria-label": it.name },
     el("button", { class: "del", type: "button", "aria-label": it.name + " 빼기", text: "−" }), ic, el("span", { class: "label", text: it.name }));
 }
 
@@ -511,7 +522,7 @@ document.addEventListener("pointermove", e => {
   if (!P) return;
   if (!P.moved && Math.hypot(e.clientX - P.x, e.clientY - P.y) > 8) {
     P.moved = true; clearTimeout(P.timer);
-    if (S.editing && P.cell && P.ctx !== "s") startDrag(e);
+    if (S.editing && !S.sel && P.cell && P.ctx !== "s") startDrag(e);
   }
 });
 document.addEventListener("pointerup", () => {
@@ -530,6 +541,7 @@ document.addEventListener("click", e => {
   if (!cell) return;
   const id = cell.dataset.id;
   if (cell.dataset.ctx === "s") { $("#searchView").classList.remove("show"); openItem(id); return; }
+  if (S.sel && cell.closest("#app")) { toggleSel(id); return; }
   if (S.editing) { if (isFolder(id) && cell.closest("#app")) openItem(id); else if (isFolder(id)) editItem(id); else quickMenu(id); return; }
   openItem(id);
 }, true);
@@ -598,12 +610,40 @@ function endDrag() {
 
 /* ════════ 관리자 모드 ════════ */
 function enterEdit() { S.editing = true; render(); toast("편집 모드 · 끌어서 옮기고, 눌러서 고치기"); }
-function exitEdit() { S.editing = false; closeFolder(); render(); save(true); }
+function exitEdit() { endSelect(); S.editing = false; closeFolder(); render(); save(true); }
+
+/* ── 여러 개 선택 → 한꺼번에 관리 탭(또는 학생 화면)으로 보내기 ── */
+function startSelect() { S.sel = new Set(); closeFolder(); document.body.classList.add("selecting"); render(); drawSelBar(); toast("보낼 앱·폴더를 눌러 고르기"); }
+function endSelect() { S.sel = null; document.body.classList.remove("selecting"); const b = $("#selbar"); if (b) b.remove(); }
+function toggleSel(id) { if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); render(); drawSelBar(); }
+function drawSelBar() {
+  let bar = $("#selbar");
+  if (!bar) { bar = el("div", { id: "selbar", role: "toolbar", "aria-label": "선택한 앱 보내기" }); document.body.append(bar); }
+  bar.textContent = "";
+  const ids = [...S.sel].filter(id => item(id));
+  const nAdm = ids.filter(inAdmin).length, nPub = ids.length - nAdm;
+  bar.append(el("div", { class: "selcount", text: ids.length ? ids.length + "개 선택됨" : "앱·폴더를 눌러 고르세요" }),
+    el("div", { class: "selbtns" },
+      el("button", { class: "btn pri", type: "button", text: "🔒 관리 탭으로" + (nPub ? " (" + nPub + ")" : ""), disabled: !nPub, onclick: () => moveSel(true) }),
+      el("button", { class: "btn", type: "button", text: "👀 학생 화면으로" + (nAdm ? " (" + nAdm + ")" : ""), disabled: !nAdm, onclick: () => moveSel(false) }),
+      el("button", { class: "btn", type: "button", text: "취소", onclick: () => { endSelect(); render(); } })));
+}
+function moveSel(toAdmin) {
+  const ids = [...S.sel].filter(id => item(id) && inAdmin(id) !== toAdmin);
+  if (!ids.length) return;
+  let to;
+  if (toAdmin) to = adminPageIndex(true);
+  else { pageNames(); to = !D().pageAdmin[S.cur] ? S.cur : D().pageAdmin.findIndex(v => !v); if (to < 0) to = 0; }
+  for (const id of ids) { detach(id); D().pages[to].push(id); if (!toAdmin && D().apps[id]) D().apps[id].adminOnly = false; }
+  endSelect(); render(); save();
+  toast(ids.length + "개를 " + (toAdmin ? "🔒 관리 탭으로 보냄 · 학생 화면에서 숨겨짐" : "‘" + pageNames()[to] + "’ 탭으로 보냄 · 학생에게 보임"));
+}
 
 $("#editbar").addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const act = b.dataset.act;
   if (act === "done") exitEdit();
+  else if (act === "select") startSelect();
   else if (act === "addApp") {
     const id = newId("app");
     D().apps[id] = { id, name: "새 앱", icon: "⭐", color: COLORS[Math.floor(Math.random() * 10)], url: "", slug: "", img: "", badge: "", adminOnly: false };
