@@ -19,7 +19,7 @@
    "icon": "🔤",
    "color": "gray",
    "url": "https://engvoca10.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/engvoca.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "voca"
@@ -41,7 +41,7 @@
    "icon": "📖",
    "color": "orange",
    "url": "https://vocab-40.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/vocab40.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "word"
@@ -52,7 +52,7 @@
    "icon": "💬",
    "color": "indigo",
    "url": "https://sudam.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/sudam.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "sudam"
@@ -63,7 +63,7 @@
    "icon": "📔",
    "color": "pink",
    "url": "https://haru.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/haru.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "haru"
@@ -74,7 +74,7 @@
    "icon": "⏳",
    "color": "violet",
    "url": "https://timemachine.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/timemachine.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "time"
@@ -118,7 +118,7 @@
    "icon": "🗣️",
    "color": "cyan",
    "url": "https://opic.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/opic.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "opic"
@@ -129,7 +129,7 @@
    "icon": "🀄",
    "color": "red",
    "url": "https://chin.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/chin.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "chinese"
@@ -140,7 +140,7 @@
    "icon": "🐿️",
    "color": "orange",
    "url": "https://darammath2.dasooni.workers.dev/teacher.html",
-   "img": "/icon/t-daram.webp",
+   "img": "/icon/sq-t-daram.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "math-t"
@@ -162,7 +162,7 @@
    "icon": "🏦",
    "color": "teal",
    "url": "https://class-bank.dasooni.workers.dev/teacher.html",
-   "img": "/icon/t-bank.webp",
+   "img": "/icon/sq-t-bank.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "bank-t"
@@ -173,7 +173,7 @@
    "icon": "🪞",
    "color": "blue",
    "url": "https://dasooni-jpg.github.io/geulssugi-mirror/app/teacher.html",
-   "img": "/icon/t-geul.webp",
+   "img": "/icon/sq-t-geul.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "geul-t"
@@ -294,7 +294,7 @@
    "icon": "🌳",
    "color": "green",
    "url": "https://daheat.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/daheat.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "daheat"
@@ -316,7 +316,7 @@
    "icon": "🎤",
    "color": "dark",
    "url": "https://mic.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/mic.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "mic"
@@ -327,7 +327,7 @@
    "icon": "📷",
    "color": "gray",
    "url": "https://class-photo-studio.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/photo.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "photo"
@@ -338,7 +338,7 @@
    "icon": "🦺",
    "color": "orange",
    "url": "https://safety-edu-copier.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/safety.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "safety"
@@ -349,7 +349,7 @@
    "icon": "❤️",
    "color": "pink",
    "url": "https://safety-edu-copier.dasooni.workers.dev/vote",
-   "img": "",
+   "img": "/icon/vote.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "vote"
@@ -360,7 +360,7 @@
    "icon": "📄",
    "color": "red",
    "url": "https://pdf.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/pdf.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "pdf"
@@ -371,7 +371,7 @@
    "icon": "🔍",
    "color": "cyan",
    "url": "https://fact-check-note.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/factcheck.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "fact"
@@ -382,7 +382,7 @@
    "icon": "📚",
    "color": "violet",
    "url": "https://ebook.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/ebook.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "ebook"
@@ -415,7 +415,7 @@
    "icon": "⚡",
    "color": "yellow",
    "url": "https://resources-energy-explorer.pages.dev/",
-   "img": "",
+   "img": "/icon/energy.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "energy"
@@ -426,7 +426,7 @@
    "icon": "🧠",
    "color": "pink",
    "url": "https://mind-map-66b.pages.dev/",
-   "img": "",
+   "img": "/icon/mindmap.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "mindmap"
@@ -437,7 +437,7 @@
    "icon": "♟️",
    "color": "white",
    "url": "https://chess.dasooni.workers.dev/",
-   "img": "/icon/chess.webp",
+   "img": "/icon/sq-chess.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "chess"
@@ -459,7 +459,7 @@
    "icon": "⚫",
    "color": "white",
    "url": "https://omok.dasooni.workers.dev/",
-   "img": "/icon/omok.webp",
+   "img": "/icon/sq-omok.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "omok"
@@ -492,7 +492,7 @@
    "icon": "🐍",
    "color": "green",
    "url": "https://snake-clash.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/snake.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "snake"
@@ -503,7 +503,7 @@
    "icon": "🐱",
    "color": "orange",
    "url": "https://cathome.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/cathome.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "cat"
@@ -514,7 +514,7 @@
    "icon": "🏃",
    "color": "blue",
    "url": "https://schooldash.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/schooldash.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "dash"
@@ -525,7 +525,7 @@
    "icon": "🔩",
    "color": "gray",
    "url": "https://boltgame.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/bolt.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "bolt"
@@ -536,7 +536,7 @@
    "icon": "🎨",
    "color": "violet",
    "url": "https://color-caravan.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/caravan.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "caravan"
@@ -547,7 +547,7 @@
    "icon": "💊",
    "color": "pink",
    "url": "https://shy-dew-40e2.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/pill.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "pill"
@@ -558,7 +558,7 @@
    "icon": "🖌️",
    "color": "indigo",
    "url": "https://pixel.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/pixel.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "pixel"
@@ -569,7 +569,7 @@
    "icon": "🐾",
    "color": "yellow",
    "url": "https://pet.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/pet.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "pet"
@@ -580,7 +580,7 @@
    "icon": "🥤",
    "color": "cyan",
    "url": "https://drink-merge.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/drink.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "drink"
@@ -602,7 +602,7 @@
    "icon": "🌕",
    "color": "dark",
    "url": "https://bloodmoon.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/bloodmoon.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "bloodmoon"
@@ -613,7 +613,7 @@
    "icon": "🍱",
    "color": "orange",
    "url": "https://foodtycoon.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/foodtycoon.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "tycoon"
@@ -635,7 +635,7 @@
    "icon": "🥚",
    "color": "yellow",
    "url": "https://petgame.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/eggstar.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "egg"
@@ -646,7 +646,7 @@
    "icon": "🌊",
    "color": "cyan",
    "url": "https://ocean.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/ocean.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "ocean"
@@ -668,7 +668,7 @@
    "icon": "🏹",
    "color": "red",
    "url": "https://archers.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/archers.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "archers"
@@ -679,7 +679,7 @@
    "icon": "🌿",
    "color": "green",
    "url": "https://forest.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/herb.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "herb"
@@ -701,7 +701,7 @@
    "icon": "🏰",
    "color": "blue",
    "url": "https://castle-war.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/castlewar.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "castle"
@@ -712,7 +712,7 @@
    "icon": "🔔",
    "color": "green",
    "url": "https://bellcurve-game.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/bellcurve.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "bellcurve"
@@ -723,7 +723,7 @@
    "icon": "⛵",
    "color": "indigo",
    "url": "https://trade-voyage.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/trade.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "trade"
@@ -734,7 +734,7 @@
    "icon": "⌛",
    "color": "violet",
    "url": "https://hidden.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/hidden.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "museum"
@@ -811,7 +811,7 @@
    "icon": "탐",
    "color": "dark",
    "url": "https://tamsu.pinkdal1213.workers.dev/",
-   "img": "",
+   "img": "/icon/tamsu.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "tamsu"
@@ -860,7 +860,8 @@
     "timetable-b",
     "timetable-s"
    ],
-   "adminOnly": false
+   "adminOnly": false,
+   "img": "/icon/f-timetable.webp"
   },
   "f-artifacts": {
    "id": "f-artifacts",
@@ -871,7 +872,8 @@
     "news",
     "aibrief"
    ],
-   "adminOnly": false
+   "adminOnly": false,
+   "img": "/icon/f-artifacts.webp"
   },
   "f-board": {
    "id": "f-board",
@@ -882,7 +884,8 @@
     "omok",
     "rumicube"
    ],
-   "adminOnly": false
+   "adminOnly": false,
+   "img": "/icon/f-board.webp"
   },
   "f-check": {
    "id": "f-check",

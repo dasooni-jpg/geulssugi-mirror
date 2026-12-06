@@ -88,7 +88,10 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
 .ic{position:relative;width:var(--ic);height:var(--ic);border-radius:calc(var(--ic) * .3);display:flex;align-items:center;justify-content:center;
   font-size:calc(var(--ic) * .5);line-height:1;font-weight:800;background:var(--t);color:var(--s);transition:transform .15s}
 .ic .face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.ic .face img{width:100%;height:100%;object-fit:cover}
+.ic .face img{width:100%;height:100%;object-fit:cover;display:block}
+/* 그림 아이콘(PNG 자체에 파스텔 배경·둥근 모양 포함) → 상자 배경·테두리·여백 없앰 */
+.ic.has-img,.ic:has(> .face > img){background:none;border:0;padding:0}
+.ic.has-img .face,.ic:has(> .face > img) .face{padding:0}
 .cell:active .ic{transform:scale(.93)}
 .label{font-size:12.5px;font-weight:600;color:#3a423c;max-width:calc(var(--ic) + 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 @media (min-width:640px){.label{font-size:13px}}
@@ -98,7 +101,9 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
 .ic.folder{background:#f1f3ef;border:1px solid var(--line)}
 .ic.folder .face{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:calc(var(--ic) * .05);padding:calc(var(--ic) * .13);align-content:start}
 .mini{border-radius:calc(var(--ic) * .06);display:flex;align-items:center;justify-content:center;font-size:calc(var(--ic) * .11);overflow:hidden;aspect-ratio:1;background:var(--t);color:var(--s);font-weight:800}
-.mini img{width:100%;height:100%;object-fit:cover}
+.mini img{width:100%;height:100%;object-fit:cover;display:block}
+.mini.has-img{background:none}
+.ic.folder.has-img .face{display:flex;padding:0;gap:0}
 
 /* 파스텔 바탕(--t) + 진한 글자(--s) */
 .c-red{--t:#fde4e2;--s:#d9433b} .c-orange{--t:#feead8;--s:#dd6a12} .c-yellow{--t:#fdf3c9;--s:#b88a00}
@@ -112,7 +117,7 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
 #dock .cell{flex:1 1 0;max-width:120px;gap:4px;padding:7px 2px 6px;border-radius:16px}
 #dock .cell:active{background:var(--track)}
 #dock .ic{--ic:30px;background:transparent;color:var(--text);font-size:24px;border-radius:9px}
-#dock .ic.has-img{background:var(--t)}
+#dock .ic.has-img{--ic:34px;background:none;border-radius:10px}
 #dock .ic.folder{background:transparent;border:0}
 #dock .label{font-size:12px;font-weight:500;color:var(--muted);max-width:100%}
 .dock-empty{color:var(--faint);font-size:13px;align-self:center}
@@ -322,11 +327,12 @@ function faceOf(a) {
 }
 function iconEl(id) {
   const it = item(id);
+  if (isFolder(id) && imgOk(it.img)) return el("span", { class: "ic folder has-img" }, faceOf(it));
   if (isFolder(id)) {
     const face = el("span", { class: "face" });
     for (const cid of it.items.slice(0, 9)) {
       const a = D().apps[cid]; if (!a) continue;
-      const m = el("span", { class: "mini c-" + (a.color || "gray") });
+      const m = el("span", { class: "mini c-" + (a.color || "gray") + (imgOk(a.img) ? " has-img" : "") });
       if (imgOk(a.img)) m.append(el("img", { src: a.img, alt: "" })); else m.textContent = a.icon || "";
       face.append(m);
     }
@@ -677,6 +683,19 @@ function slugProblem(slug, id) {
   return dup ? "‘" + dup.name + "’이(가) 이미 쓰는 주소" : "";
 }
 
+// 아이콘 고르기 목록: 앱 아이콘 → 색깔별 기본 다람쥐 → 예전 다람쥐 아이콘(sq-) 순
+function iconPicker(cur, onPick) {
+  const plain = COLORS.map(c => "daram-" + c).filter(n => ICON_IDS.includes(n));
+  const old = ICON_IDS.filter(n => n.startsWith("sq-"));
+  const picks = [...ICON_IDS.filter(n => !plain.includes(n) && !old.includes(n)), ...plain, ...old];
+  const box = el("div", { class: "iconpick" }, picks.map(n => {
+    const src = "/icon/" + n + ".webp";
+    return el("button", { type: "button", title: n, class: cur === src ? "on" : "", onclick: (e) => {
+      box.querySelectorAll("button").forEach(x => x.classList.remove("on")); e.currentTarget.classList.add("on"); onPick(src);
+    } }, el("img", { src, alt: n, loading: "lazy" }));
+  }));
+  return box;
+}
 function editItem(id, isNew) {
   if (isFolder(id)) return editFolder(id, isNew);
   const a = D().apps[id];
@@ -702,14 +721,7 @@ function editItem(id, isNew) {
     if (!file.files[0]) return;
     try { st.img = await resizeImage(file.files[0], 180, 180); drawPrev(); } catch { toast("그림을 읽지 못함"); }
   });
-  // 캐릭터 아이콘 고르기: 색깔별 기본 다람쥐 먼저, 그다음 앱 전용 아이콘
-  const picks = [...COLORS.map(c => "daram-" + c).filter(n => ICON_IDS.includes(n)), ...ICON_IDS.filter(n => !n.startsWith("daram-"))];
-  const pick = el("div", { class: "iconpick" }, picks.map(n => {
-    const src = "/icon/" + n + ".webp";
-    return el("button", { type: "button", title: n, class: st.img === src ? "on" : "", onclick: (e) => {
-      st.img = src; pick.querySelectorAll("button").forEach(x => x.classList.remove("on")); e.currentTarget.classList.add("on"); drawPrev();
-    } }, el("img", { src, alt: n, loading: "lazy" }));
-  }));
+  const pick = iconPicker(st.img, src => { st.img = src; drawPrev(); });
   const badge = el("input", { type: "text", value: a.badge || "", maxlength: "4", placeholder: "예: N, 1, 새" });
   badge.addEventListener("input", () => { st.badge = badge.value.trim(); drawPrev(); });
   const adminOnly = el("input", { type: "checkbox" }); adminOnly.checked = !!a.adminOnly;
@@ -746,6 +758,8 @@ function editFolder(id, isNew) {
   const name = el("input", { type: "text", value: f.name, maxlength: "20" });
   const adminOnly = el("input", { type: "checkbox" }); adminOnly.checked = !!f.adminOnly;
   const loc = locationSelect(id);
+  let fimg = f.img || "";
+  const ipick = iconPicker(fimg, src => { fimg = src; });
   const pick = el("div", { class: "list" });
   const candidates = Object.values(D().apps).filter(a => { const w = whereIs(a.id); return w.ctx === "f:" + id || w.ctx === "lib" || w.ctx === "p:" + S.cur; });
   const checks = new Map();
@@ -757,11 +771,14 @@ function editFolder(id, isNew) {
     fld("폴더 이름", name),
     el("label", { class: "chk" }, adminOnly, el("span", { text: "관리자만 보기 (안의 앱도 함께 숨김)" })),
     fld("위치", loc),
+    fld("폴더 아이콘 그림", el("div", {}, ipick,
+      el("button", { class: "btn", type: "button", text: "그림 없이 (안의 앱 미리보기)", style: "margin-top:8px", onclick: () => { fimg = ""; ipick.querySelectorAll("button").forEach(x => x.classList.remove("on")); } })),
+      "그림을 고르면 폴더가 그 그림으로 보임"),
     el("div", { class: "sec", text: "폴더에 넣을 앱 (‘" + pageNames()[S.cur] + "’ 탭 · 보관함의 앱)" }), pick,
     el("div", { class: "actions" },
       el("button", { class: "btn", type: "button", text: isNew ? "취소" : "닫기", onclick: () => { if (isNew) { detach(id); delete D().folders[id]; render(); } closeSheet(); } }),
       el("button", { class: "btn pri", type: "button", text: "저장", onclick: () => {
-        f.name = name.value.trim() || "폴더"; f.adminOnly = adminOnly.checked;
+        f.name = name.value.trim() || "폴더"; f.adminOnly = adminOnly.checked; f.img = fimg;
         for (const [aid, cb] of checks) {
           const inside = f.items.includes(aid);
           if (cb.checked && !inside) { detach(aid); f.items.push(aid); }

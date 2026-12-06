@@ -166,9 +166,12 @@ SLUGS = dict(
 )
 # 캐릭터 아이콘 (icons/<id>.webp 가 있으면 자동 연결)
 import os
-for k in apps:
-    if os.path.exists(os.path.join("icons", k + ".webp")):
-        apps[k]["img"] = "/icon/" + k + ".webp"
+# 1순위: 새 앱 아이콘 icons/<id>.webp, 2순위: 예전 다람쥐 아이콘 icons/sq-<id>.webp
+for k, obj in list(apps.items()) + list(folders.items()):
+    for name in (k, "sq-" + k):
+        if os.path.exists(os.path.join("icons", name + ".webp")):
+            obj["img"] = "/icon/" + name + ".webp"
+            break
 
 for k, v in SLUGS.items():
     apps[k]["slug"] = v
