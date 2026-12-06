@@ -1,0 +1,14 @@
+/* 다람쌤 인스타 팔로우 안내 박스 — 화면 위에 뜨고 ✕로 닫으면 하루 동안 안 보임 */
+(function(){try{
+if(window.top!==window.self)return;
+var K="daramIgHide",t=+localStorage.getItem(K)||0;if(Date.now()-t<864e5)return;
+function go(){if(document.getElementById("daram-ig-host"))return;
+var h=document.createElement("div");h.id="daram-ig-host";
+h.style.cssText="position:fixed;left:0;right:0;top:0;z-index:2147483647;pointer-events:none;display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 0";
+var r=h.attachShadow?h.attachShadow({mode:"open"}):h;
+r.innerHTML='<style>*{box-sizing:border-box;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif}.b{pointer-events:auto;display:flex;align-items:center;gap:10px;width:100%;max-width:460px;padding:10px 10px 10px 12px;border-radius:14px;color:#fff;text-decoration:none;background:linear-gradient(90deg,#f58529,#dd2a7b 50%,#8134af);box-shadow:0 6px 20px rgba(0,0,0,.22);animation:d .35s ease-out}@keyframes d{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}.i{flex:0 0 auto;width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}.t{flex:1;min-width:0;line-height:1.3}.t b{display:block;font-size:14.5px;letter-spacing:-.01em}.t small{display:block;font-size:12px;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g{flex:0 0 auto;background:#fff;color:#dd2a7b;font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px}.x{flex:0 0 auto;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.18);color:#fff;font-size:15px;line-height:28px;text-align:center;cursor:pointer;padding:0}</style>'+
+'<a class="b" href="https://www.instagram.com/daramssam33333/" target="_blank" rel="noopener"><span class="i"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff" stroke="none"/></svg></span><span class="t"><b>다람쌤 인스타 팔로우하기 🐿️</b><small>@daramssam33333 · 새 앱 소식을 가장 먼저 받아 보세요</small></span><span class="g">팔로우</span><button class="x" type="button" aria-label="닫기">✕</button></a>';
+r.querySelector(".x").addEventListener("click",function(e){e.preventDefault();e.stopPropagation();try{localStorage.setItem(K,Date.now())}catch(_){}h.remove()});
+(document.body||document.documentElement).appendChild(h)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();
+}catch(e){}})();
