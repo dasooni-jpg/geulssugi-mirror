@@ -216,8 +216,8 @@ const MANIFEST = {
   short_name: "다람노트",
   start_url: "/",
   display: "standalone",
-  background_color: "#05070d",
-  theme_color: "#05070d",
+  background_color: "#f2f6f2",
+  theme_color: "#4f7758",
   icons: [
     { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
