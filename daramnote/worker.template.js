@@ -224,8 +224,57 @@ const MANIFEST = {
   ],
 };
 
+/* ── 방문 집계 (Durable Object · SQLite) ──
+   기기마다 무작위 번호(dn_vid)만 받음. IP·이름 등 개인정보는 저장하지 않음.
+   관리자 로그인 기기와 검색 봇은 세지 않음. 날짜는 한국 시각 기준. */
+const KST = 9 * 3600e3;
+const dayOf = (t = Date.now()) => new Date(t + KST).toISOString().slice(0, 10);
+const BOT_RE = /bot|crawl|spider|slurp|preview|scrap|facebookexternalhit|yeti|daum|headless|lighthouse|curl|wget|python|httpclient/i;
+
+export class Stats {
+  constructor(ctx) {
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS uniq(day TEXT NOT NULL, vid TEXT NOT NULL, PRIMARY KEY(day, vid));
+      CREATE TABLE IF NOT EXISTS seen(vid TEXT PRIMARY KEY, first TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS cnt(day TEXT NOT NULL, k TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, k));`);
+  }
+  async fetch(req) {
+    const u = new URL(req.url);
+    if (u.pathname === "/hit") {
+      const { vid, k } = await req.json();
+      const day = dayOf();
+      if (vid) {
+        this.sql.exec("INSERT OR IGNORE INTO uniq(day, vid) VALUES (?, ?)", day, vid);
+        this.sql.exec("INSERT OR IGNORE INTO seen(vid, first) VALUES (?, ?)", vid, day);
+      }
+      this.sql.exec("INSERT INTO cnt(day, k, n) VALUES (?, ?, 1) ON CONFLICT(day, k) DO UPDATE SET n = n + 1", day, k);
+      return new Response("ok");
+    }
+    if (u.pathname === "/stats") {
+      const days = Math.min(400, Math.max(1, parseInt(u.searchParams.get("days") || "30", 10) || 30));
+      const from = dayOf(Date.now() - (days - 1) * 864e5);
+      this.sql.exec("DELETE FROM uniq WHERE day < ?", dayOf(Date.now() - 400 * 864e5));
+      const all = (q, ...a) => [...this.sql.exec(q, ...a)];
+      return Response.json({
+        today: dayOf(), from,
+        visitors: all("SELECT day, COUNT(*) AS n FROM uniq WHERE day >= ? GROUP BY day", from),
+        fresh: all("SELECT first AS day, COUNT(*) AS n FROM seen WHERE first >= ? GROUP BY first", from),
+        counts: all("SELECT day, k, n FROM cnt WHERE day >= ?", from),
+        totalVisitors: all("SELECT COUNT(*) AS n FROM seen")[0].n,
+        since: [all("SELECT MIN(first) AS d FROM seen")[0].d, all("SELECT MIN(day) AS d FROM uniq")[0].d].filter(Boolean).sort()[0] || null,
+      });
+    }
+    return new Response("없음", { status: 404 });
+  }
+}
+const statsStub = (env) => env.STATS.get(env.STATS.idFromName("main"));
+async function addHit(env, vid, k) {
+  if (!env.STATS) return;
+  await statsStub(env).fetch("https://stats/hit", { method: "POST", body: JSON.stringify({ vid, k }) });
+}
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
     const ip = req.headers.get("cf-connecting-ip") || "x";
@@ -246,6 +295,7 @@ export default {
       // 다람노트 안의 주소(/try/... 등)는 본 도메인 기준으로 바꿈 (하위 도메인에서 다시 돌아오는 것 방지)
       const to = app ? (app.url.startsWith("/") ? "https://" + base + app.url : app.url)
         : "https://" + base + "/?missing=" + encodeURIComponent(slug);
+      if (app && ctx && !BOT_RE.test(req.headers.get("user-agent") || "")) ctx.waitUntil(addHit(env, null, "short:" + slug).catch(() => {}));
       return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
     }
 
@@ -303,6 +353,20 @@ export default {
     }
 
     /* ── API ─────────────────────────────── */
+    if (p === "/api/hit" && req.method === "POST") {
+      const text = await req.text();
+      if (text.length > 300 || BOT_RE.test(req.headers.get("user-agent") || "")) return new Response(null, { status: 204 });
+      let b = {}; try { b = JSON.parse(text); } catch { return new Response(null, { status: 204 }); }
+      const vid = String(b.v || ""), k = String(b.k || "");
+      if (!/^[a-z0-9]{12,40}$/.test(vid)) return new Response(null, { status: 204 });
+      let key = "";
+      if (k === "home") key = "view:home";
+      else if (/^try:[a-z]{1,20}$/.test(k) && Object.prototype.hasOwnProperty.call(TRY, k.slice(4))) key = "view:" + k;
+      else if (/^app:[a-z0-9-]{1,40}$/.test(k)) { const d = await loadData(env); if (d.apps && d.apps[k.slice(4)]) key = k; }
+      if (key) await addHit(env, vid, key).catch(() => {});
+      return new Response(null, { status: 204 });
+    }
+
     if (p === "/api/data" && req.method === "GET") {
       const d = await loadData(env);
       return json((await isAdmin(req, env)) ? d : publicView(d));
@@ -370,6 +434,15 @@ export default {
         return json(SEED);
       }
 
+      if (p === "/api/stats" && req.method === "GET") {
+        if (!env.STATS) return json({ enabled: false });
+        const r = await statsStub(env).fetch("https://stats/stats?days=" + encodeURIComponent(url.searchParams.get("days") || "30"));
+        const st = await r.json();
+        const d = await loadData(env);
+        const names = {};
+        for (const a of Object.values(d.apps || {})) names[a.id] = a.name;
+        return json({ enabled: true, ...st, names });
+      }
       if (p === "/api/auth" && req.method === "GET") {
         const auth = await getAuth(env);
         return json({ google: googleReady(env), pwOff: !!auth.pwOff, emails: adminEmails(env).length });

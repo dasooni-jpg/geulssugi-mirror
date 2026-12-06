@@ -1,0 +1,21 @@
+# 다람노트 배포 설정 (npx wrangler deploy)
+#  - 먼저 python3 build.py 로 daramnote-worker.js 를 만든 뒤 배포함
+#  - 비밀값(ADMIN_CODE, SESSION_SECRET, GOOGLE_CLIENT_ID, ADMIN_EMAILS)은 Cloudflare 에 저장돼 있어 이 파일에 넣지 않음
+name = "daramnote"
+main = "daramnote-worker.js"
+compatibility_date = "2026-07-21"
+keep_vars = true
+
+# 앱 배치·백업·캡처 그림 저장소
+[[kv_namespaces]]
+binding = "NOTE"
+id = "06ce2a8c6c664e71afa3e6a7def6c10d"
+
+# 방문 집계 (SQLite 방식 Durable Object, 무료 요금제 가능)
+[[durable_objects.bindings]]
+name = "STATS"
+class_name = "Stats"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Stats"]

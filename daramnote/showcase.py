@@ -201,6 +201,15 @@ figcaption i{{font-style:normal;color:var(--accent);font-weight:800;margin-right
   document.getElementById("contact").textContent = C.contact || "인스타그램 DM";
   const btn = document.getElementById("dmBtn");
   if (/^https:\/\/[^\s"'<>]+$/.test(C.contactUrl || "")) {{ btn.href = C.contactUrl; btn.hidden = false; }}
+  // 방문 집계: 기기마다 무작위 번호만 보냄 (관리자 로그인 기기는 세지 않음)
+  try {{
+    if (!localStorage.getItem("dn_token")) {{
+      let v = localStorage.getItem("dn_vid") || "";
+      if (!/^[a-z0-9]{{12,40}}$/.test(v)) {{ v = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => (b % 36).toString(36)).join(""); localStorage.setItem("dn_vid", v); }}
+      const body = JSON.stringify({{ v, k: "try:{app}" }});
+      if (!(navigator.sendBeacon && navigator.sendBeacon("/api/hit", new Blob([body], {{ type: "text/plain" }})))) fetch("/api/hit", {{ method: "POST", body, keepalive: true }}).catch(() => {{}});
+    }}
+  }} catch (e) {{}}
   // 크게 보기
   const figs = [...document.querySelectorAll("figure")];
   const lb = document.getElementById("lb"), img = lb.querySelector("img"), cap = lb.querySelector(".cap");
@@ -251,7 +260,7 @@ def build():
         st, te = [], []
         for i, (fn, (title, desc)) in enumerate(zip(files, c["shots"])):
             (st if fn.endswith("-s.webp") else te).append(fig(app, fn, i + 1, title, desc))
-        page = PAGE.format(title=html.escape(c["title"]), icon=c["icon"], sub=html.escape(c["sub"]), lead=html.escape(c["lead"]),
+        page = PAGE.format(app=app, title=html.escape(c["title"]), icon=c["icon"], sub=html.escape(c["sub"]), lead=html.escape(c["lead"]),
                            points="".join("<li>%s</li>" % html.escape(p) for p in c["points"]),
                            ns=len(st), nt=len(te), student="".join(st), teacher="".join(te))
         open(os.path.join("try", app + ".html"), "w", encoding="utf-8").write(page)

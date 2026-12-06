@@ -526,6 +526,37 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
   padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;box-shadow:0 8px 20px rgba(24,42,29,.25)}
 #toast.show{opacity:1}
 @media (prefers-reduced-motion:reduce){.editing .cell .ic{animation:none}}
+
+/* ── 방문 통계 ───────────────────────── */
+.st-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:4px 0 14px}
+@media (min-width:560px){.st-tiles{grid-template-columns:repeat(4,1fr)}}
+.st-tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.st-tile small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}
+.st-tile b{display:block;font-size:26px;font-weight:800;letter-spacing:-.5px;margin-top:2px;color:var(--text)}
+.st-tile span{font-size:12px;color:var(--muted)}
+.st-seg{display:flex;gap:6px;margin:0 0 10px}
+.st-seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:700;color:var(--muted)}
+.st-seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.st-chart{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 10px 6px}
+.st-plot{position:relative;height:150px;margin-left:28px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--line)}
+.st-grid{position:absolute;left:0;right:0;border-top:1px dashed #e6ebe7;pointer-events:none}
+.st-grid i{position:absolute;left:-28px;width:24px;text-align:right;top:-8px;font-style:normal;font-size:11px;color:var(--faint)}
+.st-col{position:relative;z-index:1;flex:1 1 0;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:default;min-width:0}
+.st-bar{width:100%;max-width:22px;background:var(--accent);border-radius:4px 4px 0 0;min-height:0}
+.st-col.today .st-bar{background:var(--accent-deep,#2e4d35)}
+.st-col:hover .st-bar,.st-col:focus .st-bar{opacity:.75}
+.st-x{display:flex;gap:2px;margin-left:28px;font-size:11px;color:var(--faint);margin-top:4px}
+.st-x span{flex:1 1 0;text-align:center;white-space:nowrap;overflow:visible;min-width:0}
+.st-tip{position:absolute;z-index:3;pointer-events:none;background:#262d28;color:#fff;font-size:12.5px;line-height:1.45;border-radius:10px;padding:7px 10px;white-space:nowrap;transform:translate(-50%,-100%);display:none}
+.st-tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.st-tbl th,.st-tbl td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}
+.st-tbl th:first-child,.st-tbl td:first-child{text-align:left}
+.st-tbl th{color:var(--muted);font-weight:600;font-size:12.5px}
+.st-rank{display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:14px}
+.st-rank .nm{flex:0 0 38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-rank .tr{flex:1;height:10px;background:var(--track);border-radius:5px;overflow:hidden}
+.st-rank .tr i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.st-rank b{flex:0 0 auto;min-width:34px;text-align:right}
 </style>
 </head>
 <body>
@@ -562,6 +593,7 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
         <button class="chip" data-act="library">보관함</button>
         <button class="chip" data-act="links">짧은 주소</button>
         <button class="chip" data-act="widget">알림 카드</button>
+        <button class="chip" data-act="stats">📊 방문 통계</button>
         <button class="chip" data-act="settings">설정</button>
       </div>
       <div class="seg-wrap"><nav id="seg" role="tablist" aria-label="카테고리"></nav></div>
@@ -960,6 +992,7 @@ function openItem(id) {
   const a = D().apps[id]; if (!a) return;
   const u = safeUrl(a.url);
   if (!u) { toast("주소가 비어 있음"); return; }
+  if (!S.token && !S.editing) hit("app:" + id);
   window.open(u, "_blank", "noopener");
 }
 function renderFolder() {
@@ -1218,6 +1251,7 @@ $("#editbar").addEventListener("click", e => {
   else if (act === "links") openLinks();
   else if (act === "widget") openWidget();
   else if (act === "settings") openSettings();
+  else if (act === "stats") openStats();
 });
 
 function renamePage() {
@@ -1721,12 +1755,108 @@ function openLogin() {
 let toastT = 0;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
 
+/* ── 방문 집계 ───────────────────────── */
+// 기기마다 무작위 번호만 씀 (개인정보 없음). 관리자 로그인 기기는 세지 않음.
+function visitorId() {
+  let v = ""; try { v = localStorage.getItem("dn_vid") || ""; } catch {}
+  if (!/^[a-z0-9]{12,40}$/.test(v)) {
+    v = [...crypto.getRandomValues(new Uint8Array(16))].map(b => (b % 36).toString(36)).join("");
+    try { localStorage.setItem("dn_vid", v); } catch {}
+  }
+  return v;
+}
+function hit(k) {
+  if (S.token) return;
+  try {
+    const body = JSON.stringify({ v: visitorId(), k });
+    if (!(navigator.sendBeacon && navigator.sendBeacon("/api/hit", new Blob([body], { type: "text/plain" }))))
+      fetch("/api/hit", { method: "POST", body, keepalive: true }).catch(() => {});
+  } catch {}
+}
+const ST = { days: 30 };
+function openStats() {
+  const box = el("div", {}, el("p", { class: "hint", text: "불러오는 중…" }));
+  openSheet("📊 방문 통계", box);
+  api("/api/stats?days=" + ST.days).then(r => drawStats(box, r)).catch(e => { box.textContent = ""; box.append(el("p", { class: "hint", text: e.message })); });
+}
+function drawStats(box, r) {
+  box.textContent = "";
+  if (!r.enabled) { box.append(el("p", { class: "hint", text: "방문 집계가 아직 켜지지 않음 (서버 설정 필요)" })); return; }
+  const DAY = 864e5, days = [];
+  // 집계를 시작하기 전 날짜는 빼고 보여 줌 (평균이 0 으로 깎이지 않게)
+  const start = r.since && r.since > r.from ? r.since : (r.since ? r.from : r.today);
+  for (let t = Date.parse(start + "T00:00:00Z"); ; t += DAY) { const d = new Date(t).toISOString().slice(0, 10); days.push(d); if (d >= r.today) break; }
+  const row = Object.fromEntries(days.map(d => [d, { day: d, v: 0, f: 0, view: 0, tap: 0 }]));
+  r.visitors.forEach(x => { if (row[x.day]) row[x.day].v = x.n; });
+  r.fresh.forEach(x => { if (row[x.day]) row[x.day].f = x.n; });
+  const apps = {}, tries = {}, shorts = {};
+  r.counts.forEach(x => {
+    const o = row[x.day]; if (!o) return;
+    if (x.k.startsWith("view:")) { o.view += x.n; if (x.k.startsWith("view:try:")) tries[x.k.slice(9)] = (tries[x.k.slice(9)] || 0) + x.n; }
+    else if (x.k.startsWith("app:")) { o.tap += x.n; apps[x.k.slice(4)] = (apps[x.k.slice(4)] || 0) + x.n; }
+    else if (x.k.startsWith("short:")) shorts[x.k.slice(6)] = (shorts[x.k.slice(6)] || 0) + x.n;
+  });
+  const list = days.map(d => row[d]);
+  const today = row[r.today] || { v: 0, view: 0, tap: 0, f: 0 };
+  const yest = row[days[days.length - 2]] || { v: 0 };
+  const sum = (k) => list.reduce((a, o) => a + o[k], 0);
+  const avg = list.length ? Math.round(sum("v") / list.length * 10) / 10 : 0;
+  const tile = (label, val, sub) => el("div", { class: "st-tile" }, el("small", { text: label }), el("b", { text: String(val) }), sub ? el("span", { text: sub }) : null);
+  box.append(el("div", { class: "st-tiles" },
+    tile("오늘 방문자", today.v + "명", "새 방문 " + today.f + "명"),
+    tile("오늘 열람", today.view + "회", "앱 실행 " + today.tap + "회"),
+    tile("어제 방문자", yest.v + "명", ""),
+    tile((list.length < ST.days ? list.length : ST.days) + "일 하루 평균", avg + "명", "누적 방문 기기 " + r.totalVisitors + "대")));
+  box.append(el("div", { class: "st-seg", role: "group", "aria-label": "기간" }, [7, 30, 90].map(n =>
+    el("button", { type: "button", class: n === ST.days ? "on" : "", text: n + "일", onclick: () => { ST.days = n; openStats(); } }))));
+  // 하루 방문자 막대그래프 (한 가지 값이라 범례 없음)
+  const max = Math.max(1, ...list.map(o => o.v));
+  const step = max <= 4 ? 1 : Math.ceil(max / 4 / (max > 40 ? 10 : 1)) * (max > 40 ? 10 : 1);
+  const top = Math.ceil(max / step) * step;
+  const plot = el("div", { class: "st-plot", role: "img", "aria-label": "하루 방문자 수 막대그래프 · 아래 표에 같은 내용" });
+  for (let g = step; g <= top; g += step) plot.append(el("div", { class: "st-grid", style: "bottom:" + (g / top * 100) + "%" }, el("i", { text: String(g) })));
+  const tip = el("div", { class: "st-tip" });
+  const md = d => (+d.slice(5, 7)) + "/" + (+d.slice(8));
+  list.forEach(o => {
+    const c = el("div", { class: "st-col" + (o.day === r.today ? " today" : ""), tabindex: "0" }, el("div", { class: "st-bar", style: "height:" + (o.v / top * 100) + "%" }));
+    const show = () => { tip.textContent = ""; tip.append(el("b", { text: md(o.day) + (o.day === r.today ? " (오늘)" : "") }), el("br"), document.createTextNode("방문자 " + o.v + "명 · 새 방문 " + o.f + "명"), el("br"), document.createTextNode("열람 " + o.view + "회 · 앱 실행 " + o.tap + "회"));
+      const pr = chart.getBoundingClientRect(), cr = c.getBoundingClientRect();
+      tip.style.left = Math.min(Math.max(cr.left - pr.left + cr.width / 2, 70), pr.width - 70) + "px"; tip.style.top = (cr.top - pr.top + c.offsetHeight * (1 - o.v / top) - 6) + "px"; tip.style.display = "block"; };
+    c.addEventListener("pointerenter", show); c.addEventListener("focus", show);
+    c.addEventListener("pointerleave", () => tip.style.display = "none"); c.addEventListener("blur", () => tip.style.display = "none");
+    c.addEventListener("click", show);
+    plot.append(c);
+  });
+  const every = Math.ceil(list.length / 7);
+  const xs = el("div", { class: "st-x" }, list.map((o, i) => el("span", { text: (i % every === 0 || i === list.length - 1) && (list.length - 1 - i > every / 2 || i === list.length - 1) ? md(o.day) : "" })));
+  const chart = el("div", { class: "st-chart" }, el("div", { class: "hint", style: "margin:0 0 8px", text: "하루 방문자 (막대를 누르면 자세히)" }), plot, xs, tip);
+  box.append(chart);
+  // 많이 연 앱
+  const rank = (title, obj, nameOf) => {
+    const ent = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    box.append(el("div", { class: "sec", text: title }));
+    if (!ent.length) { box.append(el("div", { class: "hint", text: "아직 기록 없음" })); return; }
+    const m = ent[0][1];
+    ent.forEach(([k, n]) => box.append(el("div", { class: "st-rank" }, el("span", { class: "nm", text: nameOf(k) }), el("span", { class: "tr" }, el("i", { style: "width:" + (n / m * 100) + "%" })), el("b", { text: n + "회" }))));
+  };
+  rank("많이 연 앱 (" + ST.days + "일)", apps, k => r.names[k] || k);
+  rank("소개 페이지 열람", tries, k => ({ math: "다람연산 소개", bank: "학급은행 소개", idea: "아이디어 보드 소개" })[k] || k);
+  rank("짧은 주소 이용", shorts, k => k + "." + DOMAIN);
+  // 표로 보기
+  box.append(el("div", { class: "sec", text: "날짜별 표" }));
+  box.append(el("table", { class: "st-tbl" },
+    el("thead", {}, el("tr", {}, ["날짜", "방문자", "새 방문", "열람", "앱 실행"].map(h => el("th", { text: h })))),
+    el("tbody", {}, list.slice().reverse().map(o => el("tr", {}, [md(o.day), o.v, o.f, o.view, o.tap].map(v => el("td", { text: String(v) })))))));
+  box.append(el("p", { class: "hint", style: "margin-top:12px", text: "방문자 = 그날 다람노트를 연 기기 수(같은 기기는 하루 1명). 관리자로 로그인한 기기와 검색 봇은 세지 않음. 이름·IP 같은 개인정보는 저장하지 않고 기기마다 무작위 번호만 씀. 날짜는 한국 시각 기준." + (r.since ? " 집계 시작: " + r.since : "") }));
+}
+
 /* ── 시작 ─────────────────── */
 let lastDay = new Date().getDate();
 setInterval(() => { const d = new Date().getDate(); if (d !== lastDay && !S.editing) { lastDay = d; render(); } }, 60000);
 (async function start() {
   render();
   if (S.token) { try { S.data = await api("/api/data"); S.admin = true; render(); } catch { S.admin = false; render(); } }
+  if (!S.token) hit("home");
   const miss = new URLSearchParams(location.search).get("missing");
   if (miss) toast("‘" + miss + "’ 짧은 주소가 없음");
   if (location.pathname === "/admin" || location.search.includes("admin")) { if (S.admin) enterEdit(); else openLogin(); }
