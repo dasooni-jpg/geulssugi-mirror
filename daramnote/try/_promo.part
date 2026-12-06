@@ -1,0 +1,48 @@
+<!-- 체험판 공통: 실제 버전 기능 소개 카드 + 문의 영역 (build.py 가 각 체험판의 PROMO 자리에 끼워 넣음) -->
+<style>
+.promo{max-width:760px;margin:10px auto 40px;padding:0 16px;scroll-margin-top:12px}
+.promo h2{font-size:20px;margin:26px 0 4px}
+.promo .lead{color:#6b736d;font-size:14.5px;margin:0 0 14px}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.feat div{background:#fff;border:1px solid #e6e8e3;border-radius:16px;padding:12px}
+.feat i{font-style:normal;font-size:22px;display:block;margin-bottom:4px}
+.feat b{display:block;font-size:14.5px;margin-bottom:3px;word-break:keep-all}
+.feat span{color:#6b736d;font-size:12.5px;line-height:1.45;word-break:keep-all}
+.ask{margin-top:16px;background:#fff6dc;border:1px solid #f0e2b0;border-radius:20px;padding:18px;text-align:center}
+.ask p{margin:0 0 12px;font-size:15px;line-height:1.6}
+.ask .dm{display:inline-block;font-weight:700;text-decoration:none;color:#fff;border-radius:14px;padding:12px 20px;background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888)}
+.ask .dm[hidden]{display:none}
+.trial .more{display:block;margin-top:2px;color:#5b7f63;font-weight:700;text-decoration:none}
+</style>
+<section class="promo" id="promo" aria-labelledby="promoTitle">
+  <h2 id="promoTitle">✨ 실제 버전에서는 이런 것도 할 수 있어요</h2>
+  <p class="lead" id="promoLead"></p>
+  <div class="feat" id="featList"></div>
+  <div class="ask">
+    <p>🐿️ 지금 보신 화면은 <b>체험판</b>입니다.<br>우리 반에서 쓰고 싶다면 연락 주세요 · <b id="askContact"></b></p>
+    <a class="dm" id="dmBtn" target="_blank" rel="noopener noreferrer" hidden>📩 인스타그램 DM 보내기</a>
+  </div>
+</section>
+<script>
+(function () {
+  "use strict";
+  let C = {}; try { C = JSON.parse(document.getElementById("cfg").textContent); } catch (e) {}
+  const P = window.PROMO || { lead: "", items: [] };
+  document.getElementById("promoLead").textContent = P.lead;
+  const box = document.getElementById("featList");
+  P.items.forEach(([icon, title, desc]) => {
+    const d = document.createElement("div");
+    const i = document.createElement("i"); i.textContent = icon;
+    const b = document.createElement("b"); b.textContent = title;
+    const s = document.createElement("span"); s.textContent = desc;
+    d.append(i, b, s); box.append(d);
+  });
+  document.getElementById("askContact").textContent = C.contact || "인스타그램 DM";
+  // 연락 링크(관리자 설정)는 https 주소일 때만 버튼으로 보여 줌
+  const btn = document.getElementById("dmBtn");
+  if (/^https:\/\/[^\s"'<>]+$/.test(C.contactUrl || "")) { btn.href = C.contactUrl; btn.hidden = false; }
+  // 위쪽 노란 안내에 '실제 버전 기능 보기' 바로가기
+  const top = document.querySelector(".trial > div");
+  if (top) { const a = document.createElement("a"); a.className = "more"; a.href = "#promo"; a.textContent = "👉 실제 버전 기능 보기"; top.append(a); }
+})();
+</script>

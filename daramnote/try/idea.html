@@ -12,7 +12,7 @@
 :root{--bg:#f6f6f3;--card:#fff;--line:#e6e8e3;--text:#232a25;--muted:#6b736d;--accent:#5b7f63;--warn:#fff6dc;--red:#d9433b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-.trial{position:sticky;top:0;z-index:5;background:var(--warn);border-bottom:1px solid #f0e2b0;padding:10px 16px;font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
+.trial{position:relative;background:var(--warn);border-bottom:1px solid #f0e2b0;padding:10px 16px;font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
 .trial b{color:#8a6100}
 .trial a{margin-left:auto;white-space:nowrap;color:var(--accent);font-weight:700;text-decoration:none}
 main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
@@ -74,10 +74,13 @@ input.nick{font:inherit;padding:9px 10px;border:1.5px solid var(--line);border-r
   <div class="board" id="board"></div>
 </main>
 <script id="cfg" type="application/json">__TRY_CFG__</script>
+<script>window.PROMO = {"lead": "반 전체가 같은 보드에 동시에 들어와 생각을 나누고, 선생님이 보드를 관리할 수 있음.", "items": [["👥", "반 전체 실시간 보드", "학급 코드 + 번호 + PIN으로 들어와 함께 씀"], ["🖌️", "그림 그리기", "붓 굵기와 지우개로 그림 아이디어를 올림"], ["📷", "사진 · 파일 올리기", "사진과 파일을 붙여 생각을 설명"], ["📌", "공지 · 반응", "선생님 공지를 위에 고정하고, 친구 글에 반응"], ["✉️", "쪽지", "선생님과 학생이 쪽지를 주고받음"], ["🧑‍🏫", "학생 관리 · 설정", "선생님이 학생 계정과 보드 설정을 관리"], ["📄", "PDF 저장", "보드 내용을 PDF로 저장해 수업 기록으로 남김"]]};</script>
+<!--PROMO-->
+
 <script>
 "use strict";
 let CFG = {}; try { CFG = JSON.parse(document.getElementById("cfg").textContent); } catch (e) {}
-document.getElementById("contact").textContent = CFG.contact || "다람쌤에게 연락 주세요";
+document.getElementById("contact").textContent = CFG.contact || "인스타그램 DM";
 const $ = id => document.getElementById(id);
 const KEY = "try-idea-v1";
 const COLORS = ["y", "p", "b", "g", "v"];

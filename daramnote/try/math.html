@@ -12,7 +12,7 @@
 :root{--bg:#f6f6f3;--card:#fff;--line:#e6e8e3;--text:#232a25;--muted:#6b736d;--accent:#5b7f63;--soft:#e7efe8;--warn:#fff6dc;--red:#d9433b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-.trial{position:sticky;top:0;z-index:5;background:var(--warn);border-bottom:1px solid #f0e2b0;padding:10px 16px;font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
+.trial{position:relative;background:var(--warn);border-bottom:1px solid #f0e2b0;padding:10px 16px;font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
 .trial b{color:#8a6100}
 .trial a{margin-left:auto;white-space:nowrap;color:var(--accent);font-weight:700;text-decoration:none}
 main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
@@ -88,10 +88,13 @@ input:focus{outline:none;border-color:var(--accent)}
   </section>
 </main>
 <script id="cfg" type="application/json">__TRY_CFG__</script>
+<script>window.PROMO = {"lead": "선생님이 반 학생 계정을 만들어 주면, 학생 각자의 기록이 쌓이고 선생님 화면에서 한눈에 볼 수 있음.", "items": [["👥", "학생 계정 · PIN", "선생님이 별명과 PIN으로 학생 계정을 만들어 줌 (실명 없이 사용)"], ["📋", "과제 내기", "단원과 문제를 골라 반 전체에 과제를 냄"], ["🔍", "오답 원인 자동 분석", "틀린 문제를 모아 다시 풀고, 어디서 자주 틀리는지 알려 줌"], ["🧮", "학생별 학습 요약", "최근 2주 동안 푼 문제와 정답률을 선생님이 확인"], ["⚔️", "다람이 코치 · 배틀 리그", "코치와 연습하고 친구에게 도전장을 보내는 대결 모드"], ["🎯", "오늘의 1000문제 챌린지", "반 전체가 힘을 모아 푸는 하루 목표"], ["🧠", "사고력 문제", "연산을 넘어서는 생각하는 문제"], ["🪙", "코인 · 꾸미기", "푼 만큼 모은 코인으로 다람이를 꾸밈"]]};</script>
+<!--PROMO-->
+
 <script>
 "use strict";
 let CFG = {}; try { CFG = JSON.parse(document.getElementById("cfg").textContent); } catch (e) {}
-document.getElementById("contact").textContent = CFG.contact || "다람쌤에게 연락 주세요";
+document.getElementById("contact").textContent = CFG.contact || "인스타그램 DM";
 
 /* ── 분수 계산 도구 ── */
 const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };

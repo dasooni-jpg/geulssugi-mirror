@@ -12,7 +12,7 @@
 :root{--bg:#f6f6f3;--card:#fff;--line:#e6e8e3;--text:#232a25;--muted:#6b736d;--accent:#5b7f63;--soft:#e7efe8;--warn:#fff6dc;--red:#d9433b;--blue:#2667c9}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-.trial{position:sticky;top:0;z-index:5;background:var(--warn);border-bottom:1px solid #f0e2b0;padding:10px 16px;font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
+.trial{position:relative;background:var(--warn);border-bottom:1px solid #f0e2b0;padding:10px 16px;font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
 .trial b{color:#8a6100}
 .trial a{margin-left:auto;white-space:nowrap;color:var(--accent);font-weight:700;text-decoration:none}
 main{max-width:760px;margin:0 auto;padding:18px 16px 60px}
@@ -135,10 +135,13 @@ input:focus,select:focus{outline:none;border-color:var(--accent)}
 </main>
 <div class="toast" id="toast"></div>
 <script id="cfg" type="application/json">__TRY_CFG__</script>
+<script>window.PROMO = {"lead": "학생마다 통장이 생기고, 직업·저축·투자·소비를 경험하는 학급 경제 활동을 운영할 수 있음.", "items": [["🔐", "학생 로그인", "학급 코드 + 출석번호 + PIN으로 학생이 자기 통장에 들어감"], ["💼", "직업 · 출근", "직업을 정하고 출근 기록과 직업 수당을 관리"], ["🏦", "적금 · 대출 · 신용 점수", "이자와 한도를 선생님이 정하는 저축·대출 제도"], ["📈", "모의 주식", "국내·미국 주식을 가상으로 사고팔기"], ["🛒", "상점 쿠폰 · 경매", "모은 돈으로 학급 쿠폰을 사거나 경매에 참여"], ["🧾", "세금 · 벌금 · 보험 · 기부", "공동체 규칙과 연결된 다양한 거래"], ["🎁", "장비 상자 · 강화", "꾸준한 활동을 돕는 게임 요소"], ["⚠️", "교육용 가상 자산", "모든 화폐·주식은 교육용이며 실제 돈으로 바꿀 수 없음"]]};</script>
+<!--PROMO-->
+
 <script>
 "use strict";
 let CFG = {}; try { CFG = JSON.parse(document.getElementById("cfg").textContent); } catch (e) {}
-document.getElementById("contact").textContent = CFG.contact || "다람쌤에게 연락 주세요";
+document.getElementById("contact").textContent = CFG.contact || "인스타그램 DM";
 const $ = id => document.getElementById(id);
 const KEY = "try-bank-v1";
 

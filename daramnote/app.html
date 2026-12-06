@@ -857,7 +857,8 @@ function openWidget() {
 function openSettings() {
   const title = el("input", { type: "text", value: D().title || "다람노트", maxlength: "20" });
   const pw = el("input", { type: "password", placeholder: "새 비밀번호 (4자 이상)", autocomplete: "new-password" });
-  const contact = el("input", { type: "text", value: D().contact || "", maxlength: "200", placeholder: "예: 다람쌤에게 메신저로 연락 주세요" });
+  const contact = el("input", { type: "text", value: D().contact || "", maxlength: "200", placeholder: "비워 두면: 인스타그램 DM" });
+  const contactUrl = el("input", { type: "url", value: D().contactUrl || "", maxlength: "300", placeholder: "예: https://ig.me/m/계정이름", inputmode: "url" });
   const cur = (D().theme || {}).accent || "sage";
   const acc = el("div", { class: "accents" }, Object.entries(ACCENTS).map(([k, v]) => el("span", { class: "acc" + (k === cur ? " on" : ""), style: "background:" + v[0], title: k,
     onclick: () => { D().theme = { accent: k }; applyTheme(); save(); openSettings(); } })));
@@ -872,7 +873,12 @@ function openSettings() {
     el("button", { class: "btn pri wide", type: "button", text: "이름 저장", onclick: () => { D().title = title.value.trim() || "다람노트"; render(); save(); toast("저장됨"); } }),
     el("div", { class: "sec", text: "체험판 연락처 문구" }), contact,
     el("div", { class: "hint", text: "체험판 앱 위쪽 안내에 표시됨 · 학생 개인정보는 넣지 말 것" }),
-    el("button", { class: "btn wide", type: "button", text: "연락처 문구 저장", onclick: () => { D().contact = contact.value.trim(); save(); toast("저장됨"); } }),
+    fld("연락 링크 (선택)", contactUrl, "https:// 로 시작하는 주소 · 넣으면 체험판에 「인스타그램 DM 보내기」 버튼이 생김"),
+    el("button", { class: "btn wide", type: "button", text: "연락처 저장", onclick: () => {
+      const u = contactUrl.value.trim();
+      if (u && !/^https:\/\/[^\s"'<>]+$/.test(u)) { toast("링크는 https:// 로 시작해야 함"); return; }
+      D().contact = contact.value.trim(); D().contactUrl = u; save(); toast("저장됨");
+    } }),
     el("div", { class: "sec", text: "강조 색" }), acc,
     el("div", { class: "sec", text: "관리자 비밀번호" }), pw,
     el("button", { class: "btn wide", type: "button", text: "비밀번호 바꾸기", onclick: async () => {

@@ -155,7 +155,7 @@ function renderPage(data) {
   return APP_HTML.replace("__INIT_DATA__", () => safe);
 }
 
-const DEFAULT_CONTACT = "다람쌤에게 연락 주세요";
+const DEFAULT_CONTACT = "인스타그램 DM";
 
 const MANIFEST = {
   name: "다람노트",
@@ -212,7 +212,9 @@ export default {
       const name = p.slice(5).replace(/\/$/, "");
       if (!Object.prototype.hasOwnProperty.call(TRY, name)) return new Response("없는 체험판", { status: 404 });
       const d = await loadData(env);
-      const cfg = { contact: String(d.contact || DEFAULT_CONTACT).slice(0, 200), home: "/" };
+      const link = String(d.contactUrl || "");
+      const cfg = { contact: String(d.contact || DEFAULT_CONTACT).slice(0, 200), home: "/",
+        contactUrl: /^https:\/\/[^\s"'<>]{1,300}$/.test(link) ? link : "" };
       const safe = JSON.stringify(cfg).replace(/</g, "\\u003c").replace(/[\u2028\u2029]/g, (c) => "\\u" + c.charCodeAt(0).toString(16));
       return new Response(TRY[name].replace("__TRY_CFG__", () => safe), {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },

@@ -31,9 +31,10 @@ for fn in sorted(os.listdir("icons")):
 
 # 체험판 앱 (try/*.html → /try/<이름>)
 TRY = {}
+promo = open(os.path.join("try", "_promo.part"), encoding="utf-8").read()
 for fn in sorted(os.listdir("try")):
-    if fn.endswith(".html"):
-        TRY[fn[:-5]] = open(os.path.join("try", fn), encoding="utf-8").read()
+    if fn.endswith(".html") and not fn.startswith("_"):
+        TRY[fn[:-5]] = open(os.path.join("try", fn), encoding="utf-8").read().replace("<!--PROMO-->", promo)
 
 html = open("app.html", encoding="utf-8").read()
 html = html.replace("__ICON_IDS__", json.dumps(sorted(icons)))
