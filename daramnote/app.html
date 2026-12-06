@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-cid" content="__GOOGLE_CID__">
 <meta name="theme-color" content="#f6f7f4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -195,6 +196,7 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
 .slug input{border:0!important;border-radius:0!important;flex:1;min-width:0;text-align:right}
 .slug span{padding:0 12px 0 2px;color:var(--muted);font-size:15px;white-space:nowrap}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gbox{min-height:46px;display:flex;justify-content:center;align-items:center;margin:6px 0 4px;color:var(--muted);font-size:14px}
 .chk{display:flex;align-items:center;gap:9px;font-size:15px;padding:6px 2px;margin-bottom:6px}
 .chk input{width:20px;height:20px;accent-color:var(--accent)}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
@@ -626,7 +628,40 @@ function drawSelBar() {
     el("div", { class: "selbtns" },
       el("button", { class: "btn pri", type: "button", text: "🔒 관리 탭으로" + (nPub ? " (" + nPub + ")" : ""), disabled: !nPub, onclick: () => moveSel(true) }),
       el("button", { class: "btn", type: "button", text: "👀 학생 화면으로" + (nAdm ? " (" + nAdm + ")" : ""), disabled: !nAdm, onclick: () => moveSel(false) }),
+      el("button", { class: "btn", type: "button", text: "📂 다른 탭으로", disabled: !ids.length, onclick: pickSelTab }),
+      el("button", { class: "btn", type: "button", text: "🗂️ 보관함으로", disabled: !ids.length, onclick: libSel }),
       el("button", { class: "btn", type: "button", text: "취소", onclick: () => { endSelect(); render(); } })));
+}
+// 선택한 것을 고른 탭으로 옮김 (관리 탭 ↔ 학생 탭 이동이면 숨김 설정도 함께 맞춤)
+function moveSelTo(to) {
+  pageNames();
+  const ids = [...S.sel].filter(id => item(id) && whereIs(id).ctx !== "p:" + to);
+  if (!ids.length) { toast("이미 그 탭에 있음"); return; }
+  const adm = !!D().pageAdmin[to];
+  for (const id of ids) { detach(id); D().pages[to].push(id); if (!adm && D().apps[id]) D().apps[id].adminOnly = false; }
+  endSelect(); closeSheet(); S.cur = to; render(); save();
+  toast(ids.length + "개를 ‘" + pageNames()[to] + "’ 탭으로 옮김" + (adm ? " · 학생 화면에서 숨겨짐" : ""));
+}
+function pickSelTab() {
+  const names = pageNames();
+  const n = [...S.sel].filter(id => item(id)).length;
+  openSheet("어느 탭으로 옮길까요?", el("div", {},
+    el("p", { class: "hint", text: "선택한 " + n + "개를 고른 탭의 맨 뒤에 놓음" }),
+    names.map((nm, i) => el("button", { class: "btn qbtn", type: "button", onclick: () => moveSelTo(i) },
+      el("span", { class: "em", text: D().pageAdmin[i] ? "🔒" : "👀" }),
+      el("span", {}, el("span", { text: nm }), el("small", { text: (D().pages[i].length) + "개 · " + (D().pageAdmin[i] ? "관리자만 보임" : "학생에게 보임") + (i === S.cur ? " · 지금 탭" : "") })))),
+    el("button", { class: "btn qbtn", type: "button", onclick: () => { const i = D().pages.length; D().pages.push([]); D().pageNames.push("새 탭"); D().pageAdmin.push(false); moveSelTo(i); } },
+      el("span", { class: "em", text: "➕" }), el("span", {}, el("span", { text: "새 탭을 만들어 옮기기" }), el("small", { text: "이름은 「탭 설정」에서 바꿈" })))));
+}
+// 선택한 앱을 보관함으로 (폴더는 안의 앱이 섞이지 않도록 그대로 둠)
+function libSel() {
+  const ids = [...S.sel].filter(id => item(id));
+  const apps = ids.filter(id => !isFolder(id)), nf = ids.length - apps.length;
+  if (!apps.length) { toast("폴더는 보관함에 넣을 수 없음 · 폴더를 열어 앱을 고르세요"); return; }
+  confirmSheet("보관함으로", "선택한 앱 " + apps.length + "개를 홈에서 빼서 보관함에 둠." + (nf ? " (폴더 " + nf + "개는 그대로 둠)" : "") + " 보관함에서 언제든 다시 놓을 수 있음.", "보관함으로", () => {
+    for (const id of apps) detach(id);
+    endSelect(); render(); save(); toast(apps.length + "개를 보관함으로 옮김");
+  });
 }
 function moveSel(toAdmin) {
   const ids = [...S.sel].filter(id => item(id) && inAdmin(id) !== toAdmin);
@@ -794,6 +829,21 @@ function toggleAdmin(id) {
     render(); save(); toast("‘" + it.name + "’을(를) 🔒 관리 탭으로 보냄 · 학생 화면에서 숨겨짐");
   }
 }
+function renameSheet(id) {
+  const a = item(id); if (!a) return;
+  const inp = el("input", { type: "text", value: a.name, maxlength: "20", "aria-label": "새 이름" });
+  const go = () => {
+    const v = inp.value.trim(); if (!v) { toast("이름을 넣어 주세요"); inp.focus(); return; }
+    a.name = v; render(); save(); toast("이름을 ‘" + v + "’(으)로 바꿈");
+    if (isFolder(id)) closeSheet(); else quickMenu(id);
+  };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  openSheet("이름 바꾸기", el("div", {}, el("p", { class: "hint", text: "20자까지 · 짧을수록 아이콘 아래에 잘 보임" }), inp,
+    el("div", { class: "actions" },
+      el("button", { class: "btn", type: "button", text: "← 메뉴로", onclick: () => isFolder(id) ? closeSheet() : quickMenu(id) }),
+      el("button", { class: "btn pri", type: "button", text: "바꾸기", onclick: go }))));
+  setTimeout(() => inp.select(), 60);
+}
 function quickMenu(id) {
   const a = D().apps[id]; if (!a) return;
   const adm = inAdmin(id);
@@ -802,6 +852,7 @@ function quickMenu(id) {
   openSheet(a.name, el("div", {},
     el("div", { class: "qhead" }, el("span", { class: "ic c-" + a.color + (imgOk(a.img) ? " has-img" : "") }, faceOf(a)),
       el("div", {}, el("b", { text: a.name }), el("small", { text: adm ? "🔒 관리자만 보는 앱" : "학생에게도 보이는 앱" }))),
+    qb("✍️", "이름 바꾸기", "홈 화면에 보이는 이름", () => renameSheet(id)),
     qb("🎨", "아이콘 바꾸기", "그림·이모지·색을 바로 고름", () => iconSheet(id)),
     adm ? qb("👀", "학생 화면으로 보내기", "‘" + (pageNames()[!D().pageAdmin[S.cur] ? S.cur : Math.max(0, D().pageAdmin.findIndex(v => !v))] || "") + "’ 탭으로 옮김", () => { closeSheet(); toggleAdmin(id); })
         : qb("🔒", "관리자 앱으로 보내기", "🔒 관리 탭으로 옮김 · 학생 화면에서 숨겨짐", () => { closeSheet(); toggleAdmin(id); }),
@@ -988,6 +1039,8 @@ function openSettings() {
   const acc = el("div", { class: "accents" }, Object.entries(ACCENTS).map(([k, v]) => el("span", { class: "acc" + (k === cur ? " on" : ""), style: "background:" + v[0], title: k,
     onclick: () => { D().theme = { accent: k }; applyTheme(); save(); openSettings(); } })));
   const backups = el("div", { class: "list" }, el("div", { class: "li", text: "불러오는 중…" }));
+  const authBox = el("div", {}, el("div", { class: "hint", text: "확인 중…" }));
+  api("/api/auth").then(a => drawAuth(authBox, a)).catch(() => { authBox.textContent = "확인하지 못함"; });
   const imp = el("input", { type: "file", accept: "application/json,.json", style: "display:none" });
   imp.addEventListener("change", async () => {
     const f = imp.files[0]; if (!f) return;
@@ -1005,6 +1058,7 @@ function openSettings() {
       D().contact = contact.value.trim(); D().contactUrl = u; save(); toast("저장됨");
     } }),
     el("div", { class: "sec", text: "강조 색" }), acc,
+    el("div", { class: "sec", text: "로그인 방식" }), authBox,
     el("div", { class: "sec", text: "관리자 비밀번호" }), pw,
     el("button", { class: "btn wide", type: "button", text: "비밀번호 바꾸기", onclick: async () => {
       if (pw.value.length < 4) { toast("4자 이상 입력"); return; }
@@ -1026,6 +1080,22 @@ function openSettings() {
     list.forEach(b => backups.append(el("div", { class: "li" }, el("span", { class: "grow", text: new Date(b.at).toLocaleString("ko-KR") + " 이전 상태" }),
       el("button", { type: "button", text: "복원", onclick: async () => { try { restore(await api("/api/backup?key=" + encodeURIComponent(b.key)), "복원됨"); } catch (e) { toast(e.message); } } }))));
   }).catch(() => { backups.textContent = ""; backups.append(el("div", { class: "li", text: "불러오지 못함" })); });
+}
+function drawAuth(box, a) {
+  box.textContent = "";
+  box.append(el("div", { class: "hint", text: a.google ? "✅ 구글 로그인 켜짐 (허용 계정 " + a.emails + "개)" : "구글 로그인은 아직 설정 전 · 서버에 구글 클라이언트 ID와 허용 메일을 넣으면 켜짐" }));
+  if (a.google) {
+    const cb = el("input", { type: "checkbox" }); cb.checked = !!a.pwOff;
+    cb.addEventListener("change", async () => {
+      if (cb.checked && !confirm("비밀번호 로그인을 끄면 등록된 구글 계정으로만 관리자 모드에 들어갈 수 있음. 끌까요?")) { cb.checked = false; return; }
+      try { const r = await api("/api/auth", { method: "POST", body: JSON.stringify({ pwOff: cb.checked }) }); toast(r.pwOff ? "비밀번호 로그인 꺼짐 · 구글만 허용" : "비밀번호 로그인 다시 켜짐"); }
+      catch (e) { cb.checked = !cb.checked; toast(e.message); }
+    });
+    box.append(el("label", { class: "chk" }, cb, el("span", { text: "비밀번호 로그인 끄기 (구글 계정으로만 로그인)" })));
+  }
+  box.append(el("button", { class: "btn wide", type: "button", text: "다른 기기 모두 로그아웃", onclick: () => confirmSheet("다른 기기 로그아웃", "이 기기를 뺀 모든 기기의 관리자 로그인을 끊음.", "로그아웃시키기", async () => {
+    try { const r = await api("/api/logout-all", { method: "POST" }); setToken(r.token); toast("다른 기기 모두 로그아웃됨"); } catch (e) { toast(e.message); }
+  }) }));
 }
 function restore(d, msg) {
   confirmSheet("되돌리기", "지금 배치를 이 상태로 바꿈. 지금 상태는 자동 저장본에 남음.", "바꾸기", () => {
@@ -1083,6 +1153,31 @@ addEventListener("pagehide", () => {
   if (dirty && S.admin) fetch("/api/data", { method: "PUT", keepalive: true, headers: { "content-type": "application/json", authorization: "Bearer " + S.token }, body: JSON.stringify(D()) });
 });
 
+// 구글 로그인: 서버에 GOOGLE_CLIENT_ID·ADMIN_EMAILS 가 있을 때만 버튼이 보임
+const GOOGLE_CID = (() => { const m = document.querySelector('meta[name="google-cid"]'); const v = m ? m.content : ""; return /\.apps\.googleusercontent\.com$/.test(v) ? v : ""; })();
+let gsiLoad = null;
+function loadGsi() {
+  if (!gsiLoad) gsiLoad = new Promise((ok, no) => {
+    const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+    sc.onload = () => ok(); sc.onerror = () => { gsiLoad = null; no(new Error("구글 로그인 화면을 불러오지 못함")); };
+    document.head.append(sc);
+  });
+  return gsiLoad;
+}
+async function googleButton(box) {
+  box.textContent = "구글 로그인 버튼 불러오는 중…";
+  try {
+    await loadGsi();
+    box.textContent = "";
+    google.accounts.id.initialize({ client_id: GOOGLE_CID, auto_select: false, ux_mode: "popup", callback: async (res) => {
+      try {
+        const r = await api("/api/login/google", { method: "POST", body: JSON.stringify({ credential: res.credential }) });
+        setToken(r.token); S.data = await api("/api/data"); S.admin = true; closeSheet(); enterEdit(); toast("구글 계정으로 로그인됨");
+      } catch (e) { toast(e.message); }
+    } });
+    google.accounts.id.renderButton(box, { theme: "outline", size: "large", shape: "pill", text: "signin_with", locale: "ko", width: Math.min(320, box.clientWidth || 300) });
+  } catch (e) { box.textContent = e.message; }
+}
 function openLogin() {
   const pw = el("input", { type: "password", placeholder: "관리자 비밀번호", autocomplete: "current-password" });
   const go = async () => {
@@ -1094,9 +1189,12 @@ function openLogin() {
     } catch (e) { toast(e.message); pw.select(); }
   };
   pw.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
-  openSheet("관리자 모드", el("div", {}, el("p", { class: "hint", text: "비밀번호를 넣으면 앱·탭을 추가·삭제하고 배치를 바꿀 수 있음." }), pw,
-    el("button", { class: "btn pri wide", type: "button", text: "로그인", onclick: go })));
-  setTimeout(() => pw.focus(), 60);
+  const gbox = el("div", { class: "gbox" });
+  openSheet("관리자 모드", el("div", {},
+    GOOGLE_CID ? el("div", {}, el("p", { class: "hint", text: "등록된 구글 계정으로 로그인하면 앱·탭을 추가·삭제하고 배치를 바꿀 수 있음." }), gbox,
+      el("div", { class: "sec", text: "또는 비밀번호" })) : el("p", { class: "hint", text: "비밀번호를 넣으면 앱·탭을 추가·삭제하고 배치를 바꿀 수 있음." }),
+    pw, el("button", { class: "btn pri wide", type: "button", text: "로그인", onclick: go })));
+  if (GOOGLE_CID) googleButton(gbox); else setTimeout(() => pw.focus(), 60);
 }
 
 let toastT = 0;

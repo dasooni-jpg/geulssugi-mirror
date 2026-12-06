@@ -95,6 +95,59 @@ async function checkCode(env, code) {
   return !!env.ADMIN_CODE && safeEqual(code, env.ADMIN_CODE);
 }
 
+/* ── 구글 로그인 (Google Identity Services ID 토큰 검증) ──
+   설정: GOOGLE_CLIENT_ID (OAuth 클라이언트 ID), ADMIN_EMAILS (허용할 구글 메일, 쉼표로 여러 개) — 둘 다 Cloudflare 비밀값 */
+const GOOGLE_CERTS = "https://www.googleapis.com/oauth2/v3/certs";
+let GKEYS = null, GKEYS_AT = 0;
+
+function googleCid(env) {
+  const v = String(env.GOOGLE_CLIENT_ID || "").trim();
+  return /^[\w.-]{3,200}\.apps\.googleusercontent\.com$/.test(v) ? v : "";
+}
+function adminEmails(env) {
+  return String(env.ADMIN_EMAILS || "").split(/[,\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+}
+function googleReady(env) { return !!googleCid(env) && adminEmails(env).length > 0; }
+
+function unb64url(s) {
+  const b = atob(String(s).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4));
+  const u = new Uint8Array(b.length);
+  for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+  return u;
+}
+async function googleKeys(force) {
+  if (!force && GKEYS && Date.now() - GKEYS_AT < 3600e3) return GKEYS;
+  const r = await fetch(GOOGLE_CERTS);
+  if (!r.ok) throw new Error("certs");
+  GKEYS = ((await r.json()).keys || []); GKEYS_AT = Date.now();
+  return GKEYS;
+}
+// 통과하면 메일 주소, 아니면 빈 문자열
+async function verifyGoogle(env, cred) {
+  const parts = String(cred || "").split(".");
+  if (parts.length !== 3) return "";
+  let head, pay;
+  try {
+    head = JSON.parse(new TextDecoder().decode(unb64url(parts[0])));
+    pay = JSON.parse(new TextDecoder().decode(unb64url(parts[1])));
+  } catch { return ""; }
+  if (head.alg !== "RS256" || !head.kid) return "";
+  let jwk = (await googleKeys(false)).find((k) => k.kid === head.kid);
+  if (!jwk) jwk = (await googleKeys(true)).find((k) => k.kid === head.kid);
+  if (!jwk) return "";
+  const key = await crypto.subtle.importKey("jwk", { kty: "RSA", n: jwk.n, e: jwk.e, alg: "RS256", ext: true },
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, unb64url(parts[2]), enc.encode(parts[0] + "." + parts[1]));
+  if (!ok) return "";
+  const now = Date.now() / 1000;
+  if (pay.aud !== googleCid(env)) return "";
+  if (pay.iss !== "accounts.google.com" && pay.iss !== "https://accounts.google.com") return "";
+  if (!(pay.exp > now) || (pay.iat && pay.iat > now + 300)) return "";
+  if (pay.email_verified !== true && pay.email_verified !== "true") return "";
+  const email = String(pay.email || "").toLowerCase();
+  return adminEmails(env).includes(email) ? email : "";
+}
+
 async function loadData(env) {
   const d = await env.NOTE.get(DATA_KEY, "json");
   return d || SEED;
@@ -150,9 +203,10 @@ async function addFail(env, ip) {
   await env.NOTE.put("fail:" + ip, String(n), { expirationTtl: 900 });
 }
 
-function renderPage(data) {
+function renderPage(data, env) {
   const safe = JSON.stringify(data).replace(/</g, "\\u003c").replace(/[\u2028\u2029]/g, (c) => "\\u" + c.charCodeAt(0).toString(16));
-  return APP_HTML.replace("__INIT_DATA__", () => safe);
+  const cid = env && googleReady(env) ? googleCid(env) : "";
+  return APP_HTML.replace("__INIT_DATA__", () => safe).replace("__GOOGLE_CID__", () => cid);
 }
 
 const DEFAULT_CONTACT = "인스타그램 DM";
@@ -197,7 +251,7 @@ export default {
 
     if (p === "/" || p === "/index.html" || p === "/admin") {
       const data = publicView(await loadData(env));
-      return new Response(renderPage(data), {
+      return new Response(renderPage(data, env), {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
       });
     }
@@ -247,8 +301,20 @@ export default {
       return json((await isAdmin(req, env)) ? d : publicView(d));
     }
 
+    if (p === "/api/login/google" && req.method === "POST") {
+      if (!googleReady(env)) return json({ error: "구글 로그인이 아직 설정되지 않음" }, 400);
+      if (await tooManyFails(env, ip)) return json({ error: "로그인 실패가 많아 15분 동안 잠김" }, 429);
+      const body = await req.json().catch(() => ({}));
+      let email = "";
+      try { email = await verifyGoogle(env, body.credential); } catch { return json({ error: "구글 확인 서버에 연결하지 못함 · 잠시 뒤 다시" }, 502); }
+      if (!email) { await addFail(env, ip); return json({ error: "관리자로 등록된 구글 계정이 아님" }, 403); }
+      const auth = await getAuth(env);
+      return json({ token: await makeToken(env, auth.ver) });
+    }
+
     if (p === "/api/login" && req.method === "POST") {
       if (await tooManyFails(env, ip)) return json({ error: "비밀번호를 여러 번 틀려 15분 동안 잠김" }, 429);
+      if ((await getAuth(env)).pwOff && googleReady(env)) return json({ error: "비밀번호 로그인이 꺼져 있음 · 구글로 로그인" }, 403);
       const body = await req.json().catch(() => ({}));
       const code = String(body.code || "");
       if (!code || !(await checkCode(env, code))) {
@@ -297,13 +363,32 @@ export default {
         return json(SEED);
       }
 
+      if (p === "/api/auth" && req.method === "GET") {
+        const auth = await getAuth(env);
+        return json({ google: googleReady(env), pwOff: !!auth.pwOff, emails: adminEmails(env).length });
+      }
+      if (p === "/api/auth" && req.method === "POST") {
+        const body = await req.json().catch(() => ({}));
+        const auth = await getAuth(env);
+        const off = !!body.pwOff;
+        if (off && !googleReady(env)) return json({ error: "구글 로그인 설정이 먼저 필요함" }, 400);
+        await env.NOTE.put(AUTH_KEY, JSON.stringify({ ...auth, pwOff: off }));
+        return json({ ok: true, pwOff: off });
+      }
+      if (p === "/api/logout-all" && req.method === "POST") {
+        const auth = await getAuth(env);
+        const next = { ...auth, ver: (auth.ver || 1) + 1 };
+        await env.NOTE.put(AUTH_KEY, JSON.stringify(next));
+        return json({ token: await makeToken(env, next.ver) });
+      }
+
       if (p === "/api/password" && req.method === "POST") {
         const body = await req.json().catch(() => ({}));
         const code = String(body.code || "");
         if (code.length < 4) return json({ error: "비밀번호는 4자 이상" }, 400);
         const auth = await getAuth(env);
         const salt = b64url(crypto.getRandomValues(new Uint8Array(16)));
-        const next = { ver: (auth.ver || 1) + 1, salt, hash: await sha256hex(salt + ":" + code) };
+        const next = { ver: (auth.ver || 1) + 1, salt, hash: await sha256hex(salt + ":" + code), pwOff: !!auth.pwOff };
         await env.NOTE.put(AUTH_KEY, JSON.stringify(next));
         return json({ token: await makeToken(env, next.ver) });
       }
