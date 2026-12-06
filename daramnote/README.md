@@ -17,7 +17,13 @@
 | `app.html` | 화면 전체 |
 | `worker.template.js` | 서버(저장·로그인·백업) 원본 |
 | `seed.py` → `seed.json` | 처음 앱 배치 |
+| `icons/<앱id>.webp` | 캐릭터 아이콘(180×180). 파일 이름이 앱 id 와 같으면 seed.py 가 자동 연결, 주소는 `/icon/<앱id>.webp` |
 | `build.py` | `python3 build.py` → `daramnote-worker.js` 생성 (이 파일을 Cloudflare 에 올림) |
+
+## 옛 앱 허브(hub) 정리 (2026-12-06)
+- `hub.dasooni.workers.dev` 는 이제 `daramnote.com` 으로 넘겨주기만 함(302).
+- 원래 hub 코드는 KV `daram-hub` 의 `backup.hub-worker.js` 에 보관함. 키·비밀값·KV 자료는 그대로 둠.
+- 되돌리려면: 그 백업 파일을 내려받아 hub 워커에 다시 올리면 됨.
 
 ## Cloudflare 설정
 - KV 바인딩 `NOTE` → 네임스페이스 `daramnote`

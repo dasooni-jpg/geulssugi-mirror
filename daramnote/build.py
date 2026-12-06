@@ -35,9 +35,14 @@ html = open("app.html", encoding="utf-8").read()
 seed = json.load(open("seed.json", encoding="utf-8"))
 icon = base64.b64encode(open("icon.png", "rb").read()).decode()
 tpl = open("worker.template.js", encoding="utf-8").read()
+icons = {}
+for fn in sorted(os.listdir("icons")) if os.path.isdir("icons") else []:
+    if fn.endswith(".webp"):
+        icons[fn[:-5]] = base64.b64encode(open(os.path.join("icons", fn), "rb").read()).decode()
 
 out = (tpl.replace("__APP_HTML__", json.dumps(html, ensure_ascii=False))
           .replace("__SEED__", json.dumps(seed, ensure_ascii=False))
-          .replace("__ICON_PNG__", json.dumps(icon)))
+          .replace("__ICON_PNG__", json.dumps(icon))
+          .replace("__ICONS__", json.dumps(icons)))
 open("daramnote-worker.js", "w", encoding="utf-8").write(out)
-print("daramnote-worker.js", len(out.encode()), "bytes")
+print("daramnote-worker.js", len(out.encode()), "bytes,", len(icons), "icons")

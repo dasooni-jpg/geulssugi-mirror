@@ -303,9 +303,11 @@ function safeUrl(u) { u = String(u || "").trim(); return /^(https?:\/\/|\/)/i.te
 function shortUrl(a) { return a.slug ? "https://" + a.slug + "." + DOMAIN : ""; }
 
 /* ── 아이콘 ─────────────────── */
+// 허용 그림: 직접 올린 그림(data:image) 또는 다람노트에 들어 있는 캐릭터 아이콘(/icon/○○.webp)
+function imgOk(s) { return typeof s === "string" && (/^data:image\//.test(s) || /^\/icon\/[a-z0-9-]+\.webp$/.test(s)); }
 function faceOf(a) {
   const f = el("span", { class: "face" });
-  if (a.img && /^data:image\//.test(a.img)) f.append(el("img", { src: a.img, alt: "" }));
+  if (imgOk(a.img)) f.append(el("img", { src: a.img, alt: "" }));
   else f.textContent = a.icon || "🔗";
   return f;
 }
@@ -316,12 +318,12 @@ function iconEl(id) {
     for (const cid of it.items.slice(0, 9)) {
       const a = D().apps[cid]; if (!a) continue;
       const m = el("span", { class: "mini c-" + (a.color || "gray") });
-      if (a.img) m.append(el("img", { src: a.img, alt: "" })); else m.textContent = a.icon || "";
+      if (imgOk(a.img)) m.append(el("img", { src: a.img, alt: "" })); else m.textContent = a.icon || "";
       face.append(m);
     }
     return el("span", { class: "ic folder" }, face);
   }
-  return el("span", { class: "ic c-" + (it.color || "gray") + (it.img ? " has-img" : "") }, faceOf(it));
+  return el("span", { class: "ic c-" + (it.color || "gray") + (imgOk(it.img) ? " has-img" : "") }, faceOf(it));
 }
 function cellEl(id, ctx, idx) {
   const it = item(id); if (!it) return null;

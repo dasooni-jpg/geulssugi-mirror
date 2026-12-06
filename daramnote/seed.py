@@ -115,11 +115,10 @@ p3 = [
 p4 = [
     folder("f-check", "확인 필요", [
         app("treasure", "school-treasure", "💎", "gray", W.format("school-treasure")),
-        app("moasolo", "moa-solo", "🎯", "gray", W.format("moa-solo")),
+        app("moasolo", "모아섬 모험", "🏝️", "teal", W.format("moa-solo")),  # Drive 'moa' 폴더 자료로 추정
         app("ebooknanum", "ebood-nanum", "📕", "gray", W.format("ebood-nanum")),
         app("forestnanum", "forest-nanum", "🌲", "gray", W.format("forest-nanum")),
         app("fallingmoon", "falling-moon", "🌙", "gray", W.format("falling-moon-43bc")),
-        app("hub", "이전 앱 허브", "🗂️", "gray", W.format("hub")),
     ]),
 ]
 
@@ -163,8 +162,14 @@ SLUGS = dict(
     foodtycoon="tycoon", explore="explore", eggstar="egg", ocean="ocean", mergecafe="cafe",
     archers="archers", herb="herb", daramteam="squad", castlewar="castle", bellcurve="bellcurve",
     trade="trade", hidden="museum", treasure="treasure", moasolo="moa", ebooknanum="ebook-nanum",
-    forestnanum="forest-nanum", fallingmoon="moon", hub="hub",
+    forestnanum="forest-nanum", fallingmoon="moon",
 )
+# 캐릭터 아이콘 (icons/<id>.webp 가 있으면 자동 연결)
+import os
+for k in apps:
+    if os.path.exists(os.path.join("icons", k + ".webp")):
+        apps[k]["img"] = "/icon/" + k + ".webp"
+
 for k, v in SLUGS.items():
     apps[k]["slug"] = v
 assert len(set(SLUGS.values())) == len(SLUGS)

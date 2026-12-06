@@ -8,7 +8,7 @@
    "icon": "🪞",
    "color": "blue",
    "url": "https://dasooni-jpg.github.io/geulssugi-mirror/app/",
-   "img": "",
+   "img": "/icon/geulssugi.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "geul"
@@ -30,7 +30,7 @@
    "icon": "漢",
    "color": "red",
    "url": "https://hanja.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/hanja.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "hanja"
@@ -85,7 +85,7 @@
    "icon": "⌨️",
    "color": "teal",
    "url": "https://dasooni-jpg.github.io/geulssugi-mirror/typing-rain/",
-   "img": "",
+   "img": "/icon/typing.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "typing"
@@ -96,7 +96,7 @@
    "icon": "🧩",
    "color": "green",
    "url": "https://daram-coding.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/coding.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "coding"
@@ -107,7 +107,7 @@
    "icon": "✨",
    "color": "dark",
    "url": "https://vibe-coding.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/vibe.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "vibe"
@@ -140,7 +140,7 @@
    "icon": "🐿️",
    "color": "orange",
    "url": "https://darammath2.dasooni.workers.dev/teacher.html",
-   "img": "",
+   "img": "/icon/t-daram.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "math-t"
@@ -162,7 +162,7 @@
    "icon": "🏦",
    "color": "teal",
    "url": "https://class-bank.dasooni.workers.dev/teacher.html",
-   "img": "",
+   "img": "/icon/t-bank.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "bank-t"
@@ -173,7 +173,7 @@
    "icon": "🪞",
    "color": "blue",
    "url": "https://dasooni-jpg.github.io/geulssugi-mirror/app/teacher.html",
-   "img": "",
+   "img": "/icon/t-geul.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "geul-t"
@@ -272,7 +272,7 @@
    "icon": "💡",
    "color": "yellow",
    "url": "https://lingering-salad-ade5idea-board.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/idea.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "idea"
@@ -283,7 +283,7 @@
    "icon": "📡",
    "color": "blue",
    "url": "https://lingering-frost-5f87.dasooni.workers.dev/#home",
-   "img": "",
+   "img": "/icon/classon.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "classon"
@@ -305,7 +305,7 @@
    "icon": "🌷",
    "color": "pink",
    "url": "https://marble-garden.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/garden.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "garden"
@@ -393,7 +393,7 @@
    "icon": "🏫",
    "color": "teal",
    "url": "https://schoolgame.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/classdeco.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "deco"
@@ -404,7 +404,7 @@
    "icon": "🌱",
    "color": "green",
    "url": "https://eco.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/eco.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "eco"
@@ -437,7 +437,7 @@
    "icon": "♟️",
    "color": "white",
    "url": "https://chess.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/chess.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "chess"
@@ -459,7 +459,7 @@
    "icon": "⚫",
    "color": "white",
    "url": "https://omok.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/omok.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "omok"
@@ -481,7 +481,7 @@
    "icon": "🏎️",
    "color": "red",
    "url": "https://dasooni-jpg.github.io/geulssugi-mirror/kart/",
-   "img": "",
+   "img": "/icon/kart.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "kart"
@@ -591,7 +591,7 @@
    "icon": "✈️",
    "color": "blue",
    "url": "https://skysquad.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/skysquad.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "sky"
@@ -624,7 +624,7 @@
    "icon": "🧭",
    "color": "teal",
    "url": "https://daram-explore.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/explore.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "explore"
@@ -657,7 +657,7 @@
    "icon": "☕",
    "color": "orange",
    "url": "https://merge-cafe.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/mergecafe.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "cafe"
@@ -690,7 +690,7 @@
    "icon": "🌰",
    "color": "orange",
    "url": "https://daram-team.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/daramteam.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "squad"
@@ -752,9 +752,9 @@
   },
   "moasolo": {
    "id": "moasolo",
-   "name": "moa-solo",
-   "icon": "🎯",
-   "color": "gray",
+   "name": "모아섬 모험",
+   "icon": "🏝️",
+   "color": "teal",
    "url": "https://moa-solo.dasooni.workers.dev/",
    "img": "",
    "badge": "",
@@ -794,24 +794,13 @@
    "adminOnly": false,
    "slug": "moon"
   },
-  "hub": {
-   "id": "hub",
-   "name": "이전 앱 허브",
-   "icon": "🗂️",
-   "color": "gray",
-   "url": "https://hub.dasooni.workers.dev/",
-   "img": "",
-   "badge": "",
-   "adminOnly": false,
-   "slug": "hub"
-  },
   "daram": {
    "id": "daram",
    "name": "다람연산",
    "icon": "🐿️",
    "color": "orange",
    "url": "https://darammath2.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/daram.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "math"
@@ -833,7 +822,7 @@
    "icon": "🏦",
    "color": "teal",
    "url": "https://class-bank.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/bank.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "bank"
@@ -844,7 +833,7 @@
    "icon": "🧰",
    "color": "indigo",
    "url": "https://tool.dasooni.workers.dev/",
-   "img": "",
+   "img": "/icon/tool.webp",
    "badge": "",
    "adminOnly": false,
    "slug": "tool"
@@ -903,8 +892,7 @@
     "moasolo",
     "ebooknanum",
     "forestnanum",
-    "fallingmoon",
-    "hub"
+    "fallingmoon"
    ],
    "adminOnly": false
   }

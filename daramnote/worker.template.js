@@ -16,6 +16,8 @@
 const APP_HTML = __APP_HTML__;
 const SEED = __SEED__;
 const ICON_PNG_B64 = __ICON_PNG__;
+// 앱별 캐릭터 아이콘 (icons/*.webp → base64). /icon/<이름>.webp 로 내보냄
+const ICONS = __ICONS__;
 
 const DATA_KEY = "data.v1";
 const AUTH_KEY = "auth.v1";
@@ -176,6 +178,13 @@ export default {
     if (p === "/apple-touch-icon.png" || p === "/favicon.ico" || p === "/icon.png") {
       const bin = Uint8Array.from(atob(ICON_PNG_B64), (c) => c.charCodeAt(0));
       return new Response(bin, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" } });
+    }
+    if (p.startsWith("/icon/")) {
+      const m = /^\/icon\/([a-z0-9-]+)\.webp$/.exec(p);
+      const b = m && Object.prototype.hasOwnProperty.call(ICONS, m[1]) ? ICONS[m[1]] : null;
+      if (!b) return new Response("없는 아이콘", { status: 404 });
+      const bin = Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+      return new Response(bin, { headers: { "content-type": "image/webp", "cache-control": "public, max-age=604800" } });
     }
     if (p === "/manifest.webmanifest") {
       const d = await loadData(env);
