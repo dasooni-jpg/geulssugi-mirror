@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """
 다람노트 Worker 빌드:  python3 build.py
-  app.html + seed.json + icon.png  →  daramnote-worker.js (Cloudflare 에 올리는 파일 하나)
-seed.json 이 없으면 seed.py 를 먼저 실행함. icon.png 가 없으면 새로 그림(Pillow 필요).
+  app.html + seed.json + favicon/ + icons/ + try/  →  daramnote-worker.js (Cloudflare 에 올리는 파일 하나)
+seed.json 이 없으면 seed.py 를 먼저 실행함.
 """
 import base64, json, os, subprocess, sys
 
@@ -12,38 +12,38 @@ os.chdir(HERE)
 if not os.path.exists("seed.json"):
     subprocess.check_call([sys.executable, "seed.py"])
 
-if not os.path.exists("icon.png"):
-    from PIL import Image, ImageDraw
-    S = 180
-    img = Image.new("RGB", (S, S))
-    d = ImageDraw.Draw(img)
-    for y in range(S):  # 위→아래 남색 그라데이션
-        t = y / S
-        d.line([(0, y), (S, y)], fill=(int(18 + 30 * t), int(32 + 60 * t), int(78 + 90 * t)))
-    # 도토리 몸통
-    d.ellipse([52, 70, 128, 160], fill=(214, 140, 62))
-    d.ellipse([60, 78, 90, 120], fill=(236, 172, 96))
-    # 도토리 모자
-    d.pieslice([42, 44, 138, 112], 180, 360, fill=(110, 68, 36))
-    d.rectangle([42, 76, 138, 90], fill=(110, 68, 36))
-    for x in range(50, 134, 12):
-        d.line([(x, 56), (x + 8, 88)], fill=(140, 92, 52), width=3)
-    d.rounded_rectangle([86, 26, 96, 50], radius=4, fill=(90, 54, 28))
-    img.save("icon.png", optimize=True)
+b64 = lambda path: base64.b64encode(open(path, "rb").read()).decode()
+
+# 파비콘·홈 화면 아이콘 (favicon 폴더)
+FILES = {
+    "/favicon.ico": ["image/x-icon", b64("favicon/favicon.ico")],
+    "/favicon-32x32.png": ["image/png", b64("favicon/favicon-32x32.png")],
+    "/apple-touch-icon.png": ["image/png", b64("favicon/apple-touch-icon.png")],
+    "/icon-512.png": ["image/png", b64("favicon/icon-512.png")],
+}
+FILES["/icon.png"] = FILES["/icon-512.png"]
+
+# 앱별 캐릭터 아이콘 (icons/*.webp)
+icons = {}
+for fn in sorted(os.listdir("icons")):
+    if fn.endswith(".webp"):
+        icons[fn[:-5]] = b64(os.path.join("icons", fn))
+
+# 체험판 앱 (try/*.html → /try/<이름>)
+TRY = {}
+for fn in sorted(os.listdir("try")):
+    if fn.endswith(".html"):
+        TRY[fn[:-5]] = open(os.path.join("try", fn), encoding="utf-8").read()
 
 html = open("app.html", encoding="utf-8").read()
-seed = json.load(open("seed.json", encoding="utf-8"))
-icon = base64.b64encode(open("icon.png", "rb").read()).decode()
-tpl = open("worker.template.js", encoding="utf-8").read()
-icons = {}
-for fn in sorted(os.listdir("icons")) if os.path.isdir("icons") else []:
-    if fn.endswith(".webp"):
-        icons[fn[:-5]] = base64.b64encode(open(os.path.join("icons", fn), "rb").read()).decode()
-
 html = html.replace("__ICON_IDS__", json.dumps(sorted(icons)))
+seed = json.load(open("seed.json", encoding="utf-8"))
+tpl = open("worker.template.js", encoding="utf-8").read()
+
 out = (tpl.replace("__APP_HTML__", json.dumps(html, ensure_ascii=False))
           .replace("__SEED__", json.dumps(seed, ensure_ascii=False))
-          .replace("__ICON_PNG__", json.dumps(icon))
-          .replace("__ICONS__", json.dumps(icons)))
+          .replace("__FILES__", json.dumps(FILES))
+          .replace("__ICONS__", json.dumps(icons))
+          .replace("__TRY__", json.dumps(TRY, ensure_ascii=False)))
 open("daramnote-worker.js", "w", encoding="utf-8").write(out)
-print("daramnote-worker.js", len(out.encode()), "bytes,", len(icons), "icons")
+print("daramnote-worker.js", len(out.encode()), "bytes,", len(icons), "icons,", len(TRY), "trial apps")

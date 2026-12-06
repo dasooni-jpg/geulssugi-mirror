@@ -18,7 +18,18 @@
 | `worker.template.js` | 서버(저장·로그인·백업) 원본 |
 | `seed.py` → `seed.json` | 처음 앱 배치 |
 | `icons/<앱id>.webp` | 캐릭터 아이콘(180×180). 파일 이름이 앱 id 와 같으면 seed.py 가 자동 연결, 주소는 `/icon/<앱id>.webp` |
+| `try/*.html` | 체험판 앱 (다람연산·학급은행·아이디어 보드) |
+| `favicon/` | 파비콘·홈 화면 아이콘 |
 | `build.py` | `python3 build.py` → `daramnote-worker.js` 생성 (이 파일을 Cloudflare 에 올림) |
+
+## 관리자 전용 탭 · 체험판 (2026-12-06)
+- 편집 모드 → 「탭 설정」 → 「🔒 관리자만 보기」를 켜면 그 탭과 안의 앱·폴더가 학생 화면과 학생용 데이터에서 통째로 빠짐.
+- 다람연산·학급은행·아이디어 보드(설정이 필요한 실제 앱)와 교사용 폴더는 「관리」 탭(관리자 전용)으로 옮김.
+- 그 자리에 체험판을 둠: `/try/math`, `/try/bank`, `/try/idea` (`try/*.html`). 서버 저장 없이 그 기기 브라우저에만 기록함.
+  - 짧은 주소: math-demo / bank-demo / idea-demo .daramnote.com
+  - 체험판 위쪽 안내의 연락처 문구는 「설정 → 체험판 연락처 문구」에서 바꿈.
+- `migrate_trial.py`: 위 배치를 seed 와 실제 저장본(KV)에 똑같이 적용하는 스크립트(여러 번 실행해도 같음).
+- 파비콘: `favicon/` (favicon.ico, favicon-32x32.png, apple-touch-icon.png, icon-512.png).
 
 ## 옛 앱 허브(hub) 정리 (2026-12-06)
 - `hub.dasooni.workers.dev` 는 이제 `daramnote.com` 으로 넘겨주기만 함(302).

@@ -177,6 +177,10 @@ for k, v in SLUGS.items():
     apps[k]["slug"] = v
 assert len(set(SLUGS.values())) == len(SLUGS)
 
+# 체험판 앱 + 관리자 전용 탭 (migrate_trial.py)
+import migrate_trial
+migrate_trial.apply(data)
+
 with open("seed.json", "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, indent=1)
 

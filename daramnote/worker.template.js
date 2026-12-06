@@ -15,7 +15,10 @@
 
 const APP_HTML = __APP_HTML__;
 const SEED = __SEED__;
-const ICON_PNG_B64 = __ICON_PNG__;
+// 파비콘·홈 화면 아이콘: { 경로: [종류, base64] }
+const FILES = __FILES__;
+// 체험판 앱 화면: { 이름: html }  →  /try/<이름>
+const TRY = __TRY__;
 // 앱별 캐릭터 아이콘 (icons/*.webp → base64). /icon/<이름>.webp 로 내보냄
 const ICONS = __ICONS__;
 
@@ -100,6 +103,23 @@ async function loadData(env) {
 /* 관리자만 보기로 표시한 앱·폴더는 로그인하지 않은 사람에게 내려보내지 않음 */
 function publicView(d) {
   const out = JSON.parse(JSON.stringify(d));
+  // 관리자 전용 탭: 탭과 그 안의 앱·폴더(폴더 속 앱 포함)를 모두 숨김
+  const pa = Array.isArray(out.pageAdmin) ? out.pageAdmin : [];
+  if (pa.some(Boolean)) {
+    const drop = new Set();
+    (out.pages || []).forEach((ids, i) => { if (pa[i]) for (const id of ids) {
+      drop.add(id);
+      const f = (out.folders || {})[id]; if (f) for (const c of f.items) drop.add(c);
+    } });
+    const keepIdx = (out.pages || []).map((_, i) => !pa[i]);
+    out.pages = out.pages.filter((_, i) => keepIdx[i]);
+    out.pageNames = (out.pageNames || []).filter((_, i) => keepIdx[i]);
+    out.pageAdmin = out.pages.map(() => false);
+    out.dock = (out.dock || []).filter((id) => !drop.has(id));
+    for (const f of Object.values(out.folders || {})) f.items = f.items.filter((id) => !drop.has(id));
+    for (const id of drop) { delete out.apps[id]; delete out.folders[id]; }
+    if (!out.pages.length) { out.pages = [[]]; out.pageNames = ["홈"]; out.pageAdmin = [false]; }
+  }
   const hiddenApps = new Set(Object.values(out.apps || {}).filter((a) => a.adminOnly).map((a) => a.id));
   const hiddenFolders = new Set(Object.values(out.folders || {}).filter((f) => f.adminOnly).map((f) => f.id));
   for (const f of Object.values(out.folders || {})) for (const id of f.items) if (hiddenFolders.has(f.id)) hiddenApps.add(id);
@@ -135,6 +155,8 @@ function renderPage(data) {
   return APP_HTML.replace("__INIT_DATA__", () => safe);
 }
 
+const DEFAULT_CONTACT = "다람쌤에게 연락 주세요";
+
 const MANIFEST = {
   name: "다람노트",
   short_name: "다람노트",
@@ -142,7 +164,10 @@ const MANIFEST = {
   display: "standalone",
   background_color: "#05070d",
   theme_color: "#05070d",
-  icons: [{ src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  icons: [
+    { src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+  ],
 };
 
 export default {
@@ -164,7 +189,9 @@ export default {
       const base = labels.slice(1).join(".");
       const d = await loadData(env);
       const app = Object.values(d.apps || {}).find((a) => a.slug === slug && a.url);
-      const to = app ? app.url : "https://" + base + "/?missing=" + encodeURIComponent(slug);
+      // 다람노트 안의 주소(/try/... 등)는 본 도메인 기준으로 바꿈 (하위 도메인에서 다시 돌아오는 것 방지)
+      const to = app ? (app.url.startsWith("/") ? "https://" + base + app.url : app.url)
+        : "https://" + base + "/?missing=" + encodeURIComponent(slug);
       return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
     }
 
@@ -175,9 +202,21 @@ export default {
       });
     }
 
-    if (p === "/apple-touch-icon.png" || p === "/favicon.ico" || p === "/icon.png") {
-      const bin = Uint8Array.from(atob(ICON_PNG_B64), (c) => c.charCodeAt(0));
-      return new Response(bin, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" } });
+    if (Object.prototype.hasOwnProperty.call(FILES, p)) {
+      const [type, b] = FILES[p];
+      const bin = Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+      return new Response(bin, { headers: { "content-type": type, "cache-control": "public, max-age=86400" } });
+    }
+    // 체험판 앱: 연락처 문구는 관리자 설정(data.contact)에서 넣음
+    if (p.startsWith("/try/")) {
+      const name = p.slice(5).replace(/\/$/, "");
+      if (!Object.prototype.hasOwnProperty.call(TRY, name)) return new Response("없는 체험판", { status: 404 });
+      const d = await loadData(env);
+      const cfg = { contact: String(d.contact || DEFAULT_CONTACT).slice(0, 200), home: "/" };
+      const safe = JSON.stringify(cfg).replace(/</g, "\\u003c").replace(/[\u2028\u2029]/g, (c) => "\\u" + c.charCodeAt(0).toString(16));
+      return new Response(TRY[name].replace("__TRY_CFG__", () => safe), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
     }
     if (p.startsWith("/icon/")) {
       const m = /^\/icon\/([a-z0-9-]+)\.webp$/.exec(p);

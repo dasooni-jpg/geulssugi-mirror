@@ -9,7 +9,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="다람노트">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" href="/icon.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <!-- 글씨체: 프리텐다드(Pretendard) — 화면에 쓰인 글자만 나눠 받는 방식이라 가벼움 -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -89,6 +90,8 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
   font-size:calc(var(--ic) * .5);line-height:1;font-weight:800;background:var(--t);color:var(--s);transition:transform .15s}
 .ic .face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .ic .face img{width:100%;height:100%;object-fit:cover;display:block}
+/* 아이콘 그림이 브라우저 기본 '그림 끌기'를 일으켜 편집 중 끌기가 취소되는 것 방지 */
+.ic img,.mini img{pointer-events:none;-webkit-user-drag:none;user-select:none}
 /* 그림 아이콘(PNG 자체에 파스텔 배경·둥근 모양 포함) → 상자 배경·테두리·여백 없앰 */
 .ic.has-img,.ic:has(> .face > img){background:none;border:0;padding:0}
 .ic.has-img .face,.ic:has(> .face > img) .face{padding:0}
@@ -119,11 +122,14 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
 #dock .ic{--ic:30px;background:transparent;color:var(--text);font-size:24px;border-radius:9px}
 #dock .ic.has-img{--ic:34px;background:none;border-radius:10px}
 #dock .ic.folder{background:transparent;border:0}
+#dock .badge{top:-7px;right:-14px;min-width:0;height:16px;padding:0 4px;font-size:9.5px;border-width:1.5px}
 #dock .label{font-size:12px;font-weight:500;color:var(--muted);max-width:100%}
 .dock-empty{color:var(--faint);font-size:13px;align-self:center}
 
 /* ── 편집 모드 ───────────────────── */
 @keyframes jig{0%{transform:rotate(-1.3deg)}100%{transform:rotate(1.3deg)}}
+/* 편집 중엔 아이콘을 끌 때 브라우저가 화면 넘기기로 가로채지 않게 함 (빈 곳을 끌면 스크롤됨) */
+.editing .cell{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .editing .cell .ic{animation:jig .26s ease-in-out infinite alternate}
 .editing .cell:nth-child(2n) .ic{animation-delay:-.13s}
 .editing .cell{touch-action:none}
@@ -223,7 +229,7 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
     <button class="chip" data-act="addApp">＋ 앱</button>
     <button class="chip" data-act="addFolder">＋ 폴더</button>
     <button class="chip" data-act="addPage">＋ 탭</button>
-    <button class="chip" data-act="renamePage">탭 이름</button>
+    <button class="chip" data-act="renamePage">탭 설정</button>
     <button class="chip warn" data-act="delPage">－ 이 탭</button>
     <button class="chip" data-act="library">보관함</button>
     <button class="chip" data-act="links">짧은 주소</button>
@@ -285,6 +291,10 @@ function pageNames() {
   if (!Array.isArray(d.pageNames)) d.pageNames = [];
   while (d.pageNames.length < d.pages.length) d.pageNames.push((d.pageNames.length + 1) + "쪽");
   d.pageNames.length = d.pages.length;
+  // 탭별 '관리자만 보기' 표시 (pageNames 와 같은 길이로 맞춤)
+  if (!Array.isArray(d.pageAdmin)) d.pageAdmin = [];
+  while (d.pageAdmin.length < d.pages.length) d.pageAdmin.push(false);
+  d.pageAdmin.length = d.pages.length;
   return d.pageNames;
 }
 function listOf(ctx) {
@@ -321,7 +331,7 @@ function shortUrl(a) { return a.slug ? "https://" + a.slug + "." + DOMAIN : ""; 
 function imgOk(s) { return typeof s === "string" && (/^data:image\//.test(s) || /^\/icon\/[a-z0-9-]+\.webp$/.test(s)); }
 function faceOf(a) {
   const f = el("span", { class: "face" });
-  if (imgOk(a.img)) f.append(el("img", { src: a.img, alt: "" }));
+  if (imgOk(a.img)) f.append(el("img", { src: a.img, alt: "", draggable: "false" }));
   else f.textContent = a.icon || "🔗";
   return f;
 }
@@ -333,7 +343,7 @@ function iconEl(id) {
     for (const cid of it.items.slice(0, 9)) {
       const a = D().apps[cid]; if (!a) continue;
       const m = el("span", { class: "mini c-" + (a.color || "gray") + (imgOk(a.img) ? " has-img" : "") });
-      if (imgOk(a.img)) m.append(el("img", { src: a.img, alt: "" })); else m.textContent = a.icon || "";
+      if (imgOk(a.img)) m.append(el("img", { src: a.img, alt: "", draggable: "false" })); else m.textContent = a.icon || "";
       face.append(m);
     }
     return el("span", { class: "ic folder" }, face);
@@ -371,7 +381,8 @@ function render() {
 function renderSeg() {
   const seg = $("#seg"); seg.textContent = "";
   pageNames().forEach((n, i) => seg.append(el("button", { type: "button", role: "tab", class: i === S.cur ? "on" : "", "aria-selected": i === S.cur ? "true" : "false",
-    text: n, onclick: () => { if (S.editing && i === S.cur) renamePage(); else goPage(i); } })));
+    text: (D().pageAdmin[i] ? "🔒 " : "") + n, title: D().pageAdmin[i] ? "관리자만 보이는 탭" : "",
+    onclick: () => { if (S.editing && i === S.cur) renamePage(); else goPage(i); } })));
 }
 function noticeEl() {
   const w = D().widget || {};
@@ -593,7 +604,7 @@ $("#editbar").addEventListener("click", e => {
     D().pages[S.cur].push(id); render(); editItem(id, true);
   } else if (act === "addPage") {
     const names = pageNames();
-    D().pages.splice(S.cur + 1, 0, []); names.splice(S.cur + 1, 0, "새 탭");
+    D().pages.splice(S.cur + 1, 0, []); names.splice(S.cur + 1, 0, "새 탭"); D().pageAdmin.splice(S.cur + 1, 0, false);
     render(); goPage(S.cur + 1); save(); renamePage();
   } else if (act === "renamePage") renamePage();
   else if (act === "delPage") delPage();
@@ -606,21 +617,28 @@ $("#editbar").addEventListener("click", e => {
 function renamePage() {
   const names = pageNames();
   const inp = el("input", { type: "text", value: names[S.cur], maxlength: "12" });
-  const go = () => { names[S.cur] = inp.value.trim() || (S.cur + 1) + "쪽"; closeSheet(); renderSeg(); save(); };
+  const adm = el("input", { type: "checkbox" }); adm.checked = !!D().pageAdmin[S.cur];
+  const go = () => {
+    if (adm.checked && D().pageAdmin.filter((v, i) => !v && i !== S.cur).length === 0) { toast("학생에게 보이는 탭이 하나는 있어야 함"); return; }
+    names[S.cur] = inp.value.trim() || (S.cur + 1) + "쪽"; D().pageAdmin[S.cur] = adm.checked; closeSheet(); renderSeg(); save();
+  };
   inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
-  openSheet("탭 이름", el("div", {}, fld("이름 (이모지를 앞에 붙이면 보기 좋음)", inp, "예: 📚 학습"),
+  openSheet("탭 설정", el("div", {}, fld("이름 (이모지를 앞에 붙이면 보기 좋음)", inp, "예: 📚 학습"),
+    el("label", { class: "chk" }, adm, el("span", { text: "🔒 관리자만 보기 (이 탭과 안의 앱·폴더가 학생 화면에 안 보임)" })),
     el("button", { class: "btn pri wide", type: "button", text: "저장", onclick: go })));
   setTimeout(() => inp.select(), 60);
 }
 function delPage() {
   const d = D();
   if (d.pages.length <= 1) { toast("탭은 하나 이상 있어야 함"); return; }
+  pageNames();
+  if (!d.pageAdmin[S.cur] && d.pageAdmin.filter(v => !v).length <= 1) { toast("학생에게 보이는 탭이 하나는 있어야 함"); return; }
   const ids = d.pages[S.cur];
   const name = pageNames()[S.cur];
   const msg = ids.length ? "‘" + name + "’ 탭을 지움. 이 탭의 앱은 보관함으로 옮겨지고, 폴더는 풀려서 안의 앱도 보관함으로 감." : "‘" + name + "’ 탭(빈 탭)을 지움.";
   confirmSheet("탭 삭제", msg, "삭제", () => {
     for (const id of ids) if (isFolder(id)) delete d.folders[id];
-    d.pages.splice(S.cur, 1); d.pageNames.splice(S.cur, 1);
+    d.pages.splice(S.cur, 1); d.pageNames.splice(S.cur, 1); d.pageAdmin.splice(S.cur, 1);
     S.cur = Math.max(0, S.cur - 1);
     render(); goPage(S.cur, false); save(); toast("탭 삭제됨");
   });
@@ -839,6 +857,7 @@ function openWidget() {
 function openSettings() {
   const title = el("input", { type: "text", value: D().title || "다람노트", maxlength: "20" });
   const pw = el("input", { type: "password", placeholder: "새 비밀번호 (4자 이상)", autocomplete: "new-password" });
+  const contact = el("input", { type: "text", value: D().contact || "", maxlength: "200", placeholder: "예: 다람쌤에게 메신저로 연락 주세요" });
   const cur = (D().theme || {}).accent || "sage";
   const acc = el("div", { class: "accents" }, Object.entries(ACCENTS).map(([k, v]) => el("span", { class: "acc" + (k === cur ? " on" : ""), style: "background:" + v[0], title: k,
     onclick: () => { D().theme = { accent: k }; applyTheme(); save(); openSettings(); } })));
@@ -851,6 +870,9 @@ function openSettings() {
   openSheet("설정", el("div", {},
     fld("사이트 이름", title),
     el("button", { class: "btn pri wide", type: "button", text: "이름 저장", onclick: () => { D().title = title.value.trim() || "다람노트"; render(); save(); toast("저장됨"); } }),
+    el("div", { class: "sec", text: "체험판 연락처 문구" }), contact,
+    el("div", { class: "hint", text: "체험판 앱 위쪽 안내에 표시됨 · 학생 개인정보는 넣지 말 것" }),
+    el("button", { class: "btn wide", type: "button", text: "연락처 문구 저장", onclick: () => { D().contact = contact.value.trim(); save(); toast("저장됨"); } }),
     el("div", { class: "sec", text: "강조 색" }), acc,
     el("div", { class: "sec", text: "관리자 비밀번호" }), pw,
     el("button", { class: "btn wide", type: "button", text: "비밀번호 바꾸기", onclick: async () => {

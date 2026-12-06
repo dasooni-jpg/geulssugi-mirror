@@ -274,7 +274,7 @@
    "url": "https://lingering-salad-ade5idea-board.dasooni.workers.dev/",
    "img": "/icon/idea.webp",
    "badge": "",
-   "adminOnly": false,
+   "adminOnly": true,
    "slug": "idea"
   },
   "classon": {
@@ -802,7 +802,7 @@
    "url": "https://darammath2.dasooni.workers.dev/",
    "img": "/icon/daram.webp",
    "badge": "",
-   "adminOnly": false,
+   "adminOnly": true,
    "slug": "math"
   },
   "tamsu": {
@@ -824,7 +824,7 @@
    "url": "https://class-bank.dasooni.workers.dev/",
    "img": "/icon/bank.webp",
    "badge": "",
-   "adminOnly": false,
+   "adminOnly": true,
    "slug": "bank"
   },
   "tool": {
@@ -837,6 +837,39 @@
    "badge": "",
    "adminOnly": false,
    "slug": "tool"
+  },
+  "try-math": {
+   "id": "try-math",
+   "name": "다람연산 체험",
+   "icon": "🐿️",
+   "color": "orange",
+   "url": "/try/math",
+   "img": "/icon/daram.webp",
+   "badge": "체험",
+   "adminOnly": false,
+   "slug": "math-demo"
+  },
+  "try-bank": {
+   "id": "try-bank",
+   "name": "학급은행 체험",
+   "icon": "🏦",
+   "color": "teal",
+   "url": "/try/bank",
+   "img": "/icon/bank.webp",
+   "badge": "체험",
+   "adminOnly": false,
+   "slug": "bank-demo"
+  },
+  "try-idea": {
+   "id": "try-idea",
+   "name": "아이디어 체험",
+   "icon": "💡",
+   "color": "yellow",
+   "url": "/try/idea",
+   "img": "/icon/idea.webp",
+   "badge": "체험",
+   "adminOnly": false,
+   "slug": "idea-demo"
   }
  },
  "folders": {
@@ -916,7 +949,7 @@
    "chin"
   ],
   [
-   "idea",
+   "try-idea",
    "classon",
    "daheat",
    "garden",
@@ -932,8 +965,7 @@
    "energy",
    "mindmap",
    "f-timetable",
-   "f-artifacts",
-   "f-teacher"
+   "f-artifacts"
   ],
   [
    "f-board",
@@ -964,12 +996,18 @@
   ],
   [
    "f-check"
+  ],
+  [
+   "daram",
+   "bank",
+   "idea",
+   "f-teacher"
   ]
  ],
  "dock": [
-  "daram",
+  "try-math",
   "tamsu",
-  "bank",
+  "try-bank",
   "tool"
  ],
  "widget": {
@@ -996,9 +1034,17 @@
   "📚 학습",
   "🏫 학급",
   "🎮 게임",
-  "🧩 기타"
+  "🧩 기타",
+  "관리"
  ],
  "theme": {
   "accent": "sage"
- }
+ },
+ "pageAdmin": [
+  false,
+  false,
+  false,
+  false,
+  true
+ ]
 }
