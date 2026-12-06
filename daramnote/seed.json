@@ -840,34 +840,34 @@
   },
   "try-math": {
    "id": "try-math",
-   "name": "다람연산 체험",
+   "name": "다람연산 소개",
    "icon": "🐿️",
    "color": "orange",
    "url": "/try/math",
    "img": "/icon/daram.webp",
-   "badge": "체험",
+   "badge": "",
    "adminOnly": false,
    "slug": "math-demo"
   },
   "try-bank": {
    "id": "try-bank",
-   "name": "학급은행 체험",
+   "name": "학급은행 소개",
    "icon": "🏦",
    "color": "teal",
    "url": "/try/bank",
    "img": "/icon/bank.webp",
-   "badge": "체험",
+   "badge": "",
    "adminOnly": false,
    "slug": "bank-demo"
   },
   "try-idea": {
    "id": "try-idea",
-   "name": "아이디어 체험",
+   "name": "아이디어 소개",
    "icon": "💡",
    "color": "yellow",
    "url": "/try/idea",
    "img": "/icon/idea.webp",
-   "badge": "체험",
+   "badge": "",
    "adminOnly": false,
    "slug": "idea-demo"
   }

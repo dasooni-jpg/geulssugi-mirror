@@ -29,12 +29,12 @@ for fn in sorted(os.listdir("icons")):
     if fn.endswith(".webp"):
         icons[fn[:-5]] = b64(os.path.join("icons", fn))
 
-# 체험판 앱 (try/*.html → /try/<이름>)
+# 실제 화면 둘러보기 (try/*.html → /try/<이름>, showcase.py 로 만듦. 그림은 KV 의 shot:* )
+subprocess.check_call([sys.executable, "showcase.py"])
 TRY = {}
-promo = open(os.path.join("try", "_promo.part"), encoding="utf-8").read()
 for fn in sorted(os.listdir("try")):
     if fn.endswith(".html") and not fn.startswith("_"):
-        TRY[fn[:-5]] = open(os.path.join("try", fn), encoding="utf-8").read().replace("<!--PROMO-->", promo)
+        TRY[fn[:-5]] = open(os.path.join("try", fn), encoding="utf-8").read()
 
 html = open("app.html", encoding="utf-8").read()
 html = html.replace("__ICON_IDS__", json.dumps(sorted(icons)))
@@ -47,4 +47,4 @@ out = (tpl.replace("__APP_HTML__", json.dumps(html, ensure_ascii=False))
           .replace("__ICONS__", json.dumps(icons))
           .replace("__TRY__", json.dumps(TRY, ensure_ascii=False)))
 open("daramnote-worker.js", "w", encoding="utf-8").write(out)
-print("daramnote-worker.js", len(out.encode()), "bytes,", len(icons), "icons,", len(TRY), "trial apps")
+print("daramnote-worker.js", len(out.encode()), "bytes,", len(icons), "icons,", len(TRY), "showcase pages")

@@ -17,7 +17,7 @@ const APP_HTML = __APP_HTML__;
 const SEED = __SEED__;
 // 파비콘·홈 화면 아이콘: { 경로: [종류, base64] }
 const FILES = __FILES__;
-// 체험판 앱 화면: { 이름: html }  →  /try/<이름>
+// 실제 앱 화면 둘러보기(소개) 페이지: { 이름: html }  →  /try/<이름>
 const TRY = __TRY__;
 // 앱별 캐릭터 아이콘 (icons/*.webp → base64). /icon/<이름>.webp 로 내보냄
 const ICONS = __ICONS__;
@@ -261,10 +261,17 @@ export default {
       const bin = Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
       return new Response(bin, { headers: { "content-type": type, "cache-control": "public, max-age=86400" } });
     }
-    // 체험판 앱: 연락처 문구는 관리자 설정(data.contact)에서 넣음
+    // 실제 앱 화면 캡처 (KV 의 shot:<앱>/<파일>, upload_shots.py 로 올림)
+    if (p.startsWith("/shot/")) {
+      const m = /^\/shot\/([a-z]+\/[0-9]{2}-[st]\.webp)$/.exec(p);
+      const bin = m ? await env.NOTE.get("shot:" + m[1], "arrayBuffer") : null;
+      if (!bin) return new Response("없는 화면", { status: 404 });
+      return new Response(bin, { headers: { "content-type": "image/webp", "cache-control": "public, max-age=86400" } });
+    }
+    // 실제 화면 둘러보기: 연락처 문구는 관리자 설정(data.contact)에서 넣음
     if (p.startsWith("/try/")) {
       const name = p.slice(5).replace(/\/$/, "");
-      if (!Object.prototype.hasOwnProperty.call(TRY, name)) return new Response("없는 체험판", { status: 404 });
+      if (!Object.prototype.hasOwnProperty.call(TRY, name)) return new Response("없는 페이지", { status: 404 });
       const d = await loadData(env);
       const link = String(d.contactUrl || "");
       const cfg = { contact: String(d.contact || DEFAULT_CONTACT).slice(0, 200), home: "/",

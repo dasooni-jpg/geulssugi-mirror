@@ -3,189 +3,133 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>다람연산 체험판</title>
+<title>다람연산 · 실제 화면 둘러보기</title>
+<meta name="theme-color" content="#f2f6f2">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
-/* 다람연산 체험판: 서버 저장 없이 이 기기 안에서만 동작함 */
-:root{--bg:#f6f6f3;--card:#fff;--line:#e6e8e3;--text:#232a25;--muted:#6b736d;--accent:#5b7f63;--soft:#e7efe8;--warn:#fff6dc;--red:#d9433b}
+/* 실제 앱 화면 둘러보기 (다람노트 세이지 그린) */
+:root{--accent:#4f7758;--deep:#2e4d35;--soft:#e4efe6;--mid:#c2d7c6;--bg:#f2f6f2;--line:#dde7df;--text:#1c2920;--muted:#5c6f61}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-.trial{position:relative;background:var(--warn);border-bottom:1px solid #f0e2b0;padding:10px 16px;font-size:14px;line-height:1.5;display:flex;gap:10px;align-items:flex-start}
-.trial b{color:#8a6100}
-.trial a{margin-left:auto;white-space:nowrap;color:var(--accent);font-weight:700;text-decoration:none}
-main{max-width:640px;margin:0 auto;padding:18px 16px 60px}
-header{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
-header img{width:56px;height:56px;border-radius:16px}
-h1{font-size:24px;margin:0}
-.sub{color:var(--muted);font-size:14px;margin-top:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px}
-h2{font-size:17px;margin:0 0 12px}
-.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.unit{border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:14px;text-align:left;font:inherit;cursor:pointer}
-.unit b{display:block;font-size:16px;margin-bottom:4px}
-.unit span{color:var(--muted);font-size:13px}
-.unit:hover,.unit:focus-visible{border-color:var(--accent);outline:none}
-.bar{height:10px;background:var(--soft);border-radius:6px;overflow:hidden;margin:4px 0 14px}
-.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
-.q{font-size:30px;font-weight:800;text-align:center;margin:18px 0 6px;word-break:keep-all}
-.qhint{text-align:center;color:var(--muted);font-size:14px;margin-bottom:16px}
-.ansrow{display:flex;gap:8px}
-input{flex:1;min-width:0;font:inherit;font-size:22px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;text-align:center}
-input:focus{outline:none;border-color:var(--accent)}
-.btn{font:inherit;font-weight:700;border:0;border-radius:14px;padding:12px 18px;background:var(--accent);color:#fff;cursor:pointer}
-.btn.ghost{background:#fff;color:var(--text);border:1.5px solid var(--line)}
-.fb{min-height:28px;text-align:center;font-weight:700;margin-top:12px}
-.fb.ok{color:var(--accent)} .fb.no{color:var(--red)}
-.score{font-size:44px;font-weight:800;text-align:center;margin:8px 0}
-.wrong{list-style:none;padding:0;margin:0}
-.wrong li{border-top:1px solid var(--line);padding:10px 2px;font-size:15px}
-.wrong small{color:var(--muted)}
-.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
-.hidden{display:none}
-.note{font-size:13px;color:var(--muted);line-height:1.6}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background-image:radial-gradient(ellipse 85% 40% at 50% -8%,rgba(79,119,88,.13),transparent 72%)}
+a{color:inherit}
+.bar{position:sticky;top:0;z-index:5;background:rgba(242,246,242,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.bar a.home{text-decoration:none;font-weight:700;color:var(--deep);border:1px solid var(--mid);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px}
+.bar .tabs{margin-left:auto;display:flex;gap:6px}
+.bar .tabs a{text-decoration:none;font-size:14px;font-weight:700;color:var(--muted);padding:8px 12px;border-radius:999px}
+.bar .tabs a:hover{background:var(--soft);color:var(--deep)}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+.hero{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--mid);border-radius:26px;padding:20px;box-shadow:0 3.5px 0 rgba(194,215,198,.55),0 10px 22px rgba(46,77,53,.07)}
+.hero img{width:84px;height:84px;border-radius:24px;flex:0 0 auto}
+.hero h1{margin:0;font-size:27px;letter-spacing:-.5px;color:var(--deep)}
+.hero .sub{margin:4px 0 0;color:var(--muted);font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
+.lead{font-size:16px;line-height:1.65;margin:16px 4px 10px;word-break:keep-all}
+.points{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 8px;padding:0;list-style:none}
+.points li{background:var(--soft);color:var(--deep);font-weight:700;font-size:14px;border-radius:999px;padding:7px 13px}
+.note{color:var(--muted);font-size:13px;margin:6px 4px 0}
+h2{font-size:21px;margin:34px 4px 4px;color:var(--deep);scroll-margin-top:70px}
+h2 small{font-size:14px;color:var(--muted);font-weight:600;margin-left:6px}
+.hint{color:var(--muted);font-size:14px;margin:0 4px 12px}
+/* 학생 화면: 가로로 넘겨 보기 */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(72vw,250px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px;scrollbar-width:thin}
+.rail figure{scroll-snap-align:start}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 3px 0 rgba(210,224,213,.65),0 8px 20px rgba(34,58,40,.05)}
+figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;border-radius:14px;background:#eef3ef}
+.rail figure img{aspect-ratio:520/1088;object-fit:cover;object-position:top}
+figcaption{padding:10px 4px 4px;font-size:13.5px;line-height:1.5;color:var(--muted);word-break:keep-all}
+figcaption b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
+figcaption i{font-style:normal;color:var(--accent);font-weight:800;margin-right:4px}
+/* 선생님 화면 */
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+.ask{margin-top:34px;background:#fff6dc;border:1px solid #f0e2b0;border-radius:24px;padding:22px;text-align:center}
+.ask p{margin:0 0 14px;font-size:16px;line-height:1.65;word-break:keep-all}
+.dm{display:inline-block;font-weight:800;text-decoration:none;color:#fff;border-radius:14px;padding:13px 22px;background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888)}
+.dm[hidden]{display:none}
+/* 크게 보기 */
+#lb{position:fixed;inset:0;z-index:20;background:rgba(18,26,20,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:calc(100vh - 120px);border-radius:12px;background:#fff}
+#lb .cap{color:#fff;font-size:15px;margin-top:10px;text-align:center;word-break:keep-all;max-width:720px}
+#lb .cap b{display:block;font-size:17px}
+#lb button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;width:48px;height:48px;border-radius:50%;font-size:24px;cursor:pointer}
+#lb .x{top:14px;right:14px} #lb .pv{left:10px;top:50%} #lb .nx{right:10px;top:50%}
 </style>
 </head>
 <body>
-<div class="trial" role="note">
-  <div>🧪 <b>체험판</b>입니다. 기록은 이 기기에만 잠시 남고, 학생 관리·도전장·통계 같은 기능은 빠져 있습니다.<br>
-  우리 반에서 쓰고 싶으면 연락 주세요: <b id="contact"></b></div>
-  <a href="/">다람노트로</a>
-</div>
+<div class="bar"><div class="in">
+  <a class="home" href="/">← 다람노트</a>
+  <nav class="tabs" aria-label="바로가기"><a href="#student">학생 화면</a><a href="#teacher">선생님 화면</a><a href="#ask">문의</a></nav>
+</div></div>
 <main>
-  <header>
+  <section class="hero">
     <img src="/icon/daram.webp" alt="">
-    <div><h1>다람연산 체험판</h1><div class="sub">6학년 연산 · 단원을 골라 10문제 풀기</div></div>
-  </header>
-
-  <section id="home" class="card">
-    <h2>📚 단원 고르기</h2>
-    <div class="units" id="units"></div>
-    <p class="note" style="margin:14px 0 0">분수는 <b>3/4</b>, 대분수는 <b>1 2/3</b>, 소수는 <b>0.5</b>처럼 입력함. 약분하지 않아도 크기가 같으면 정답으로 처리함.</p>
+    <div><h1>다람연산<span class="tag">실제 화면</span></h1><p class="sub">6학년 연산을 게임처럼 · 캐릭터와 함께 자라는 연산 앱</p></div>
   </section>
+  <p class="lead">단원별 연산 연습부터 오답 원인 분석, 캐릭터 키우기·탐험·배틀까지. 선생님은 학습 분석과 진도·과제를 한 화면에서 관리함.</p>
+  <ul class="points"><li>1·2학기 전 단원 연산</li><li>오답 원인 자동 분석</li><li>캐릭터·탐험·배틀 보상</li><li>학습 분석·진도 관리</li></ul>
+  <p class="note">※ 아래 화면은 실제 앱에 시험용 학생(번호 + 별명)을 넣어 찍은 것임. 실제 학생 정보는 없음.</p>
 
-  <section id="play" class="card hidden">
-    <div style="display:flex;justify-content:space-between;color:var(--muted);font-size:14px"><span id="unitName"></span><span id="count"></span></div>
-    <div class="bar"><i id="prog" style="width:0"></i></div>
-    <div class="q" id="q"></div>
-    <div class="qhint" id="qhint"></div>
-    <form class="ansrow" id="form" autocomplete="off">
-      <input id="ans" inputmode="text" placeholder="답 입력" aria-label="답">
-      <button class="btn" type="submit">확인</button>
-    </form>
-    <div class="fb" id="fb" aria-live="polite"></div>
-  </section>
+  <h2 id="student">🧑‍🎓 학생 화면 <small>11장 · 옆으로 넘겨 보기</small></h2>
+  <p class="hint">그림을 누르면 크게 볼 수 있음</p>
+  <div class="rail"><figure data-t="홈"><button type="button" aria-label="홈 크게 보기"><img src="/shot/math/01-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="홈 화면"></button><figcaption><b><i>1</i>홈</b><span>캐릭터·레벨·오늘의 미션·출석 보상을 한눈에 봄</span></figcaption></figure><figure data-t="개념 먼저 보기"><button type="button" aria-label="개념 먼저 보기 크게 보기"><img src="/shot/math/02-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="개념 먼저 보기 화면"></button><figcaption><b><i>2</i>개념 먼저 보기</b><span>소단원마다 개념 설명과 예시를 먼저 보여 줌</span></figcaption></figure><figure data-t="문제 풀이"><button type="button" aria-label="문제 풀이 크게 보기"><img src="/shot/math/03-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="문제 풀이 화면"></button><figcaption><b><i>3</i>문제 풀이</b><span>분수 전용 키패드, 연속 정답 콤보, 남은 시간 표시</span></figcaption></figure><figure data-t="결과 · 오답 분석"><button type="button" aria-label="결과 · 오답 분석 크게 보기"><img src="/shot/math/04-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="결과 · 오답 분석 화면"></button><figcaption><b><i>4</i>결과 · 오답 분석</b><span>등급·정확도와 함께 계산 실수·개념 실수를 자동으로 나눠 알려 줌</span></figcaption></figure><figure data-t="사고력 수학"><button type="button" aria-label="사고력 수학 크게 보기"><img src="/shot/math/05-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="사고력 수학 화면"></button><figcaption><b><i>5</i>사고력 수학</b><span>선생님이 사진으로 올린 심화 문제에 도전함</span></figcaption></figure><figure data-t="탐험"><button type="button" aria-label="탐험 크게 보기"><img src="/shot/math/06-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="탐험 화면"></button><figcaption><b><i>6</i>탐험</b><span>공부로 키운 캐릭터가 숲·바다·우주로 탐험을 떠남</span></figcaption></figure><figure data-t="배틀"><button type="button" aria-label="배틀 크게 보기"><img src="/shot/math/07-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="배틀 화면"></button><figcaption><b><i>7</i>배틀</b><span>다람이 코치와 리그 연습, 정확도·속도로 겨룸</span></figcaption></figure><figure data-t="꾸미기"><button type="button" aria-label="꾸미기 크게 보기"><img src="/shot/math/08-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="꾸미기 화면"></button><figcaption><b><i>8</i>꾸미기</b><span>레벨별 모습과 아이템으로 캐릭터를 꾸밈</span></figcaption></figure><figure data-t="나 · 친구 · 랭킹"><button type="button" aria-label="나 · 친구 · 랭킹 크게 보기"><img src="/shot/math/09-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="나 · 친구 · 랭킹 화면"></button><figcaption><b><i>9</i>나 · 친구 · 랭킹</b><span>내 기록, 친구 추가, 우리 반 레벨 랭킹</span></figcaption></figure><figure data-t="상점"><button type="button" aria-label="상점 크게 보기"><img src="/shot/math/10-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="상점 화면"></button><figcaption><b><i>10</i>상점</b><span>출석 보석과 코인으로 모자·펫·날개를 삼</span></figcaption></figure><figure data-t="게임"><button type="button" aria-label="게임 크게 보기"><img src="/shot/math/11-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="게임 화면"></button><figcaption><b><i>11</i>게임</b><span>모은 코인으로 이용권을 사서 즐기는 보상 게임</span></figcaption></figure></div>
 
-  <section id="done" class="card hidden">
-    <h2>🎉 다 풀었음</h2>
-    <div class="score" id="score"></div>
-    <div id="wrongBox"><h2>🔍 틀린 문제 모아 보기</h2><ul class="wrong" id="wrong"></ul></div>
-    <div class="row">
-      <button class="btn" id="again" type="button">같은 단원 다시</button>
-      <button class="btn ghost" id="toHome" type="button">단원 고르기</button>
-    </div>
+  <h2 id="teacher">🧑‍🏫 선생님 화면 <small>5장</small></h2>
+  <div class="grid"><figure data-t="학생 관리"><button type="button" aria-label="학생 관리 크게 보기"><img src="/shot/math/12-t.webp" width="1280" height="954" loading="lazy" decoding="async" alt="학생 관리 화면"></button><figcaption><b><i>12</i>학생 관리</b><span>별명 + PIN 으로 계정을 만들고 상세·수정·PIN 초기화</span></figcaption></figure><figure data-t="학습 분석"><button type="button" aria-label="학습 분석 크게 보기"><img src="/shot/math/13-t.webp" width="1280" height="954" loading="lazy" decoding="async" alt="학습 분석 화면"></button><figcaption><b><i>13</i>학습 분석</b><span>오늘 공부한 학생, 푼 문제 수, 단원별 정답률</span></figcaption></figure><figure data-t="과제 · 진도"><button type="button" aria-label="과제 · 진도 크게 보기"><img src="/shot/math/14-t.webp" width="1280" height="954" loading="lazy" decoding="async" alt="과제 · 진도 화면"></button><figcaption><b><i>14</i>과제 · 진도</b><span>지금 배우는 단원 지정, 코인 배율, 과제 내기</span></figcaption></figure><figure data-t="사고력 문제 올리기"><button type="button" aria-label="사고력 문제 올리기 크게 보기"><img src="/shot/math/15-t.webp" width="1280" height="954" loading="lazy" decoding="async" alt="사고력 문제 올리기 화면"></button><figcaption><b><i>15</i>사고력 문제 올리기</b><span>문제 사진과 정답만 올리면 학생 앱에 바로 보임</span></figcaption></figure><figure data-t="랭킹 · 기록"><button type="button" aria-label="랭킹 · 기록 크게 보기"><img src="/shot/math/16-t.webp" width="1280" height="954" loading="lazy" decoding="async" alt="랭킹 · 기록 화면"></button><figcaption><b><i>16</i>랭킹 · 기록</b><span>레벨 랭킹과 배틀 리그 랭킹</span></figcaption></figure></div>
+
+  <section class="ask" id="ask">
+    <p>🐿️ 우리 반에서 <b>다람연산</b>을(를) 쓰고 싶다면 연락 주세요<br><b id="contact"></b></p>
+    <a class="dm" id="dmBtn" target="_blank" rel="noopener noreferrer" hidden>📩 인스타그램 DM 보내기</a>
   </section>
 </main>
+<div id="lb" role="dialog" aria-modal="true" aria-label="크게 보기">
+  <img alt=""><div class="cap"></div>
+  <button class="x" type="button" aria-label="닫기">✕</button>
+  <button class="pv" type="button" aria-label="이전">‹</button>
+  <button class="nx" type="button" aria-label="다음">›</button>
+</div>
 <script id="cfg" type="application/json">__TRY_CFG__</script>
-<script>window.PROMO = {"lead": "선생님이 반 학생 계정을 만들어 주면, 학생 각자의 기록이 쌓이고 선생님 화면에서 한눈에 볼 수 있음.", "items": [["👥", "학생 계정 · PIN", "선생님이 별명과 PIN으로 학생 계정을 만들어 줌 (실명 없이 사용)"], ["📋", "과제 내기", "단원과 문제를 골라 반 전체에 과제를 냄"], ["🔍", "오답 원인 자동 분석", "틀린 문제를 모아 다시 풀고, 어디서 자주 틀리는지 알려 줌"], ["🧮", "학생별 학습 요약", "최근 2주 동안 푼 문제와 정답률을 선생님이 확인"], ["⚔️", "다람이 코치 · 배틀 리그", "코치와 연습하고 친구에게 도전장을 보내는 대결 모드"], ["🎯", "오늘의 1000문제 챌린지", "반 전체가 힘을 모아 푸는 하루 목표"], ["🧠", "사고력 문제", "연산을 넘어서는 생각하는 문제"], ["🪙", "코인 · 꾸미기", "푼 만큼 모은 코인으로 다람이를 꾸밈"]]};</script>
-<!--PROMO-->
-
 <script>
-"use strict";
-let CFG = {}; try { CFG = JSON.parse(document.getElementById("cfg").textContent); } catch (e) {}
-document.getElementById("contact").textContent = CFG.contact || "인스타그램 DM";
-
-/* ── 분수 계산 도구 ── */
-const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
-const frac = (n, d) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
-const fstr = f => f.d === 1 ? String(f.n) : (f.n > f.d ? Math.floor(f.n / f.d) + " " + (f.n % f.d) + "/" + f.d : f.n + "/" + f.d);
-const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-// 입력 해석: 정수, 소수, a/b, 대분수 "1 2/3", 백분율 "25%" → 수 값
-function parse(s) {
-  s = String(s).trim().replace(/\s+/g, " ").replace("%", "");
-  let m;
-  if ((m = /^(-?\d+) (\d+)\/(\d+)$/.exec(s))) return +m[1] + (+m[2] / +m[3]);
-  if ((m = /^(-?\d+)\/(\d+)$/.exec(s))) return +m[2] ? +m[1] / +m[2] : NaN;
-  if (/^-?\d*\.?\d+$/.test(s)) return +s;
-  return NaN;
-}
-
-/* ── 단원별 문제 만들기 ── */
-const UNITS = [
-  { id: "fdivn", name: "분수 ÷ 자연수", desc: "3/4 ÷ 3 같은 문제", make() {
-      const d = R(2, 9), n = R(1, d * 2), k = R(2, 6);
-      return { q: fstr(frac(n, d)) + " ÷ " + k, a: frac(n, d * k), hint: "분수로 답하기" }; } },
-  { id: "fdivf", name: "분수 ÷ 분수", desc: "2/3 ÷ 4/5 같은 문제", make() {
-      const a = frac(R(1, 8), R(2, 9)), b = frac(R(1, 8), R(2, 9));
-      return { q: fstr(a) + " ÷ " + fstr(b), a: frac(a.n * b.d, a.d * b.n), hint: "나누는 분수를 뒤집어 곱하기" }; } },
-  { id: "ddivn", name: "소수 ÷ 자연수", desc: "7.2 ÷ 3 같은 문제", make() {
-      const k = R(2, 9), ans = R(11, 99) / 10;
-      return { q: (Math.round(ans * k * 10) / 10) + " ÷ " + k, a: { n: Math.round(ans * 10), d: 10 }, hint: "소수로 답하기" }; } },
-  { id: "rate", name: "비율과 백분율", desc: "기준량과 비교하는 양", make() {
-      const base = [4, 5, 10, 20, 25, 40, 50][R(0, 6)], pct = [10, 20, 25, 30, 40, 50, 60, 75, 80][R(0, 8)];
-      const cmp = base * pct / 100;
-      if (!Number.isInteger(cmp)) return this.make();
-      return { q: base + "에 대한 " + cmp + "의 비율", a: { n: pct, d: 1 }, hint: "백분율(%)로 답하기 · 숫자만 써도 됨" }; } },
-  { id: "mix", name: "자연수 혼합 계산", desc: "곱셈·나눗셈 먼저", make() {
-      const b = R(2, 9), c = R(2, 9), a = R(10, 60), d = R(1, 9);
-      const t = R(0, 1);
-      if (t) return { q: a + " + " + b + " × " + c + " − " + d, a: { n: a + b * c - d, d: 1 }, hint: "× 를 먼저 계산" };
-      const q = R(2, 9), m = b * q;
-      return { q: "(" + a + " − " + d + ") + " + m + " ÷ " + b, a: { n: (a - d) + q, d: 1 }, hint: "괄호 → ÷ → + 순서" }; } },
-];
-
-const $ = id => document.getElementById(id);
-const st = { unit: null, list: [], i: 0, ok: 0, wrong: [], tries: 0 };
-const units = $("units");
-UNITS.forEach(u => {
-  const b = document.createElement("button"); b.className = "unit"; b.type = "button";
-  const best = localStorage.getItem("try-math-best-" + u.id);
-  b.innerHTML = "<b></b><span></span>";
-  b.querySelector("b").textContent = u.name;
-  b.querySelector("span").textContent = u.desc + (best ? " · 최고 " + best + "/10" : "");
-  b.onclick = () => start(u); units.append(b);
-});
-function show(id) { ["home", "play", "done"].forEach(x => $(x).classList.toggle("hidden", x !== id)); }
-function start(u) {
-  st.unit = u; st.list = Array.from({ length: 10 }, () => u.make()); st.i = 0; st.ok = 0; st.wrong = []; st.tries = 0;
-  $("unitName").textContent = u.name; show("play"); next();
-}
-function next() {
-  const p = st.list[st.i];
-  $("count").textContent = (st.i + 1) + " / 10"; $("prog").style.width = (st.i * 10) + "%";
-  $("q").textContent = p.q + " = ?"; $("qhint").textContent = p.hint; $("fb").textContent = ""; $("fb").className = "fb";
-  $("ans").value = ""; $("ans").focus(); st.tries = 0;
-}
-$("form").addEventListener("submit", e => {
-  e.preventDefault();
-  const p = st.list[st.i], v = parse($("ans").value);
-  if (Number.isNaN(v)) { $("fb").textContent = "숫자나 분수로 입력해 주세요"; $("fb").className = "fb no"; return; }
-  const right = Math.abs(v - p.a.n / p.a.d) < 1e-9;
-  if (right) {
-    if (st.tries === 0) st.ok++;
-    $("fb").textContent = "정답! 🌰"; $("fb").className = "fb ok";
-    setTimeout(() => { st.i++; if (st.i < 10) next(); else finish(); }, 650);
-  } else if (st.tries === 0) {
-    st.tries = 1; $("fb").textContent = "다시 한 번! (" + p.hint + ")"; $("fb").className = "fb no";
-  } else {
-    st.wrong.push({ q: p.q, a: fstr(p.a), mine: $("ans").value });
-    $("fb").textContent = "정답은 " + fstr(p.a) + (st.unit.id === "rate" ? "%" : ""); $("fb").className = "fb no";
-    setTimeout(() => { st.i++; if (st.i < 10) next(); else finish(); }, 1400);
-  }
-});
-function finish() {
-  $("prog").style.width = "100%";
-  $("score").textContent = st.ok + " / 10";
-  const k = "try-math-best-" + st.unit.id, best = +localStorage.getItem(k) || 0;
-  if (st.ok > best) localStorage.setItem(k, st.ok);
-  const ul = $("wrong"); ul.textContent = "";
-  st.wrong.forEach(w => { const li = document.createElement("li"); li.textContent = w.q + " = " + w.a; const s = document.createElement("small"); s.textContent = "  (내 답: " + w.mine + ")"; li.append(s); ul.append(li); });
-  $("wrongBox").classList.toggle("hidden", !st.wrong.length);
-  show("done");
-}
-$("again").onclick = () => start(st.unit);
-$("toHome").onclick = () => location.reload();
+(function () {
+  "use strict";
+  let C = {}; try { C = JSON.parse(document.getElementById("cfg").textContent); } catch (e) {}
+  document.getElementById("contact").textContent = C.contact || "인스타그램 DM";
+  const btn = document.getElementById("dmBtn");
+  if (/^https:\/\/[^\s"'<>]+$/.test(C.contactUrl || "")) { btn.href = C.contactUrl; btn.hidden = false; }
+  // 크게 보기
+  const figs = [...document.querySelectorAll("figure")];
+  const lb = document.getElementById("lb"), img = lb.querySelector("img"), cap = lb.querySelector(".cap");
+  let cur = 0;
+  const show = (i) => {
+    cur = (i + figs.length) % figs.length;
+    const f = figs[cur];
+    img.src = f.querySelector("img").src;
+    cap.textContent = "";
+    const b = document.createElement("b"); b.textContent = f.dataset.t;
+    cap.append(b, document.createTextNode(f.querySelector("figcaption span").textContent));
+    lb.classList.add("on");
+  };
+  figs.forEach((f, i) => f.querySelector("button").addEventListener("click", () => show(i)));
+  lb.querySelector(".x").onclick = () => lb.classList.remove("on");
+  lb.querySelector(".pv").onclick = (e) => { e.stopPropagation(); show(cur - 1); };
+  lb.querySelector(".nx").onclick = (e) => { e.stopPropagation(); show(cur + 1); };
+  lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("on"); });
+  document.addEventListener("keydown", (e) => {
+    if (!lb.classList.contains("on")) return;
+    if (e.key === "Escape") lb.classList.remove("on");
+    if (e.key === "ArrowLeft") show(cur - 1);
+    if (e.key === "ArrowRight") show(cur + 1);
+  });
+  let sx = null;
+  lb.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+})();
 </script>
 </body>
 </html>

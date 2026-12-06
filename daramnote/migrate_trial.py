@@ -5,9 +5,9 @@ seed.py 와 실제 저장본(KV) 둘 다에 같은 규칙을 적용하려고 함
 """
 TRIALS = [
     # (체험판 id, 원래 앱 id, 이름, 주소, 짧은 주소)
-    ("try-math", "daram", "다람연산 체험", "/try/math", "math-demo"),
-    ("try-bank", "bank", "학급은행 체험", "/try/bank", "bank-demo"),
-    ("try-idea", "idea", "아이디어 체험", "/try/idea", "idea-demo"),
+    ("try-math", "daram", "다람연산 소개", "/try/math", "math-demo"),
+    ("try-bank", "bank", "학급은행 소개", "/try/bank", "bank-demo"),
+    ("try-idea", "idea", "아이디어 소개", "/try/idea", "idea-demo"),
 ]
 ADMIN_TAB = "관리"
 
@@ -40,7 +40,7 @@ def apply(d):
         o = apps.get(orig, {})
         if tid not in apps:
             apps[tid] = dict(id=tid, name=name, icon=o.get("icon", "🧪"), color=o.get("color", "gray"),
-                             url=url, img=o.get("img", ""), badge="체험", adminOnly=False, slug=slug)
+                             url=url, img=o.get("img", ""), badge="", adminOnly=False, slug=slug)
         if orig in apps:
             apps[orig]["adminOnly"] = True
             swap_out(orig, tid)
