@@ -44,6 +44,9 @@
 !/kart-server-deploy/
 !/kart-server-deploy.zip
 
+# ↓ 다람노트 (daramnote.com 앱 홈 화면, Cloudflare Worker + KV)
+!/daramnote/
+
 # ───────────────────────────────────────────────
 #  안전장치: 아래는 절대 올리지 않음 (비밀·개인정보)
 # ───────────────────────────────────────────────

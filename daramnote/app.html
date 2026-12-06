@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="다람노트">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>다람노트</title>
+<style>
+/* ─────────────────────────────────────────────
+   아이콘 크기·칸 수는 아래 값만 바꾸면 됨
+   --cols : 한 줄 아이콘 수   --ic : 아이콘 한 변 크기
+   ───────────────────────────────────────────── */
+:root{
+  --cols:4; --ic:58px; --gap-row:16px;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+@media (max-width:639px) and (max-height:720px){ :root{ --ic:54px; --gap-row:12px; } .widget{min-height:112px!important;padding:12px 14px!important} .widget .date{font-size:30px!important} }
+@media (min-width:640px){ :root{ --cols:6; --ic:70px; --gap-row:26px; } }
+@media (min-width:1024px){ :root{ --cols:8; --ic:76px; --gap-row:30px; } }
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#02040a;font-family:var(--font);color:#fff}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
+
+/* ── 배경 ───────────────────────── */
+#wall{position:fixed;inset:0;background-size:cover;background-position:center;transition:background .4s}
+#wall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 70%,rgba(0,0,0,.25))}
+.wp-earth{
+  background:
+    radial-gradient(1px 1px at 12% 8%,#fff,transparent),radial-gradient(1px 1px at 28% 16%,#fffa,transparent),
+    radial-gradient(1.4px 1.4px at 61% 6%,#fff,transparent),radial-gradient(1px 1px at 77% 13%,#fff9,transparent),
+    radial-gradient(1px 1px at 90% 4%,#fff,transparent),radial-gradient(1px 1px at 46% 21%,#fff8,transparent),
+    radial-gradient(1px 1px at 6% 26%,#fff9,transparent),radial-gradient(1.2px 1.2px at 84% 27%,#fffb,transparent),
+    radial-gradient(ellipse 22% 7% at 58% 58%,rgba(255,255,255,.55),transparent 70%),
+    radial-gradient(ellipse 30% 9% at 30% 74%,rgba(255,255,255,.45),transparent 70%),
+    radial-gradient(ellipse 18% 6% at 75% 82%,rgba(255,255,255,.5),transparent 70%),
+    radial-gradient(ellipse 26% 16% at 36% 66%,rgba(96,128,64,.75),transparent 70%),
+    radial-gradient(ellipse 16% 12% at 66% 70%,rgba(120,140,80,.6),transparent 70%),
+    radial-gradient(circle at 50% 118%,#3d7fc4 0,#2a64a6 30%,#1c4a85 46%,#123766 55%,#5fa8ff 60.5%,rgba(90,160,255,.25) 61.5%,transparent 64%),
+    #02040a;
+}
+.wp-dawn{background:linear-gradient(165deg,#2b1055 0%,#7597de 45%,#ffb199 80%,#ffd1a9 100%)}
+.wp-ocean{background:linear-gradient(170deg,#0f2027 0%,#1e5a8a 45%,#56ccf2 100%)}
+.wp-forest{background:linear-gradient(165deg,#0b3d2e 0%,#2e7d5b 50%,#a8e063 100%)}
+.wp-grape{background:linear-gradient(165deg,#1a0b3b 0%,#5b2a86 50%,#e56b9f 100%)}
+.wp-sunset{background:linear-gradient(170deg,#ff512f 0%,#f09819 55%,#ffd86f 100%)}
+.wp-night{background:radial-gradient(circle at 70% 20%,#3a4f7a 0,#141e30 45%,#05070d 100%)}
+.wp-mint{background:linear-gradient(165deg,#d4fc79 0%,#96e6a1 50%,#4fb6a8 100%)}
+
+/* ── 화면 틀 ───────────────────────── */
+#screen{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:var(--safe-t)}
+.status{flex:0 0 auto;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 26px;font-weight:700;font-size:16px;letter-spacing:.2px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.status .brand{font-size:13px;font-weight:600;opacity:.9}
+.status .lock{font-size:12px;margin-left:6px;opacity:.85}
+
+#pages{flex:1 1 auto;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
+#pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;padding:10px 16px 8px;scrollbar-width:none}
+.page::-webkit-scrollbar{display:none}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);row-gap:var(--gap-row);grid-auto-flow:row dense;max-width:calc(var(--cols) * (var(--ic) + 40px));margin:0 auto;min-height:100%;align-content:start}
+
+/* ── 아이콘 ───────────────────────── */
+.cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;cursor:pointer;outline:none;touch-action:manipulation}
+.cell:focus-visible .ic{box-shadow:0 0 0 3px #fff}
+.ic{position:relative;width:var(--ic);height:var(--ic);border-radius:calc(var(--ic) * .23);display:flex;align-items:center;justify-content:center;
+  font-size:calc(var(--ic) * .52);line-height:1;color:#fff;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.25);overflow:visible;transition:transform .15s}
+.ic .face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.ic .face img{width:100%;height:100%;object-fit:cover}
+.ic .face::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 45%);pointer-events:none}
+.cell:active .ic{transform:scale(.92)}
+.label{font-size:12px;font-weight:500;max-width:calc(var(--ic) + 22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.65)}
+@media (min-width:640px){.label{font-size:13px}}
+.badge{position:absolute;top:-7px;right:-7px;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:#ff3b30;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:2;font-family:var(--font)}
+.lockmark{position:absolute;bottom:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.55);font-size:11px;display:flex;align-items:center;justify-content:center;z-index:2}
+
+/* 폴더 아이콘 */
+.ic.folder .face{background:rgba(255,255,255,.26);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:calc(var(--ic) * .06);padding:calc(var(--ic) * .12);align-content:start}
+.ic.folder .face::after{display:none}
+.mini{border-radius:calc(var(--ic) * .06);display:flex;align-items:center;justify-content:center;font-size:calc(var(--ic) * .11);overflow:hidden;aspect-ratio:1}
+.mini img{width:100%;height:100%;object-fit:cover}
+
+/* 색 */
+.c-red{background:linear-gradient(160deg,#ff7b72,#e03131)} .c-orange{background:linear-gradient(160deg,#ffb067,#f76707)}
+.c-yellow{background:linear-gradient(160deg,#fff06b,#f5c400);color:#3a2c00} .c-green{background:linear-gradient(160deg,#7be08a,#2f9e44)}
+.c-teal{background:linear-gradient(160deg,#6eeac4,#0ca678)} .c-cyan{background:linear-gradient(160deg,#76e1ef,#1098ad)}
+.c-blue{background:linear-gradient(160deg,#7cc4ff,#1c7ed6)} .c-indigo{background:linear-gradient(160deg,#9fb2ff,#4263eb)}
+.c-violet{background:linear-gradient(160deg,#c0a8ff,#7048e8)} .c-pink{background:linear-gradient(160deg,#ffadd0,#d6336c)}
+.c-gray{background:linear-gradient(160deg,#d6dbe0,#8a939c)} .c-dark{background:linear-gradient(160deg,#3b3f45,#16181b)}
+.c-white{background:linear-gradient(160deg,#ffffff,#e7eaee);color:#1d1d1f}
+
+/* ── 위젯 (캘린더 모양) ───────────── */
+.widget-wrap{grid-column:span 4;grid-row:span 2;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.widget{width:100%;flex:1;background:#fff;color:#1d1d1f;border-radius:22px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);min-height:128px;cursor:default;overflow:hidden}
+.widget .day{font-size:15px;font-weight:700}
+.widget .date{font-size:36px;font-weight:700;line-height:1.05;margin:2px 0 6px}
+.widget .rt{font-size:15px;font-weight:600;color:#a3a3a8;margin-bottom:6px}
+.wnote{background:#fff9d1;border-left:3px solid #f5c400;border-radius:6px;padding:4px 8px;margin-bottom:6px;overflow:hidden}
+.wnote b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wnote span{display:block;font-size:12px;color:#8a7a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wchip{display:inline-flex;max-width:100%;align-items:center;gap:6px;background:#fff9d1;border-radius:14px;padding:4px 10px 4px 6px;font-size:13px;font-weight:700}
+.wchip i{font-style:normal;width:18px;height:18px;border-radius:50%;background:#f5c400;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:0 0 auto}
+.wchip em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── 아래쪽: 점 · 검색 · 독 ─────────── */
+#dots{flex:0 0 auto;display:flex;justify-content:center;gap:8px;height:22px;align-items:center}
+#dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4);cursor:pointer}
+#dots i.on{background:#fff}
+#searchPill{align-self:center;margin:2px 0 10px;padding:6px 16px;border-radius:18px;font-size:14px;color:rgba(255,255,255,.85);
+  background:rgba(120,130,150,.32);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18)}
+#dock{flex:0 0 auto;margin:0 12px calc(8px + var(--safe-b));padding:12px;border-radius:32px;display:flex;justify-content:space-around;min-height:calc(var(--ic) + 24px);
+  background:rgba(170,185,210,.28);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.22);
+  max-width:calc(6 * (var(--ic) + 44px));width:calc(100% - 24px);align-self:center}
+#dock .label{display:none}
+#dock.editing-dock .label{display:block}
+
+/* ── 편집 모드 ───────────────────── */
+@keyframes jig{0%{transform:rotate(-1.6deg)}100%{transform:rotate(1.6deg)}}
+.editing .cell .ic{animation:jig .26s ease-in-out infinite alternate}
+.editing .cell:nth-child(2n) .ic{animation-delay:-.13s}
+.editing .cell:nth-child(3n) .ic{animation-duration:.3s}
+.editing .cell{touch-action:none}
+.del{position:absolute;top:-8px;left:-8px;width:24px;height:24px;border-radius:50%;background:rgba(90,90,98,.92);color:#fff;border:0;font-size:18px;line-height:22px;font-weight:700;z-index:3;padding:0;display:none}
+.editing .del{display:block}
+.cell.ph{opacity:.25}
+.ghost{position:fixed;z-index:60;pointer-events:none;transform:translate(-50%,-50%) scale(1.12);transition:none}
+.ghost .ic{animation:none!important;box-shadow:0 12px 28px rgba(0,0,0,.45)}
+.ghost .del{display:none}
+.page-empty{grid-column:1/-1;text-align:center;opacity:.7;font-size:14px;padding:40px 0}
+
+#editbar{flex:0 0 auto;display:none;gap:6px;padding:4px 12px 2px;overflow-x:auto;scrollbar-width:none;align-items:center}
+#editbar::-webkit-scrollbar{display:none}
+.editing #editbar{display:flex}
+.eb{flex:0 0 auto;border:0;border-radius:16px;padding:7px 12px;font-size:13px;font-weight:600;color:#fff;background:rgba(120,130,150,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);white-space:nowrap}
+.eb.done{margin-left:auto;background:#ffd60a;color:#1d1d1f}
+.eb.warn{background:rgba(255,69,58,.6)}
+
+/* ── 덮개 화면 (폴더·검색·시트) ────── */
+.overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+  background:rgba(10,12,20,.35);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+.overlay.show{display:flex}
+.fpanel{width:min(92vw,520px);text-align:center}
+.ftitle{font-size:28px;font-weight:700;margin-bottom:16px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.ftitle input{background:rgba(255,255,255,.2);border:0;border-radius:12px;color:#fff;text-align:center;font-size:24px;font-weight:700;padding:6px 10px;width:80%}
+.fbox{background:rgba(220,228,240,.22);border-radius:36px;padding:24px 18px;max-height:65vh;overflow-y:auto}
+.fbox .grid{--cols:4;min-height:0}
+@media (min-width:640px){.fbox .grid{--cols:5}}
+
+#searchView{align-items:flex-start}
+.spanel{width:min(94vw,640px);margin-top:calc(20px + var(--safe-t))}
+.sbar{display:flex;gap:10px;align-items:center}
+.sbar input{flex:1;border:0;border-radius:14px;padding:12px 14px;font-size:17px;background:rgba(255,255,255,.9);color:#111}
+.sbar button{border:0;background:none;color:#fff;font-size:16px}
+.sres{margin-top:22px}
+.sres .grid{min-height:0}
+.snone{opacity:.75;text-align:center;margin-top:30px}
+
+/* 시트(입력 창) */
+#sheet{align-items:flex-end;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:50}
+@media (min-width:640px){#sheet{align-items:center}}
+.sh{width:min(100vw,560px);max-height:88vh;overflow-y:auto;background:#f2f2f7;color:#1d1d1f;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + var(--safe-b));box-shadow:0 -8px 30px rgba(0,0,0,.3)}
+@media (min-width:640px){.sh{border-radius:22px}}
+.sh h3{margin:0 0 14px;font-size:19px;display:flex;align-items:center;justify-content:space-between}
+.sh h3 button{border:0;background:#e3e3e8;border-radius:50%;width:30px;height:30px;font-size:16px;color:#555}
+.fld{margin-bottom:12px}
+.fld>label{display:block;font-size:13px;color:#6e6e73;margin:0 0 5px 2px;font-weight:600}
+.fld input[type=text],.fld input[type=url],.fld input[type=password],.fld select,.fld textarea{width:100%;border:1px solid #d1d1d6;border-radius:12px;padding:10px 12px;font-size:16px;background:#fff;color:#111}
+.fld textarea{min-height:90px;resize:vertical}
+.fld .hint{font-size:12px;color:#8e8e93;margin:4px 2px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;padding:6px 2px}
+.chk input{width:20px;height:20px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:34px;height:34px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:#007aff;box-shadow:0 0 0 2px #fff inset}
+.emojis{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.emojis button{border:0;background:#fff;border-radius:8px;width:36px;height:36px;font-size:20px}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:600;background:#fff;color:#007aff}
+.btn.pri{background:#007aff;color:#fff}
+.btn.red{color:#ff3b30}
+.btn.wide{width:100%;margin-top:8px}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.actions .btn{flex:1}
+.preview{display:flex;justify-content:center;margin:4px 0 14px}
+.preview .ic{--ic:72px}
+.list{background:#fff;border-radius:12px;overflow:hidden}
+.li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #eee;font-size:15px}
+.li:last-child{border-bottom:0}
+.li .ic{--ic:36px;font-size:19px}
+.li .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li button{border:0;background:#f2f2f7;border-radius:8px;padding:6px 10px;font-size:13px;color:#007aff;font-weight:600}
+.wps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wpt{aspect-ratio:9/16;border-radius:10px;border:3px solid transparent;cursor:pointer}
+.wpt.on{border-color:#007aff}
+.sec{font-size:13px;color:#6e6e73;font-weight:700;margin:18px 2px 8px}
+
+#toast{position:fixed;left:50%;bottom:calc(130px + var(--safe-b));transform:translateX(-50%);z-index:70;background:rgba(30,30,34,.88);color:#fff;
+  padding:9px 16px;border-radius:18px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.editing .cell .ic{animation:none}}
+</style>
+</head>
+<body>
+<div id="wall" class="wp-earth"></div>
+<div id="screen">
+  <header class="status"><span id="clock">--:--</span><span class="brand"><span id="brand"></span><span class="lock" id="lockState"></span></span></header>
+  <div id="editbar">
+    <button class="eb" data-act="addApp">＋ 앱</button>
+    <button class="eb" data-act="addFolder">＋ 폴더</button>
+    <button class="eb" data-act="addPage">＋ 페이지</button>
+    <button class="eb warn" data-act="delPage">－ 이 페이지</button>
+    <button class="eb" data-act="library">보관함</button>
+    <button class="eb" data-act="wallpaper">배경</button>
+    <button class="eb" data-act="widget">위젯</button>
+    <button class="eb" data-act="settings">설정</button>
+    <button class="eb done" data-act="done">완료</button>
+  </div>
+  <main id="pages" aria-label="앱 화면"></main>
+  <div id="dots" role="tablist"></div>
+  <button id="searchPill" type="button">🔍 검색</button>
+  <nav id="dock" aria-label="자주 쓰는 앱"></nav>
+</div>
+
+<div class="overlay" id="folderView"><div class="fpanel"><div class="ftitle" id="fTitle"></div><div class="fbox" id="fBox"></div><div id="fTools" style="margin-top:14px"></div></div></div>
+<div class="overlay" id="searchView"><div class="spanel">
+  <div class="sbar"><input id="sInput" type="search" placeholder="앱 검색" autocomplete="off"><button id="sCancel" type="button">취소</button></div>
+  <div class="sres" id="sRes"></div>
+</div></div>
+<div class="overlay" id="sheet"><div class="sh" id="sheetBody"></div></div>
+<div id="toast"></div>
+
+<script id="init" type="application/json">__INIT_DATA__</script>
+<script>
+"use strict";
+/* ════════════════════════════════════════════
+   다람노트 홈 화면
+   - 데이터: 서버가 넣어 준 init 값 → 관리자 로그인 시 /api/data 로 전체본을 다시 받음
+   - 편집: 길게 눌러 관리자 모드 → 아이콘 끌어 옮기기 · 눌러서 고치기
+   ════════════════════════════════════════════ */
+const COLORS = ["red","orange","yellow","green","teal","cyan","blue","indigo","violet","pink","gray","dark","white"];
+const WALLS = {earth:"지구",night:"밤하늘",dawn:"새벽",ocean:"바다",forest:"숲",grape:"포도",sunset:"노을",mint:"민트"};
+const EMOJIS = "🐿️🌰📚✏️📝🧮➗🔢🔤🌏🧪🔬🎨🎵🎤📷🎬💡🧩🎲♟️🏎️🚀✈️🌊🌳🌷🐱🐶🐾🦊🐼🍀⭐🌙☀️🔥💎🏆🎯🏫🏦💰🗓️⏰📅📋📌🔍🧰⚙️🤖💬❤️👍🎁🍱☕🥤";
+const $ = (s, el = document) => el.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null) e.append(c);
+  return e;
+};
+
+const S = {
+  data: JSON.parse($("#init").textContent),
+  token: localStorage.getItem("dn_token") || "",
+  admin: false,
+  editing: false,
+  cur: 0,
+  openFolder: null,
+};
+
+/* ── 데이터 도우미 ─────────────────── */
+const D = () => S.data;
+function item(id) { return D().apps[id] || D().folders[id]; }
+function isFolder(id) { return !!D().folders[id]; }
+function listOf(ctx) {
+  if (ctx === "d") return D().dock;
+  if (ctx.startsWith("p:")) return D().pages[+ctx.slice(2)];
+  if (ctx.startsWith("f:")) return D().folders[ctx.slice(2)] && D().folders[ctx.slice(2)].items;
+  return null;
+}
+function whereIs(id) {
+  const d = D();
+  for (let i = 0; i < d.pages.length; i++) { const k = d.pages[i].indexOf(id); if (k >= 0) return { ctx: "p:" + i, idx: k }; }
+  const k = d.dock.indexOf(id); if (k >= 0) return { ctx: "d", idx: k };
+  for (const f of Object.values(d.folders)) { const j = f.items.indexOf(id); if (j >= 0) return { ctx: "f:" + f.id, idx: j }; }
+  return { ctx: "lib", idx: -1 };
+}
+function detach(id) { const w = whereIs(id); if (w.ctx !== "lib") listOf(w.ctx).splice(w.idx, 1); return w; }
+function place(id, ctx, idx) {
+  if (ctx === "lib") return;
+  const L = listOf(ctx); if (!L) return;
+  if (idx == null || idx < 0 || idx > L.length) idx = L.length;
+  L.splice(idx, 0, id);
+}
+function libraryIds() {
+  const d = D();
+  const placed = new Set([...d.pages.flat(), ...d.dock, ...Object.values(d.folders).flatMap(f => f.items)]);
+  return Object.keys(d.apps).filter(id => !placed.has(id));
+}
+function newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function safeUrl(u) { u = String(u || "").trim(); return /^(https?:\/\/|\/)/i.test(u) ? u : (u ? "https://" + u : ""); }
+
+/* ── 아이콘 그리기 ─────────────────── */
+function faceOf(a) {
+  const f = el("span", { class: "face" });
+  if (a.img && /^data:image\//.test(a.img)) f.append(el("img", { src: a.img, alt: "" }));
+  else f.textContent = a.icon || "🔗";
+  return f;
+}
+function iconEl(id) {
+  const it = item(id);
+  if (isFolder(id)) {
+    const ic = el("span", { class: "ic folder" });
+    const face = el("span", { class: "face" });
+    for (const cid of it.items.slice(0, 9)) {
+      const a = D().apps[cid]; if (!a) continue;
+      const m = el("span", { class: "mini c-" + (a.color || "gray") });
+      if (a.img) m.append(el("img", { src: a.img, alt: "" })); else m.textContent = a.icon || "";
+      face.append(m);
+    }
+    ic.append(face);
+    return ic;
+  }
+  const ic = el("span", { class: "ic c-" + (it.color || "gray") }, faceOf(it));
+  return ic;
+}
+function cellEl(id, ctx, idx) {
+  const it = item(id); if (!it) return null;
+  const ic = iconEl(id);
+  if (it.badge) ic.append(el("span", { class: "badge", text: it.badge }));
+  if (it.adminOnly) ic.append(el("span", { class: "lockmark", text: "🔒", title: "관리자만 보임" }));
+  const del = el("button", { class: "del", type: "button", "aria-label": it.name + " 빼기", text: "−" });
+  const c = el("div", { class: "cell", tabindex: "0", role: "button", "data-id": id, "data-ctx": ctx, "data-idx": idx, "aria-label": it.name },
+    del, ic, el("span", { class: "label", text: it.name }));
+  return c;
+}
+
+/* ── 화면 그리기 ─────────────────── */
+function render() {
+  document.body.classList.toggle("editing", S.editing);
+  $("#brand").textContent = D().title || "다람노트";
+  document.title = D().title || "다람노트";
+  $("#lockState").textContent = S.admin ? "· 관리자" : "";
+  renderWall();
+  renderPages();
+  renderDock();
+  renderDots();
+  if (S.openFolder) renderFolder();
+}
+function renderWall() {
+  const w = D().wallpaper || { type: "preset", value: "earth" };
+  const wall = $("#wall");
+  if (w.type === "image") { wall.className = ""; wall.style.backgroundImage = "url(/wall?v=" + (w.v || 0) + ")"; }
+  else { wall.style.backgroundImage = ""; wall.className = "wp-" + (WALLS[w.value] ? w.value : "earth"); }
+}
+function renderPages() {
+  const box = $("#pages");
+  const keep = box.scrollLeft;
+  box.textContent = "";
+  D().pages.forEach((ids, i) => {
+    const grid = el("div", { class: "grid", "data-ctx": "p:" + i });
+    if (i === 0 && D().widget && D().widget.show) grid.append(widgetEl());
+    ids.forEach((id, k) => { const c = cellEl(id, "p:" + i, k); if (c) grid.append(c); });
+    if (!ids.length && S.editing) grid.append(el("div", { class: "page-empty", text: "빈 페이지 · 아이콘을 끌어 오거나 ＋ 앱을 누르세요" }));
+    box.append(el("section", { class: "page", "data-page": i }, grid));
+  });
+  box.scrollLeft = keep;
+  if (S.cur >= D().pages.length) S.cur = D().pages.length - 1;
+}
+function renderDock() {
+  const dock = $("#dock");
+  dock.textContent = "";
+  dock.setAttribute("data-ctx", "d");
+  dock.classList.toggle("editing-dock", S.editing);
+  D().dock.forEach((id, k) => { const c = cellEl(id, "d", k); if (c) dock.append(c); });
+}
+function renderDots() {
+  const dots = $("#dots");
+  dots.textContent = "";
+  D().pages.forEach((_, i) => dots.append(el("i", { class: i === S.cur ? "on" : "", role: "tab", "aria-label": (i + 1) + "쪽", onclick: () => goPage(i) })));
+}
+const DAYS = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
+function widgetEl() {
+  const w = D().widget, now = new Date();
+  const left = el("div", {},
+    el("div", { class: "day", text: DAYS[now.getDay()] }),
+    el("div", { class: "date", text: String(now.getDate()) }),
+    ...(w.left || []).slice(0, 2).map(n => el("div", { class: "wchip" }, el("i", { text: "▣" }), el("em", { text: n.text }))));
+  const right = el("div", {}, el("div", { class: "rt", text: w.rightTitle || "알림" }),
+    ...(w.notes || []).slice(0, 3).map(n => el("div", { class: "wnote" }, el("b", { text: n.text }), n.sub ? el("span", { text: n.sub }) : null)));
+  const box = el("div", { class: "widget" }, left, right);
+  return el("div", { class: "widget-wrap", "data-widget": "1" }, box, el("span", { class: "label", text: w.title || "오늘" }));
+}
+
+/* ── 페이지 넘기기 ─────────────────── */
+function goPage(i, smooth = true) {
+  const box = $("#pages");
+  i = Math.max(0, Math.min(D().pages.length - 1, i));
+  S.cur = i;
+  box.scrollTo({ left: i * box.clientWidth, behavior: smooth ? "smooth" : "auto" });
+  renderDots();
+}
+$("#pages").addEventListener("scroll", () => {
+  const box = $("#pages");
+  const i = Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
+  if (i !== S.cur) { S.cur = i; renderDots(); }
+}, { passive: true });
+addEventListener("resize", () => goPage(S.cur, false));
+
+/* ── 앱 열기 ─────────────────── */
+function openItem(id) {
+  if (isFolder(id)) { S.openFolder = id; renderFolder(); $("#folderView").classList.add("show"); return; }
+  const a = D().apps[id]; if (!a) return;
+  const u = safeUrl(a.url);
+  if (!u) { toast("주소가 비어 있음"); return; }
+  window.open(u, "_blank", "noopener");
+}
+function renderFolder() {
+  const f = D().folders[S.openFolder];
+  if (!f) { closeFolder(); return; }
+  const t = $("#fTitle"); t.textContent = "";
+  if (S.editing) {
+    const inp = el("input", { type: "text", value: f.name, "aria-label": "폴더 이름" });
+    inp.addEventListener("change", () => { f.name = inp.value.trim() || "폴더"; save(); renderPages(); renderDock(); });
+    t.append(inp);
+  } else t.textContent = f.name;
+  const grid = el("div", { class: "grid", "data-ctx": "f:" + f.id });
+  f.items.forEach((id, k) => { const c = cellEl(id, "f:" + f.id, k); if (c) grid.append(c); });
+  if (!f.items.length) grid.append(el("div", { class: "page-empty", text: "빈 폴더 · 앱 편집에서 위치를 이 폴더로 바꾸세요" }));
+  const box = $("#fBox"); box.textContent = ""; box.append(grid);
+  const tools = $("#fTools"); tools.textContent = "";
+  if (S.editing) tools.append(el("button", { class: "eb", type: "button", text: "폴더 설정 (앱 넣기·빼기)", onclick: () => editFolder(f.id) }));
+}
+function closeFolder() { S.openFolder = null; $("#folderView").classList.remove("show"); }
+$("#folderView").addEventListener("click", e => { if (e.target.id === "folderView" || e.target.classList.contains("fpanel")) closeFolder(); });
+
+/* ── 검색 ─────────────────── */
+$("#searchPill").addEventListener("click", () => { $("#searchView").classList.add("show"); $("#sInput").value = ""; doSearch(); setTimeout(() => $("#sInput").focus(), 50); });
+$("#sCancel").addEventListener("click", () => $("#searchView").classList.remove("show"));
+$("#sInput").addEventListener("input", doSearch);
+$("#sInput").addEventListener("keydown", e => { if (e.key === "Enter") { const f = $("#sRes .cell"); if (f) openItem(f.dataset.id); } });
+function doSearch() {
+  const q = $("#sInput").value.trim().toLowerCase();
+  const res = $("#sRes"); res.textContent = "";
+  const all = Object.values(D().apps).filter(a => !q || a.name.toLowerCase().includes(q) || (a.url || "").toLowerCase().includes(q));
+  all.sort((a, b) => a.name.localeCompare(b.name, "ko"));
+  if (!all.length) { res.append(el("div", { class: "snone", text: "찾는 앱이 없음" })); return; }
+  const grid = el("div", { class: "grid", "data-ctx": "s" });
+  all.forEach(a => grid.append(cellEl(a.id, "s", -1)));
+  res.append(grid);
+}
+$("#searchView").addEventListener("click", e => { if (e.target.id === "searchView") $("#searchView").classList.remove("show"); });
+
+/* ════════ 누르기 · 길게 누르기 · 끌기 ════════ */
+let P = null;          // 지금 누르고 있는 정보
+let suppressClick = false;
+let DR = null;         // 끌기 상태
+const LONG_MS = 550;
+
+document.addEventListener("pointerdown", e => {
+  suppressClick = false;
+  if (e.button > 0) return;
+  if (e.target.closest(".overlay#sheet, .sbar, #editbar, #dots, #searchPill, .widget-wrap input, .ftitle input")) return;
+  const cell = e.target.closest(".cell");
+  const onHome = e.target.closest("#screen, #folderView");
+  if (!onHome) return;
+  if (e.target.closest(".del")) return;
+  P = { x: e.clientX, y: e.clientY, cell, id: cell && cell.dataset.id, ctx: cell && cell.dataset.ctx, moved: false, pid: e.pointerId };
+  clearTimeout(P.timer);
+  P.timer = setTimeout(() => {
+    if (!P || P.moved) return;
+    suppressClick = true;
+    if (!S.editing) {
+      if (navigator.vibrate) navigator.vibrate(15);
+      if (S.admin) enterEdit(); else openLogin();
+    }
+  }, LONG_MS);
+});
+document.addEventListener("pointermove", e => {
+  if (DR) { dragMove(e); return; }
+  if (!P) return;
+  const dx = e.clientX - P.x, dy = e.clientY - P.y;
+  if (!P.moved && Math.hypot(dx, dy) > 8) {
+    P.moved = true; clearTimeout(P.timer);
+    if (S.editing && P.cell && P.ctx !== "s") startDrag(e);
+  }
+});
+document.addEventListener("pointerup", e => {
+  if (DR) { endDrag(); suppressClick = true; }
+  if (P) { clearTimeout(P.timer); if (P.moved) suppressClick = true; }
+  P = null;
+});
+document.addEventListener("pointercancel", () => { if (P) clearTimeout(P.timer); if (DR) endDrag(); P = null; });
+document.addEventListener("contextmenu", e => { if (e.target.closest(".cell, #pages")) e.preventDefault(); });
+
+document.addEventListener("click", e => {
+  if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); return; }
+  const del = e.target.closest(".del");
+  if (del) { const c = del.closest(".cell"); askRemove(c.dataset.id, c.dataset.ctx); return; }
+  const cell = e.target.closest(".cell");
+  if (!cell) return;
+  const id = cell.dataset.id;
+  if (cell.dataset.ctx === "s") { $("#searchView").classList.remove("show"); openItem(id); return; }
+  if (S.editing) { if (isFolder(id) && cell.closest("#screen")) openItem(id); else editItem(id); return; }
+  openItem(id);
+}, true);
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.classList && e.target.classList.contains("cell")) e.target.click();
+  if (e.key === "Escape") {
+    if ($("#sheet").classList.contains("show")) closeSheet();
+    else if ($("#searchView").classList.contains("show")) $("#searchView").classList.remove("show");
+    else if (S.openFolder) closeFolder();
+    else if (S.editing) exitEdit();
+  }
+});
+
+function startDrag(e) {
+  const cell = P.cell;
+  const r = cell.getBoundingClientRect();
+  const ghost = cell.cloneNode(true);
+  ghost.classList.add("ghost");
+  ghost.style.width = r.width + "px";
+  ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px";
+  document.body.append(ghost);
+  DR = { id: P.id, ghost, flipT: 0, lastKey: "" };
+  markPh();
+  clearTimeout(P.timer);
+}
+function markPh() {
+  document.querySelectorAll(".cell.ph").forEach(c => c.classList.remove("ph"));
+  document.querySelectorAll('.cell[data-id="' + CSS.escape(DR.id) + '"]').forEach(c => { if (!c.classList.contains("ghost")) c.classList.add("ph"); });
+}
+function dragMove(e) {
+  const x = e.clientX, y = e.clientY;
+  DR.ghost.style.left = x + "px"; DR.ghost.style.top = y + "px";
+  // 화면 가장자리에 잠시 머물면 옆 페이지로
+  if (!S.openFolder) {
+    const edge = x < 28 ? -1 : (x > innerWidth - 28 ? 1 : 0);
+    if (edge && !DR.flipT) {
+      DR.flipT = setTimeout(() => {
+        DR && (DR.flipT = 0);
+        if (!DR) return;
+        let n = S.cur + edge;
+        if (n >= D().pages.length) { D().pages.push([]); renderPages(); renderDots(); markPh(); }
+        if (n >= 0) goPage(n);
+      }, 650);
+    } else if (!edge && DR.flipT) { clearTimeout(DR.flipT); DR.flipT = 0; }
+  }
+  const t = document.elementFromPoint(x, y);
+  if (!t) return;
+  const over = t.closest(".cell");
+  const zone = t.closest("[data-ctx]");
+  let ctx = null, idx = null;
+  if (over && !over.classList.contains("ghost") && over.dataset.id !== DR.id && over.dataset.ctx !== "s") { ctx = over.dataset.ctx; idx = +over.dataset.idx; }
+  else if (!over && zone && zone.dataset.ctx !== "s") { ctx = zone.dataset.ctx; idx = null; }
+  if (!ctx) return;
+  // 폴더 열린 동안에는 그 폴더 안에서만, 폴더 안에 폴더는 넣지 않음
+  if (S.openFolder && ctx !== "f:" + S.openFolder) return;
+  if (ctx.startsWith("f:") && isFolder(DR.id)) return;
+  const from = whereIs(DR.id);
+  if (ctx === "d" && from.ctx !== "d" && D().dock.length >= 6) return;
+  const key = ctx + "|" + idx;
+  if (key === DR.lastKey) return;
+  if (idx == null && from.ctx === ctx) return;   // 같은 곳 빈자리
+  DR.lastKey = key;
+  detach(DR.id);
+  place(DR.id, ctx, idx == null ? null : idx);
+  if (S.openFolder) renderFolder(); else { renderPages(); renderDock(); }
+  markPh();
+}
+function endDrag() {
+  if (!DR) return;
+  clearTimeout(DR.flipT);
+  DR.ghost.remove();
+  DR = null;
+  render();
+  save();
+}
+
+/* ════════ 관리자 모드 ════════ */
+function enterEdit() { S.editing = true; render(); toast("편집 모드 · 아이콘을 끌어 옮기거나 눌러서 고치기"); }
+function exitEdit() { S.editing = false; closeFolder(); render(); save(true); }
+
+$("#editbar").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const act = b.dataset.act;
+  if (act === "done") exitEdit();
+  else if (act === "addApp") {
+    const id = newId("app");
+    D().apps[id] = { id, name: "새 앱", icon: "⭐", color: COLORS[Math.floor(Math.random() * 10)], url: "", img: "", badge: "", adminOnly: false };
+    D().pages[S.cur].push(id); render(); editItem(id, true);
+  } else if (act === "addFolder") {
+    const id = newId("f-");
+    D().folders[id] = { id, name: "새 폴더", items: [], adminOnly: false };
+    D().pages[S.cur].push(id); render(); editItem(id, true);
+  } else if (act === "addPage") {
+    D().pages.splice(S.cur + 1, 0, []); render(); goPage(S.cur + 1); save(); toast((S.cur + 1) + "쪽 추가됨");
+  } else if (act === "delPage") delPage();
+  else if (act === "library") openLibrary();
+  else if (act === "wallpaper") openWallpaper();
+  else if (act === "widget") openWidget();
+  else if (act === "settings") openSettings();
+});
+
+function delPage() {
+  const d = D();
+  if (d.pages.length <= 1) { toast("페이지는 하나 이상 있어야 함"); return; }
+  const ids = d.pages[S.cur];
+  const msg = ids.length ? (S.cur + 1) + "쪽을 지움. 이 쪽의 아이콘 " + ids.length + "개는 보관함으로 옮겨짐." : (S.cur + 1) + "쪽(빈 페이지)을 지움.";
+  confirmSheet("페이지 삭제", msg, "삭제", () => {
+    // 폴더는 보관함이 없으므로, 폴더 속 앱만 남기고 폴더는 풀어서 보관함으로
+    for (const id of ids) if (isFolder(id)) delete d.folders[id];
+    d.pages.splice(S.cur, 1);
+    S.cur = Math.max(0, S.cur - 1);
+    render(); goPage(S.cur, false); save(); toast("페이지 삭제됨");
+  });
+}
+
+function askRemove(id, ctx) {
+  const it = item(id);
+  if (isFolder(id)) {
+    confirmSheet("폴더 삭제", "‘" + it.name + "’ 폴더를 지움. 안의 앱 " + it.items.length + "개는 폴더가 있던 자리에 풀어 놓음.", "폴더 풀기", () => unfold(id));
+    return;
+  }
+  const body = el("div", {},
+    el("p", { text: "‘" + it.name + "’을(를) 어떻게 할까요?" }),
+    el("div", { class: "actions" },
+      el("button", { class: "btn", type: "button", text: "홈 화면에서 빼기 (보관함)", onclick: () => { detach(id); closeSheet(); render(); save(); toast("보관함으로 옮김"); } })),
+    el("button", { class: "btn red wide", type: "button", text: "완전히 삭제", onclick: () => { detach(id); delete D().apps[id]; closeSheet(); render(); save(); toast("삭제됨"); } }));
+  openSheet("앱 빼기", body);
+}
+function unfold(fid) {
+  const f = D().folders[fid];
+  const w = whereIs(fid);
+  const L = w.ctx === "lib" ? D().pages[S.cur] : listOf(w.ctx);
+  const at = w.ctx === "lib" ? L.length : w.idx;
+  if (w.ctx !== "lib") L.splice(w.idx, 1);
+  L.splice(at, 0, ...f.items);
+  delete D().folders[fid];
+  if (S.openFolder === fid) closeFolder();
+  render(); save(); toast("폴더를 풀었음");
+}
+
+/* ── 시트(입력 창) ─────────────────── */
+function openSheet(title, body) {
+  const sh = $("#sheetBody"); sh.textContent = "";
+  sh.append(el("h3", {}, el("span", { text: title }), el("button", { type: "button", "aria-label": "닫기", text: "✕", onclick: closeSheet })), body);
+  $("#sheet").classList.add("show");
+}
+function closeSheet() { $("#sheet").classList.remove("show"); }
+$("#sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+function confirmSheet(title, msg, okText, ok) {
+  openSheet(title, el("div", {}, el("p", { text: msg }),
+    el("div", { class: "actions" },
+      el("button", { class: "btn", type: "button", text: "취소", onclick: closeSheet }),
+      el("button", { class: "btn pri", type: "button", text: okText, onclick: () => { closeSheet(); ok(); } }))));
+}
+function fld(label, input, hint) { return el("div", { class: "fld" }, el("label", { text: label }), input, hint ? el("div", { class: "hint", text: hint }) : null); }
+
+function locationSelect(id) {
+  const s = el("select", {});
+  const cur = whereIs(id);
+  D().pages.forEach((_, i) => s.append(el("option", { value: "p:" + i, text: (i + 1) + "쪽" })));
+  s.append(el("option", { value: "d", text: "아래 독(자주 쓰는 앱)" }));
+  if (!isFolder(id)) for (const f of Object.values(D().folders)) s.append(el("option", { value: "f:" + f.id, text: "폴더: " + f.name }));
+  s.append(el("option", { value: "lib", text: "보관함 (홈 화면에서 숨김)" }));
+  s.value = cur.ctx;
+  return s;
+}
+
+function editItem(id, isNew) {
+  if (isFolder(id)) return editFolder(id, isNew);
+  const a = D().apps[id];
+  const st = { ...a };
+  const prev = el("div", { class: "preview" });
+  const drawPrev = () => { prev.textContent = ""; prev.append(el("span", { class: "ic c-" + st.color }, faceOf(st), st.badge ? el("span", { class: "badge", text: st.badge }) : null)); };
+  const name = el("input", { type: "text", value: a.name, maxlength: "20" });
+  name.addEventListener("input", () => { st.name = name.value; });
+  const url = el("input", { type: "url", value: a.url, placeholder: "https://...", inputmode: "url" });
+  const icon = el("input", { type: "text", value: a.icon, maxlength: "4" });
+  icon.addEventListener("input", () => { st.icon = icon.value; drawPrev(); });
+  const emojis = el("div", { class: "emojis" }, [...new Intl.Segmenter("ko", { granularity: "grapheme" }).segment(EMOJIS)].map(s =>
+    el("button", { type: "button", text: s.segment, onclick: () => { icon.value = s.segment; st.icon = s.segment; st.img = ""; drawPrev(); } })));
+  const sw = el("div", { class: "swatches" }, COLORS.map(c => {
+    const b = el("span", { class: "sw c-" + c + (st.color === c ? " on" : ""), title: c, onclick: () => { st.color = c; sw.querySelectorAll(".sw").forEach(x => x.classList.remove("on")); b.classList.add("on"); drawPrev(); } });
+    return b;
+  }));
+  const file = el("input", { type: "file", accept: "image/*", style: "display:none" });
+  file.addEventListener("change", async () => {
+    if (!file.files[0]) return;
+    try { st.img = await resizeImage(file.files[0], 180, 180, true); drawPrev(); } catch { toast("그림을 읽지 못함"); }
+  });
+  const imgRow = el("div", { class: "row" },
+    el("button", { class: "btn", type: "button", text: "그림 올리기", onclick: () => file.click() }),
+    el("button", { class: "btn red", type: "button", text: "그림 지우기", onclick: () => { st.img = ""; drawPrev(); } }), file);
+  const badge = el("input", { type: "text", value: a.badge || "", maxlength: "4", placeholder: "예: N, 1, 새" });
+  badge.addEventListener("input", () => { st.badge = badge.value.trim(); drawPrev(); });
+  const adminOnly = el("input", { type: "checkbox" }); adminOnly.checked = !!a.adminOnly;
+  const loc = locationSelect(id);
+  drawPrev();
+  const body = el("div", {}, prev,
+    fld("이름", name),
+    fld("주소", url, "앱을 누르면 이 주소가 새 탭으로 열림"),
+    fld("아이콘 (이모지 또는 글자 1~2개)", el("div", {}, icon, emojis)),
+    fld("바탕색", sw),
+    fld("아이콘 그림 (선택)", imgRow, "정사각형 그림이 가장 잘 맞음 · 올리면 이모지 대신 그림이 보임"),
+    fld("빨간 배지", badge),
+    el("label", { class: "chk" }, adminOnly, el("span", { text: "관리자만 보기 (로그인한 사람에게만 보임)" })),
+    fld("위치", loc),
+    el("div", { class: "actions" },
+      el("button", { class: "btn", type: "button", text: isNew ? "취소" : "닫기", onclick: () => { if (isNew) { detach(id); delete D().apps[id]; render(); } closeSheet(); } }),
+      el("button", { class: "btn pri", type: "button", text: "저장", onclick: () => {
+        Object.assign(a, st, { name: name.value.trim() || "이름 없음", url: safeUrl(url.value), icon: icon.value.trim(), adminOnly: adminOnly.checked });
+        const w = whereIs(id);
+        if (loc.value !== w.ctx) { detach(id); place(id, loc.value, null); }
+        closeSheet(); render(); save(); toast("저장됨");
+      } })),
+    isNew ? null : el("button", { class: "btn red wide", type: "button", text: "이 앱 빼기·삭제", onclick: () => askRemove(id) }));
+  openSheet(isNew ? "앱 추가" : "앱 편집", body);
+  if (isNew) setTimeout(() => name.select(), 60);
+}
+
+function editFolder(id, isNew) {
+  const f = D().folders[id];
+  const name = el("input", { type: "text", value: f.name, maxlength: "20" });
+  const adminOnly = el("input", { type: "checkbox" }); adminOnly.checked = !!f.adminOnly;
+  const loc = locationSelect(id);
+  // 폴더에 넣을 앱 고르기 (이 쪽과 보관함의 앱)
+  const pick = el("div", { class: "list" });
+  const candidates = Object.values(D().apps).filter(a => { const w = whereIs(a.id); return w.ctx === "f:" + id || w.ctx === "lib" || w.ctx === "p:" + S.cur; });
+  const checks = new Map();
+  candidates.forEach(a => {
+    const cb = el("input", { type: "checkbox" }); cb.checked = f.items.includes(a.id); checks.set(a.id, cb);
+    pick.append(el("label", { class: "li" }, cb, el("span", { class: "ic c-" + a.color }, faceOf(a)), el("span", { class: "grow", text: a.name })));
+  });
+  const body = el("div", {},
+    fld("폴더 이름", name),
+    el("label", { class: "chk" }, adminOnly, el("span", { text: "관리자만 보기 (안의 앱도 함께 숨김)" })),
+    fld("위치", loc),
+    el("div", { class: "sec", text: "폴더에 넣을 앱 (" + (S.cur + 1) + "쪽 · 보관함의 앱)" }), pick,
+    el("div", { class: "actions" },
+      el("button", { class: "btn", type: "button", text: isNew ? "취소" : "닫기", onclick: () => { if (isNew) { detach(id); delete D().folders[id]; render(); } closeSheet(); } }),
+      el("button", { class: "btn pri", type: "button", text: "저장", onclick: () => {
+        f.name = name.value.trim() || "폴더"; f.adminOnly = adminOnly.checked;
+        for (const [aid, cb] of checks) {
+          const inside = f.items.includes(aid);
+          if (cb.checked && !inside) { detach(aid); f.items.push(aid); }
+          if (!cb.checked && inside) { detach(aid); D().pages[S.cur].push(aid); }
+        }
+        const w = whereIs(id);
+        if (loc.value !== w.ctx) { detach(id); if (loc.value === "lib") D().pages[S.cur].push(id); else place(id, loc.value, null); }
+        closeSheet(); render(); save(); toast("저장됨");
+      } })),
+    isNew ? null : el("button", { class: "btn red wide", type: "button", text: "폴더 풀기 (앱은 남김)", onclick: () => { closeSheet(); unfold(id); } }));
+  openSheet(isNew ? "폴더 추가" : "폴더 편집", body);
+}
+
+function openLibrary() {
+  const ids = libraryIds();
+  const list = el("div", { class: "list" });
+  if (!ids.length) list.append(el("div", { class: "li", text: "보관함이 비어 있음" }));
+  ids.forEach(id => {
+    const a = D().apps[id];
+    list.append(el("div", { class: "li" }, el("span", { class: "ic c-" + a.color }, faceOf(a)), el("span", { class: "grow", text: a.name }),
+      el("button", { type: "button", text: (S.cur + 1) + "쪽에 놓기", onclick: () => { D().pages[S.cur].push(id); render(); save(); openLibrary(); } }),
+      el("button", { type: "button", text: "편집", onclick: () => editItem(id) })));
+  });
+  openSheet("보관함 (홈 화면에 없는 앱)", el("div", {}, el("p", { class: "hint", text: "홈 화면에서 뺀 앱이 여기 모임. 다시 놓거나 편집에서 완전히 삭제할 수 있음." }), list));
+}
+
+function openWallpaper() {
+  const cur = D().wallpaper || {};
+  const grid = el("div", { class: "wps" });
+  for (const [k, label] of Object.entries(WALLS)) {
+    grid.append(el("div", { class: "wpt wp-" + k + (cur.type === "preset" && cur.value === k ? " on" : ""), title: label,
+      onclick: () => { D().wallpaper = { type: "preset", value: k }; renderWall(); save(); openWallpaper(); } }));
+  }
+  const file = el("input", { type: "file", accept: "image/*", style: "display:none" });
+  file.addEventListener("change", async () => {
+    const f = file.files[0]; if (!f) return;
+    toast("배경 올리는 중…");
+    try {
+      const blob = await resizeImage(f, 1600, 1600, false, true);
+      const r = await api("/api/wall", { method: "PUT", headers: { "content-type": "image/jpeg" }, body: blob });
+      D().wallpaper = { type: "image", v: r.v }; renderWall(); save(); toast("배경 바뀜"); openWallpaper();
+    } catch (err) { toast(err.message || "올리기 실패"); }
+  });
+  openSheet("배경", el("div", {}, grid,
+    el("button", { class: "btn pri wide", type: "button", text: "내 사진으로 바꾸기", onclick: () => file.click() }), file));
+}
+
+function openWidget() {
+  const w = D().widget || (D().widget = { show: true, title: "오늘", notes: [] });
+  const show = el("input", { type: "checkbox" }); show.checked = w.show !== false;
+  const title = el("input", { type: "text", value: w.title || "오늘", maxlength: "12" });
+  const left = el("textarea", {}); left.value = (w.left || []).map(n => n.text).join("\n");
+  const rtitle = el("input", { type: "text", value: w.rightTitle || "알림", maxlength: "10" });
+  const notes = el("textarea", {}); notes.value = (w.notes || []).map(n => n.text + (n.sub ? " | " + n.sub : "")).join("\n");
+  openSheet("1쪽 위젯", el("div", {},
+    el("label", { class: "chk" }, show, el("span", { text: "위젯 보이기" })),
+    fld("위젯 아래 이름", title),
+    fld("왼쪽 (오늘 일정, 2줄까지)", left, "한 줄에 하나씩"),
+    fld("오른쪽 제목", rtitle),
+    fld("오른쪽 알림 (3줄까지)", notes, "한 줄에 하나 · ‘내용 | 작은 글씨’ 형식"),
+    el("button", { class: "btn pri wide", type: "button", text: "저장", onclick: () => {
+      const lines = t => t.split("\n").map(s => s.trim()).filter(Boolean);
+      Object.assign(w, { show: show.checked, title: title.value.trim(), rightTitle: rtitle.value.trim(),
+        left: lines(left.value).slice(0, 2).map(text => ({ text })),
+        notes: lines(notes.value).slice(0, 3).map(s => { const [text, sub] = s.split("|").map(x => x.trim()); return { text, sub: sub || "" }; }) });
+      closeSheet(); render(); save(); toast("저장됨");
+    } })));
+}
+
+function openSettings() {
+  const title = el("input", { type: "text", value: D().title || "다람노트", maxlength: "20" });
+  const pw = el("input", { type: "password", placeholder: "새 비밀번호 (4자 이상)", autocomplete: "new-password" });
+  const backups = el("div", { class: "list" }, el("div", { class: "li", text: "불러오는 중…" }));
+  const imp = el("input", { type: "file", accept: "application/json,.json", style: "display:none" });
+  imp.addEventListener("change", async () => {
+    const f = imp.files[0]; if (!f) return;
+    try { const d = JSON.parse(await f.text()); if (!d.apps || !d.pages) throw 0; restore(d, "파일에서 불러옴"); } catch { toast("올바른 백업 파일이 아님"); }
+  });
+  openSheet("설정", el("div", {},
+    fld("사이트 이름", title),
+    el("button", { class: "btn pri wide", type: "button", text: "이름 저장", onclick: () => { D().title = title.value.trim() || "다람노트"; render(); save(); toast("저장됨"); } }),
+    el("div", { class: "sec", text: "관리자 비밀번호" }),
+    pw,
+    el("button", { class: "btn wide", type: "button", text: "비밀번호 바꾸기", onclick: async () => {
+      if (pw.value.length < 4) { toast("4자 이상 입력"); return; }
+      try { const r = await api("/api/password", { method: "POST", body: JSON.stringify({ code: pw.value }) }); setToken(r.token); pw.value = ""; toast("비밀번호 바뀜 · 다른 기기는 다시 로그인"); }
+      catch (e) { toast(e.message); }
+    } }),
+    el("div", { class: "sec", text: "자동 저장본 (최근 10개)" }), backups,
+    el("div", { class: "sec", text: "파일 백업" }),
+    el("div", { class: "row" },
+      el("button", { class: "btn", type: "button", text: "파일로 내려받기", onclick: exportData }),
+      el("button", { class: "btn", type: "button", text: "파일에서 불러오기", onclick: () => imp.click() }), imp),
+    el("div", { class: "sec", text: "기타" }),
+    el("button", { class: "btn wide", type: "button", text: "처음 배치로 되돌리기", onclick: async () => {
+      try { const d = await api("/api/seed"); restore(d, "처음 배치로 되돌림"); } catch (e) { toast(e.message); } } }),
+    el("button", { class: "btn red wide", type: "button", text: "로그아웃", onclick: () => { setToken(""); S.admin = false; S.editing = false; closeSheet(); location.reload(); } })));
+  api("/api/backups").then(list => {
+    backups.textContent = "";
+    if (!list.length) backups.append(el("div", { class: "li", text: "아직 없음 (저장할 때마다 이전 상태가 쌓임)" }));
+    list.forEach(b => backups.append(el("div", { class: "li" }, el("span", { class: "grow", text: new Date(b.at).toLocaleString("ko-KR") + " 이전 상태" }),
+      el("button", { type: "button", text: "복원", onclick: async () => { try { const d = await api("/api/backup?key=" + encodeURIComponent(b.key)); restore(d, "복원됨"); } catch (e) { toast(e.message); } } }))));
+  }).catch(() => { backups.textContent = ""; backups.append(el("div", { class: "li", text: "불러오지 못함" })); });
+}
+function restore(d, msg) {
+  confirmSheet("되돌리기", "지금 배치를 이 상태로 바꿈. 지금 상태는 자동 저장본에 남음.", "바꾸기", () => {
+    S.data = d; S.cur = 0; render(); goPage(0, false); save(true); toast(msg);
+  });
+}
+function exportData() {
+  const blob = new Blob([JSON.stringify(D(), null, 1)], { type: "application/json" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "daramnote-" + new Date().toISOString().slice(0, 10) + ".json" });
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ── 그림 줄이기 ─────────────────── */
+function resizeImage(file, maxW, maxH, square, asBlob) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight, sx = 0, sy = 0, sw = w, sh = h, cw, ch;
+      if (square) { const s = Math.min(w, h); sx = (w - s) / 2; sy = (h - s) / 2; sw = sh = s; cw = maxW; ch = maxH; }
+      else { const k = Math.min(1, maxW / w, maxH / h); cw = Math.round(w * k); ch = Math.round(h * k); }
+      const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch);
+      g.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+      URL.revokeObjectURL(img.src);
+      if (asBlob) c.toBlob(b => b ? res(b) : rej(new Error("변환 실패")), "image/jpeg", 0.82);
+      else res(c.toDataURL("image/jpeg", 0.86));
+    };
+    img.onerror = rej;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ── 서버와 주고받기 ─────────────────── */
+function setToken(t) { S.token = t; if (t) localStorage.setItem("dn_token", t); else localStorage.removeItem("dn_token"); }
+async function api(path, opt = {}) {
+  const headers = Object.assign({}, opt.headers || {});
+  if (S.token) headers.authorization = "Bearer " + S.token;
+  if (opt.body && typeof opt.body === "string" && !headers["content-type"]) headers["content-type"] = "application/json";
+  const r = await fetch(path, Object.assign({}, opt, { headers }));
+  let j = null; try { j = await r.json(); } catch {}
+  if (r.status === 401 && path !== "/api/login") { setToken(""); S.admin = false; }
+  if (!r.ok) throw new Error((j && j.error) || ("오류 " + r.status));
+  return j;
+}
+let saveT = 0, saving = false, dirty = false;
+function save(now) {
+  if (!S.admin) return;
+  dirty = true;
+  clearTimeout(saveT);
+  saveT = setTimeout(flush, now ? 0 : 700);
+}
+async function flush() {
+  if (!dirty || saving) return;
+  saving = true; dirty = false;
+  try { await api("/api/data", { method: "PUT", body: JSON.stringify(D()) }); }
+  catch (e) { dirty = true; toast("저장 실패: " + e.message); if (!S.admin) openLogin(); }
+  finally { saving = false; if (dirty) save(); }
+}
+addEventListener("pagehide", () => {
+  if (dirty && S.admin) fetch("/api/data", { method: "PUT", keepalive: true, headers: { "content-type": "application/json", authorization: "Bearer " + S.token }, body: JSON.stringify(D()) });
+});
+
+function openLogin() {
+  const pw = el("input", { type: "password", placeholder: "관리자 비밀번호", autocomplete: "current-password" });
+  const go = async () => {
+    try {
+      const r = await api("/api/login", { method: "POST", body: JSON.stringify({ code: pw.value }) });
+      setToken(r.token);
+      S.data = await api("/api/data");
+      S.admin = true; closeSheet(); enterEdit();
+    } catch (e) { toast(e.message); pw.select(); }
+  };
+  pw.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+  openSheet("관리자 모드", el("div", {}, el("p", { class: "hint", text: "비밀번호를 넣으면 앱을 추가·삭제하고 배치를 바꿀 수 있음." }), pw,
+    el("button", { class: "btn pri wide", type: "button", text: "로그인", onclick: go })));
+  setTimeout(() => pw.focus(), 60);
+}
+
+let toastT = 0;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ── 시계 ─────────────────── */
+let lastDay = new Date().getDate();
+function tick() {
+  const d = new Date();
+  $("#clock").textContent = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0");
+  if (d.getDate() !== lastDay) { lastDay = d.getDate(); if (!S.editing) renderPages(); }
+}
+setInterval(tick, 15000);
+
+/* ── 시작 ─────────────────── */
+(async function start() {
+  tick();
+  render();
+  if (S.token) {
+    try { S.data = await api("/api/data"); S.admin = true; render(); } catch { S.admin = false; }
+  }
+  if (location.pathname === "/admin" || location.search.includes("admin")) { if (S.admin) enterEdit(); else openLogin(); }
+})();
+</script>
+</body>
+</html>

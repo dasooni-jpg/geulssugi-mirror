@@ -1,0 +1,264 @@
+/*
+ * 다람노트 (daramnote.com) — 앱 홈 화면 Cloudflare Worker
+ * ──────────────────────────────────────────────────────────
+ * 이 파일은 원본(템플릿)임. 화면(app.html)이나 이 파일을 고친 뒤
+ *   python3 build.py
+ * 를 실행하면 daramnote-worker.js 가 새로 만들어짐. Cloudflare 에는 그 파일을 올림.
+ *
+ * 필요한 설정 (Cloudflare 대시보드 → Workers → daramnote → Settings)
+ *   1) Bindings → KV namespace → 변수 이름: NOTE   (홈 화면 배치 저장소)
+ *   2) Variables and Secrets → Secret → ADMIN_CODE     (처음 관리자 비밀번호)
+ *   3) Variables and Secrets → Secret → SESSION_SECRET (로그인 유지용 임의 문자열)
+ *
+ * 저장하는 것: 앱 이름·아이콘·주소·배치, 배경 그림뿐. 학생 개인정보는 받지도 저장하지도 않음.
+ */
+
+const APP_HTML = __APP_HTML__;
+const SEED = __SEED__;
+const ICON_PNG_B64 = __ICON_PNG__;
+
+const DATA_KEY = "data.v1";
+const AUTH_KEY = "auth.v1";
+const WALL_KEY = "wall.v1";
+const BACKUP_MAX = 10;
+const MAX_DATA = 8 * 1024 * 1024;   // 앱 아이콘 그림까지 포함해 8MB 까지
+const MAX_WALL = 4 * 1024 * 1024;
+const TOKEN_DAYS = 60;
+
+const enc = new TextEncoder();
+
+function json(obj, status = 200, extra = {}) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra },
+  });
+}
+
+function b64url(buf) {
+  let s = "";
+  const u = new Uint8Array(buf);
+  for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function sha256hex(text) {
+  const d = await crypto.subtle.digest("SHA-256", enc.encode(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function hmac(secret, text) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64url(await crypto.subtle.sign("HMAC", key, enc.encode(text)));
+}
+
+function safeEqual(a, b) {
+  a = String(a); b = String(b);
+  let r = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) r |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return r === 0;
+}
+
+async function getAuth(env) {
+  return (await env.NOTE.get(AUTH_KEY, "json")) || { ver: 1 };
+}
+
+function sessionSecret(env) {
+  return env.SESSION_SECRET || ("daramnote:" + (env.ADMIN_CODE || ""));
+}
+
+async function makeToken(env, ver) {
+  const payload = b64url(enc.encode(JSON.stringify({ exp: Date.now() + TOKEN_DAYS * 864e5, ver })));
+  return payload + "." + (await hmac(sessionSecret(env), payload));
+}
+
+async function isAdmin(req, env) {
+  const h = req.headers.get("authorization") || "";
+  const tok = h.startsWith("Bearer ") ? h.slice(7) : "";
+  const [payload, sig] = tok.split(".");
+  if (!payload || !sig) return false;
+  if (!safeEqual(sig, await hmac(sessionSecret(env), payload))) return false;
+  try {
+    const p = JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
+    const auth = await getAuth(env);
+    return p.exp > Date.now() && p.ver === auth.ver;
+  } catch { return false; }
+}
+
+async function checkCode(env, code) {
+  const auth = await getAuth(env);
+  if (auth.hash) return safeEqual(await sha256hex(auth.salt + ":" + code), auth.hash);
+  return !!env.ADMIN_CODE && safeEqual(code, env.ADMIN_CODE);
+}
+
+async function loadData(env) {
+  const d = await env.NOTE.get(DATA_KEY, "json");
+  return d || SEED;
+}
+
+/* 관리자만 보기로 표시한 앱·폴더는 로그인하지 않은 사람에게 내려보내지 않음 */
+function publicView(d) {
+  const out = JSON.parse(JSON.stringify(d));
+  const hiddenApps = new Set(Object.values(out.apps || {}).filter((a) => a.adminOnly).map((a) => a.id));
+  const hiddenFolders = new Set(Object.values(out.folders || {}).filter((f) => f.adminOnly).map((f) => f.id));
+  for (const f of Object.values(out.folders || {})) for (const id of f.items) if (hiddenFolders.has(f.id)) hiddenApps.add(id);
+  const keep = (id) => !hiddenApps.has(id) && !hiddenFolders.has(id);
+  out.pages = (out.pages || []).map((p) => p.filter(keep));
+  out.dock = (out.dock || []).filter(keep);
+  for (const id of hiddenApps) delete out.apps[id];
+  for (const id of hiddenFolders) delete out.folders[id];
+  for (const f of Object.values(out.folders || {})) f.items = f.items.filter(keep);
+  // 어디에도 놓이지 않은 앱(보관함)도 숨김
+  const placed = new Set([...out.pages.flat(), ...out.dock, ...Object.values(out.folders).flatMap((f) => f.items)]);
+  for (const id of Object.keys(out.apps)) if (!placed.has(id)) delete out.apps[id];
+  return out;
+}
+
+function validData(d) {
+  return d && typeof d === "object" && d.apps && typeof d.apps === "object" &&
+    Array.isArray(d.pages) && d.pages.length >= 1 && d.pages.every(Array.isArray) &&
+    Array.isArray(d.dock) && d.folders && typeof d.folders === "object";
+}
+
+async function tooManyFails(env, ip) {
+  const n = parseInt((await env.NOTE.get("fail:" + ip)) || "0", 10);
+  return n >= 8;
+}
+async function addFail(env, ip) {
+  const n = parseInt((await env.NOTE.get("fail:" + ip)) || "0", 10) + 1;
+  await env.NOTE.put("fail:" + ip, String(n), { expirationTtl: 900 });
+}
+
+function renderPage(data) {
+  const safe = JSON.stringify(data).replace(/</g, "\\u003c").replace(/[\u2028\u2029]/g, (c) => "\\u" + c.charCodeAt(0).toString(16));
+  return APP_HTML.replace("__INIT_DATA__", () => safe);
+}
+
+const MANIFEST = {
+  name: "다람노트",
+  short_name: "다람노트",
+  start_url: "/",
+  display: "standalone",
+  background_color: "#05070d",
+  theme_color: "#05070d",
+  icons: [{ src: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+};
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const p = url.pathname;
+    const ip = req.headers.get("cf-connecting-ip") || "x";
+
+    // www → 맨 주소로
+    if (url.hostname.startsWith("www.")) {
+      url.hostname = url.hostname.slice(4);
+      return Response.redirect(url.toString(), 301);
+    }
+
+    if (p === "/" || p === "/index.html" || p === "/admin") {
+      const data = publicView(await loadData(env));
+      return new Response(renderPage(data), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+
+    if (p === "/apple-touch-icon.png" || p === "/favicon.ico" || p === "/icon.png") {
+      const bin = Uint8Array.from(atob(ICON_PNG_B64), (c) => c.charCodeAt(0));
+      return new Response(bin, { headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" } });
+    }
+    if (p === "/manifest.webmanifest") {
+      const d = await loadData(env);
+      return json({ ...MANIFEST, name: d.title || MANIFEST.name, short_name: d.title || MANIFEST.short_name }, 200,
+        { "content-type": "application/manifest+json" });
+    }
+
+    if (p === "/wall") {
+      const { value, metadata } = await env.NOTE.getWithMetadata(WALL_KEY, "arrayBuffer");
+      if (!value) return new Response("not found", { status: 404 });
+      return new Response(value, {
+        headers: { "content-type": (metadata && metadata.type) || "image/jpeg", "cache-control": "public, max-age=31536000, immutable" },
+      });
+    }
+
+    /* ── API ─────────────────────────────── */
+    if (p === "/api/data" && req.method === "GET") {
+      const d = await loadData(env);
+      return json((await isAdmin(req, env)) ? d : publicView(d));
+    }
+
+    if (p === "/api/login" && req.method === "POST") {
+      if (await tooManyFails(env, ip)) return json({ error: "비밀번호를 여러 번 틀려 15분 동안 잠김" }, 429);
+      const body = await req.json().catch(() => ({}));
+      const code = String(body.code || "");
+      if (!code || !(await checkCode(env, code))) {
+        await addFail(env, ip);
+        return json({ error: "비밀번호가 맞지 않음" }, 401);
+      }
+      const auth = await getAuth(env);
+      return json({ token: await makeToken(env, auth.ver) });
+    }
+
+    // 여기부터는 관리자만
+    if (p.startsWith("/api/")) {
+      if (!(await isAdmin(req, env))) return json({ error: "관리자 로그인이 필요함" }, 401);
+
+      if (p === "/api/data" && req.method === "PUT") {
+        const text = await req.text();
+        if (text.length > MAX_DATA) return json({ error: "저장할 내용이 너무 큼 (아이콘 그림 수를 줄여 주세요)" }, 413);
+        let d;
+        try { d = JSON.parse(text); } catch { return json({ error: "형식 오류" }, 400); }
+        if (!validData(d)) return json({ error: "형식 오류" }, 400);
+        d.savedAt = Date.now();
+        // 이전 저장본을 백업으로 돌려 보관 (최근 10개)
+        const prev = await env.NOTE.get(DATA_KEY);
+        if (prev) {
+          const list = (await env.NOTE.get("backups", "json")) || [];
+          const key = "backup:" + Date.now();
+          await env.NOTE.put(key, prev);
+          list.unshift({ key, at: Date.now() });
+          for (const old of list.splice(BACKUP_MAX)) await env.NOTE.delete(old.key);
+          await env.NOTE.put("backups", JSON.stringify(list));
+        }
+        await env.NOTE.put(DATA_KEY, JSON.stringify(d));
+        return json({ ok: true, savedAt: d.savedAt });
+      }
+
+      if (p === "/api/backups" && req.method === "GET") {
+        return json((await env.NOTE.get("backups", "json")) || []);
+      }
+      if (p === "/api/backup" && req.method === "GET") {
+        const key = url.searchParams.get("key") || "";
+        if (!key.startsWith("backup:")) return json({ error: "없음" }, 404);
+        const v = await env.NOTE.get(key);
+        return v ? new Response(v, { headers: { "content-type": "application/json" } }) : json({ error: "없음" }, 404);
+      }
+      if (p === "/api/seed" && req.method === "GET") {
+        return json(SEED);
+      }
+
+      if (p === "/api/password" && req.method === "POST") {
+        const body = await req.json().catch(() => ({}));
+        const code = String(body.code || "");
+        if (code.length < 4) return json({ error: "비밀번호는 4자 이상" }, 400);
+        const auth = await getAuth(env);
+        const salt = b64url(crypto.getRandomValues(new Uint8Array(16)));
+        const next = { ver: (auth.ver || 1) + 1, salt, hash: await sha256hex(salt + ":" + code) };
+        await env.NOTE.put(AUTH_KEY, JSON.stringify(next));
+        return json({ token: await makeToken(env, next.ver) });
+      }
+
+      if (p === "/api/wall" && req.method === "PUT") {
+        const type = req.headers.get("content-type") || "image/jpeg";
+        if (!/^image\/(jpeg|png|webp)$/.test(type)) return json({ error: "그림 파일만 가능" }, 400);
+        const buf = await req.arrayBuffer();
+        if (buf.byteLength > MAX_WALL) return json({ error: "그림이 너무 큼" }, 413);
+        await env.NOTE.put(WALL_KEY, buf, { metadata: { type } });
+        return json({ ok: true, v: Date.now() });
+      }
+
+      return json({ error: "없는 주소" }, 404);
+    }
+
+    return new Response("페이지를 찾을 수 없음", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  },
+};
