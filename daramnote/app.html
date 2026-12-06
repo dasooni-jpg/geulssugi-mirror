@@ -152,7 +152,14 @@ input,textarea,select{font:inherit;-webkit-user-select:text;user-select:text}
 .ftitle input{flex:1;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:18px;font-weight:700}
 .fbox{max-height:60vh;overflow-y:auto}
 .fbox .grid{--cols:4}
-#fTools{margin-top:14px;display:flex;justify-content:center}
+#fTools{margin-top:14px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.qhead{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
+.qhead .ic{--ic:56px}
+.qhead small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.qbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:8px}
+.qbtn .em{font-size:22px;width:28px;text-align:center}
+.qbtn small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:2px}
+.iconpick.big{max-height:42vh}
 
 #searchView{align-items:flex-start;background:rgba(246,247,244,.97);-webkit-backdrop-filter:none;backdrop-filter:none}
 .spanel{width:min(100vw,720px);padding:calc(18px + var(--safe-t)) 16px 20px;height:100%;overflow-y:auto}
@@ -454,7 +461,10 @@ function renderFolder() {
   if (!f.items.length) grid.append(el("div", { class: "empty", text: "빈 폴더" }));
   const box = $("#fBox"); box.textContent = ""; box.append(grid);
   const tools = $("#fTools"); tools.textContent = "";
-  if (S.editing) tools.append(el("button", { class: "chip", type: "button", text: "폴더 설정 (앱 넣기·빼기)", onclick: () => editFolder(f.id) }));
+  if (S.editing) tools.append(
+    el("button", { class: "chip", type: "button", text: "폴더 설정 (앱 넣기·빼기)", onclick: () => editFolder(f.id) }),
+    el("button", { class: "chip", type: "button", text: inAdmin(f.id) ? "학생 화면으로 보내기" : "🔒 관리자 탭으로 보내기",
+      onclick: () => { closeFolder(); toggleAdmin(f.id); } }));
 }
 function closeFolder() { S.openFolder = null; $("#folderView").classList.remove("show"); }
 $("#folderView").addEventListener("click", e => { if (e.target.id === "folderView") closeFolder(); });
@@ -520,7 +530,7 @@ document.addEventListener("click", e => {
   if (!cell) return;
   const id = cell.dataset.id;
   if (cell.dataset.ctx === "s") { $("#searchView").classList.remove("show"); openItem(id); return; }
-  if (S.editing) { if (isFolder(id) && cell.closest("#app")) openItem(id); else editItem(id); return; }
+  if (S.editing) { if (isFolder(id) && cell.closest("#app")) openItem(id); else if (isFolder(id)) editItem(id); else quickMenu(id); return; }
   openItem(id);
 }, true);
 document.addEventListener("keydown", e => {
@@ -714,6 +724,81 @@ function iconPicker(cur, onPick) {
   }));
   return box;
 }
+/* ── 편집 모드 빠른 메뉴: 아이콘 바꾸기 · 관리자 앱으로 보내기 ── */
+// 이 앱(또는 폴더)이 관리자 전용 탭 안에 있는지 (폴더 속에 있으면 폴더 위치로 판단)
+function inAdmin(id) {
+  pageNames();
+  const w = whereIs(id);
+  if (w.ctx.startsWith("p:")) return !!D().pageAdmin[+w.ctx.slice(2)];
+  if (w.ctx.startsWith("f:")) return inAdmin(w.ctx.slice(2));
+  return false;
+}
+function adminPageIndex(create) {
+  pageNames();
+  let i = D().pageAdmin.findIndex(Boolean);
+  if (i < 0 && create) { D().pages.push([]); D().pageNames.push("관리"); D().pageAdmin.push(true); i = D().pages.length - 1; }
+  return i;
+}
+// 관리자 탭 ↔ 학생 화면(지금 보는 일반 탭, 없으면 첫 일반 탭) 사이로 옮김
+function toggleAdmin(id) {
+  const it = item(id); if (!it) return;
+  if (inAdmin(id)) {
+    pageNames();
+    let to = !D().pageAdmin[S.cur] ? S.cur : D().pageAdmin.findIndex(v => !v);
+    if (to < 0) to = 0;
+    detach(id); D().pages[to].push(id); it.adminOnly = false;
+    render(); save(); toast("‘" + it.name + "’을(를) ‘" + pageNames()[to] + "’ 탭으로 보냄 · 학생에게 보임");
+  } else {
+    const ai = adminPageIndex(true);
+    detach(id); D().pages[ai].push(id);
+    render(); save(); toast("‘" + it.name + "’을(를) 🔒 관리 탭으로 보냄 · 학생 화면에서 숨겨짐");
+  }
+}
+function quickMenu(id) {
+  const a = D().apps[id]; if (!a) return;
+  const adm = inAdmin(id);
+  const qb = (em, title, sub, fn, cls) => el("button", { class: "btn qbtn" + (cls ? " " + cls : ""), type: "button", onclick: fn },
+    el("span", { class: "em", text: em }), el("span", {}, el("span", { text: title }), sub ? el("small", { text: sub }) : null));
+  openSheet(a.name, el("div", {},
+    el("div", { class: "qhead" }, el("span", { class: "ic c-" + a.color + (imgOk(a.img) ? " has-img" : "") }, faceOf(a)),
+      el("div", {}, el("b", { text: a.name }), el("small", { text: adm ? "🔒 관리자만 보는 앱" : "학생에게도 보이는 앱" }))),
+    qb("🎨", "아이콘 바꾸기", "그림·이모지·색을 바로 고름", () => iconSheet(id)),
+    adm ? qb("👀", "학생 화면으로 보내기", "‘" + (pageNames()[!D().pageAdmin[S.cur] ? S.cur : Math.max(0, D().pageAdmin.findIndex(v => !v))] || "") + "’ 탭으로 옮김", () => { closeSheet(); toggleAdmin(id); })
+        : qb("🔒", "관리자 앱으로 보내기", "🔒 관리 탭으로 옮김 · 학생 화면에서 숨겨짐", () => { closeSheet(); toggleAdmin(id); }),
+    qb("✏️", "자세히 편집", "이름·주소·짧은 주소·배지·위치", () => editItem(id)),
+    qb("🗂️", "홈에서 빼기 · 삭제", "", () => askRemove(id), "red")));
+}
+function iconSheet(id) {
+  const a = D().apps[id]; if (!a) return;
+  const prev = el("div", { class: "preview" });
+  const draw = () => { prev.textContent = ""; prev.append(el("span", { class: "ic c-" + a.color + (imgOk(a.img) ? " has-img" : "") }, faceOf(a), a.badge ? el("span", { class: "badge", text: a.badge }) : null)); };
+  const apply = () => { draw(); render(); save(); };
+  const pick = iconPicker(a.img, src => { a.img = src; apply(); toast("아이콘 바뀜"); });
+  pick.classList.add("big");
+  const emojis = el("div", { class: "emojis" }, [...new Intl.Segmenter("ko", { granularity: "grapheme" }).segment(EMOJIS)].map(g =>
+    el("button", { type: "button", text: g.segment, onclick: () => { a.icon = g.segment; a.img = ""; pick.querySelectorAll("button").forEach(x => x.classList.remove("on")); apply(); } })));
+  const sw = el("div", { class: "swatches" }, COLORS.map(c => {
+    const b = el("span", { class: "sw c-" + c + (a.color === c ? " on" : ""), title: c, onclick: () => { a.color = c; sw.querySelectorAll(".sw").forEach(x => x.classList.remove("on")); b.classList.add("on"); apply(); } });
+    return b;
+  }));
+  const file = el("input", { type: "file", accept: "image/*", style: "display:none" });
+  file.addEventListener("change", async () => {
+    if (!file.files[0]) return;
+    try { a.img = await resizeImage(file.files[0], 180, 180); apply(); toast("그림 올림"); } catch { toast("그림을 읽지 못함"); }
+  });
+  draw();
+  openSheet("아이콘 바꾸기 · " + a.name, el("div", {}, prev,
+    fld("그림 아이콘", pick, "누르면 바로 바뀜"),
+    el("div", { class: "row" },
+      el("button", { class: "btn", type: "button", text: "📷 내 그림 올리기", onclick: () => file.click() }),
+      el("button", { class: "btn red", type: "button", text: "그림 지우기", onclick: () => { a.img = ""; pick.querySelectorAll("button").forEach(x => x.classList.remove("on")); apply(); } }), file),
+    fld("이모지 아이콘 (그림이 없을 때 보임)", emojis),
+    fld("배경색 (이모지 아이콘일 때)", sw),
+    el("div", { class: "actions" },
+      el("button", { class: "btn", type: "button", text: "← 메뉴로", onclick: () => quickMenu(id) }),
+      el("button", { class: "btn pri", type: "button", text: "완료", onclick: closeSheet }))));
+}
+
 function editItem(id, isNew) {
   if (isFolder(id)) return editFolder(id, isNew);
   const a = D().apps[id];
