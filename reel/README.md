@@ -1,6 +1,6 @@
 # 🧰 선생님 도구상자 소개 릴스
 
-인스타그램 릴스·유튜브 쇼츠용 세로 영상(1080×1920, 30fps, 46.5초).
+인스타그램 릴스·유튜브 쇼츠용 세로 영상(1080×1920, 30fps, 39.2초).
 
 ## 완성본 (`video/`)
 | 파일 | 용도 |
@@ -11,13 +11,13 @@
 | `업로드용_캡션.txt` | 본문·해시태그 |
 
 ## 장면 구성
-훅(0~3초) → 11개 도구 한눈에 → 도구 7종 소개 → 보상 게임 4종 → 4가지 약속 → 마무리
+훅(0~3초) → 11개 도구 한눈에 → 도구 5종 소개 → 보상 게임 4종 → 4가지 약속 → 마무리
 
 ## 다시 만들기 (리눅스·맥)
 ```bash
 cd reel
 npm i pretendard@1.3.9 playwright   # 글꼴 + 브라우저 자동화
-mkdir -p frames && node render.js    # 프레임 1395장 렌더링
+mkdir -p frames && node render.js    # 프레임 1176장 렌더링
 python3 bgm.py                       # 배경음악 bgm.wav 합성
 ffmpeg -framerate 30 -i frames/f%05d.jpg -i bgm.wav -c:v libx264 -pix_fmt yuv420p -crf 18 -c:a aac -shortest out.mp4
 ```

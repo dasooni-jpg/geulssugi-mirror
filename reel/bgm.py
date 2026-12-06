@@ -1,5 +1,5 @@
 import numpy as np, wave
-SR=44100; T=46.5; n=int(SR*T); out=np.zeros(n)
+SR=44100; T=39.2; n=int(SR*T); out=np.zeros(n)
 bpm=112; beat=60/bpm
 def add(sig,t):
     i=int(t*SR); j=min(n,i+len(sig)); 
@@ -29,7 +29,7 @@ for b in range(bars):
         hh=np.random.randn(int(0.05*SR))*np.exp(-80*np.arange(int(0.05*SR))/SR)*0.05
         add(hh,t0+k*beat+beat/2)
 # 장면 전환 효과음(뿅)
-for ts in [3.3,6.6,10.6,14.5,18.3,21.8,25.3,28.8,32.3,38.0,42.6]:
+for ts in [3.3,6.6,10.6,14.5,18.0,21.5,25.0,30.7,35.3]:
     tt=np.arange(int(0.18*SR))/SR
     add(0.12*np.sin(2*np.pi*(500+1500*tt/0.18)*tt)*np.exp(-14*tt),ts)
 fade=np.ones(n); fo=int(2.0*SR); fade[-fo:]=np.linspace(1,0,fo); fade[:int(0.3*SR)]=np.linspace(0,1,int(0.3*SR))
