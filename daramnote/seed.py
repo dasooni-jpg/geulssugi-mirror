@@ -105,16 +105,16 @@ p3 = [
     app("archers", "성벽 궁수단", "🏹", "red", W.format("archers")),
     app("herb", "약초 치료소", "🌿", "green", W.format("forest")),
     app("daramteam", "다람 원정대", "🌰", "orange", W.format("daram-team")),
+    app("castlewar", "파란 성의 주인", "🏰", "blue", W.format("castle-war")),
+    app("bellcurve", "벨 커브", "🔔", "green", W.format("bellcurve-game")),
+    app("trade", "무역왕 항해기", "⛵", "indigo", W.format("trade-voyage")),
+    app("hidden", "시간도둑 박물관", "⌛", "violet", W.format("hidden")),
 ]
 
 # ── 4쪽: 이름 확인이 필요한 앱 (주소만 알고 화면 제목을 확인하지 못함) ──
 p4 = [
-    folder("f-check", "이름 확인 필요", [
-        app("castlewar", "castle-war", "🏰", "gray", W.format("castle-war")),
-        app("bellcurve", "bellcurve", "🔔", "gray", W.format("bellcurve-game")),
-        app("trade", "trade-voyage", "⛵", "gray", W.format("trade-voyage")),
+    folder("f-check", "확인 필요", [
         app("treasure", "school-treasure", "💎", "gray", W.format("school-treasure")),
-        app("hidden", "hidden", "🔎", "gray", W.format("hidden")),
         app("moasolo", "moa-solo", "🎯", "gray", W.format("moa-solo")),
         app("ebooknanum", "ebood-nanum", "📕", "gray", W.format("ebood-nanum")),
         app("forestnanum", "forest-nanum", "🌲", "gray", W.format("forest-nanum")),
@@ -139,11 +139,35 @@ data = dict(
     dock=dock,
     widget=dict(show=True, title="오늘", left=[dict(text="다람노트에 오신 것을 환영함")],
                 rightTitle="알림", notes=[
-        dict(text="앱을 누르면 새 탭으로 열림", sub="아래 검색으로 바로 찾기"),
-        dict(text="선생님: 화면을 길게 누르기", sub="관리자 모드 · 앱 추가·삭제"),
+        dict(text="앱을 누르면 새 탭으로 열림", sub="오른쪽 위 🔍로 이름 검색"),
+        dict(text="짧은 주소로 바로 들어가기", sub="예: math.daramnote.com"),
     ]),
-    wallpaper=dict(type="preset", value="earth"),
+    pageNames=["📚 학습", "🏫 학급", "🎮 게임", "🧩 기타"],
+    theme=dict(accent="sage"),
 )
+
+# 짧은 주소 (○○.daramnote.com)
+SLUGS = dict(
+    daram="math", tamsu="tamsu", bank="bank", tool="tool",
+    geulssugi="geul", engvoca="voca", hanja="hanja", vocab40="word", sudam="sudam", haru="haru",
+    timemachine="time", typing="typing", coding="coding", vibe="vibe", opic="opic", chin="chinese",
+    idea="idea", classon="classon", daheat="daheat", garden="garden", mic="mic", photo="photo",
+    safety="safety", vote="vote", pdf="pdf", factcheck="fact", ebook="ebook", classdeco="deco",
+    eco="eco", energy="energy", mindmap="mindmap",
+    timetable="timetable", **{"timetable-b": "timetable-b", "timetable-s": "timetable-s"},
+    pilsa="pilsa", salary="salary", news="news", aibrief="ai",
+    **{"t-daram": "math-t", "t-tamsu": "tamsu-t", "t-bank": "bank-t", "t-geul": "geul-t", "t-vote": "vote-t"},
+    chess="chess", janggi="janggi", omok="omok", rumicube="rumicube",
+    kart="kart", snake="snake", cathome="cat", schooldash="dash", bolt="bolt", caravan="caravan",
+    pill="pill", pixel="pixel", pet="pet", drink="drink", skysquad="sky", bloodmoon="bloodmoon",
+    foodtycoon="tycoon", explore="explore", eggstar="egg", ocean="ocean", mergecafe="cafe",
+    archers="archers", herb="herb", daramteam="squad", castlewar="castle", bellcurve="bellcurve",
+    trade="trade", hidden="museum", treasure="treasure", moasolo="moa", ebooknanum="ebook-nanum",
+    forestnanum="forest-nanum", fallingmoon="moon", hub="hub",
+)
+for k, v in SLUGS.items():
+    apps[k]["slug"] = v
+assert len(set(SLUGS.values())) == len(SLUGS)
 
 with open("seed.json", "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, indent=1)

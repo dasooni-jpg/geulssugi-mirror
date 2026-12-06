@@ -10,7 +10,8 @@
    "url": "https://dasooni-jpg.github.io/geulssugi-mirror/app/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "geul"
   },
   "engvoca": {
    "id": "engvoca",
@@ -20,7 +21,8 @@
    "url": "https://engvoca10.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "voca"
   },
   "hanja": {
    "id": "hanja",
@@ -30,7 +32,8 @@
    "url": "https://hanja.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "hanja"
   },
   "vocab40": {
    "id": "vocab40",
@@ -40,7 +43,8 @@
    "url": "https://vocab-40.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "word"
   },
   "sudam": {
    "id": "sudam",
@@ -50,7 +54,8 @@
    "url": "https://sudam.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "sudam"
   },
   "haru": {
    "id": "haru",
@@ -60,7 +65,8 @@
    "url": "https://haru.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "haru"
   },
   "timemachine": {
    "id": "timemachine",
@@ -70,7 +76,8 @@
    "url": "https://timemachine.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "time"
   },
   "typing": {
    "id": "typing",
@@ -80,7 +87,8 @@
    "url": "https://dasooni-jpg.github.io/geulssugi-mirror/typing-rain/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "typing"
   },
   "coding": {
    "id": "coding",
@@ -90,7 +98,8 @@
    "url": "https://daram-coding.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "coding"
   },
   "vibe": {
    "id": "vibe",
@@ -100,7 +109,8 @@
    "url": "https://vibe-coding.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "vibe"
   },
   "opic": {
    "id": "opic",
@@ -110,7 +120,8 @@
    "url": "https://opic.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "opic"
   },
   "chin": {
    "id": "chin",
@@ -120,7 +131,8 @@
    "url": "https://chin.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "chinese"
   },
   "t-daram": {
    "id": "t-daram",
@@ -130,7 +142,8 @@
    "url": "https://darammath2.dasooni.workers.dev/teacher.html",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "math-t"
   },
   "t-tamsu": {
    "id": "t-tamsu",
@@ -140,7 +153,8 @@
    "url": "https://tamsu.pinkdal1213.workers.dev/teacher.html",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "tamsu-t"
   },
   "t-bank": {
    "id": "t-bank",
@@ -150,7 +164,8 @@
    "url": "https://class-bank.dasooni.workers.dev/teacher.html",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "bank-t"
   },
   "t-geul": {
    "id": "t-geul",
@@ -160,7 +175,8 @@
    "url": "https://dasooni-jpg.github.io/geulssugi-mirror/app/teacher.html",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "geul-t"
   },
   "t-vote": {
    "id": "t-vote",
@@ -170,7 +186,8 @@
    "url": "https://safety-edu-copier.dasooni.workers.dev/vote/teacher",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "vote-t"
   },
   "timetable": {
    "id": "timetable",
@@ -180,7 +197,8 @@
    "url": "https://timetable.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "timetable"
   },
   "timetable-b": {
    "id": "timetable-b",
@@ -190,7 +208,8 @@
    "url": "https://timetable-bansong.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "timetable-b"
   },
   "timetable-s": {
    "id": "timetable-s",
@@ -200,7 +219,8 @@
    "url": "https://hssindong.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "timetable-s"
   },
   "pilsa": {
    "id": "pilsa",
@@ -210,7 +230,8 @@
    "url": "https://claude.ai/artifact/1x7qmvSovEc5MugFsA8JWH",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "pilsa"
   },
   "salary": {
    "id": "salary",
@@ -220,7 +241,8 @@
    "url": "https://claude.ai/artifact/PnnheirYyrYspsoymwSBGs",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "salary"
   },
   "news": {
    "id": "news",
@@ -230,7 +252,8 @@
    "url": "https://claude.ai/artifact/7xPFcNXid2Zo4b5bZ68WPM",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "news"
   },
   "aibrief": {
    "id": "aibrief",
@@ -240,7 +263,8 @@
    "url": "https://claude.ai/artifact/CAZdUJsCbP7R1jdbPT2Cth",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "ai"
   },
   "idea": {
    "id": "idea",
@@ -250,7 +274,8 @@
    "url": "https://lingering-salad-ade5idea-board.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "idea"
   },
   "classon": {
    "id": "classon",
@@ -260,7 +285,8 @@
    "url": "https://lingering-frost-5f87.dasooni.workers.dev/#home",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "classon"
   },
   "daheat": {
    "id": "daheat",
@@ -270,7 +296,8 @@
    "url": "https://daheat.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "daheat"
   },
   "garden": {
    "id": "garden",
@@ -280,7 +307,8 @@
    "url": "https://marble-garden.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "garden"
   },
   "mic": {
    "id": "mic",
@@ -290,7 +318,8 @@
    "url": "https://mic.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "mic"
   },
   "photo": {
    "id": "photo",
@@ -300,7 +329,8 @@
    "url": "https://class-photo-studio.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "photo"
   },
   "safety": {
    "id": "safety",
@@ -310,7 +340,8 @@
    "url": "https://safety-edu-copier.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "safety"
   },
   "vote": {
    "id": "vote",
@@ -320,7 +351,8 @@
    "url": "https://safety-edu-copier.dasooni.workers.dev/vote",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "vote"
   },
   "pdf": {
    "id": "pdf",
@@ -330,7 +362,8 @@
    "url": "https://pdf.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "pdf"
   },
   "factcheck": {
    "id": "factcheck",
@@ -340,7 +373,8 @@
    "url": "https://fact-check-note.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "fact"
   },
   "ebook": {
    "id": "ebook",
@@ -350,7 +384,8 @@
    "url": "https://ebook.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "ebook"
   },
   "classdeco": {
    "id": "classdeco",
@@ -360,7 +395,8 @@
    "url": "https://schoolgame.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "deco"
   },
   "eco": {
    "id": "eco",
@@ -370,7 +406,8 @@
    "url": "https://eco.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "eco"
   },
   "energy": {
    "id": "energy",
@@ -380,7 +417,8 @@
    "url": "https://resources-energy-explorer.pages.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "energy"
   },
   "mindmap": {
    "id": "mindmap",
@@ -390,7 +428,8 @@
    "url": "https://mind-map-66b.pages.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "mindmap"
   },
   "chess": {
    "id": "chess",
@@ -400,7 +439,8 @@
    "url": "https://chess.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "chess"
   },
   "janggi": {
    "id": "janggi",
@@ -410,7 +450,8 @@
    "url": "https://janggi.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "janggi"
   },
   "omok": {
    "id": "omok",
@@ -420,7 +461,8 @@
    "url": "https://omok.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "omok"
   },
   "rumicube": {
    "id": "rumicube",
@@ -430,7 +472,8 @@
    "url": "https://rumicube.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "rumicube"
   },
   "kart": {
    "id": "kart",
@@ -440,7 +483,8 @@
    "url": "https://dasooni-jpg.github.io/geulssugi-mirror/kart/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "kart"
   },
   "snake": {
    "id": "snake",
@@ -450,7 +494,8 @@
    "url": "https://snake-clash.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "snake"
   },
   "cathome": {
    "id": "cathome",
@@ -460,7 +505,8 @@
    "url": "https://cathome.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "cat"
   },
   "schooldash": {
    "id": "schooldash",
@@ -470,7 +516,8 @@
    "url": "https://schooldash.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "dash"
   },
   "bolt": {
    "id": "bolt",
@@ -480,7 +527,8 @@
    "url": "https://boltgame.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "bolt"
   },
   "caravan": {
    "id": "caravan",
@@ -490,7 +538,8 @@
    "url": "https://color-caravan.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "caravan"
   },
   "pill": {
    "id": "pill",
@@ -500,7 +549,8 @@
    "url": "https://shy-dew-40e2.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "pill"
   },
   "pixel": {
    "id": "pixel",
@@ -510,7 +560,8 @@
    "url": "https://pixel.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "pixel"
   },
   "pet": {
    "id": "pet",
@@ -520,7 +571,8 @@
    "url": "https://pet.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "pet"
   },
   "drink": {
    "id": "drink",
@@ -530,7 +582,8 @@
    "url": "https://drink-merge.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "drink"
   },
   "skysquad": {
    "id": "skysquad",
@@ -540,7 +593,8 @@
    "url": "https://skysquad.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "sky"
   },
   "bloodmoon": {
    "id": "bloodmoon",
@@ -550,7 +604,8 @@
    "url": "https://bloodmoon.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "bloodmoon"
   },
   "foodtycoon": {
    "id": "foodtycoon",
@@ -560,7 +615,8 @@
    "url": "https://foodtycoon.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "tycoon"
   },
   "explore": {
    "id": "explore",
@@ -570,7 +626,8 @@
    "url": "https://daram-explore.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "explore"
   },
   "eggstar": {
    "id": "eggstar",
@@ -580,7 +637,8 @@
    "url": "https://petgame.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "egg"
   },
   "ocean": {
    "id": "ocean",
@@ -590,7 +648,8 @@
    "url": "https://ocean.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "ocean"
   },
   "mergecafe": {
    "id": "mergecafe",
@@ -600,7 +659,8 @@
    "url": "https://merge-cafe.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "cafe"
   },
   "archers": {
    "id": "archers",
@@ -610,7 +670,8 @@
    "url": "https://archers.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "archers"
   },
   "herb": {
    "id": "herb",
@@ -620,7 +681,8 @@
    "url": "https://forest.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "herb"
   },
   "daramteam": {
    "id": "daramteam",
@@ -630,37 +692,52 @@
    "url": "https://daram-team.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "squad"
   },
   "castlewar": {
    "id": "castlewar",
-   "name": "castle-war",
+   "name": "파란 성의 주인",
    "icon": "🏰",
-   "color": "gray",
+   "color": "blue",
    "url": "https://castle-war.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "castle"
   },
   "bellcurve": {
    "id": "bellcurve",
-   "name": "bellcurve",
+   "name": "벨 커브",
    "icon": "🔔",
-   "color": "gray",
+   "color": "green",
    "url": "https://bellcurve-game.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "bellcurve"
   },
   "trade": {
    "id": "trade",
-   "name": "trade-voyage",
+   "name": "무역왕 항해기",
    "icon": "⛵",
-   "color": "gray",
+   "color": "indigo",
    "url": "https://trade-voyage.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "trade"
+  },
+  "hidden": {
+   "id": "hidden",
+   "name": "시간도둑 박물관",
+   "icon": "⌛",
+   "color": "violet",
+   "url": "https://hidden.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "museum"
   },
   "treasure": {
    "id": "treasure",
@@ -670,17 +747,8 @@
    "url": "https://school-treasure.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
-  },
-  "hidden": {
-   "id": "hidden",
-   "name": "hidden",
-   "icon": "🔎",
-   "color": "gray",
-   "url": "https://hidden.dasooni.workers.dev/",
-   "img": "",
-   "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "treasure"
   },
   "moasolo": {
    "id": "moasolo",
@@ -690,7 +758,8 @@
    "url": "https://moa-solo.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "moa"
   },
   "ebooknanum": {
    "id": "ebooknanum",
@@ -700,7 +769,8 @@
    "url": "https://ebood-nanum.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "ebook-nanum"
   },
   "forestnanum": {
    "id": "forestnanum",
@@ -710,7 +780,8 @@
    "url": "https://forest-nanum.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "forest-nanum"
   },
   "fallingmoon": {
    "id": "fallingmoon",
@@ -720,7 +791,8 @@
    "url": "https://falling-moon-43bc.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "moon"
   },
   "hub": {
    "id": "hub",
@@ -730,7 +802,8 @@
    "url": "https://hub.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "hub"
   },
   "daram": {
    "id": "daram",
@@ -740,7 +813,8 @@
    "url": "https://darammath2.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "math"
   },
   "tamsu": {
    "id": "tamsu",
@@ -750,7 +824,8 @@
    "url": "https://tamsu.pinkdal1213.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "tamsu"
   },
   "bank": {
    "id": "bank",
@@ -760,7 +835,8 @@
    "url": "https://class-bank.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "bank"
   },
   "tool": {
    "id": "tool",
@@ -770,7 +846,8 @@
    "url": "https://tool.dasooni.workers.dev/",
    "img": "",
    "badge": "",
-   "adminOnly": false
+   "adminOnly": false,
+   "slug": "tool"
   }
  },
  "folders": {
@@ -820,13 +897,9 @@
   },
   "f-check": {
    "id": "f-check",
-   "name": "이름 확인 필요",
+   "name": "확인 필요",
    "items": [
-    "castlewar",
-    "bellcurve",
-    "trade",
     "treasure",
-    "hidden",
     "moasolo",
     "ebooknanum",
     "forestnanum",
@@ -892,7 +965,11 @@
    "mergecafe",
    "archers",
    "herb",
-   "daramteam"
+   "daramteam",
+   "castlewar",
+   "bellcurve",
+   "trade",
+   "hidden"
   ],
   [
    "f-check"
@@ -916,16 +993,21 @@
   "notes": [
    {
     "text": "앱을 누르면 새 탭으로 열림",
-    "sub": "아래 검색으로 바로 찾기"
+    "sub": "오른쪽 위 🔍로 이름 검색"
    },
    {
-    "text": "선생님: 화면을 길게 누르기",
-    "sub": "관리자 모드 · 앱 추가·삭제"
+    "text": "짧은 주소로 바로 들어가기",
+    "sub": "예: math.daramnote.com"
    }
   ]
  },
- "wallpaper": {
-  "type": "preset",
-  "value": "earth"
+ "pageNames": [
+  "📚 학습",
+  "🏫 학급",
+  "🎮 게임",
+  "🧩 기타"
+ ],
+ "theme": {
+  "accent": "sage"
  }
 }

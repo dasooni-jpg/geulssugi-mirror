@@ -155,6 +155,17 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
+    // 짧은 주소:  math.daramnote.com → 그 앱 주소로 이동
+    const labels = url.hostname.split(".");
+    if (labels.length > 2 && !url.hostname.endsWith(".workers.dev")) {
+      const slug = labels[0].toLowerCase();
+      const base = labels.slice(1).join(".");
+      const d = await loadData(env);
+      const app = Object.values(d.apps || {}).find((a) => a.slug === slug && a.url);
+      const to = app ? app.url : "https://" + base + "/?missing=" + encodeURIComponent(slug);
+      return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
+    }
+
     if (p === "/" || p === "/index.html" || p === "/admin") {
       const data = publicView(await loadData(env));
       return new Response(renderPage(data), {
