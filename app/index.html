@@ -239,6 +239,44 @@
   .modal,.showcase{border-radius:12px;border:1.5px solid var(--line)}
   .sc-close{background:#efe9d8;color:var(--brand-d);border-radius:6px}
   .sc-badge{background:#e9f0f7;color:var(--brand-d);border-radius:6px}
+
+  /* ─── 글쓰기 막막 도우미 ─── */
+  .helperbox{background:#fffef7;border:1.5px solid var(--line);border-radius:10px;margin:14px 0;overflow:hidden}
+  .helpertoggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:#f8f1df;border:none;padding:12px 15px;cursor:pointer;font-family:inherit;
+    font-size:14px;font-weight:700;color:var(--ink);text-align:left}
+  .helpertoggle:hover{background:#f2e7ca}
+  .helpertoggle b{color:var(--brand-d)}
+  .helpertoggle .htag{font-size:12px;font-weight:700;color:var(--accent);background:#fffef7;
+    border:1px solid #e0c994;border-radius:6px;padding:2px 8px;white-space:nowrap}
+  .helperbody{display:none;padding:14px 16px;border-top:1.5px dashed #d8d0b6;background:#fffef7}
+  .helperbox.open .helperbody{display:block}
+  .helpertabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .htab{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;
+    font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--muted)}
+  .htab.on{border-color:var(--brand);background:#e9f0f7;color:var(--brand-d)}
+  .htabpanel{display:none}
+  .htabpanel.show{display:block}
+  .helper-hint{font-size:13px;color:var(--muted);margin:0 0 10px;line-height:1.55}
+  .starterlist{display:flex;flex-direction:column;gap:8px}
+  .starterbtn{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;width:100%;
+    text-align:left;background:#faf7ee;border:1.5px solid var(--line);border-radius:8px;
+    padding:10px 12px;cursor:pointer;font-family:inherit;transition:.12s}
+  .starterbtn:hover{border-color:var(--brand);background:#e9f0f7}
+  .starterbtn .stag{display:inline-block;font-size:11px;font-weight:800;color:var(--brand-d);
+    background:#e9f0f7;border-radius:5px;padding:2px 7px;margin-bottom:4px}
+  .starterbtn .stxt{display:block;font-size:14px;color:var(--ink);line-height:1.55;white-space:pre-line}
+  .starterbtn .sadd{flex-shrink:0;font-size:12px;font-weight:800;color:var(--brand);
+    background:#fff;border:1px solid var(--brand);border-radius:6px;padding:4px 9px;margin-top:2px;white-space:nowrap}
+  .skelpre{background:#faf7ee;border:1.5px dashed #cfc6a8;border-radius:8px;padding:12px 14px;
+    font-size:14px;line-height:1.75;white-space:pre-wrap;color:var(--ink);margin-bottom:10px}
+  .samplebox{background:#faf7ee;border:1.5px solid var(--line);border-radius:8px;padding:14px 16px}
+  .samplebox .stitle{font-weight:800;font-size:15px;color:var(--ink);margin:0 0 10px;padding-bottom:8px;
+    border-bottom:1px dashed #cfc6a8}
+  .samplepara{margin:8px 0;font-size:14px;line-height:1.75;white-space:pre-line}
+  .samplepara .ptag{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--brand);
+    border-radius:5px;padding:1px 7px;margin-right:6px;vertical-align:1px}
+  .helper-toast{font-size:12px;font-weight:700;color:var(--green);margin-left:8px}
 </style>
 </head>
 <body>
@@ -313,6 +351,23 @@
         <label class="fld">🎯 글을 쓰는 목적</label>
         <input class="line" id="purpose" />
 
+        <!-- 막막할 때: 주제 아이디어 & 본보기 미리보기 -->
+        <div class="helperbox" id="planHelperBox">
+          <button type="button" class="helpertoggle" onclick="toggleHelper('planHelperBox')">
+            <span>🆘 무엇을 쓸지 모르겠다면? <b>주제 아이디어 · 본보기 보기</b></span>
+            <span class="htag" id="planHelperBoxTag">열기 ▾</span>
+          </button>
+          <div class="helperbody">
+            <p class="helper-hint">주제가 안 떠오를 때 마음에 드는 아이디어를 눌러 봐요. 첫 번째 계획 칸에 바로 들어가요! (내 이야기에 맞게 고쳐 써도 좋아요)</p>
+            <div class="chips" id="topicChips"></div>
+            <div style="margin-top:12px;display:flex;align-items:center;flex-wrap:wrap;gap:6px">
+              <button type="button" class="btn ghost sm" id="planSampleBtn" onclick="togglePlanSample()">👀 이 갈래 짧은 본보기 글 보기</button>
+              <span class="helper-toast" id="topicToast"></span>
+            </div>
+            <div id="planSampleWrap" style="display:none;margin-top:10px"></div>
+          </div>
+        </div>
+
         <div id="planFields"></div>
 
         <div class="selfq" id="planSelfq"></div>
@@ -332,6 +387,40 @@
         <div class="fixedinfo" id="draftInfo"></div>
 
         <div id="planRecall" class="selfq" style="margin:0 0 14px"></div>
+
+        <!-- 막막할 때: 초고 쓰기 도우미 -->
+        <div class="helperbox" id="draftHelperBox">
+          <button type="button" class="helpertoggle" onclick="toggleHelper('draftHelperBox')">
+            <span>🆘 첫 문장이 안 써지나요? <b>문장 틀 · 글 뼈대 · 본보기 도우미</b></span>
+            <span class="htag" id="draftHelperBoxTag">열기 ▾</span>
+          </button>
+          <div class="helperbody">
+            <div class="helpertabs" role="tablist">
+              <button type="button" class="htab on" data-htab="starters" onclick="switchHelperTab('starters')">✏️ 문장 틀 넣기</button>
+              <button type="button" class="htab" data-htab="skeleton" onclick="switchHelperTab('skeleton')">🪄 내 계획으로 뼈대 깔기</button>
+              <button type="button" class="htab" data-htab="sample" onclick="switchHelperTab('sample')">👀 짧은 본보기 글</button>
+            </div>
+
+            <div class="htabpanel show" data-hpanel="starters">
+              <p class="helper-hint">아래 문장 틀을 누르면 초고 칸에 쏙 들어가요. <b>○○</b> 부분만 내 생각과 사실로 바꿔 써 봐요!<span class="helper-toast" id="starterToast"></span></p>
+              <div class="starterlist" id="starterList"></div>
+            </div>
+
+            <div class="htabpanel" data-hpanel="skeleton">
+              <p class="helper-hint">1단계에서 세운 계획을 문단별 출발선으로 정리해 드려요. 초고 칸에 넣은 뒤 빈칸(○○)을 채워 내 글로 완성해 봐요.</p>
+              <div class="skelpre" id="skeletonPreview"></div>
+              <div class="row" style="margin-top:6px">
+                <button type="button" class="btn primary sm" onclick="applySkeleton()">🪄 이 뼈대를 초고 칸에 넣기</button>
+                <span class="helper-toast" id="skelToast"></span>
+              </div>
+            </div>
+
+            <div class="htabpanel" data-hpanel="sample">
+              <p class="helper-hint">그대로 베끼지 말고, 문단이 어떤 순서로 이어지는지 <b>짜임과 흐름</b>만 참고해 봐요!</p>
+              <div id="draftSampleWrap"></div>
+            </div>
+          </div>
+        </div>
 
         <label class="fld">📝 제목</label>
         <input class="line" id="title" />
@@ -806,6 +895,273 @@ const GENRES = [
 ];
 function genreOf(name){ return GENRES.find(g=>g.name===name) || GENRES[0]; }
 
+/* ═══════════════════════════════════════════════════
+   글쓰기 막막 도우미 (갈래별 주제 · 문장 틀 · 뼈대 · 짧은 본보기 글)
+   글을 대신 써 주지 않고, 시작의 벽을 넘는 발판만 제공합니다.
+   ═══════════════════════════════════════════════════ */
+const HELPERS = {
+  argue: {
+    topics: [
+      '급식 시간에 먹을 만큼만 받는 자율 배식 도입',
+      '교실 스마트폰 사용 규칙 만들기',
+      '쉬는 시간을 15분으로 늘리기',
+      '학교에서 일회용품 사용 줄이기',
+      '우리 반 도서 코너 만들기'
+    ],
+    starters: [
+      { tag:'서론 · 문제 꺼내기', text:'요즘 우리 학교에서는 ○○ 때문에 여러 가지 문제가 생기고 있습니다.' },
+      { tag:'서론 · 주장 밝히기', text:'그래서 나는 ○○해야 한다고 주장합니다.' },
+      { tag:'본론 · 이유①', text:'첫째, ○○하기 때문입니다. 예를 들어 ○○.' },
+      { tag:'본론 · 이유②+출처', text:'둘째, ○○이기 때문입니다. ○○ 자료에 따르면 ○○.' },
+      { tag:'결론 · 요약·강조', text:'이처럼 ○○이므로, 우리 모두 ○○합시다.' }
+    ],
+    skeleton: p =>
+      `요즘 우리 주변에서는 ${p.p1||'○○'} 같은 문제가 생기고 있습니다. 그래서 나는 ${p.p2||'○○해야 한다'}고 주장합니다.\n\n` +
+      `첫째, ${p.p3||'○○하기 때문입니다. (이유와 구체적인 근거 쓰기)'}\n\n` +
+      `둘째, ○○이기 때문입니다. ${p.p4||'○○ 자료'}에 따르면 ○○라고 합니다.\n\n` +
+      `이처럼 ○○이므로, 우리 모두 ${p.p2||'○○'}을(를) 실천합시다.`,
+    sample: {
+      title: '먹을 만큼만 받는 자율 배식을 하자',
+      parts: [
+        { tag:'서론', text:'요즘 급식실에는 먹지 않고 버려지는 음식이 너무 많습니다. 이 문제를 줄이기 위해 먹을 만큼만 받는 자율 배식을 해야 한다고 주장합니다.' },
+        { tag:'본론①', text:'첫째, 음식물 쓰레기를 크게 줄일 수 있습니다. 우리 반 설문 조사에 따르면 24명 중 19명이 "양이 많아서 남긴 적이 있다"라고 답했습니다.' },
+        { tag:'본론②', text:'둘째, 스스로 먹는 양을 조절하는 습관을 기를 수 있습니다. 환경부 자료에 따르면 학교 급식 잔반을 줄이면 탄소 배출도 줄어든다고 합니다.' },
+        { tag:'결론', text:'이처럼 환경도 지키고 좋은 식습관도 기를 수 있으므로, 우리 학교에 자율 배식을 도입합시다.' }
+      ]
+    }
+  },
+  explain: {
+    topics: [
+      '우리나라 전통 악기 가야금',
+      '우리 고장의 대표 문화유산',
+      '꿀벌이 생태계에서 하는 일',
+      '올바른 분리배출 방법',
+      '교실에서 키우기 좋은 반려식물'
+    ],
+    starters: [
+      { tag:'처음 · 대상 소개', text:'여러분은 ○○에 대해 알고 있나요? 지금부터 ○○의 특징을 소개하겠습니다.' },
+      { tag:'가운데 · 정의', text:'○○이란 ○○을(를) 말합니다.' },
+      { tag:'가운데 · 특징·예시', text:'○○의 가장 큰 특징은 ○○입니다. 예를 들어 ○○.' },
+      { tag:'가운데 · 비교·대조', text:'○○은(는) △△과 비슷하지만, ○○라는 점이 다릅니다.' },
+      { tag:'끝 · 정리', text:'지금까지 ○○의 특징을 알아보았습니다. 앞으로 ○○에 관심을 가져 보면 어떨까요?' }
+    ],
+    skeleton: p =>
+      `여러분은 ${p.p1||'○○'}에 대해 알고 있나요? 지금부터 ${p.p1||'○○'}의 특징을 알아보겠습니다.\n\n` +
+      `먼저, ${p.p1||'○○'}이란 ○○을(를) 말합니다. 주요 특징은 다음과 같습니다.\n${p.p2||'① ○○\n② ○○'}\n\n` +
+      `예를 들어 ○○입니다. (${p.p3||'정의·예시·비교 방법 활용하기'})\n\n` +
+      `지금까지 ${p.p1||'○○'}에 대해 알아보았습니다. (출처: ${p.p4||'○○'})`,
+    sample: {
+      title: '우리나라 전통 악기, 가야금',
+      parts: [
+        { tag:'처음', text:'여러분은 우리나라 전통 악기 가야금을 들어 본 적이 있나요? 가야금의 생김새와 소리 특징을 소개하겠습니다.' },
+        { tag:'가운데①', text:'가야금이란 오동나무 몸통 위에 명주실로 만든 열두 줄을 얹어 손가락으로 뜯어 연주하는 현악기입니다.' },
+        { tag:'가운데②', text:'거문고와 생김새는 비슷하지만, 술대로 치는 거문고와 달리 손가락으로 직접 뜯기 때문에 맑고 부드러운 소리가 납니다.' },
+        { tag:'끝', text:'이처럼 가야금은 아름다운 소리를 지닌 우리 전통 악기입니다. (출처: 국립국악원 누리집)' }
+      ]
+    }
+  },
+  experience: {
+    topics: [
+      '현장 체험 학습에서 가장 기억에 남는 일',
+      '가족과 다녀온 주말 나들이',
+      '박물관·과학관 견학 이야기',
+      '우리 반 체육대회 하루',
+      '우리 동네 공원 산책'
+    ],
+    starters: [
+      { tag:'처음 · 언제·어디', text:'지난 ○월 ○일, 나는 ○○과 함께 ○○에 다녀왔다.' },
+      { tag:'가운데 · 보고 들은 일', text:'먼저 ○○에 들어가자 ○○이(가) 눈에 들어왔다.' },
+      { tag:'가운데 · 인상 깊은 순간', text:'그중에서도 가장 기억에 남는 순간은 ○○했을 때였다.' },
+      { tag:'가운데 · 생각과 느낌', text:'그 모습을 보니 ○○해서 마음이 ○○했다.' },
+      { tag:'끝 · 전체 감상', text:'이번 체험을 통해 ○○을(를) 새로 알게 되었고, 다음에도 ○○해 보고 싶다.' }
+    ],
+    skeleton: p =>
+      `${p.p1||'지난 ○월 ○일, ○○에 다녀왔다.'}\n\n` +
+      `그곳에서 ${p.p2||'○○을(를) 보고 듣고 체험했다.'}\n\n` +
+      `가장 기억에 남는 순간은 ${p.p3||'○○했을 때였다.'} 그때 나는 ${p.p4||'○○한 생각과 느낌이 들었다.'}\n\n` +
+      `이번 체험을 통해 ○○을(를) 알게 되었고, 오래오래 기억에 남을 것 같다.`,
+    sample: {
+      title: '박물관에서 만난 천 년의 미소',
+      parts: [
+        { tag:'처음', text:'지난 5월 12일, 우리 반은 국립중앙박물관으로 현장 체험 학습을 다녀왔다.' },
+        { tag:'가운데', text:'먼저 선사 시대 전시실을 둘러본 뒤 사유의 방에 들어갔다. 어두운 공간에 반가사유상 두 점만 조용히 놓여 있었는데, 은은한 미소를 보니 천 년 전 사람과 마주 앉은 듯 가슴이 뭉클했다.' },
+        { tag:'끝', text:'사진으로만 보던 유물을 직접 보니 역사가 훨씬 가깝게 느껴졌다. 다음에는 가족과 함께 다시 와서 더 천천히 보고 싶다.' }
+      ]
+    }
+  },
+  media: {
+    topics: [
+      '[우리 반 소식] 운동회 하이라이트',
+      '친구들에게 추천하는 학교 도서관 책 3권',
+      '우리 동네 숨은 산책길 소개',
+      '쉬는 시간 즐거운 교실 놀이 안내',
+      '우리 반 환경 지킴이 활동 후기'
+    ],
+    starters: [
+      { tag:'도입 · 인사', text:'안녕하세요! 오늘은 ○○ 소식을 전해 드리려고 합니다.' },
+      { tag:'핵심 · 장면 소개', text:'가장 먼저 소개할 장면은 ○○입니다.' },
+      { tag:'정리 · 한눈에 보기', text:'① ○○\n② ○○\n③ ○○' },
+      { tag:'마무리 · 출처·소통', text:'※ 자료 출처: ○○\n여러분의 생각도 댓글로 편하게 나눠 주세요!' }
+    ],
+    skeleton: p =>
+      `안녕하세요! (${p.p1||'학급 게시판'}) 독자 여러분, 오늘은 ${p.p2||'○○'} 소식을 전해 드립니다.\n\n` +
+      `📌 한눈에 보기\n${p.p3||'① ○○\n② ○○'}\n\n` +
+      `더 궁금한 점이나 여러분의 생각은 댓글로 남겨 주세요!\n(확인·출처: ${p.p4||'○○'})`,
+    sample: {
+      title: '[우리 반 소식] 점심시간 보드게임 대회 열렸어요!',
+      parts: [
+        { tag:'인사·소개', text:'안녕하세요, 6학년 2반 친구들! 오늘 점심시간에 열린 보드게임 대회 소식을 전해 드려요.' },
+        { tag:'핵심 장면', text:'① 총 6개 모둠이 참여해 치열하게 대결했어요.\n② 규칙을 지키며 서로 응원하는 모습이 정말 멋졌어요.' },
+        { tag:'마무리·출처', text:'다음 주에는 새 종목으로 2회 대회가 열립니다. 추천하고 싶은 게임을 댓글로 알려 주세요! (사진·안내: 학급 자치회)' }
+      ]
+    }
+  },
+  story: {
+    topics: [
+      '사라진 급식 메뉴의 비밀',
+      '시간을 10초 멈추는 지우개',
+      '교실 뒤 사물함 속 비밀 통로',
+      '말을 거는 학교 앞 길고양이',
+      '전학 온 친구의 수상한 가방'
+    ],
+    starters: [
+      { tag:'발단 · 인물·배경', text:'어느 ○○ 날, ○○(이)는 ○○에서 이상한 것을 발견했다.' },
+      { tag:'전개 · 사건 시작', text:'그런데 갑자기 ○○하는 일이 벌어지고 말았다.' },
+      { tag:'대화 넣기', text:'"잠깐, 저기 좀 봐! ○○ 아니야?" ○○(이)가 깜짝 놀라며 말했다.' },
+      { tag:'절정 · 해결', text:'이대로는 안 되겠다고 생각한 ○○(이)는 용기를 내어 ○○했다.' },
+      { tag:'결말 · 마무리', text:'그날 이후 ○○(이)는 ○○이라는 사실을 마음 깊이 새겼다.' }
+    ],
+    skeleton: p =>
+      `${p.p2||'어느 날, ○○에서'} ${p.p1||'○○(이)가'} 지내고 있었다.\n\n` +
+      `그러던 중 ${p.p3||'○○하는 사건이 벌어졌다.'}\n\n` +
+      `"○○!"\n○○(이)는 용기를 내어 ○○했고, 마침내 문제가 해결되었다.\n\n` +
+      `그 일을 겪으며 ○○(이)는 ${p.p4||'○○'}라는 것을 깨달았다.`,
+    sample: {
+      title: '사라진 분필의 비밀',
+      parts: [
+        { tag:'발단', text:'비 오는 목요일 아침, 호기심 많은 지우는 교실 칠판 앞 분필이 전부 사라진 것을 발견했다.' },
+        { tag:'전개', text:'"분필이 다 어디 갔지?" 지우와 단짝 민호는 복도 바닥에 떨어진 하얀 가루를 따라가 보았다.' },
+        { tag:'절정', text:'가루의 끝에는 작은 화단이 있었고, 1학년 동생이 다친 비둘기 주변에 "밟지 마세요"라고 적어 두고 있었다.' },
+        { tag:'결말', text:'두 친구는 웃으며 동생과 함께 안내판을 다시 만들었고, 겉모습만 보고 오해하지 않기로 약속했다.' }
+      ]
+    }
+  },
+  poem: {
+    topics: [
+      '비 온 뒤 운동장 물웅덩이',
+      '점심시간 급식실 냄새',
+      '창밖을 지나가는 구름',
+      '내 짝꿍의 웃음소리',
+      '하굣길 붉은 노을'
+    ],
+    starters: [
+      { tag:'1연 · 장면 그리기', text:'○○ 위에\n살며시 내려앉은 ○○' },
+      { tag:'비유 넣기', text:'마치 ○○처럼\n○○같이 반짝인다' },
+      { tag:'감각·소리 넣기', text:'○○ ○○ (흉내 내는 말)\n내 귀에 들려오는 소리' },
+      { tag:'끝연 · 마음 남기기', text:'오늘도 나는\n○○을(를) 가만히 바라본다' }
+    ],
+    skeleton: p =>
+      `${p.p1||'○○'}\n${p.p2||'○○한 장면, ○○한 소리'}\n\n` +
+      `마치 ${p.p3||'○○처럼'}\n살며시 다가온다\n\n` +
+      `${p.p4||'○○ ○○'}\n내 마음에도 번진다`,
+    sample: {
+      title: '비 온 뒤 운동장',
+      parts: [
+        { tag:'1연', text:'비 그친 운동장에\n동그란 거울이 생겼다' },
+        { tag:'2연', text:'하얀 구름 한 조각\n물웅덩이에 퐁당 빠져\n살랑살랑 헤엄친다' },
+        { tag:'3연', text:'참방참방 뛰어넘는\n내 운동화 끝에도\n파란 하늘이 묻어난다' }
+      ]
+    }
+  },
+  bookreport: {
+    topics: [
+      '최근에 재미있게 읽은 동화책',
+      '학교 도서관에서 빌린 책',
+      '친구가 추천해 준 이야기책',
+      '마음에 남는 인물·위인 이야기',
+      '나와 비슷한 고민이 담긴 책'
+    ],
+    starters: [
+      { tag:'처음 · 책 소개', text:'나는 ○○해서 『○○』(○○ 지음)을(를) 읽게 되었다.' },
+      { tag:'가운데 · 인상 깊은 장면', text:'이 책에서 가장 인상 깊었던 장면은 ○○가 ○○하는 부분이다.' },
+      { tag:'가운데 · 생각과 느낌', text:'그 장면을 읽으며 ○○해서 마음이 ○○했다.' },
+      { tag:'가운데 · 내 경험 연결', text:'나라면 ○○했을 텐데, 예전에 나도 ○○했던 경험이 떠올랐다.' },
+      { tag:'끝 · 깨달음·추천', text:'이 책을 읽고 ○○을(를) 깨달았다. ○○한 친구들에게 꼭 추천하고 싶다.' }
+    ],
+    skeleton: p =>
+      `나는 ${p.p1||'『○○』을(를) ○○한 까닭으로 읽게 되었다.'}\n\n` +
+      `가장 인상 깊었던 장면은 ${p.p2||'○○하는 장면이다.'} 그 부분을 읽으며 ${p.p3||'○○한 생각과 느낌이 들었다.'}\n\n` +
+      `나라면 어떻게 했을까 생각해 보니, ${p.p4||'내 경험 중 ○○했던 일이 떠올랐다.'}\n\n` +
+      `이 책을 읽고 ○○을(를) 배웠다. ○○한 친구들에게 이 책을 추천하고 싶다.`,
+    sample: {
+      title: '『몽실 언니』를 읽고',
+      parts: [
+        { tag:'처음', text:'선생님의 추천으로 권정생 작가의 『몽실 언니』를 읽게 되었다.' },
+        { tag:'가운데①', text:'가장 기억에 남는 장면은 어린 몽실이가 아픈 동생을 업고 묵묵히 걸어가던 모습이다. 나보다 어린 나이에 가족을 지키는 모습이 대단하면서도 마음이 먹먹했다.' },
+        { tag:'가운데②', text:'동생을 잠시 돌보는 것도 귀찮아했던 내 모습이 떠올라 부끄러웠다. 나라면 몽실이처럼 끝까지 버틸 수 있었을까?' },
+        { tag:'끝', text:'어려운 상황에서도 포기하지 않는 용기를 배웠다. 가족의 소중함을 느끼고 싶은 친구들에게 이 책을 추천한다.' }
+      ]
+    }
+  },
+  summary: {
+    topics: [
+      '국어 교과서 설명 글 요약',
+      '어린이 신문 기사 요약',
+      '백과사전 정보 글 요약',
+      '과학 잡지 기사 요약',
+      '사회 교과서 읽기 자료 요약'
+    ],
+    starters: [
+      { tag:'도입 · 글 소개', text:'이 글은 ○○에 대해 설명하고 있다.' },
+      { tag:'중심①', text:'먼저, ○○은(는) ○○한 특징이 있다.' },
+      { tag:'중심②', text:'또한 ○○ 때문에 ○○한 일이 일어난다.' },
+      { tag:'마무리 · 핵심 정리', text:'따라서 ○○하기 위해서는 ○○하는 것이 중요하다.' }
+    ],
+    skeleton: p =>
+      `이 글(${p.p1||'○○'})은 ○○에 대한 내용을 다루고 있다.\n\n` +
+      `${p.p2||'먼저 ○○이다. 또한 ○○이다.'}\n\n` +
+      `핵심은 ${p.p3||'○○'}이며, 이를 위해 ○○하는 것이 중요하다.`,
+    sample: {
+      title: '「꿀벌이 사라지면 생기는 일」 요약',
+      parts: [
+        { tag:'도입', text:'이 글은 꿀벌의 수가 줄어드는 원인과 그로 인해 생기는 문제를 설명한다.' },
+        { tag:'중심 내용', text:'꿀벌은 꽃가루를 옮겨 농작물이 열매를 맺도록 돕는다. 그러나 기후 변화와 농약 사용으로 꿀벌이 빠르게 줄어들고 있다.' },
+        { tag:'핵심 정리', text:'꿀벌을 지키기 위해서는 꽃을 많이 심고 친환경 농법을 늘리는 노력이 필요하다.' }
+      ]
+    }
+  },
+  article: {
+    topics: [
+      '우리 반 플로깅(학교 주변 쓰레기 줍기) 활동',
+      '우리 학교 운동회·체육대회 소식',
+      '학급 알뜰 시장 열려',
+      '학교 도서관 새 책 전시회',
+      '우리 반 등굣길 안전 캠페인'
+    ],
+    starters: [
+      { tag:'전문 · 육하원칙 요약', text:'지난 ○월 ○일, ○○에서 ○○(누가)이(가) ○○을(를) 진행했다.' },
+      { tag:'본문 · 자세한 과정', text:'이번 활동은 ○○하기 위해 마련되었으며, 참가자들은 ○○하는 시간을 가졌다.' },
+      { tag:'본문 · 인터뷰 인용', text:'활동에 참여한 ○○ 학생은 "○○"라고 말했다.' },
+      { tag:'마무리 · 앞으로의 계획', text:'한편, ○○은(는) 앞으로도 ○○할 계획이라고 밝혔다.' }
+    ],
+    skeleton: p =>
+      `지난 ○월 ○일, ○○에서 ${p.p1||'○○'}이(가) 열렸다. (${p.p2||'육하원칙: 누가·언제·어디서·무엇을·어떻게·왜 정리하기'})\n\n` +
+      `이번 활동은 ○○하기 위해 마련되었으며, 참가자들은 ○○하는 시간을 가졌다.\n\n` +
+      `${p.p3||'현장에 참여한 ○○ 학생은 "○○"라고 말했다.'}\n\n` +
+      `한편, 관계자는 앞으로도 ○○할 예정이라고 밝혔다. (취재·출처: ${p.p4||'○○'})`,
+    sample: {
+      title: '우리 반, 플로깅으로 학교 주변 깨끗하게 가꿔',
+      parts: [
+        { tag:'전문', text:'지난 5월 14일 오전, 6학년 2반 학생 24명은 학교 주변 골목에서 쓰레기를 줍는 플로깅 활동을 진행했다.' },
+        { tag:'본문', text:'이번 활동은 깨끗한 마을 환경을 만들기 위해 학급 회의로 기획되었다. 학생들은 4개 모둠으로 나누어 40분 동안 골목 구석구석의 플라스틱과 종이 쓰레기를 수거하고 분리배출했다.' },
+        { tag:'인터뷰', text:'활동에 참여한 김민수 학생은 "평소 지나다니던 길에 이렇게 쓰레기가 많은 줄 몰랐다"라며 "앞으로 쓰레기를 함부로 버리지 않겠다"라고 말했다.' },
+        { tag:'마무리', text:'한편, 6학년 2반은 다음 달에도 환경 동아리와 함께 두 번째 플로깅을 이어 갈 계획이라고 밝혔다.' }
+      ]
+    }
+  }
+};
+function helperOf(g){ return HELPERS[g.id] || HELPERS.argue; }
+
 /* ---------- 상태 저장 (localStorage) ----------
    v2: 여러 작품(works)을 가진 포트폴리오 구조.
    v1(단일 글) 데이터가 있으면 자동으로 작품 1개로 이관합니다. */
@@ -954,7 +1310,15 @@ function goStep(n){
   document.querySelectorAll('.panel').forEach(p=>{
     p.classList.toggle('show', +p.dataset.panel===n);
   });
-  if(n===2) renderPlanRecall();
+  if(n===2){
+    const w=curWork();
+    if(w){
+      const g=genreOf(w.genre);
+      $('draftInfo').innerHTML = `📌 <b>${esc(g.name)}</b> · 읽는 사람 <b>${esc(w.reader)||'-'}</b> · 목적 <b>${esc(w.purpose)||'-'}</b>`;
+    }
+    renderPlanRecall();
+    renderDraftHelper();
+  }
   if(n===4) renderReflect();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -1021,14 +1385,19 @@ function renderWork(){
     const el=document.createElement(p.ta?'textarea':'input');
     if(p.ta) el.className='mid'; else { el.className='line'; el.type='text'; }
     el.placeholder=p.ph||'';
+    el.dataset.pk=p.k;
     el.value=(w.plan&&w.plan[p.k])||'';
     el.addEventListener('input',()=>{
       const cw=curWork(); if(!cw) return;
       if(!cw.plan) cw.plan={};
       cw.plan[p.k]=el.value; persist();
+      if(Object.keys(cw.plan).some(k=>(cw.plan[k]||'').trim())) markDone(1);
     });
     pf.appendChild(el);
   });
+
+  renderPlanHelper();
+  renderDraftHelper();
 
   // 피드백 결과·고쳐쓰기 카드 상태 복원
   $('fbResult').innerHTML='';
@@ -1060,6 +1429,145 @@ function renderPlanRecall(){
   box.style.display='block';
   box.innerHTML='<b>🧭 내가 세운 계획</b>'+filled.map(p=>
     `<div style="font-size:14px;margin:4px 0"><span style="color:var(--brand-d);font-weight:700">${esc(p.label)}</span><br>${esc(w.plan[p.k])}</div>`).join('');
+}
+
+/* ---------- 막막할 때 글쓰기 도우미 ---------- */
+function toggleHelper(boxId){
+  const box=$(boxId), tag=$(boxId+'Tag');
+  if(!box) return;
+  const open=box.classList.toggle('open');
+  if(tag) tag.textContent=open?'닫기 ▴':'열기 ▾';
+  if(open && boxId==='draftHelperBox') renderDraftHelper();
+}
+function togglePlanSample(){
+  const wrap=$('planSampleWrap'), btn=$('planSampleBtn');
+  if(!wrap) return;
+  const show=wrap.style.display==='none';
+  wrap.style.display=show?'block':'none';
+  if(btn) btn.textContent=show?'👀 본보기 글 접기':'👀 이 갈래 짧은 본보기 글 보기';
+}
+function switchHelperTab(tab){
+  document.querySelectorAll('#draftHelperBox .htab').forEach(b=>b.classList.toggle('on', b.dataset.htab===tab));
+  document.querySelectorAll('#draftHelperBox .htabpanel').forEach(p=>p.classList.toggle('show', p.dataset.hpanel===tab));
+  if(tab==='skeleton') updateSkeletonPreview();
+}
+function sampleHtml(sample){
+  if(!sample) return '';
+  return `<div class="samplebox">
+    <div class="stitle">📝 ${esc(sample.title)}</div>
+    ${sample.parts.map(pt=>`<div class="samplepara"><span class="ptag">${esc(pt.tag)}</span>${esc(pt.text)}</div>`).join('')}
+  </div>`;
+}
+function renderPlanHelper(){
+  const w=curWork(); if(!w) return;
+  const g=genreOf(w.genre), h=helperOf(g);
+  const chips=$('topicChips'); chips.innerHTML='';
+  const curP1=(w.plan&&w.plan.p1)||'';
+  (h.topics||[]).forEach(topic=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='chip'+(curP1===topic?' on':'');
+    b.textContent='💡 '+topic;
+    b.addEventListener('click',()=>pickTopic(topic));
+    chips.appendChild(b);
+  });
+  $('planSampleWrap').innerHTML=sampleHtml(h.sample);
+  $('planSampleWrap').style.display='none';
+  if($('planSampleBtn')) $('planSampleBtn').textContent='👀 이 갈래 짧은 본보기 글 보기';
+}
+function pickTopic(topic){
+  const w=curWork(); if(!w) return;
+  const g=genreOf(w.genre), h=helperOf(g);
+  if(!w.plan) w.plan={};
+  const prev=(w.plan.p1||'').trim();
+  const isPreset=(h.topics||[]).includes(prev);
+  if(prev && !isPreset && prev!==topic){
+    if(!confirm('첫 번째 계획 칸에 이미 쓴 내용이 있어요. 이 주제로 바꿀까요?')) return;
+  }
+  w.plan.p1=topic; persist(); markDone(1);
+  const inp=document.querySelector('#planFields [data-pk="p1"]');
+  if(inp){ inp.value=topic; inp.focus(); }
+  document.querySelectorAll('#topicChips .chip').forEach(c=>c.classList.toggle('on', c.textContent==='💡 '+topic));
+  const toast=$('topicToast');
+  if(toast){ toast.textContent='첫 번째 칸에 넣었어요! 내 이야기에 맞게 고쳐 써도 좋아요 ✓'; setTimeout(()=>{toast.textContent='';},2800); }
+}
+function buildSkeleton(w){
+  const g=genreOf(w.genre), h=helperOf(g);
+  const p={};
+  Object.keys(w.plan||{}).forEach(k=>{ p[k]=(w.plan[k]||'').trim(); });
+  return h.skeleton(p);
+}
+function updateSkeletonPreview(){
+  const w=curWork(); if(!w) return;
+  const el=$('skeletonPreview');
+  if(el) el.textContent=buildSkeleton(w);
+}
+function renderDraftHelper(){
+  const w=curWork(); if(!w) return;
+  const g=genreOf(w.genre), h=helperOf(g);
+  const list=$('starterList'); list.innerHTML='';
+  (h.starters||[]).forEach(st=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='starterbtn';
+    b.innerHTML=`<div><span class="stag">${esc(st.tag)}</span><span class="stxt">${esc(st.text)}</span></div><span class="sadd">+ 넣기</span>`;
+    b.addEventListener('click',()=>insertStarter(st.text));
+    list.appendChild(b);
+  });
+  updateSkeletonPreview();
+  $('draftSampleWrap').innerHTML=sampleHtml(h.sample);
+}
+function insertStarter(text){
+  const w=curWork(); if(!w) return;
+  const ta=$('draft');
+  const val=ta.value;
+  let start=ta.selectionStart, end=ta.selectionEnd;
+  let nextVal, insertPos;
+  if(!val.trim()){
+    nextVal=text; insertPos=0;
+  } else if(start>0 && start<val.length){
+    const before=val.slice(0,start), after=val.slice(end);
+    const padBefore=/\n$/.test(before)?'':'\n';
+    const padAfter=/^\n/.test(after)?'':'\n';
+    nextVal=before+padBefore+text+padAfter+after;
+    insertPos=before.length+padBefore.length;
+  } else {
+    const trimmed=val.replace(/\s+$/,'');
+    nextVal=trimmed+'\n\n'+text;
+    insertPos=trimmed.length+2;
+  }
+  ta.value=nextVal;
+  w.draft=nextVal;
+  persist();
+  updateCount('draft','draftCount');
+  if(nextVal.trim().length>10) markDone(2);
+  ta.focus();
+  const oo=text.indexOf('○○');
+  if(oo>=0) ta.setSelectionRange(insertPos+oo, insertPos+oo+2);
+  else ta.setSelectionRange(insertPos+text.length, insertPos+text.length);
+  const toast=$('starterToast');
+  if(toast){ toast.textContent='초고 칸에 넣었어요! ○○ 부분을 바꿔 써 봐요 ✓'; setTimeout(()=>{toast.textContent='';},2600); }
+}
+function applySkeleton(){
+  const w=curWork(); if(!w) return;
+  const skel=buildSkeleton(w);
+  const ta=$('draft');
+  const curTxt=(ta.value||'').trim();
+  let nextVal=skel, startPos=0;
+  if(curTxt.length>=5){
+    if(!confirm('이미 쓴 초고 아래에 글 뼈대를 이어 붙일까요?\n(지금 쓴 글은 지워지지 않아요)')) return;
+    nextVal=curTxt+'\n\n'+skel;
+    startPos=curTxt.length+2;
+  }
+  ta.value=nextVal;
+  w.draft=nextVal;
+  persist();
+  updateCount('draft','draftCount');
+  markDone(2);
+  ta.focus();
+  const oo=skel.indexOf('○○');
+  if(oo>=0) ta.setSelectionRange(startPos+oo, startPos+oo+2);
+  const toast=$('skelToast');
+  if(toast){ toast.textContent='초고 칸에 뼈대를 깔았어요! 빈칸을 내 말로 채워 봐요 ✓'; setTimeout(()=>{toast.textContent='';},2800); }
 }
 
 /* ---------- 꼼꼼 점검표 (갈래별) ---------- */
