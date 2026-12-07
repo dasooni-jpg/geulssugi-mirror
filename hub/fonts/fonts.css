@@ -1,0 +1,4 @@
+/* 프리텐다드 가변 글꼴 (Pretendard Variable) — SIL Open Font License 1.1, 출처: npm pretendard
+   굵기 45~930 을 파일 하나에 담고, 상용 한글 2,780자 + 영문·숫자·기호만 남김(645KB).
+   학교망에서 외부 글꼴이 막혀도 되도록 Worker가 직접 /fonts/ 로 내려줌. 다람연산과 같은 파일. */
+@font-face{font-family:'Pretendard';font-style:normal;font-weight:45 930;font-display:swap;src:url(/fonts/pretendard.woff2) format('woff2')}
