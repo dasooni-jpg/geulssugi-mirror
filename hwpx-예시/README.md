@@ -13,6 +13,7 @@
 | `사업추진계획-공문.hwpx` | 스킬로 만든 공문. 한글에서 더블클릭해 열면 됨 |
 | `사업추진계획-공문-백업.docx` | 같은 내용의 Word 백업본 (hwpx가 안 열릴 때 사용) |
 | `미리보기.png` | 백업본을 그림으로 찍은 미리보기 |
+| `미리보기-kordoc렌더.png` | kordoc 으로 hwpx 원본을 직접 렌더한 미리보기 (한컴 없이) |
 | `사업추진계획-공문.json` | Claude가 만든 공문 명세 (내용을 고칠 때 이 파일을 수정) |
 | `quality.json` | 자동 검사 결과 (구조·내용 누락 검사 통과) |
 
@@ -20,6 +21,11 @@
 ```
 pip install python-hwpx lxml jsonschema Pillow
 python .claude/skills/hwpx/scripts/one_shot.py hwpx-예시/사업추진계획-공문.json --report hwpx-예시/quality.json
+```
+
+## kordoc 으로 미리보기 만드는 명령
+```
+kordoc render hwpx-예시/사업추진계획-공문.hwpx --format png --max-width 800 -o hwpx-예시/미리보기-kordoc렌더.png
 ```
 
 ## 주의
