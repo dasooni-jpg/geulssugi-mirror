@@ -138,3 +138,8 @@ data/
 !/blood-moon/
 # ↓ 선생님 도구상자 소개 릴스 (영상 + 제작 소스)
 !/reel/
+
+# ↓ Claude 스킬 (hwpx-skill, MIT, 출처는 .claude/skills/hwpx/UPSTREAM.txt)
+!/.claude/
+# ↓ hwpx 스킬 사용 예시 (○○ 사업 추진계획 공문)
+!/hwpx-예시/
