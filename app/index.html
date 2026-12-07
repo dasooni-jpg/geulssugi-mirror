@@ -143,7 +143,7 @@
   .workitem .wdel{border:none;background:transparent;color:var(--muted);font-size:16px;cursor:pointer;padding:4px}
 
   /* 갈래 고르기 */
-  .genregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:8px}
+  .genregrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
   .genrecard{border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px;
     cursor:pointer;font-family:inherit;text-align:left;transition:.15s}
   .genrecard:hover{border-color:var(--brand);box-shadow:var(--shadow)}
@@ -271,7 +271,7 @@
 
     <div class="card">
       <h2>🎖 갈래 도장판</h2>
-      <p class="hint">한 갈래의 글을 끝까지 완성하면 도장이 쾅! 여덟 갈래를 모두 모아 봐요.</p>
+      <p class="hint">한 갈래의 글을 끝까지 완성하면 도장이 쾅! 아홉 갈래를 모두 모아 봐요.</p>
       <div class="stampboard" id="stampBoard"></div>
     </div>
 
@@ -765,6 +765,43 @@ const GENRES = [
     ],
     blue:'원래 글을 읽지 않은 친구가 이 요약만 읽고도 중요한 내용을 알 수 있을까요?',
     ai:'이 글은 다른 글을 요약한 글이야. 중심 내용이 잘 간추려졌는지, 학생 자신의 의견이 섞이지 않았는지, 간결한지를 중심으로 봐 줘.'
+  },
+  {
+    id:'article', name:'기사문 쓰기', e:'📰',
+    desc:'육하원칙에 따라 사실을 객관적이고 정확하게 알리는 신문 기사',
+    reader:'우리 학교 친구들과 선생님', purpose:'중요한 소식과 사실을 정확하게 알리기 위해서',
+    titlePh:'예) 우리 반, 플로깅으로 학교 주변 깨끗하게 가꿔',
+    plan:[
+      {k:'p1', label:'📣 무엇을 알리는 기사인가요? (핵심 사건·소식)', ph:'예) 6학년 2반 친구들이 학교 주변 쓰레기 줍기(플로깅)를 했다'},
+      {k:'p2', label:'🧭 육하원칙을 정리해요 (누가·언제·어디서·무엇을·어떻게·왜)', ph:'예) 누가: 6학년 2반 / 언제: 5월 14일 / 어디서: 학교 주변 / 무엇을·어떻게: 모둠별로 쓰레기 줍기 / 왜: 깨끗한 마을을 만들기 위해', ta:true},
+      {k:'p3', label:'🎤 취재한 내용이나 인터뷰한 말은 무엇인가요?', ph:'예) 김○○ 학생은 "직접 주워 보니 쓰레기가 생각보다 많아 놀랐다"라고 말했다.', ta:true},
+      {k:'p4', label:'🔍 사실 확인과 출처 (직접 취재·관찰·자료 출처)', ph:'예) 현장 직접 취재, 담임 선생님 인터뷰, 환경 동아리 활동 사진'}
+    ],
+    planSelfq:'누가·언제·어디서·무엇을·어떻게·왜(육하원칙)가 빠짐없이 들어갔나요? 추측이 아니라 확인된 사실인가요?',
+    draftHint:'표제(핵심 제목) → 전문(첫 문단에 육하원칙을 담아 핵심 요약) → 본문(자세한 과정, 인터뷰 인용, 현장 모습, 앞으로의 계획) 짜임으로 써 봐요. 내 생각이나 과장 대신 정확한 사실을 객관적으로 전해요.',
+    draftSelfq:'첫 문단(전문)만 읽어도 무슨 일인지 알 수 있나요? 육하원칙이 모두 들어갔나요? 사실과 내 의견을 구별했나요?',
+    checks:[
+      { cat:"① 기사의 짜임 점검하기", items:[
+        "[표제] 기사의 핵심 내용이 한눈에 드러나고 읽고 싶어지는 제목을 붙였는가?",
+        "[전문] 첫 문단에 핵심 내용을 육하원칙에 따라 간결하게 요약했는가?",
+        "[본문] 일어난 일의 자세한 과정과 배경, 현장 모습을 차례대로 썼는가?",
+        "[마무리] 앞으로의 계획이나 기대, 관계자의 한마디 등으로 깔끔하게 마무리했는가?"
+      ]},
+      { cat:"② 육하원칙과 사실성 점검하기", items:[
+        "누가·언제·어디서·무엇을·어떻게·왜(육하원칙)가 빠짐없이 담겨 있는가?",
+        "과장하거나 지어내지 않고 확인된 정확한 사실만 썼는가?",
+        "글쓴이의 개인적인 느낌이나 의견('너무 좋았다', '~인 것 같다')을 사실처럼 섞어 쓰지 않았는가?",
+        "취재한 사람의 말이나 자료의 출처를 정확하게 밝혔는가?"
+      ]},
+      { cat:"③ 표현과 형식 점검하기", items:[
+        "인터뷰·인용문은 큰따옴표(\" \")와 '~라고 말했다/밝혔다' 등으로 정확하게 썼는가?",
+        "문장이 간결하고 분명하며, 읽는 사람이 오해할 만한 모호한 표현이 없는가?",
+        "문장 끝맺음('~다'체 등)이 일관되고, 느낌표를 지나치게 쓰지 않았는가?",
+        "맞춤법과 띄어쓰기, 문단 나누기를 깔끔하게 점검했는가?"
+      ]}
+    ],
+    blue:'{reader}이 이 기사만 읽고도 언제·어디서·무슨 일이 있었는지 정확히 알 수 있을까요? 사실이 아니라 내 의견처럼 보이는 문장은 없는지 살펴봐요.',
+    ai:'이 글은 신문 기사문이야. 표제·전문(핵심 요약)·본문 짜임이 잘 갖춰졌는지, 육하원칙(누가·언제·어디서·무엇을·어떻게·왜)이 잘 드러나는지, 사실 중심으로 객관적으로 썼는지(인용·출처 포함)를 중심으로 봐 줘.'
   }
 ];
 function genreOf(name){ return GENRES.find(g=>g.name===name) || GENRES[0]; }
@@ -1111,6 +1148,9 @@ function analyze(text){
   const hasTimeOrder=/(먼저|그다음|다음으로|이어서|마지막으로|도착|출발|아침에|오후에)/.test(t); // 시간 순서
   const hasBookTitle=/[『「《].+[』」》]/.test(t) || /(이라는 책|라는 책|이 책|을 읽고|를 읽고)/.test(t);
   const hasLink=/(나라면|나도 |내 경험|나였다면|떠올랐다|생각났다)/.test(t); // 자기 연결
+  const hasWhen=/(지난\s?\d|오늘|어제|\d{1,2}월\s?\d{1,2}일|\d{4}년|오전|오후|아침|점심|저녁|주말|월요일|화요일|수요일|목요일|금요일|토요일|일요일|최근|이번)/.test(t); // 언제(기사문)
+  const hasWhere=/(에서|학교|교실|운동장|강당|도서관|공원|체육관|박물관|마을|지역|센터|광장|현장)/.test(t); // 어디서(기사문)
+  const hasSpeechVerb=/(말했다|밝혔다|전했다|설명했다|강조했다|덧붙였다|답했다|이야기했다|알렸다)/.test(t); // 인용·전달 서술어(기사문)
 
   // 느낌표 과다
   const exclamCount=(t.match(/!/g)||[]).length;
@@ -1137,6 +1177,7 @@ function analyze(text){
     emotionWords, feelingWords, opinionWords,
     hasQuote, hasSimile, hasSensory, hasExample, hasDefine, hasCompare, hasOrder,
     hasTimeOrder, hasBookTitle, hasLink,
+    hasWhen, hasWhere, hasSpeechVerb,
     exclamOveruse: exclamCount>=3,
     shortRun
   };
@@ -1204,6 +1245,19 @@ function genreRules(g, a, w){
       if(a.opinionWords===0&&a.len>80) greens.push("내 생각을 넣지 않고 글의 내용만 담백하게 간추렸어요. 요약의 기본을 지켰네요!");
       if(a.opinionWords>=1) yellows.push("요약하는 글에는 내 생각이나 느낌을 넣지 않아요. '~것 같다', '좋았다' 같은 부분이 있는지 살펴볼까요?");
       yellows.push("원래 글의 문장을 그대로 옮긴 곳은 없나요? 내 말로 바꿔 써 봐요.");
+      break;
+    case 'article':
+      skip=['emotion','para'];
+      if(a.hasQuote&&a.hasSpeechVerb) greens.push("취재한 사람의 말을 따옴표와 함께 인용해서 기사가 훨씬 생생하고 믿음직해요!");
+      else if(a.hasQuote) greens.push("관련 있는 사람의 말을 따옴표로 담아 현장감이 잘 살아나요!");
+      if(a.hasWhen&&a.hasWhere) greens.push("언제·어디서 일어난 일인지 육하원칙을 담아 사실이 또렷하게 전해져요!");
+      if(a.paraCount>=2) greens.push("전문과 본문으로 문단을 나누어 써서 기사의 핵심이 한눈에 들어와요!");
+      if(a.opinionWords===0&&a.len>80) greens.push("감정이나 짐작 대신 사실을 중심으로 객관적으로 잘 썼어요!");
+      if(!(w.title&&w.title.trim())) yellows.push("기사의 얼굴인 제목(표제)이 비어 있어요. 핵심 내용이 한눈에 들어오는 제목을 붙여 볼까요?");
+      if(!a.hasWhen||!a.hasWhere) yellows.push("언제, 어디서 일어난 일인지 빠져 있지 않나요? 육하원칙(누가·언제·어디서·무엇을·어떻게·왜)을 확인해 봐요.");
+      if(a.opinionWords>=1) yellows.push("기사문은 사실 중심으로 써요. '~것 같다', '좋았다'처럼 글쓴이의 생각이나 짐작이 들어간 곳은 없나요?");
+      if(!a.hasQuote&&a.len>120) yellows.push("현장에 있던 친구나 선생님의 말을 직접 인용(\"…\"라고 말했다)해 보면 기사가 더 생생해지지 않을까요?");
+      if(a.paraCount<2&&a.len>150) yellows.push("첫 문단(전문)에 핵심 내용을 요약하고, 다음 문단(본문)에 자세한 내용을 나누어 써 보면 어떨까요?");
       break;
   }
   return {greens, yellows, skip};
@@ -1403,7 +1457,7 @@ function finishReflect(){
     }
     const stampCount=Object.keys(state.stamps).length;
     if(stampCount>=3) earn('collector','📚','갈래 수집가','세 가지 갈래의 글을 완성했어요!');
-    if(stampCount>=GENRES.length) earn('master','👑','글쓰기 마스터','여덟 갈래를 모두 완성했어요!');
+    if(stampCount>=GENRES.length) earn('master','👑','글쓰기 마스터','아홉 갈래를 모두 완성했어요!');
   }
   renderBadges();
 }

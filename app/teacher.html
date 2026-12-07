@@ -163,8 +163,8 @@ const STAGES=[
 const CHECKS=[
   "읽는 사람·목적 생각","갈래에 맞는 짜임","스스로 고칠 곳 찾기","왜 고쳤는지 설명"
 ];
-const GENRE_NAMES=['주장하는 글','설명하는 글','체험 감상 글','매체로 표현하는 글','이야기 쓰기','시 쓰기','독서 감상문','요약하는 글'];
-const GENRE_EMOJI={'주장하는 글':'🗣️','설명하는 글':'📖','체험 감상 글':'🚌','매체로 표현하는 글':'💻','이야기 쓰기':'🏰','시 쓰기':'🌸','독서 감상문':'📚','요약하는 글':'✂️'};
+const GENRE_NAMES=['주장하는 글','설명하는 글','체험 감상 글','매체로 표현하는 글','이야기 쓰기','시 쓰기','독서 감상문','요약하는 글','기사문 쓰기'];
+const GENRE_EMOJI={'주장하는 글':'🗣️','설명하는 글':'📖','체험 감상 글':'🚌','매체로 표현하는 글':'💻','이야기 쓰기':'🏰','시 쓰기':'🌸','독서 감상문':'📚','요약하는 글':'✂️','기사문 쓰기':'📰'};
 
 function mirrorCount(w){ return w.mirrorChecks? Object.values(w.mirrorChecks).filter(Boolean).length : null; }
 function mirrorTotalOf(w){ return w.mirrorTotal || 19; } // 구버전(v1) 파일은 주장하는 글 점검표 19항목
