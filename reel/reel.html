@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;src:url(node_modules/pretendard/dist/web/static/woff2/Pretendard-Medium.woff2);font-weight:500}
+@font-face{font-family:P;src:url(node_modules/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2);font-weight:700}
+@font-face{font-family:P;src:url(node_modules/pretendard/dist/web/static/woff2/Pretendard-ExtraBold.woff2);font-weight:800}
+@font-face{font-family:P;src:url(node_modules/pretendard/dist/web/static/woff2/Pretendard-Black.woff2);font-weight:900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fff7ea}
+body{font-family:P,sans-serif;color:#2b2118;letter-spacing:-0.02em}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden}
+.bg{position:absolute;inset:0;background:radial-gradient(1200px 900px at 20% 0%,#ffe2b8 0%,#fff7ea 55%),#fff7ea}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55}
+.scene{position:absolute;inset:0;opacity:0}
+.abs{position:absolute}
+.center{left:0;right:0;text-align:center}
+.chip{display:inline-block;padding:14px 30px;border-radius:999px;font-weight:800;font-size:38px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.08)}
+.title{font-weight:900;font-size:104px;line-height:1.08}
+.sub{font-weight:700;font-size:46px;color:#6b5a48}
+.tablet{position:absolute;border-radius:44px;background:#1f1a16;padding:22px;box-shadow:0 30px 60px rgba(60,30,0,.25)}
+.tablet img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:24px}
+.feat{position:absolute;left:90px;right:90px;height:112px;border-radius:30px;background:#fff;display:flex;align-items:center;gap:26px;padding:0 36px;font-size:44px;font-weight:800;box-shadow:0 8px 0 rgba(0,0,0,.07)}
+.feat .ic{font-size:54px;width:64px;text-align:center}
+.num{font-weight:900;font-size:40px;color:#b08a5c}
+.grid{position:absolute;left:70px;right:70px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.tile{height:250px;border-radius:36px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 8px 0 rgba(0,0,0,.07)}
+.tile .e{font-size:92px;line-height:1}
+.tile .n{font-size:34px;font-weight:800;text-align:center;line-height:1.15}
+.hl{color:#e8772e}
+.bar{position:absolute;top:70px;left:70px;right:70px;height:12px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden}
+.bar i{display:block;height:100%;background:#e8772e;width:0}
+.badge{position:absolute;left:80px;right:80px;height:200px;border-radius:40px;background:#fff;display:flex;align-items:center;gap:34px;padding:0 44px;box-shadow:0 10px 0 rgba(0,0,0,.07)}
+.badge .ic{font-size:96px}
+.badge b{display:block;font-size:52px;font-weight:900}
+.badge span{display:block;font-size:36px;font-weight:700;color:#7a6855;margin-top:8px}
+.shot{position:absolute;border-radius:30px;overflow:hidden;background:#111;box-shadow:0 20px 40px rgba(0,0,0,.25);border:10px solid #1f1a16}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.shot .lab{position:absolute;left:0;right:0;bottom:0;padding:16px 22px;font-size:38px;font-weight:900;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+</style></head><body>
+<div id="stage">
+ <div class="bg"></div>
+ <div class="blob" id="b1" style="width:520px;height:520px;background:#ffc46b;left:-160px;top:1300px"></div>
+ <div class="blob" id="b2" style="width:420px;height:420px;background:#ffd9e0;right:-120px;top:240px"></div>
+ <div class="bar"><i id="prog"></i></div>
+ <div id="scenes"></div>
+</div>
+<script>
+const SH='shots/';
+const MASCOT='../app/mascot.png';
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const S=[]; // {a,b,el,fn}
+const root=document.getElementById('scenes');
+function scene(a,b,html,fn){const d=document.createElement('div');d.className='scene';d.innerHTML=html;root.appendChild(d);S.push({a,b,el:d,fn});return d;}
+const q=(d,s)=>d.querySelector(s);
+const qa=(d,s)=>[...d.querySelectorAll(s)];
+// 등장: 아래에서 튀어오르기
+function pop(el,p,dy=60){const e=back(clamp(p));el.style.opacity=clamp(p*2);el.style.transform=`translateY(${(1-e)*dy}px) scale(${0.9+0.1*e})`;}
+function fade(el,p,dy=40){const e=eo(clamp(p));el.style.opacity=e;el.style.transform=`translateY(${(1-e)*dy}px)`;}
+
+/* ---------- S0 훅 ---------- */
+scene(0,3.3,`
+ <div class="abs center" id="h1" style="top:430px"><div class="sub" style="font-size:54px">선생님, 오늘 수업 도구</div></div>
+ <div class="abs center" id="h2" style="top:520px"><div class="title" style="font-size:118px">또 찾고 계세요?</div></div>
+ <img id="m" src="${MASCOT}" class="abs" style="width:560px;left:260px;top:820px">
+ <div class="abs center" id="h3" style="top:1440px"><div class="chip" style="font-size:44px;background:#2b2118;color:#fff">🧰 다람쌤이 직접 만든 도구상자</div></div>
+`,(d,t)=>{fade(q(d,'#h1'),seg(t,0.1,0.6));pop(q(d,'#h2'),seg(t,0.35,0.95));
+ const m=q(d,'#m');const p=seg(t,0.7,1.4);m.style.opacity=clamp(p*3);m.style.transform=`translateY(${(1-back(p))*300}px) rotate(${Math.sin(t*4)*3}deg)`;
+ pop(q(d,'#h3'),seg(t,1.5,2.0));});
+
+/* ---------- S1 11개 그리드 ---------- */
+const TOOLS=[['🪞','글쓰기 거울'],['🐿️','다람연산'],['💡','아이디어<br>보드'],['❤️','라운드<br>좋아요'],['⌨️','타닥타닥<br>타자'],['🏎️','카트<br>그랑프리'],['♟️','체스 교실'],['⚫','오목 대회'],['🀄','장기 한판']];
+scene(3.3,6.6,`
+ <div class="abs center" id="t1" style="top:200px"><div class="title" style="font-size:96px">교실에서 바로 쓰는<br><span class="hl">웹앱 9가지</span></div></div>
+ <div class="grid" style="top:520px">${TOOLS.map(x=>`<div class="tile"><div class="e">${x[0]}</div><div class="n">${x[1]}</div></div>`).join('')}</div>
+`,(d,t)=>{pop(q(d,'#t1'),seg(t,0,0.5));qa(d,'.tile').forEach((el,i)=>pop(el,seg(t,0.35+i*0.09,0.85+i*0.09),80));});
+
+/* ---------- 도구 장면 공통 ---------- */
+function toolScene(a,b,o){
+ const shots=o.shots;
+ const html=`
+  <div class="abs" id="hd" style="left:80px;top:150px;right:80px">
+   <div style="display:flex;align-items:center;justify-content:space-between"><div class="chip" style="background:${o.color};color:#fff">${o.cat}</div><div class="num">${o.no}</div></div>
+   <div class="title" style="margin-top:28px">${o.title}</div>
+   <div class="sub" style="margin-top:14px">${o.sub}</div>
+  </div>
+  ${shots.map((s,i)=>`<div class="tablet" id="tb${i}" style="width:${o.w||500}px;height:${(o.w||500)*1.44}px"><img src="${SH+s}.png"></div>`).join('')}
+  ${o.feats.map((f,i)=>`<div class="feat" style="top:${1335+i*134}px"><span class="ic">${f[0]}</span><span>${f[1]}</span></div>`).join('')}`;
+ scene(a,b,html,(d,t)=>{
+  fade(q(d,'#hd'),seg(t,0,0.45));
+  const w=o.w||500;
+  shots.forEach((s,i)=>{const el=q(d,'#tb'+i);const p=eo(seg(t,0.15+i*0.55,0.75+i*0.55));
+   const two=shots.length>1;
+   const x0=two?(i==0?110:410):(1080-w)/2, y0=two?(i==0?520:570):540;
+   const rot=two?(i==0?-4:4):0;
+   el.style.left=x0+'px';el.style.top=y0+'px';el.style.opacity=clamp(p*2);
+   el.style.transform=`translateX(${(1-p)*(i==0?-700:700)}px) rotate(${rot+(1-p)*(i==0?-10:10)}deg) translateY(${Math.sin(t*1.6+i)*6}px)`;
+   el.style.zIndex=i;});
+  qa(d,'.feat').forEach((el,i)=>pop(el,seg(t,0.9+i*0.35,1.35+i*0.35),50));
+ });
+}
+toolScene(6.6,10.6,{cat:'국어 · 글쓰기',no:'01',color:'#3b6fd8',title:'🪞 글쓰기 거울',sub:'6학년 1·2학기 글쓰기 단원 전부',shots:['geulssugi','geulssugi-write'],
+ feats:[['📝','8가지 갈래별 계획·점검표'],['🟢','대신 고쳐 주지 않는 3색 피드백'],['📊','교사 대시보드로 과정 한눈에']]});
+toolScene(10.6,14.5,{cat:'수학 · 연산',no:'02',color:'#e8772e',title:'🐿️ 다람연산',sub:'매일 조금씩, 6학년 연산 습관',shots:['daram','daram-공부하기'],
+ feats:[['🔥','출석·미션·레벨업'],['⚔️','친구 배틀과 우리 반 랭킹'],['🛒','모은 코인으로 꾸미기·상점']]});
+toolScene(14.5,18.0,{cat:'협업 · 공유',no:'03',color:'#8a5cd6',title:'💡 아이디어 보드',sub:'우리 반만의 생각 게시판',shots:['ideaboard'],w:520,
+ feats:[['📷','글·사진·그림·파일로 올리기'],['💌','선생님과 쪽지 주고받기'],['📄','보드를 PDF로 저장']]});
+toolScene(18.0,21.5,{cat:'수업 참여',no:'04',color:'#e0445c',title:'❤️ 라운드 좋아요',sub:'발표마다 한 번씩, 공정한 투표',shots:['vote'],w:520,
+ feats:[['📱','QR 찍고 바로 참여'],['☝️','한 라운드에 한 번만 좋아요'],['🙈','결과는 선생님이 공개할 때만']]});
+toolScene(21.5,25.0,{cat:'타자 연습',no:'05',color:'#d18a10',title:'⌨️ 타닥타닥 타자',sub:'떨어지는 낱말을 막아라!',shots:['typing','typing-play'],
+ feats:[['☔','낱말 비 · ✍️ 문장 쓰기'],['🥚','매우 쉬움~매우 어려움 5단계'],['🏆','우리 반 순위표']]});
+
+/* ---------- S9 게임 몽타주 ---------- */
+scene(25.0,30.7,`
+ <div class="abs" id="gh" style="left:80px;top:150px;right:80px">
+  <div style="display:flex;align-items:center;justify-content:space-between"><div class="chip" style="background:#2b2118;color:#fff">🎮 보상 게임</div><div class="num">06–09</div></div>
+  <div class="title" style="margin-top:28px;font-size:88px">공부하고 받은 코인으로<br><span class="hl">한 판!</span></div>
+ </div>
+ <div class="shot" id="g0" style="left:70px;top:560px;width:940px;height:540px"><img src="${SH}kart-play.png"><div class="lab">🏎️ 카트 그랑프리 · 최대 8명 실시간</div></div>
+ <div class="shot" id="g1" style="left:70px;top:1140px;width:300px;height:430px"><img src="${SH}chess-play.png"><div class="lab" style="font-size:30px">♟️ 체스</div></div>
+ <div class="shot" id="g2" style="left:390px;top:1140px;width:300px;height:430px"><img src="${SH}omok-play.png"><div class="lab" style="font-size:30px">⚫ 오목</div></div>
+ <div class="shot" id="g3" style="left:710px;top:1140px;width:300px;height:430px"><img src="${SH}janggi-play.png"><div class="lab" style="font-size:30px">🀄 장기</div></div>
+`,(d,t)=>{fade(q(d,'#gh'),seg(t,0,0.45));
+ const g0=q(d,'#g0');const p=eo(seg(t,0.2,0.8));g0.style.opacity=p;g0.style.transform=`scale(${0.85+0.15*p}) rotate(${(1-p)*-6}deg)`;
+ g0.querySelector('img').style.transform=`scale(${1.05+t*0.03})`;
+ [1,2,3].forEach(i=>pop(q(d,'#g'+i),seg(t,0.9+i*0.3,1.4+i*0.3),120));});
+
+/* ---------- S10 설계 원칙 ---------- */
+const PR=[['🔒','실명 대신 별명만','학생 개인정보를 모으지 않아요'],['📶','학교망에서도 작동','외부 라이브러리 없이 파일 하나로'],['🤖','AI는 선생님 서버를 거쳐서','학생이 AI를 직접 부르지 않아요'],['🪙','학습 → 코인 → 게임','공부가 보상으로 이어지는 구조']];
+scene(30.7,35.3,`
+ <div class="abs center" id="ph" style="top:220px"><div class="sub">모든 도구에 지킨 원칙</div><div class="title" style="margin-top:14px">교실을 위한<br><span class="hl">4가지 약속</span></div></div>
+ ${PR.map((x,i)=>`<div class="badge" style="top:${640+i*230}px"><span class="ic">${x[0]}</span><div><b>${x[1]}</b><span>${x[2]}</span></div></div>`).join('')}
+`,(d,t)=>{pop(q(d,'#ph'),seg(t,0,0.5));qa(d,'.badge').forEach((el,i)=>{const p=eo(seg(t,0.45+i*0.38,0.95+i*0.38));el.style.opacity=p;el.style.transform=`translateX(${(1-p)*(i%2?600:-600)}px)`;});});
+
+/* ---------- S11 아웃트로 ---------- */
+scene(35.3,39.2,`
+ <img id="om" src="${MASCOT}" class="abs" style="width:520px;left:280px;top:330px">
+ <div class="abs center" id="o1" style="top:850px"><div class="title" style="font-size:120px">🧰 선생님 도구상자</div></div>
+ <div class="abs center" id="o2" style="top:1010px"><div class="sub" style="font-size:52px">수업은 가볍게, 아이들은 즐겁게</div></div>
+ <div class="abs center" id="o3" style="top:1180px"><div class="chip" style="background:#e8772e;color:#fff;font-size:46px;padding:22px 44px">팔로우하고 도구 하나씩 자세히 보기 👉</div></div>
+ <div class="abs center" id="o4" style="top:1330px"><div class="sub" style="font-size:40px">다음 편: 🪞 글쓰기 거울 200% 활용법</div></div>
+`,(d,t)=>{const m=q(d,'#om');const p=seg(t,0,0.6);m.style.opacity=clamp(p*3);m.style.transform=`scale(${0.6+0.4*back(p)}) rotate(${Math.sin(t*3)*4}deg)`;
+ pop(q(d,'#o1'),seg(t,0.35,0.85));fade(q(d,'#o2'),seg(t,0.7,1.1));pop(q(d,'#o3'),seg(t,1.1,1.6));
+ const o3=q(d,'#o3');if(t>1.6)o3.style.transform=`scale(${1+0.03*Math.sin((t-1.6)*6)})`;fade(q(d,'#o4'),seg(t,1.6,2.0));});
+
+const TOTAL=39.2;
+window.TOTAL=TOTAL;
+window.render=function(T){
+ document.getElementById('prog').style.width=(T/TOTAL*100)+'%';
+ document.getElementById('b1').style.transform=`translate(${Math.sin(T*.5)*60}px,${Math.cos(T*.4)*80}px)`;
+ document.getElementById('b2').style.transform=`translate(${Math.cos(T*.45)*60}px,${Math.sin(T*.35)*90}px)`;
+ for(const s of S){
+  const lt=T-s.a, dur=s.b-s.a;
+  if(T<s.a-0.01||T>s.b+0.01){s.el.style.opacity=0;s.el.style.display='none';continue;}
+  s.el.style.display='block';
+  // 장면 전환: 끝 0.3초 동안 위로 빠지며 사라짐 (마지막 장면 제외)
+  const out=s.b<TOTAL-0.01?seg(lt,dur-0.3,dur):0;
+  const inn=s.a>0?seg(lt,0,0.2):1;
+  s.el.style.opacity=Math.min(inn,1-out);
+  s.el.style.transform=`translateY(${-out*80}px)`;
+  s.fn(s.el,lt);
+ }
+};
+render(0);
+</script></body></html>
