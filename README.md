@@ -68,6 +68,7 @@
 | `ebook/` | 다람쌤 e북 공방 (무료 e북 제작: EPUB·PDF·웹 책) | 정적 페이지 · `ebook/ebook-cloudflare.zip` 으로 Cloudflare 업로드 |
 | `daram-squad/` | 다람 원정대 (3D 원정 게임 — 도토리를 모아 진지를 키우고 슬라임 둥지를 무너뜨림) | 정적 페이지 · `daram-squad/daram-squad-worker.js` 붙여넣기 |
 | `vibe-coding/` | 바이브코딩 놀이터 (명령어로 게임 만들기 체험) | 정적 페이지 · `vibe-coding/vibe-coding-cloudflare.zip` 으로 Cloudflare 업로드 |
+| `pet-survival/` | 펫 서바이벌 (합체 디펜스 게임) | 정적 페이지 — `public/` 폴더만 업로드 |
 | `safety-edu/` | 안전교육 문구 복사기 | **git 연동 자동배포** (아래 참고) |
 | `bank-app/` | 학급은행 (적금·대출·기부·주식) | `bank-worker.js`를 Worker 편집기에 붙여넣기 |
 
