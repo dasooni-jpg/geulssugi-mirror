@@ -70,6 +70,7 @@
 | `vibe-coding/` | 바이브코딩 놀이터 (명령어로 게임 만들기 체험) | 정적 페이지 · `vibe-coding/vibe-coding-cloudflare.zip` 으로 Cloudflare 업로드 |
 | `pet-survival/` | 펫 서바이벌 (합체 디펜스 게임) | 정적 페이지 — `public/` 폴더만 업로드 |
 | `drink-merge/` | 다람쌤 음료 카페 (잔 합치기 퍼즐) | 정적 페이지 (`drink-merge/README.md`에 Cloudflare 업로드 방법) |
+| `pixel-flow/` | 픽셀 플로우 (색깔 가방 도트 퍼즐, 100단계) | 정적 페이지 |
 | `safety-edu/` | 안전교육 문구 복사기 | **git 연동 자동배포** (아래 참고) |
 | `bank-app/` | 학급은행 (적금·대출·기부·주식) | `bank-worker.js`를 Worker 편집기에 붙여넣기 |
 
