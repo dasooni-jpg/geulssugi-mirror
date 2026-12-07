@@ -54,6 +54,12 @@
 /hub/.wrangler/
 /hub/node_modules/
 
+# ↓ 학급은행 (적금·대출·기부·주식, Cloudflare Worker + D1)
+!/bank-app/
+!/bank-worker.template.js
+!/bank-worker.js
+!/build-bank-worker.ps1
+
 # ───────────────────────────────────────────────
 #  안전장치: 아래는 절대 올리지 않음 (비밀·개인정보)
 # ───────────────────────────────────────────────
