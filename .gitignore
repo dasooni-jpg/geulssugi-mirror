@@ -67,6 +67,8 @@
 /engword/engword-ai-proxy/
 /engword/.wrangler/
 /engword/node_modules/
+# ↓ 다람쌤 e북 공방 (무료 e북 제작: EPUB·PDF·웹 책)
+!/ebook/
 
 # ───────────────────────────────────────────────
 #  안전장치: 아래는 절대 올리지 않음 (비밀·개인정보)
