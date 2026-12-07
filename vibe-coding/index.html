@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#7c6cf0" />
+<title>바이브코딩 놀이터 — 말로 만드는 게임</title>
+<style>
+  :root{
+    --bg:#f5f3ff; --card:#ffffff; --ink:#2d2a45; --muted:#7b7894;
+    --brand:#7c6cf0; --brand-d:#5b49d6; --brand-l:#f1eeff;
+    --green:#16a34a; --green-bg:#dcfce7;
+    --orange:#ea8a0c; --orange-bg:#fff1d6;
+    --red:#dc2626; --red-bg:#fee2e2;
+    --gray-bg:#f1f5f9;
+    --line:#e7e4f5; --radius:20px; --shadow:0 8px 28px rgba(91,73,214,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;word-break:keep-all}
+  button,textarea,input,select{font-family:inherit}
+  .app{max-width:1240px;margin:0 auto;padding:12px 16px 40px}
+
+  /* 머리 */
+  header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0 12px}
+  .mascot{width:48px;height:48px;object-fit:contain}
+  .title h1{margin:0;font-size:21px;font-weight:900;letter-spacing:-.5px}
+  .title p{margin:0;font-size:12.5px;color:var(--muted)}
+  nav.tabs{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+  .tab{border:none;background:#fff;color:var(--muted);font-weight:800;font-size:14.5px;padding:10px 14px;border-radius:14px;cursor:pointer;box-shadow:0 2px 8px rgba(91,73,214,.06)}
+  .tab.on{background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(124,108,240,.35)}
+  .view{display:none}
+  .view.on{display:block;animation:fade .25s}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .panel{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .btn{border:none;border-radius:14px;padding:11px 18px;font-size:15px;font-weight:800;cursor:pointer;transition:.12s;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-d));color:#fff;box-shadow:0 6px 16px rgba(124,108,240,.35)}
+  .btn.ghost{background:var(--brand-l);color:var(--brand-d)}
+  .btn.light{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  .btn.sm{padding:8px 12px;font-size:13.5px;border-radius:12px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+
+  /* 만들기 화면 */
+  .make-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;align-items:start}
+  @media (max-width:900px){.make-grid{grid-template-columns:1fr}}
+  .chat-panel{display:flex;flex-direction:column;gap:10px}
+  .chat-head{display:flex;align-items:center;gap:8px;font-weight:900}
+  .chat-head .sub{font-weight:600;font-size:12.5px;color:var(--muted)}
+  .chat{min-height:160px;max-height:440px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px;scroll-behavior:smooth}
+  .msg{max-width:92%;padding:10px 13px;border-radius:16px;font-size:14.5px;white-space:pre-wrap}
+  .msg.me{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
+  .msg.me .vtag{display:inline-block;background:rgba(255,255,255,.25);border-radius:8px;padding:0 6px;margin-right:6px;font-size:12px;font-weight:800}
+  .msg.ai{align-self:flex-start;background:#f7f6fd;border:1.5px solid var(--line);border-bottom-left-radius:4px;white-space:normal}
+  .msg.ai .who{font-weight:900;font-size:13px;color:var(--brand-d);margin-bottom:4px}
+  .msg.ai .line{font-size:13.5px;padding:2px 0;animation:fade .2s}
+  .msg.ai .line.ok{color:#166534}
+  .msg.ai .line.guess{color:#9a5b00}
+  .msg.ai .line.warn{color:#b45309}
+  .msg.ai .line.bad{color:var(--red)}
+  .msg.ai .done{margin-top:8px;padding-top:8px;border-top:1.5px dashed var(--line)}
+  .msg.ai .done b{color:var(--brand-d)}
+  .msg.ai .tipbox{margin-top:6px;background:#fff;border-radius:12px;padding:8px 10px;font-size:13px;border:1.5px solid #e9e5ff}
+  .msg.ai .skip{float:right;border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer;font-weight:700}
+  .welcome{background:linear-gradient(135deg,#f1eeff,#fdf2ff);border-radius:16px;padding:12px 14px;font-size:14px}
+  .welcome b{color:var(--brand-d)}
+
+  .composer{border-top:1.5px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+  .seg{display:flex;background:var(--gray-bg);border-radius:12px;padding:3px;gap:3px}
+  .seg button{flex:1;border:none;background:none;padding:8px 6px;border-radius:10px;font-weight:800;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--brand-d);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .seg button:disabled{opacity:.45;cursor:default}
+  textarea.prompt{width:100%;min-height:96px;resize:vertical;border:2px solid var(--line);border-radius:14px;padding:11px 13px;font-size:16px;line-height:1.55;color:var(--ink);background:#fff}
+  textarea.prompt:focus{outline:none;border-color:var(--brand)}
+  .live{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:800;background:var(--gray-bg);color:#94a3b8;border:1.5px solid transparent;transition:.2s}
+  .chip.ok{background:var(--green-bg);color:var(--green);border-color:#86efac}
+  .chip.guess{background:var(--orange-bg);color:var(--orange)}
+  .composer-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .composer-row .grow{flex:1}
+  .live-score{font-size:12.5px;font-weight:800;color:var(--muted)}
+  .examples{display:none;flex-direction:column;gap:6px;background:#fffbea;border-radius:14px;padding:10px;border:1.5px solid #fde68a}
+  .examples.on{display:flex}
+  .examples .ex{text-align:left;border:none;background:#fff;border-radius:10px;padding:8px 10px;font-size:13.5px;cursor:pointer;border:1.5px solid #fef3c7}
+  .examples .ex:hover{border-color:#facc15}
+  .examples .lv{font-weight:900;margin-right:4px}
+
+  /* 무대 */
+  .stage-panel{display:flex;flex-direction:column;gap:10px}
+  .stage-tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .stab{border:none;background:var(--gray-bg);color:var(--muted);font-weight:800;padding:8px 12px;border-radius:12px;cursor:pointer;font-size:14px}
+  .stab.on{background:var(--ink);color:#fff}
+  .canvas-wrap{position:relative;width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#e2e8f0;box-shadow:inset 0 0 0 2px rgba(0,0,0,.04)}
+  .canvas-wrap canvas{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+  .empty-stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;color:var(--muted);background:repeating-linear-gradient(45deg,#f8f7ff,#f8f7ff 14px,#f1eeff 14px,#f1eeff 28px)}
+  .empty-stage .big{font-size:46px}
+  .empty-stage b{color:var(--ink);font-size:17px}
+  .pad{display:none;gap:8px;justify-content:center;flex-wrap:wrap;user-select:none;-webkit-user-select:none}
+  .pad.on{display:flex}
+  .pad button{min-width:64px;height:54px;border:none;border-radius:14px;background:var(--ink);color:#fff;font-size:22px;font-weight:900;touch-action:none;cursor:pointer}
+  .pad button.act{background:var(--brand);font-size:16px;min-width:90px}
+  .pad button:active{transform:scale(.95);filter:brightness(1.2)}
+  .stage-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .versions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .versions .lbl{font-size:12.5px;font-weight:800;color:var(--muted)}
+  .vchip{border:2px solid var(--line);background:#fff;border-radius:12px;padding:5px 10px;font-weight:900;font-size:13px;cursor:pointer;color:var(--muted)}
+  .vchip.on{border-color:var(--brand);color:var(--brand-d);background:var(--brand-l)}
+
+  /* 이해 패널 */
+  .hl{font-size:16px;line-height:2.1;background:#fafaff;border-radius:14px;padding:10px 12px;border:1.5px solid var(--line)}
+  .hl .vt{display:inline-block;font-size:12px;font-weight:900;background:var(--ink);color:#fff;border-radius:8px;padding:0 6px;margin-right:6px;vertical-align:2px}
+  .mk{border-radius:6px;padding:2px 2px;cursor:help}
+  .mk-hero{background:#fde68a}
+  .mk-thing{background:#bbf7d0}
+  .mk-bad{background:#fecaca}
+  .mk-remove{background:#e5e7eb;text-decoration:line-through}
+  .mk-genre{background:#c7d2fe}
+  .mk-rule{background:#fbcfe8}
+  .mk-control{background:#a5f3fc}
+  .mk-style{background:#e9d5ff}
+  .mk-vague{text-decoration:underline wavy #f97316;text-underline-offset:4px;background:#fff7ed}
+  .mk-unknown{text-decoration:underline dotted #64748b;text-underline-offset:4px;background:#f1f5f9;color:#475569}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px;font-size:12px}
+  .legend span{padding:1px 7px;border-radius:6px}
+  .scorebox{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#f1eeff,#fff);border-radius:16px;padding:12px;margin:12px 0}
+  .ring{--v:0;width:86px;height:86px;border-radius:50%;flex:none;background:conic-gradient(var(--brand) calc(var(--v)*1%),#e7e4f5 0);display:grid;place-items:center}
+  .ring div{width:66px;height:66px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:22px;color:var(--brand-d);line-height:1}
+  .ring small{display:block;font-size:10px;color:var(--muted);font-weight:700}
+  .lvname{font-weight:900;font-size:18px}
+  table.ut{width:100%;border-collapse:collapse;font-size:13.5px}
+  table.ut th{text-align:left;color:var(--muted);font-size:12px;padding:4px 6px;border-bottom:2px solid var(--line)}
+  table.ut td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .src{display:inline-block;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:900;white-space:nowrap}
+  .src.prompt{background:var(--green-bg);color:var(--green)}
+  .src.guess{background:var(--orange-bg);color:var(--orange)}
+  .src.default{background:var(--gray-bg);color:#64748b}
+  .warnlist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .warn{border-radius:12px;padding:8px 10px;font-size:13.5px}
+  .warn.vague{background:#fff7ed;border:1.5px solid #fed7aa}
+  .warn.homonym{background:#eff6ff;border:1.5px solid #bfdbfe}
+  .warn.unknown{background:#f8fafc;border:1.5px solid #cbd5e1}
+  .tips{margin-top:10px;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:14px;padding:10px 12px;font-size:13.5px}
+  .tips li{margin:3px 0}
+  h3.sec{margin:14px 0 6px;font-size:15px}
+
+  /* 코드 패널 */
+  .code{background:#1e1b2e;color:#e2e8f0;border-radius:14px;padding:10px 0;font-family:"D2Coding","Consolas","Menlo",monospace;font-size:13px;line-height:1.65;overflow-x:auto}
+  .code .ln{display:flex;white-space:pre;padding-right:12px;border-left:4px solid transparent}
+  .code .ln.prompt{border-left-color:#4ade80;background:rgba(74,222,128,.07)}
+  .code .ln.guess{border-left-color:#fb923c;background:rgba(251,146,60,.08)}
+  .code .ln.default{border-left-color:#475569}
+  .code .no{width:34px;text-align:right;padding-right:10px;color:#64748b;flex:none;user-select:none}
+  .code .c{color:#94a3b8}
+  .code .s{color:#fbbf24}
+  .code .n{color:#7dd3fc}
+  .code .k{color:#c4b5fd}
+  .codestat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12.5px}
+
+  /* 미션 */
+  .mission-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .mcard{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow);cursor:pointer;border:2px solid transparent;transition:.15s;text-align:left}
+  .mcard:hover{border-color:var(--brand);transform:translateY(-2px)}
+  .mcard .ic{font-size:34px}
+  .mcard .nm{font-weight:900;font-size:16px;margin:4px 0 2px}
+  .mcard .lv{font-size:12.5px;color:var(--orange);font-weight:800}
+  .mcard .st{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .mcard.done{background:linear-gradient(135deg,#f0fdf4,#fff);border-color:#86efac}
+  .mission-detail .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:760px){.mission-detail .duo{grid-template-columns:1fr}}
+  .duo h4{margin:0 0 6px;font-size:14.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .checklist{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+  .ck{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:7px 10px;font-size:14px}
+  .ck.ok{background:var(--green-bg)}
+  .ck.no{background:var(--red-bg)}
+  .ck.miss{background:#fff7ed}
+  .bar{height:12px;border-radius:999px;background:#e7e4f5;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#7c6cf0);border-radius:999px;transition:width .5s}
+  .success{background:linear-gradient(135deg,#dcfce7,#fef9c3);border-radius:16px;padding:14px;text-align:center;font-weight:900;font-size:18px;animation:fade .3s}
+  .hintbox{background:#fffbea;border:1.5px solid #fde68a;border-radius:12px;padding:9px 11px;font-size:13.5px;margin-top:8px}
+
+  /* 비교 실험실 */
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+  .cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.cmp-grid{grid-template-columns:1fr}}
+  .cmp-col{display:flex;flex-direction:column;gap:8px}
+  .cmp-col h4{margin:0;font-size:15px}
+  .cmp-score{display:flex;align-items:center;gap:10px}
+  .cmp-score .ring{width:64px;height:64px}
+  .cmp-score .ring div{width:48px;height:48px;font-size:17px}
+  .glist{font-size:13px;display:flex;flex-direction:column;gap:3px}
+
+  /* 비법 */
+  .guide-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .gcard h3{margin:0 0 8px;font-size:17px}
+  .gcard p,.gcard li{font-size:14px}
+  .formula{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:900;font-size:14px}
+  .formula span{background:var(--brand-l);color:var(--brand-d);padding:6px 10px;border-radius:10px}
+  .formula i{font-style:normal;color:var(--muted)}
+  .bad-good{display:grid;grid-template-columns:1fr;gap:6px}
+  .bad-good div{border-radius:12px;padding:8px 10px;font-size:13.5px}
+  .bad-good .b{background:var(--red-bg)}
+  .bad-good .g{background:var(--green-bg)}
+  .dict{display:flex;flex-wrap:wrap;gap:5px}
+  .dict button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:4px 8px;font-size:13px;cursor:pointer}
+  .dict button:hover{border-color:var(--brand)}
+  .dict-group{margin:10px 0 4px;font-weight:900;font-size:13.5px}
+
+  /* 내 작품 */
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .gitem{background:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}
+  .gitem .t{font-weight:900;font-size:16px}
+  .gitem .p{font-size:13px;color:var(--muted);max-height:60px;overflow:hidden}
+  .gitem .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1e1b4b;color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;font-size:14px;opacity:0;transition:.25s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+  footer{margin-top:24px;text-align:center;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <img class="mascot" src="mascot.png" alt="" onerror="this.style.display='none'" />
+    <div class="title">
+      <h1>바이브코딩 놀이터</h1>
+      <p>말(명령어)로 설명하면 AI가 게임을 만들어 줘요 · 명령어가 자세할수록 내 생각과 같아져요</p>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab on" data-view="make">🛠 만들기</button>
+      <button class="tab" data-view="mission">🎯 도전 미션</button>
+      <button class="tab" data-view="compare">⚖️ 비교 실험실</button>
+      <button class="tab" data-view="guide">📘 명령어 비법</button>
+      <button class="tab" data-view="gallery">🗂 내 작품</button>
+    </nav>
+  </header>
+
+  <!-- ───────── 만들기 ───────── -->
+  <section class="view on" id="view-make">
+    <div class="make-grid">
+      <div class="panel chat-panel">
+        <div class="chat-head">🤖 AI 바이비와 대화 <span class="sub" id="chat-sub">명령어를 쓰면 게임을 만들어 줘요</span></div>
+        <div class="chat" id="chat">
+          <div class="welcome">
+            안녕! 나는 게임을 만드는 AI <b>바이비</b>야. 🤖<br />
+            만들고 싶은 게임을 <b>말로 설명</b>해 줘. 코드는 내가 쓸게!<br />
+            <span class="muted small">단, 나는 네 마음을 읽지 못해. 명령어에 없는 건 내가 <b>마음대로 추측</b>해서 정해. 🎲</span>
+          </div>
+        </div>
+        <div class="composer">
+          <div class="seg" id="mode-seg">
+            <button data-mode="new" class="on">✨ 새로 만들기</button>
+            <button data-mode="edit" disabled>🔧 지금 게임 고치기</button>
+          </div>
+          <textarea class="prompt" id="prompt" placeholder="예) 고양이가 바닷가에서 떨어지는 생선을 받는 게임. 폭탄은 피해야 하고 목숨은 3개야."></textarea>
+          <div class="live" id="live"></div>
+          <div class="examples" id="examples"></div>
+          <div class="composer-row">
+            <button class="btn ghost sm" id="btn-ex">💡 예시 보기</button>
+            <span class="live-score grow" id="live-score"></span>
+            <button class="btn primary" id="btn-send">✨ 만들어 줘!</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel stage-panel">
+        <div class="stage-tabs" id="stage-tabs">
+          <button class="stab on" data-st="game">🎮 게임</button>
+          <button class="stab" data-st="und">🧠 AI가 이해한 것</button>
+          <button class="stab" data-st="code">💻 코드</button>
+        </div>
+        <div id="st-game">
+          <div class="canvas-wrap">
+            <canvas id="cv-make" width="480" height="360"></canvas>
+            <div class="empty-stage" id="empty-stage"><div class="big">🎮</div><b>아직 게임이 없어요</b><span>왼쪽에 명령어를 쓰고 <b style="font-size:inherit;color:var(--brand-d)">✨ 만들어 줘!</b>를 누르면<br />여기에 게임이 나타나요.</span></div>
+          </div>
+          <div class="pad" id="pad-make"></div>
+          <div class="stage-actions" style="margin-top:8px">
+            <button class="btn light sm" id="btn-restart">🔁 다시 하기</button>
+            <button class="btn light sm" id="btn-save">💾 내 작품에 저장</button>
+            <button class="btn light sm" id="btn-share">🔗 공유 링크</button>
+          </div>
+        </div>
+        <div id="st-und" style="display:none"></div>
+        <div id="st-code" style="display:none"></div>
+        <div class="versions" id="versions"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 도전 미션 ───────── -->
+  <section class="view" id="view-mission">
+    <div id="mission-home">
+      <div class="panel" style="margin-bottom:14px">
+        <b style="font-size:17px">🎯 똑같이 만들기 미션</b>
+        <p class="small" style="margin:4px 0 0">목표 게임을 <b>눈으로 잘 관찰</b>하고, 똑같은 게임이 나오도록 <b>명령어를 써 보세요</b>. 무엇을 보고 어떻게 말하느냐가 바이브코딩 실력이에요!</p>
+      </div>
+      <div class="mission-list" id="mission-list"></div>
+    </div>
+    <div id="mission-detail" class="mission-detail" style="display:none"></div>
+  </section>
+
+  <!-- ───────── 비교 실험실 ───────── -->
+  <section class="view" id="view-compare">
+    <div class="panel">
+      <b style="font-size:17px">⚖️ 명령어 비교 실험실</b>
+      <p class="small" style="margin:4px 0 0">같은 AI에게 <b>다른 명령어</b>를 주면 결과가 어떻게 달라질까요? 실험 주제를 골라 두 게임을 나란히 비교해 보세요.</p>
+      <div class="presets" id="presets"></div>
+      <div class="cmp-grid">
+        <div class="cmp-col" id="cmp-a"></div>
+        <div class="cmp-col" id="cmp-b"></div>
+      </div>
+      <div class="hintbox" id="cmp-q" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- ───────── 명령어 비법 ───────── -->
+  <section class="view" id="view-guide">
+    <div class="guide-grid" id="guide"></div>
+  </section>
+
+  <!-- ───────── 내 작품 ───────── -->
+  <section class="view" id="view-gallery">
+    <div class="panel" style="margin-bottom:14px">
+      <b style="font-size:17px">🗂 내 작품</b>
+      <p class="small muted" style="margin:4px 0 0">저장한 게임은 <b>이 기기(브라우저)에만</b> 남아요. 이름·사진 같은 개인정보는 저장하지 않아요. 친구에게 보여 주려면 🔗 링크를 복사하세요.</p>
+    </div>
+    <div class="gal" id="gal"></div>
+  </section>
+
+  <footer>바이브코딩 놀이터 · 인터넷이 없어도 동작함 · 실제 AI 대신 규칙으로 움직이는 ‘연습용 AI’라서 학생 정보가 밖으로 나가지 않음</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="lexicon.js"></script>
+<script src="parser.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
