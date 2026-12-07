@@ -1,0 +1,5 @@
+Source: https://github.com/chrisryugj/kordoc (plugins/kordoc/skills/kordoc/SKILL.md)
+Commit: 1b17bc6
+Version: 4.25.52
+License: MIT (LICENSE.txt)
+이유: 클라우드 세션에서 플러그인이 자동 설치되지 않아 스킬 파일을 직접 넣음.

@@ -23,7 +23,7 @@
 ## 4. 한글 문서(hwp·hwpx) 요청은 먼저 도구를 물어봄
 이 저장소에는 한글 문서 도구가 두 개 있음.
 - **hwpx-skill**: `.claude/skills/hwpx/` (Python, 저장소에 포함)
-- **kordoc**: `.claude/settings.json` 에 플러그인으로 등록 (Node.js, 실행 때 npm 에서 받음)
+- **kordoc**: `.claude/skills/kordoc/` (스킬 파일만 포함. 명령은 환경 설정 스크립트가 `npm install -g kordoc@4.25.52` 로 설치)
 
 hwp·hwpx·한글 문서·공문 관련 요청이 오면 작업 전에 **AskUserQuestion 으로 어느 도구를 쓸지 한 번 물어봄.**
 - 아래 표의 권장 도구를 첫 번째 선택지로 두고 "(권장)" 을 붙임.
@@ -45,7 +45,9 @@ hwp·hwpx·한글 문서·공문 관련 요청이 오면 작업 전에 **AskUser
 | 사용처 | 권장 | 이유 |
 |---|---|---|
 | 공문·기안문 새로 만들기 | hwpx-skill | 공문 JSON 명세, 공문 작성 규칙 2025 검사 |
+| 결재란·시행 칸까지 갖춘 기안문 | kordoc | 기안문 프리셋에 두문·결문표가 붙음 |
 | 계획서·요약보고·연구학교 계획서 | hwpx-skill | 결재선·장 배너·추진체계도 도식 틀 |
+| 가정통신문·안내문 | hwpx-skill | report 틀로 표·회신서까지 제작 (base 틀은 표가 있으면 실패) |
 | 받은 hwp·pdf·xlsx 읽기·요약 | kordoc | HWP 3·5, PDF, DOCX, XLSX, 이미지 OCR 지원 |
 | hwp → hwpx 변환 | kordoc | 한컴 없이 리눅스에서 변환 |
 | 신구대조·문서 비교 | kordoc | 블록·셀 단위 비교 |
@@ -57,3 +59,4 @@ hwp·hwpx·한글 문서·공문 관련 요청이 오면 작업 전에 **AskUser
 - hwpx 를 만들면 같은 내용의 docx 백업본을 함께 만듦.
 - kordoc 은 버전을 고정해 씀 (`npx -y kordoc@4.25.52 ...`). 이 명령은 `.claude/settings.json` 권한 목록에 허용되어 있음. 버전을 올리면 권한 목록의 버전도 함께 바꿈.
 - 한 도구가 설치·권한 문제로 실행되지 않으면 그 사실을 알리고 다른 도구로 진행할지 물어봄.
+- 예시 모음과 claude.ai 프로젝트용 묶음은 `hwpx-예시/` 에 있음.

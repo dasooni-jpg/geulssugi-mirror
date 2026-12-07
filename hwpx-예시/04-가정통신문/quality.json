@@ -2,7 +2,7 @@
   "version": 1,
   "status": "WARN",
   "ok": true,
-  "file": "/home/user/geulssugi-mirror/hwpx-예시/사업추진계획-공문.hwpx",
+  "file": "/home/user/geulssugi-mirror/hwpx-예시/04-가정통신문/현장체험학습-안내.hwpx",
   "actions": [
     {
       "name": "fix_namespaces",
@@ -33,8 +33,8 @@
       "warnings": [],
       "raw_llm_suspect": false,
       "raw_signals": {
-        "body_chars": 367,
-        "preview_chars": 367,
+        "body_chars": 466,
+        "preview_chars": 466,
         "linesegarray": 0,
         "preview_reflects_body": true
       },
@@ -42,13 +42,13 @@
       "char_border_signals": {
         "bug": false,
         "bordered_charpr": 0,
-        "total_charpr": 19
+        "total_charpr": 16
       },
       "vertical_misconvert": false,
       "vertical_signals": {
         "suspect": false,
         "vertical": 0,
-        "horizontal": 1
+        "horizontal": 25
       }
     },
     "references": {
@@ -58,9 +58,9 @@
     },
     "layout": {
       "ok": true,
-      "tables": 0,
-      "cells": 0,
-      "text_cells": 0,
+      "tables": 2,
+      "cells": 24,
+      "text_cells": 22,
       "blocking": [],
       "advisory": []
     },
@@ -69,7 +69,7 @@
       "issues": [],
       "warnings": [],
       "result": {
-        "path": "/home/user/geulssugi-mirror/hwpx-예시/사업추진계획-공문.hwpx",
+        "path": "/home/user/geulssugi-mirror/hwpx-예시/04-가정통신문/현장체험학습-안내.hwpx",
         "zip_entries": 11,
         "bindata": 0,
         "mimetype_first": true,
@@ -80,10 +80,10 @@
           "Contents/header.xml": true,
           "Contents/section0.xml": true
         },
-        "section_size": 8025,
-        "paragraphs": 27,
-        "runs": 30,
-        "tables": 0,
+        "section_size": 28703,
+        "paragraphs": 55,
+        "runs": 56,
+        "tables": 2,
         "images": 0,
         "xml_valid": 7,
         "xml_invalid": 0,
@@ -92,7 +92,7 @@
     },
     "content": {
       "ok": true,
-      "expected_blocks": 16,
+      "expected_blocks": 38,
       "missing": [],
       "missing_images": []
     },
@@ -102,12 +102,10 @@
     "required_text": {
       "ok": true,
       "required": [
-        "2027학년도 ○○ 사업 추진계획 안내",
-        "○○초등학교",
-        "○○초등학교장"
+        "6학년 현장체험학습 안내"
       ],
       "missing": [],
-      "body_chars": 478
+      "body_chars": 627
     },
     "hancom": {
       "ok": false,
@@ -120,16 +118,16 @@
     }
   },
   "timings_ms": {
-    "quality": 11.582301000004236,
-    "preflight": 0.6634199999950852,
-    "generation": 9.922017000008054
+    "quality": 17.89770599998519,
+    "preflight": 1.0702539998419525,
+    "generation": 42.23470500005533
   },
   "warnings": [
     "Hancom open check skipped: Hancom is only available on Windows."
   ],
   "errors": [],
-  "kind": "official-letter",
-  "output": "/home/user/geulssugi-mirror/hwpx-예시/사업추진계획-공문.hwpx",
+  "kind": "markdown",
+  "output": "/home/user/geulssugi-mirror/hwpx-예시/04-가정통신문/현장체험학습-안내.hwpx",
   "published": true,
   "draft": false,
   "unresolved": [
@@ -140,7 +138,7 @@
   "profile": {},
   "repairs": [],
   "metadata_date": {
-    "value": "2027-02-15",
+    "value": "2027-04-02",
     "source": "explicit"
   },
   "spec_version": 1,

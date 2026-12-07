@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "kind": "markdown",
+  "output": "현장체험학습-안내.hwpx",
+  "source": "현장체험학습-안내.md",
+  "template": "report",
+  "quality": {
+    "hancom": "auto",
+    "reject_placeholders": false
+  },
+  "metadata_date": "2027-04-02"
+}

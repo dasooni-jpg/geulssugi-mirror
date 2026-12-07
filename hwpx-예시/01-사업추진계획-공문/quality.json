@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "status": "WARN",
+  "ok": true,
+  "file": "/home/user/geulssugi-mirror/hwpx-예시/사업추진계획-공문.hwpx",
+  "actions": [
+    {
+      "name": "fix_namespaces",
+      "ok": true
+    },
+    {
+      "name": "strip_linesegarray",
+      "ok": true,
+      "removed": 0
+    }
+  ],
+  "checks": {
+    "visual_review": {
+      "status": "not_run",
+      "ok": null
+    },
+    "render": {
+      "status": "not_run",
+      "ok": null
+    },
+    "structure": {
+      "ok": true,
+      "errors": []
+    },
+    "openable": {
+      "ok": true,
+      "errors": [],
+      "warnings": [],
+      "raw_llm_suspect": false,
+      "raw_signals": {
+        "body_chars": 367,
+        "preview_chars": 367,
+        "linesegarray": 0,
+        "preview_reflects_body": true
+      },
+      "char_border_bug": false,
+      "char_border_signals": {
+        "bug": false,
+        "bordered_charpr": 0,
+        "total_charpr": 19
+      },
+      "vertical_misconvert": false,
+      "vertical_signals": {
+        "suspect": false,
+        "vertical": 0,
+        "horizontal": 1
+      }
+    },
+    "references": {
+      "ok": true,
+      "errors": [],
+      "sections": 1
+    },
+    "layout": {
+      "ok": true,
+      "tables": 0,
+      "cells": 0,
+      "text_cells": 0,
+      "blocking": [],
+      "advisory": []
+    },
+    "package": {
+      "status": "PASS",
+      "issues": [],
+      "warnings": [],
+      "result": {
+        "path": "/home/user/geulssugi-mirror/hwpx-예시/사업추진계획-공문.hwpx",
+        "zip_entries": 11,
+        "bindata": 0,
+        "mimetype_first": true,
+        "mimetype_stored": true,
+        "required_files": {
+          "mimetype": true,
+          "Contents/content.hpf": true,
+          "Contents/header.xml": true,
+          "Contents/section0.xml": true
+        },
+        "section_size": 8023,
+        "paragraphs": 27,
+        "runs": 30,
+        "tables": 0,
+        "images": 0,
+        "xml_valid": 7,
+        "xml_invalid": 0,
+        "xml_errors": []
+      }
+    },
+    "content": {
+      "ok": true,
+      "expected_blocks": 16,
+      "missing": [],
+      "missing_images": []
+    },
+    "writing": {
+      "findings": []
+    },
+    "required_text": {
+      "ok": true,
+      "required": [
+        "2027학년도 ○○ 사업 추진계획 안내",
+        "○○초등학교",
+        "○○초등학교장"
+      ],
+      "missing": [],
+      "body_chars": 476
+    },
+    "hancom": {
+      "ok": false,
+      "mode": "auto",
+      "skipped": true,
+      "message": "Hancom is only available on Windows."
+    },
+    "input_text": {
+      "findings": []
+    }
+  },
+  "timings_ms": {
+    "quality": 11.684510999884878,
+    "preflight": 0.7222720000754634,
+    "generation": 15.771837999864147
+  },
+  "warnings": [
+    "Hancom open check skipped: Hancom is only available on Windows."
+  ],
+  "errors": [],
+  "kind": "official-letter",
+  "output": "/home/user/geulssugi-mirror/hwpx-예시/사업추진계획-공문.hwpx",
+  "published": true,
+  "draft": false,
+  "unresolved": [
+    "○○"
+  ],
+  "unknowns": [],
+  "diagrams": [],
+  "profile": {},
+  "repairs": [],
+  "metadata_date": {
+    "value": "2027-02-15",
+    "source": "explicit"
+  },
+  "spec_version": 1,
+  "report_saved": true
+}

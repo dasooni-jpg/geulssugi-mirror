@@ -1,33 +1,49 @@
-# hwpx 스킬 사용 예시
+# 한글 문서(hwp·hwpx) 예시 모음
+
+두 도구로 만든 예시임. 모든 ○○는 자리표시이며, 실제 값으로 바꿔 씀.
+
+| 번호 | 예시 | 도구 | 핵심 결과물 |
+|---|---|---|---|
+| 01 | ○○ 사업 추진계획 공문 | hwpx-skill | `사업추진계획-공문.hwpx` |
+| 02 | 같은 공문을 kordoc 으로 | kordoc (기안문 프리셋) | `사업추진계획-공문-kordoc.hwpx` |
+| 03 | 교육청 HWP 공문 읽기·요약 | kordoc | `요약.md`, `읽기결과.md` |
+| 04 | 6학년 현장체험학습 가정통신문 | hwpx-skill (report 틀) | `현장체험학습-안내.hwpx` |
 
 ## 이렇게 요청하면 됨
 - ○○ 사업 추진계획 공문을 hwpx로 만들어줘
+- 이 hwp 공문 읽고 해야 할 일만 요약해줘
 - 6학년 현장체험학습 가정통신문을 한글 파일로 만들어줘
-- 이 hwp 파일 내용 읽어서 요약해줘
-- 첨부한 한글 양식에 내용 채워줘
-- 연구학교 운영 계획서를 hwpx로 만들어줘
+- 이 hwp 파일을 hwpx로 바꿔줘
+- 완성한 hwpx 미리보기 그림으로 보여줘
 
-## 이 폴더의 파일
-| 파일 | 설명 |
-|---|---|
-| `사업추진계획-공문.hwpx` | 스킬로 만든 공문. 한글에서 더블클릭해 열면 됨 |
-| `사업추진계획-공문-백업.docx` | 같은 내용의 Word 백업본 (hwpx가 안 열릴 때 사용) |
-| `미리보기.png` | 백업본을 그림으로 찍은 미리보기 |
-| `미리보기-kordoc렌더.png` | kordoc 으로 hwpx 원본을 직접 렌더한 미리보기 (한컴 없이) |
-| `사업추진계획-공문.json` | Claude가 만든 공문 명세 (내용을 고칠 때 이 파일을 수정) |
-| `quality.json` | 자동 검사 결과 (구조·내용 누락 검사 통과) |
+요청을 받으면 Claude 가 먼저 "어떤 한글 문서 도구를 쓸까요?"라고 묻고, 사용처에 맞는 도구를 권장함 (규칙: 저장소 `CLAUDE.md` 4번).
 
-## 다시 만드는 명령
-```
-pip install python-hwpx lxml jsonschema Pillow
-python .claude/skills/hwpx/scripts/one_shot.py hwpx-예시/사업추진계획-공문.json --report hwpx-예시/quality.json
-```
+## 01 vs 02 — 같은 공문, 두 도구 비교
 
-## kordoc 으로 미리보기 만드는 명령
+| 항목 | 01 hwpx-skill | 02 kordoc |
+|---|---|---|
+| 입력 | 공문 JSON 명세 | Markdown + 두문·결문 옵션 |
+| 결재란·시행·공개 칸 | 없음 | 있음 (기안문 서식) |
+| 항목 번호(1. 가. 1)) | 원고에 쓴 그대로 | 목록 깊이로 자동 부여 |
+| 표기법 검사 | 공문 규칙 검사 통과 | 물결표 띄어쓰기 오류를 찾아냄 |
+| 미리보기 | 직접 못 함 (kordoc 렌더 사용) | 자체 렌더 |
+| 오탐 | 없음 | "관련:" 줄을 문체 경고로 표시 (공문 관행이라 무시) |
+
+## 03 — 교육청 HWP 공문 읽기
+`교육청-공문-예시.hwp` 는 kordoc 으로 만든 **가상 공문**임 (수치·날짜는 실제 기준이 아님).
+1. 읽기: `kordoc 교육청-공문-예시.hwp -o 읽기결과.md` → 표까지 그대로 글로 바뀜
+2. 요약: Claude 가 `읽기결과.md` 를 보고 기한·할 일 표로 정리 → `요약.md`
+3. 변환: `kordoc to-hwpx 교육청-공문-예시.hwp -o 교육청-공문-예시-변환.hwpx`
+4. 미리보기: `kordoc render 교육청-공문-예시.hwp --format png -d 원문-미리보기`
+
+## 다시 만드는 명령 (저장소 맨 위 폴더에서)
 ```
-kordoc render hwpx-예시/사업추진계획-공문.hwpx --format png --max-width 800 -o hwpx-예시/미리보기-kordoc렌더.png
+python .claude/skills/hwpx/scripts/one_shot.py hwpx-예시/01-사업추진계획-공문/사업추진계획-공문.json
+python .claude/skills/hwpx/scripts/one_shot.py hwpx-예시/04-가정통신문/현장체험학습-안내.json
+kordoc render <파일.hwpx> --format png --max-width 800 -d <폴더>
 ```
 
 ## 주의
-- ○○ 부분은 자리표시임. 실제 기관명·사업명·예산으로 바꿔야 함.
-- 한컴 열림 검사는 Windows+한컴오피스에서만 가능함. 리눅스 클라우드에서는 건너뜀.
+- 새로 만든 hwpx 마다 같은 내용의 docx 백업본(`-백업.docx`)을 함께 둠.
+- 한컴 열림 검사는 Windows+한컴오피스에서만 가능함. 미리보기 그림은 kordoc 자체 렌더라 실제 한글 화면과 글꼴이 조금 다를 수 있음.
+- kordoc 의 HWP 저장(.hwp 출력)은 `@rhwp/core` 가 있어야 함.

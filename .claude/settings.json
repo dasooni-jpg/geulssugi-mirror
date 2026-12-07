@@ -1,22 +1,12 @@
 {
-  "extraKnownMarketplaces": {
-    "kordoc": {
-      "source": {
-        "source": "github",
-        "repo": "chrisryugj/kordoc"
-      }
-    }
-  },
-  "enabledPlugins": {
-    "kordoc@kordoc": true
-  },
   "permissions": {
     "allow": [
       "Bash(npx -y kordoc@4.25.52 *)",
       "Bash(ONNXRUNTIME_NODE_INSTALL=skip npx -y kordoc@4.25.52 *)",
       "Bash(npm install -g kordoc@4.25.52)",
       "Bash(ONNXRUNTIME_NODE_INSTALL=skip npm install -g kordoc@4.25.52)",
-      "Bash(kordoc *)"
+      "Bash(kordoc *)",
+      "Bash(npm install -g @rhwp/core@0.9.2)"
     ]
   }
 }
