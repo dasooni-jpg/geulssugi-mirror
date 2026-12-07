@@ -63,6 +63,7 @@
 | `typing-rain/` | 타자 연습 (낱말 비) | 정적 페이지 |
 | `hub/` | 다람쌤 앱 허브 (모든 앱을 한곳에서 열기, 교사 모드에서 추가·삭제) | `hub/hub-worker.js`를 Worker 편집기에 붙여넣기 · KV `HUB` + Secret `TEACHER_CODE` ([안내](hub/README.md)) |
 | `explore/` | 다람 탐험대 (에너지 탐험 게임) | 정적 페이지 (`explore/README.md` 참고) |
+| `merge/` | 다람 머지 카페 (같은 아이템 합성 + 손님 주문 퍼즐) | 정적 페이지 (`merge/index.html` 한 파일) |
 | `kart/` | 우리 반 카트 그랑프리 (3D 레이싱) | 정적 페이지 + `kart-online-worker.js` 붙여넣기 |
 | `ebook/` | 다람쌤 e북 공방 (무료 e북 제작: EPUB·PDF·웹 책) | 정적 페이지 · `ebook/ebook-cloudflare.zip` 으로 Cloudflare 업로드 |
 | `daram-squad/` | 다람 원정대 (3D 원정 게임 — 도토리를 모아 진지를 키우고 슬라임 둥지를 무너뜨림) | 정적 페이지 · `daram-squad/daram-squad-worker.js` 붙여넣기 |
@@ -90,6 +91,23 @@
 3. `node bank-app/_test.mjs` 로 은행 규칙 자동 점검 (36개 항목 전부 통과해야 함)
 4. `bank-worker.js` 전체를 Cloudflare Worker 편집기에 붙여넣고 Deploy
    (Worker → Settings → Bindings 에 D1 Database가 `DB` 이름으로 연결되어 있어야 합니다)
+
+## ☁️ 클라우드플레어에 올리기 (모든 앱 공통)
+`cloudflare/` 폴더에 앱마다 `<폴더>-cloudflare.zip` 이 있습니다. 압축을 풀고 안의 `1-읽어보세요.txt` 순서대로 하면 됩니다.
+
+| 파일 | 앱 |
+|------|----|
+| `cloudflare/merge-cloudflare.zip` | 다람 머지 카페 |
+| `cloudflare/typing-rain-cloudflare.zip` | 타자 연습 |
+| `cloudflare/omok-cloudflare.zip` | 오목 대회 |
+| `cloudflare/chess-cloudflare.zip` | 체스 교실 (화면) |
+| `cloudflare/kart-cloudflare.zip` | 카트 그랑프리 (화면) |
+| `cloudflare/janggi-cloudflare.zip` | 장기 한판 |
+
+- **방법 A (권장)**: Pages → Upload assets 에 `방법A-페이지스에-올리기` 폴더를 끌어다 놓기
+- **방법 B**: Worker 편집기에 `방법B-워커에-붙여넣기/*.js` 내용을 붙여넣기
+- 앱을 고친 뒤에는 `node build-cloudflare.mjs` 로 다시 만듭니다.
+- 글쓰기 거울(`cloudflare-worker.js`), 아이디어 보드, 안전교육 복사기는 기존 Worker 파일을 그대로 씁니다.
 
 ### `kart/` — 우리 반 카트 그랑프리
 외부 라이브러리를 하나도 쓰지 않는 **파일 한 개짜리 3D 카트 레이싱 게임**입니다(순수 WebGL).
