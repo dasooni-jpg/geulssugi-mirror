@@ -1,0 +1,41 @@
+# 다람노트 (daramnote.com) — Cloudflare 워커 원본
+
+## 이 폴더의 정체
+- 2026-12-10 기준 **실제 배포본을 거꾸로 풀어 복원한 원본**임.
+- `python3 build.py` 로 다시 만들면 배포본과 똑같은 `daramnote-worker.js` 가 나옴 (복원 때 바이트 단위 일치 확인).
+- 예전 원본(`claude/daramnote-app-layout-admin-t43aoa` 브랜치)은 영어 페이지·가이드·소개 페이지·인증 파일이 빠진 **옛 버전**이므로 쓰지 않음.
+
+## 파일 구성
+| 파일 | 내용 |
+|---|---|
+| `worker.template.js` | 서버 코드 (주소별 처리, 관리자 API, 가이드·영어 페이지, 사이트맵, robots.txt) |
+| `app.html` | 홈 화면 (관리자 화면 포함) |
+| `seed.json` | 처음 실행할 때 쓰는 기본 앱 배치 (실제 배치는 KV 에 저장됨) |
+| `favicon/` | 파비콘·홈 화면 아이콘 |
+| `icons/*.webp` | 앱 캐릭터 아이콘 93개 → `/icon/<이름>.webp` |
+| `try/*.html` | 실제 화면 둘러보기 3쪽 → `/try/math` 등 |
+| `build.py` | 위 파일을 모아 `daramnote-worker.js` 한 파일로 만듦 |
+| `check_same.py` | 빌드 결과와 배포본 비교 |
+| `wrangler.toml` | `npx wrangler deploy` 배포 설정 |
+
+## 고치고 올리는 순서
+1. `worker.template.js` 나 `app.html` 등을 고침
+2. `python3 build.py`
+3. `node --check daramnote-worker.js` (문법 확인)
+4. `npx wrangler deploy` 또는 Cloudflare 대시보드 → Workers → daramnote → 편집 → 붙여넣기
+   - 비밀값 4개(ADMIN_CODE, SESSION_SECRET, GOOGLE_CLIENT_ID, ADMIN_EMAILS)는 Cloudflare 에 저장돼 있어 그대로 유지됨
+
+## 검색(Search Console) 관련 설정 — 지우지 말 것
+- `/google7b0b1a4e5c323d51.html`, `/google0184f006570f882a.html` : 소유권 확인 파일
+- `/robots.txt` : `/admin`, `/api/` 크롤링 막음
+- `/sitemap.xml` : 한국어 페이지 + 영어 페이지 자동 생성
+- `/try`, `/try/` → 홈으로 301 이동
+- `/api/...` 응답과 모든 4xx 응답에 `X-Robots-Tag: noindex, nofollow`
+
+## 변경 이력
+- 2026-12-10: Search Console 404·401 정리 (위 마지막 세 항목, 인증 파일 1개 추가) — 배포 완료
+- 2026-12-10: 소개 페이지 3개(`try/*.html`)에 설명·canonical·og 태그 추가 — **아직 배포 안 함** (사용자 승인 대기)
+- 색인 앞당기기 방법은 `INDEXING-GUIDE.md` 참고
+
+## 되돌리기
+Cloudflare 대시보드 → Workers → daramnote → 배포(Deployments) → 이전 버전 롤백.

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>다람연산 · 실제 화면 둘러보기</title>
+<meta name="theme-color" content="#f2f6f2">
+<meta name="description" content="6학년 1·2학기 전 단원 연산을 게임처럼 연습하는 다람연산. 오답 원인 자동 분석, 캐릭터·탐험·배틀 보상, 학습 분석·진도 관리 화면을 실제 캡처로 미리 봄.">
+<link rel="canonical" href="https://daramnote.com/try/math">
+<meta property="og:site_name" content="다람노트">
+<meta property="og:type" content="website">
+<meta property="og:title" content="다람연산 실제 화면 둘러보기 · 6학년 연산 게임 앱">
+<meta property="og:description" content="6학년 1·2학기 전 단원 연산을 게임처럼 연습하는 다람연산. 오답 원인 자동 분석, 캐릭터·탐험·배틀 보상, 학습 분석·진도 관리 화면을 실제 캡처로 미리 봄.">
+<meta property="og:url" content="https://daramnote.com/try/math">
+<meta property="og:image" content="https://daramnote.com/icon-512.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+/* 실제 앱 화면 둘러보기 (다람노트 세이지 그린) */
+:root{--accent:#4f7758;--deep:#2e4d35;--soft:#e4efe6;--mid:#c2d7c6;--bg:#f2f6f2;--line:#dde7df;--text:#1c2920;--muted:#5c6f61}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background-image:radial-gradient(ellipse 85% 40% at 50% -8%,rgba(79,119,88,.13),transparent 72%)}
+a{color:inherit}
+.bar{position:sticky;top:0;z-index:5;background:rgba(242,246,242,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.bar a.home{text-decoration:none;font-weight:700;color:var(--deep);border:1px solid var(--mid);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px}
+.bar .tabs{margin-left:auto;display:flex;gap:6px}
+.bar .tabs a{text-decoration:none;font-size:14px;font-weight:700;color:var(--muted);padding:8px 12px;border-radius:999px}
+.bar .tabs a:hover{background:var(--soft);color:var(--deep)}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+.hero{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--mid);border-radius:26px;padding:20px;box-shadow:0 3.5px 0 rgba(194,215,198,.55),0 10px 22px rgba(46,77,53,.07)}
+.hero img{width:84px;height:84px;border-radius:24px;flex:0 0 auto}
+.hero h1{margin:0;font-size:27px;letter-spacing:-.5px;color:var(--deep)}
+.hero .sub{margin:4px 0 0;color:var(--muted);font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
+.lead{font-size:16px;line-height:1.65;margin:16px 4px 10px;word-break:keep-all}
+.points{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 8px;padding:0;list-style:none}
+.points li{background:var(--soft);color:var(--deep);font-weight:700;font-size:14px;border-radius:999px;padding:7px 13px}
+.note{color:var(--muted);font-size:13px;margin:6px 4px 0}
+h2{font-size:21px;margin:34px 4px 4px;color:var(--deep);scroll-margin-top:70px}
+h2 small{font-size:14px;color:var(--muted);font-weight:600;margin-left:6px}
+.hint{color:var(--muted);font-size:14px;margin:0 4px 12px}
+/* 학생 화면: 가로로 넘겨 보기 */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(72vw,250px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px;scrollbar-width:thin}
+.rail figure{scroll-snap-align:start}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 3px 0 rgba(210,224,213,.65),0 8px 20px rgba(34,58,40,.05)}
+figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;border-radius:14px;background:#eef3ef}
+.rail figure img{aspect-ratio:520/1088;object-fit:cover;object-position:top}
+figcaption{padding:10px 4px 4px;font-size:13.5px;line-height:1.5;color:var(--muted);word-break:keep-all}
+figcaption b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
+figcaption i{font-style:normal;color:var(--accent);font-weight:800;margin-right:4px}
+/* 선생님 화면 */
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+.ask{margin-top:34px;background:#fff6dc;border:1px solid #f0e2b0;border-radius:24px;padding:22px;text-align:center}
+.ask p{margin:0 0 14px;font-size:16px;line-height:1.65;word-break:keep-all}
+.dm{display:inline-block;font-weight:800;text-decoration:none;color:#fff;border-radius:14px;padding:13px 22px;background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888)}
+.dm[hidden]{display:none}
+/* 크게 보기 */
+#lb{position:fixed;inset:0;z-index:20;background:rgba(18,26,20,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:calc(100vh - 120px);border-radius:12px;background:#fff}
+#lb .cap{color:#fff;font-size:15px;margin-top:10px;text-align:center;word-break:keep-all;max-width:720px}
+#lb .cap b{display:block;font-size:17px}
+#lb button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;width:48px;height:48px;border-radius:50%;font-size:24px;cursor:pointer}
+#lb .x{top:14px;right:14px} #lb .pv{left:10px;top:50%} #lb .nx{right:10px;top:50%}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6673872791902228"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <a class="home" href="/">← 다람노트</a>
+  <nav class="tabs" aria-label="바로가기"><a href="#student">학생 화면</a><a href="#teacher">선생님 화면</a><a href="#ask">문의</a></nav>
+</div></div>
+<main>
+  <section class="hero">
+    <img src="/icon/daram.webp" alt="">
+    <div><h1>다람연산<span class="tag">실제 화면</span></h1><p class="sub">6학년 연산을 게임처럼 · 캐릭터와 함께 자라는 연산 앱</p></div>
+  </section>
+  <p class="lead">단원별 연산 연습부터 오답 원인 분석, 캐릭터 키우기·탐험·배틀까지. 선생님은 학습 분석과 진도·과제를 한 화면에서 관리함.</p>
+  <ul class="points"><li>1·2학기 전 단원 연산</li><li>오답 원인 자동 분석</li><li>캐릭터·탐험·배틀 보상</li><li>학습 분석·진도 관리</li></ul>
+  <p class="note">※ 아래 화면은 실제 앱에 시험용 학생(번호 + 별명)을 넣어 찍은 것임. 실제 학생 정보는 없음.</p>
+
+  <h2 id="student">🧑‍🎓 학생 화면 <small>11장 · 옆으로 넘겨 보기</small></h2>
+  <p class="hint">그림을 누르면 크게 볼 수 있음</p>
+  <div class="rail"><figure data-t="홈"><button type="button" aria-label="홈 크게 보기"><img src="/shot/math/01-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="홈 화면"></button><figcaption><b><i>1</i>홈</b><span>캐릭터·레벨·오늘의 미션·출석 보상을 한눈에 봄</span></figcaption></figure><figure data-t="개념 먼저 보기"><button type="button" aria-label="개념 먼저 보기 크게 보기"><img src="/shot/math/02-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="개념 먼저 보기 화면"></button><figcaption><b><i>2</i>개념 먼저 보기</b><span>소단원마다 개념 설명과 예시를 먼저 보여 줌</span></figcaption></figure><figure data-t="문제 풀이"><button type="button" aria-label="문제 풀이 크게 보기"><img src="/shot/math/03-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="문제 풀이 화면"></button><figcaption><b><i>3</i>문제 풀이</b><span>분수 전용 키패드, 연속 정답 콤보, 남은 시간 표시</span></figcaption></figure><figure data-t="결과 · 오답 분석"><button type="button" aria-label="결과 · 오답 분석 크게 보기"><img src="/shot/math/04-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="결과 · 오답 분석 화면"></button><figcaption><b><i>4</i>결과 · 오답 분석</b><span>등급·정확도와 함께 계산 실수·개념 실수를 자동으로 나눠 알려 줌</span></figcaption></figure><figure data-t="사고력 수학"><button type="button" aria-label="사고력 수학 크게 보기"><img src="/shot/math/05-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="사고력 수학 화면"></button><figcaption><b><i>5</i>사고력 수학</b><span>선생님이 사진으로 올린 심화 문제에 도전함</span></figcaption></figure><figure data-t="탐험"><button type="button" aria-label="탐험 크게 보기"><img src="/shot/math/06-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="탐험 화면"></button><figcaption><b><i>6</i>탐험</b><span>공부로 키운 캐릭터가 숲·바다·우주로 탐험을 떠남</span></figcaption></figure><figure data-t="배틀"><button type="button" aria-label="배틀 크게 보기"><img src="/shot/math/07-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="배틀 화면"></button><figcaption><b><i>7</i>배틀</b><span>다람이 코치와 리그 연습, 정확도·속도로 겨룸</span></figcaption></figure><figure data-t="꾸미기"><button type="button" aria-label="꾸미기 크게 보기"><img src="/shot/math/08-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="꾸미기 화면"></button><figcaption><b><i>8</i>꾸미기</b><span>레벨별 모습과 아이템으로 캐릭터를 꾸밈</span></figcaption></figure><figure data-t="나 · 친구 · 랭킹"><button type="button" aria-label="나 · 친구 · 랭킹 크게 보기"><img src="/shot/math/09-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="나 · 친구 · 랭킹 화면"></button><figcaption><b><i>9</i>나 · 친구 · 랭킹</b><span>내 기록, 친구 추가, 우리 반 레벨 랭킹</span></figcaption></figure><figure data-t="상점"><button type="button" aria-label="상점 크게 보기"><img src="/shot/math/10-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="상점 화면"></button><figcaption><b><i>10</i>상점</b><span>출석 보석과 코인으로 모자·펫·날개를 삼</span></figcaption></figure><figure data-t="게임"><button type="button" aria-label="게임 크게 보기"><img src="/shot/math/11-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="게임 화면"></button><figcaption><b><i>11</i>게임</b><span>모은 코인으로 이용권을 사서 즐기는 보상 게임</span></figcaption></figure></div>
+
+  <h2 id="teacher">🧑‍🏫 선생님 화면 <small>5장</small></h2>
+  <div class="grid"><figure data-t="학생 관리"><button type="button" aria-label="학생 관리 크게 보기"><img src="/shot/math/12-t.webp" width="1280" height="954" loading="lazy" decoding="async" alt="학생 관리 화면"></button><figcaption><b><i>12</i>학생 관리</b><span>별명 + PIN 으로 계정을 만들고 상세·수정·PIN 초기화</span></figcaption></figure><figure data-t="학습 분석"><button type="button" aria-label="학습 분석 크게 보기"><img src="/shot/math/13-t.webp" width="1280" height="954" loading="lazy" decoding="async" alt="학습 분석 화면"></button><figcaption><b><i>13</i>학습 분석</b><span>오늘 공부한 학생, 푼 문제 수, 단원별 정답률</span></figcaption></figure><figure data-t="과제 · 진도"><button type="button" aria-label="과제 · 진도 크게 보기"><img src="/shot/math/14-t.webp" width="1280" height="954" loading="lazy" decoding="async" alt="과제 · 진도 화면"></button><figcaption><b><i>14</i>과제 · 진도</b><span>지금 배우는 단원 지정, 코인 배율, 과제 내기</span></figcaption></figure><figure data-t="사고력 문제 올리기"><button type="button" aria-label="사고력 문제 올리기 크게 보기"><img src="/shot/math/15-t.webp" width="1280" height="954" loading="lazy" decoding="async" alt="사고력 문제 올리기 화면"></button><figcaption><b><i>15</i>사고력 문제 올리기</b><span>문제 사진과 정답만 올리면 학생 앱에 바로 보임</span></figcaption></figure><figure data-t="랭킹 · 기록"><button type="button" aria-label="랭킹 · 기록 크게 보기"><img src="/shot/math/16-t.webp" width="1280" height="954" loading="lazy" decoding="async" alt="랭킹 · 기록 화면"></button><figcaption><b><i>16</i>랭킹 · 기록</b><span>레벨 랭킹과 배틀 리그 랭킹</span></figcaption></figure></div>
+
+  <section class="ask" id="ask">
+    <p>🐿️ 우리 반에서 <b>다람연산</b>을(를) 쓰고 싶다면 연락 주세요<br><b id="contact"></b></p>
+    <a class="dm" id="dmBtn" target="_blank" rel="noopener noreferrer" hidden>📩 인스타그램 DM 보내기</a>
+  </section>
+</main>
+<div id="lb" role="dialog" aria-modal="true" aria-label="크게 보기">
+  <img alt=""><div class="cap"></div>
+  <button class="x" type="button" aria-label="닫기">✕</button>
+  <button class="pv" type="button" aria-label="이전">‹</button>
+  <button class="nx" type="button" aria-label="다음">›</button>
+</div>
+<script id="cfg" type="application/json">__TRY_CFG__</script>
+<script>
+(function () {
+  "use strict";
+  let C = {}; try { C = JSON.parse(document.getElementById("cfg").textContent); } catch (e) {}
+  document.getElementById("contact").textContent = C.contact || "인스타그램 DM";
+  const btn = document.getElementById("dmBtn");
+  if (/^https:\/\/[^\s"'<>]+$/.test(C.contactUrl || "")) { btn.href = C.contactUrl; btn.hidden = false; }
+  // 방문 집계: 기기마다 무작위 번호만 보냄 (관리자 로그인 기기는 세지 않음)
+  try {
+    if (!localStorage.getItem("dn_token")) {
+      let v = localStorage.getItem("dn_vid") || "";
+      if (!/^[a-z0-9]{12,40}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => (b % 36).toString(36)).join(""); localStorage.setItem("dn_vid", v); }
+      const body = JSON.stringify({ v, k: "try:math" });
+      if (!(navigator.sendBeacon && navigator.sendBeacon("/api/hit", new Blob([body], { type: "text/plain" })))) fetch("/api/hit", { method: "POST", body, keepalive: true }).catch(() => {});
+    }
+  } catch (e) {}
+  // 크게 보기
+  const figs = [...document.querySelectorAll("figure")];
+  const lb = document.getElementById("lb"), img = lb.querySelector("img"), cap = lb.querySelector(".cap");
+  let cur = 0;
+  const show = (i) => {
+    cur = (i + figs.length) % figs.length;
+    const f = figs[cur];
+    img.src = f.querySelector("img").src;
+    cap.textContent = "";
+    const b = document.createElement("b"); b.textContent = f.dataset.t;
+    cap.append(b, document.createTextNode(f.querySelector("figcaption span").textContent));
+    lb.classList.add("on");
+  };
+  figs.forEach((f, i) => f.querySelector("button").addEventListener("click", () => show(i)));
+  lb.querySelector(".x").onclick = () => lb.classList.remove("on");
+  lb.querySelector(".pv").onclick = (e) => { e.stopPropagation(); show(cur - 1); };
+  lb.querySelector(".nx").onclick = (e) => { e.stopPropagation(); show(cur + 1); };
+  lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("on"); });
+  document.addEventListener("keydown", (e) => {
+    if (!lb.classList.contains("on")) return;
+    if (e.key === "Escape") lb.classList.remove("on");
+    if (e.key === "ArrowLeft") show(cur - 1);
+    if (e.key === "ArrowRight") show(cur + 1);
+  });
+  let sx = null;
+  lb.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+})();
+</script>
+</body>
+</html>

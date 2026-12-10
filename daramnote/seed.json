@@ -1,0 +1,1052 @@
+{
+ "v": 1,
+ "title": "다람노트",
+ "apps": {
+  "geulssugi": {
+   "id": "geulssugi",
+   "name": "글쓰기 거울",
+   "icon": "🪞",
+   "color": "blue",
+   "url": "https://dasooni-jpg.github.io/geulssugi-mirror/app/",
+   "img": "/icon/geulssugi.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "geul"
+  },
+  "engvoca": {
+   "id": "engvoca",
+   "name": "매일 영단어",
+   "icon": "🔤",
+   "color": "gray",
+   "url": "https://engvoca10.dasooni.workers.dev/",
+   "img": "/icon/engvoca.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "voca"
+  },
+  "hanja": {
+   "id": "hanja",
+   "name": "오늘의 한자",
+   "icon": "漢",
+   "color": "red",
+   "url": "https://hanja.dasooni.workers.dev/",
+   "img": "/icon/hanja.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "hanja"
+  },
+  "vocab40": {
+   "id": "vocab40",
+   "name": "매일 어휘",
+   "icon": "📖",
+   "color": "orange",
+   "url": "https://vocab-40.dasooni.workers.dev/",
+   "img": "/icon/vocab40.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "word"
+  },
+  "sudam": {
+   "id": "sudam",
+   "name": "수담",
+   "icon": "💬",
+   "color": "indigo",
+   "url": "https://sudam.dasooni.workers.dev/",
+   "img": "/icon/sudam.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "sudam"
+  },
+  "haru": {
+   "id": "haru",
+   "name": "하루 한 장",
+   "icon": "📔",
+   "color": "pink",
+   "url": "https://haru.dasooni.workers.dev/",
+   "img": "/icon/haru.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "haru"
+  },
+  "timemachine": {
+   "id": "timemachine",
+   "name": "타임머신 하루",
+   "icon": "⏳",
+   "color": "violet",
+   "url": "https://timemachine.dasooni.workers.dev/",
+   "img": "/icon/timemachine.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "time"
+  },
+  "typing": {
+   "id": "typing",
+   "name": "타닥타닥 타자",
+   "icon": "⌨️",
+   "color": "teal",
+   "url": "https://dasooni-jpg.github.io/geulssugi-mirror/typing-rain/",
+   "img": "/icon/typing.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "typing"
+  },
+  "coding": {
+   "id": "coding",
+   "name": "다람코딩",
+   "icon": "🧩",
+   "color": "green",
+   "url": "https://daram-coding.dasooni.workers.dev/",
+   "img": "/icon/coding.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "coding"
+  },
+  "vibe": {
+   "id": "vibe",
+   "name": "다람바이브",
+   "icon": "✨",
+   "color": "dark",
+   "url": "https://vibe-coding.dasooni.workers.dev/",
+   "img": "/icon/vibe.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "vibe"
+  },
+  "opic": {
+   "id": "opic",
+   "name": "말하는 영어",
+   "icon": "🗣️",
+   "color": "cyan",
+   "url": "https://opic.dasooni.workers.dev/",
+   "img": "/icon/opic.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "opic"
+  },
+  "chin": {
+   "id": "chin",
+   "name": "말하는 중국어",
+   "icon": "🀄",
+   "color": "red",
+   "url": "https://chin.dasooni.workers.dev/",
+   "img": "/icon/chin.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "chinese"
+  },
+  "t-daram": {
+   "id": "t-daram",
+   "name": "다람연산 교사",
+   "icon": "🐿️",
+   "color": "orange",
+   "url": "https://darammath2.dasooni.workers.dev/teacher.html",
+   "img": "/icon/sq-t-daram.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "math-t"
+  },
+  "t-tamsu": {
+   "id": "t-tamsu",
+   "name": "탐수학 교사",
+   "icon": "탐",
+   "color": "dark",
+   "url": "https://tamsu.pinkdal1213.workers.dev/teacher.html",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "tamsu-t"
+  },
+  "t-bank": {
+   "id": "t-bank",
+   "name": "학급은행 교사",
+   "icon": "🏦",
+   "color": "teal",
+   "url": "https://class-bank.dasooni.workers.dev/teacher.html",
+   "img": "/icon/sq-t-bank.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "bank-t"
+  },
+  "t-geul": {
+   "id": "t-geul",
+   "name": "글쓰기 거울 교사",
+   "icon": "🪞",
+   "color": "blue",
+   "url": "https://dasooni-jpg.github.io/geulssugi-mirror/app/teacher.html",
+   "img": "/icon/sq-t-geul.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "geul-t"
+  },
+  "t-vote": {
+   "id": "t-vote",
+   "name": "라운드 좋아요 교사",
+   "icon": "❤️",
+   "color": "pink",
+   "url": "https://safety-edu-copier.dasooni.workers.dev/vote/teacher",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "vote-t"
+  },
+  "timetable": {
+   "id": "timetable",
+   "name": "전담 시간표",
+   "icon": "🗓️",
+   "color": "white",
+   "url": "https://timetable.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "timetable"
+  },
+  "timetable-b": {
+   "id": "timetable-b",
+   "name": "시간표(반송)",
+   "icon": "🗓️",
+   "color": "white",
+   "url": "https://timetable-bansong.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "timetable-b"
+  },
+  "timetable-s": {
+   "id": "timetable-s",
+   "name": "시간표(신동)",
+   "icon": "🗓️",
+   "color": "white",
+   "url": "https://hssindong.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "timetable-s"
+  },
+  "pilsa": {
+   "id": "pilsa",
+   "name": "오늘의 필사",
+   "icon": "✍️",
+   "color": "white",
+   "url": "https://claude.ai/artifact/1x7qmvSovEc5MugFsA8JWH",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "pilsa"
+  },
+  "salary": {
+   "id": "salary",
+   "name": "급여 계산기",
+   "icon": "💰",
+   "color": "yellow",
+   "url": "https://claude.ai/artifact/PnnheirYyrYspsoymwSBGs",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "salary"
+  },
+  "news": {
+   "id": "news",
+   "name": "아침 뉴스",
+   "icon": "📰",
+   "color": "gray",
+   "url": "https://claude.ai/artifact/7xPFcNXid2Zo4b5bZ68WPM",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "news"
+  },
+  "aibrief": {
+   "id": "aibrief",
+   "name": "AI 브리핑",
+   "icon": "🤖",
+   "color": "indigo",
+   "url": "https://claude.ai/artifact/CAZdUJsCbP7R1jdbPT2Cth",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "ai"
+  },
+  "idea": {
+   "id": "idea",
+   "name": "아이디어 보드",
+   "icon": "💡",
+   "color": "yellow",
+   "url": "https://lingering-salad-ade5idea-board.dasooni.workers.dev/",
+   "img": "/icon/idea.webp",
+   "badge": "",
+   "adminOnly": true,
+   "slug": "idea"
+  },
+  "classon": {
+   "id": "classon",
+   "name": "교실ON",
+   "icon": "📡",
+   "color": "blue",
+   "url": "https://lingering-frost-5f87.dasooni.workers.dev/#home",
+   "img": "/icon/classon.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "classon"
+  },
+  "daheat": {
+   "id": "daheat",
+   "name": "다했숲",
+   "icon": "🌳",
+   "color": "green",
+   "url": "https://daheat.dasooni.workers.dev/",
+   "img": "/icon/daheat.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "daheat"
+  },
+  "garden": {
+   "id": "garden",
+   "name": "다람가든",
+   "icon": "🌷",
+   "color": "pink",
+   "url": "https://marble-garden.dasooni.workers.dev/",
+   "img": "/icon/garden.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "garden"
+  },
+  "mic": {
+   "id": "mic",
+   "name": "마이크",
+   "icon": "🎤",
+   "color": "dark",
+   "url": "https://mic.dasooni.workers.dev/",
+   "img": "/icon/mic.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "mic"
+  },
+  "photo": {
+   "id": "photo",
+   "name": "사진 편집실",
+   "icon": "📷",
+   "color": "gray",
+   "url": "https://class-photo-studio.dasooni.workers.dev/",
+   "img": "/icon/photo.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "photo"
+  },
+  "safety": {
+   "id": "safety",
+   "name": "안전교육 문구",
+   "icon": "🦺",
+   "color": "orange",
+   "url": "https://safety-edu-copier.dasooni.workers.dev/",
+   "img": "/icon/safety.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "safety"
+  },
+  "vote": {
+   "id": "vote",
+   "name": "라운드 좋아요",
+   "icon": "❤️",
+   "color": "pink",
+   "url": "https://safety-edu-copier.dasooni.workers.dev/vote",
+   "img": "/icon/vote.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "vote"
+  },
+  "pdf": {
+   "id": "pdf",
+   "name": "PDF 편집기",
+   "icon": "📄",
+   "color": "red",
+   "url": "https://pdf.dasooni.workers.dev/",
+   "img": "/icon/pdf.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "pdf"
+  },
+  "factcheck": {
+   "id": "factcheck",
+   "name": "사실 확인 노트",
+   "icon": "🔍",
+   "color": "cyan",
+   "url": "https://fact-check-note.dasooni.workers.dev/",
+   "img": "/icon/factcheck.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "fact"
+  },
+  "ebook": {
+   "id": "ebook",
+   "name": "e북 공방",
+   "icon": "📚",
+   "color": "violet",
+   "url": "https://ebook.dasooni.workers.dev/",
+   "img": "/icon/ebook.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "ebook"
+  },
+  "classdeco": {
+   "id": "classdeco",
+   "name": "교실 꾸미기",
+   "icon": "🏫",
+   "color": "teal",
+   "url": "https://schoolgame.dasooni.workers.dev/",
+   "img": "/icon/classdeco.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "deco"
+  },
+  "eco": {
+   "id": "eco",
+   "name": "친환경 농업",
+   "icon": "🌱",
+   "color": "green",
+   "url": "https://eco.dasooni.workers.dev/",
+   "img": "/icon/eco.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "eco"
+  },
+  "energy": {
+   "id": "energy",
+   "name": "자원·에너지",
+   "icon": "⚡",
+   "color": "yellow",
+   "url": "https://resources-energy-explorer.pages.dev/",
+   "img": "/icon/energy.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "energy"
+  },
+  "mindmap": {
+   "id": "mindmap",
+   "name": "마인드맵",
+   "icon": "🧠",
+   "color": "pink",
+   "url": "https://mind-map-66b.pages.dev/",
+   "img": "/icon/mindmap.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "mindmap"
+  },
+  "chess": {
+   "id": "chess",
+   "name": "어린이 체스",
+   "icon": "♟️",
+   "color": "white",
+   "url": "https://chess.dasooni.workers.dev/",
+   "img": "/icon/sq-chess.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "chess"
+  },
+  "janggi": {
+   "id": "janggi",
+   "name": "장기 한판",
+   "icon": "🀄",
+   "color": "orange",
+   "url": "https://janggi.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "janggi"
+  },
+  "omok": {
+   "id": "omok",
+   "name": "오목 대회",
+   "icon": "⚫",
+   "color": "white",
+   "url": "https://omok.dasooni.workers.dev/",
+   "img": "/icon/sq-omok.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "omok"
+  },
+  "rumicube": {
+   "id": "rumicube",
+   "name": "루미큐브",
+   "icon": "🎲",
+   "color": "blue",
+   "url": "https://rumicube.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "rumicube"
+  },
+  "kart": {
+   "id": "kart",
+   "name": "카트 그랑프리",
+   "icon": "🏎️",
+   "color": "red",
+   "url": "https://dasooni-jpg.github.io/geulssugi-mirror/kart/",
+   "img": "/icon/kart.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "kart"
+  },
+  "snake": {
+   "id": "snake",
+   "name": "뱀 대격돌",
+   "icon": "🐍",
+   "color": "green",
+   "url": "https://snake-clash.dasooni.workers.dev/",
+   "img": "/icon/snake.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "snake"
+  },
+  "cathome": {
+   "id": "cathome",
+   "name": "고양이 게임",
+   "icon": "🐱",
+   "color": "orange",
+   "url": "https://cathome.dasooni.workers.dev/",
+   "img": "/icon/cathome.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "cat"
+  },
+  "schooldash": {
+   "id": "schooldash",
+   "name": "학교 대시",
+   "icon": "🏃",
+   "color": "blue",
+   "url": "https://schooldash.dasooni.workers.dev/",
+   "img": "/icon/schooldash.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "dash"
+  },
+  "bolt": {
+   "id": "bolt",
+   "name": "스카이볼트",
+   "icon": "🔩",
+   "color": "gray",
+   "url": "https://boltgame.dasooni.workers.dev/",
+   "img": "/icon/bolt.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "bolt"
+  },
+  "caravan": {
+   "id": "caravan",
+   "name": "컬러 캐러밴",
+   "icon": "🎨",
+   "color": "violet",
+   "url": "https://color-caravan.dasooni.workers.dev/",
+   "img": "/icon/caravan.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "caravan"
+  },
+  "pill": {
+   "id": "pill",
+   "name": "알약 방어전",
+   "icon": "💊",
+   "color": "pink",
+   "url": "https://shy-dew-40e2.dasooni.workers.dev/",
+   "img": "/icon/pill.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "pill"
+  },
+  "pixel": {
+   "id": "pixel",
+   "name": "픽셀 아트",
+   "icon": "🖌️",
+   "color": "indigo",
+   "url": "https://pixel.dasooni.workers.dev/",
+   "img": "/icon/pixel.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "pixel"
+  },
+  "pet": {
+   "id": "pet",
+   "name": "펫 키우기",
+   "icon": "🐾",
+   "color": "yellow",
+   "url": "https://pet.dasooni.workers.dev/",
+   "img": "/icon/pet.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "pet"
+  },
+  "drink": {
+   "id": "drink",
+   "name": "음료수 합치기",
+   "icon": "🥤",
+   "color": "cyan",
+   "url": "https://drink-merge.dasooni.workers.dev/",
+   "img": "/icon/drink.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "drink"
+  },
+  "skysquad": {
+   "id": "skysquad",
+   "name": "하늘편대",
+   "icon": "✈️",
+   "color": "blue",
+   "url": "https://skysquad.dasooni.workers.dev/",
+   "img": "/icon/skysquad.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "sky"
+  },
+  "bloodmoon": {
+   "id": "bloodmoon",
+   "name": "핏빛 성역",
+   "icon": "🌕",
+   "color": "dark",
+   "url": "https://bloodmoon.dasooni.workers.dev/",
+   "img": "/icon/bloodmoon.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "bloodmoon"
+  },
+  "foodtycoon": {
+   "id": "foodtycoon",
+   "name": "급식왕 타이쿤",
+   "icon": "🍱",
+   "color": "orange",
+   "url": "https://foodtycoon.dasooni.workers.dev/",
+   "img": "/icon/foodtycoon.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "tycoon"
+  },
+  "explore": {
+   "id": "explore",
+   "name": "다람 탐험대",
+   "icon": "🧭",
+   "color": "teal",
+   "url": "https://daram-explore.dasooni.workers.dev/",
+   "img": "/icon/explore.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "explore"
+  },
+  "eggstar": {
+   "id": "eggstar",
+   "name": "알에서 별까지",
+   "icon": "🥚",
+   "color": "yellow",
+   "url": "https://petgame.dasooni.workers.dev/",
+   "img": "/icon/eggstar.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "egg"
+  },
+  "ocean": {
+   "id": "ocean",
+   "name": "뗏목 표류기",
+   "icon": "🌊",
+   "color": "cyan",
+   "url": "https://ocean.dasooni.workers.dev/",
+   "img": "/icon/ocean.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "ocean"
+  },
+  "mergecafe": {
+   "id": "mergecafe",
+   "name": "머지 카페",
+   "icon": "☕",
+   "color": "orange",
+   "url": "https://merge-cafe.dasooni.workers.dev/",
+   "img": "/icon/mergecafe.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "cafe"
+  },
+  "archers": {
+   "id": "archers",
+   "name": "성벽 궁수단",
+   "icon": "🏹",
+   "color": "red",
+   "url": "https://archers.dasooni.workers.dev/",
+   "img": "/icon/archers.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "archers"
+  },
+  "herb": {
+   "id": "herb",
+   "name": "약초 치료소",
+   "icon": "🌿",
+   "color": "green",
+   "url": "https://forest.dasooni.workers.dev/",
+   "img": "/icon/herb.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "herb"
+  },
+  "daramteam": {
+   "id": "daramteam",
+   "name": "다람 원정대",
+   "icon": "🌰",
+   "color": "orange",
+   "url": "https://daram-team.dasooni.workers.dev/",
+   "img": "/icon/daramteam.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "squad"
+  },
+  "castlewar": {
+   "id": "castlewar",
+   "name": "파란 성의 주인",
+   "icon": "🏰",
+   "color": "blue",
+   "url": "https://castle-war.dasooni.workers.dev/",
+   "img": "/icon/castlewar.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "castle"
+  },
+  "bellcurve": {
+   "id": "bellcurve",
+   "name": "벨 커브",
+   "icon": "🔔",
+   "color": "green",
+   "url": "https://bellcurve-game.dasooni.workers.dev/",
+   "img": "/icon/bellcurve.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "bellcurve"
+  },
+  "trade": {
+   "id": "trade",
+   "name": "무역왕 항해기",
+   "icon": "⛵",
+   "color": "indigo",
+   "url": "https://trade-voyage.dasooni.workers.dev/",
+   "img": "/icon/trade.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "trade"
+  },
+  "hidden": {
+   "id": "hidden",
+   "name": "시간도둑 박물관",
+   "icon": "⌛",
+   "color": "violet",
+   "url": "https://hidden.dasooni.workers.dev/",
+   "img": "/icon/hidden.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "museum"
+  },
+  "treasure": {
+   "id": "treasure",
+   "name": "school-treasure",
+   "icon": "💎",
+   "color": "gray",
+   "url": "https://school-treasure.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "treasure"
+  },
+  "moasolo": {
+   "id": "moasolo",
+   "name": "모아섬 모험",
+   "icon": "🏝️",
+   "color": "teal",
+   "url": "https://moa-solo.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "moa"
+  },
+  "ebooknanum": {
+   "id": "ebooknanum",
+   "name": "ebood-nanum",
+   "icon": "📕",
+   "color": "gray",
+   "url": "https://ebood-nanum.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "ebook-nanum"
+  },
+  "forestnanum": {
+   "id": "forestnanum",
+   "name": "forest-nanum",
+   "icon": "🌲",
+   "color": "gray",
+   "url": "https://forest-nanum.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "forest-nanum"
+  },
+  "fallingmoon": {
+   "id": "fallingmoon",
+   "name": "falling-moon",
+   "icon": "🌙",
+   "color": "gray",
+   "url": "https://falling-moon-43bc.dasooni.workers.dev/",
+   "img": "",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "moon"
+  },
+  "daram": {
+   "id": "daram",
+   "name": "다람연산",
+   "icon": "🐿️",
+   "color": "orange",
+   "url": "https://darammath2.dasooni.workers.dev/",
+   "img": "/icon/daram.webp",
+   "badge": "",
+   "adminOnly": true,
+   "slug": "math"
+  },
+  "tamsu": {
+   "id": "tamsu",
+   "name": "탐수학",
+   "icon": "탐",
+   "color": "dark",
+   "url": "https://tamsu.pinkdal1213.workers.dev/",
+   "img": "/icon/tamsu.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "tamsu"
+  },
+  "bank": {
+   "id": "bank",
+   "name": "학급은행",
+   "icon": "🏦",
+   "color": "teal",
+   "url": "https://class-bank.dasooni.workers.dev/",
+   "img": "/icon/bank.webp",
+   "badge": "",
+   "adminOnly": true,
+   "slug": "bank"
+  },
+  "tool": {
+   "id": "tool",
+   "name": "도구상자",
+   "icon": "🧰",
+   "color": "indigo",
+   "url": "https://tool.dasooni.workers.dev/",
+   "img": "/icon/tool.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "tool"
+  },
+  "try-math": {
+   "id": "try-math",
+   "name": "다람연산 소개",
+   "icon": "🐿️",
+   "color": "orange",
+   "url": "/try/math",
+   "img": "/icon/daram.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "math-demo"
+  },
+  "try-bank": {
+   "id": "try-bank",
+   "name": "학급은행 소개",
+   "icon": "🏦",
+   "color": "teal",
+   "url": "/try/bank",
+   "img": "/icon/bank.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "bank-demo"
+  },
+  "try-idea": {
+   "id": "try-idea",
+   "name": "아이디어 소개",
+   "icon": "💡",
+   "color": "yellow",
+   "url": "/try/idea",
+   "img": "/icon/idea.webp",
+   "badge": "",
+   "adminOnly": false,
+   "slug": "idea-demo"
+  }
+ },
+ "folders": {
+  "f-teacher": {
+   "id": "f-teacher",
+   "name": "교사용",
+   "items": [
+    "t-daram",
+    "t-tamsu",
+    "t-bank",
+    "t-geul",
+    "t-vote"
+   ],
+   "adminOnly": true
+  },
+  "f-timetable": {
+   "id": "f-timetable",
+   "name": "시간표",
+   "items": [
+    "timetable",
+    "timetable-b",
+    "timetable-s"
+   ],
+   "adminOnly": false,
+   "img": "/icon/f-timetable.webp"
+  },
+  "f-artifacts": {
+   "id": "f-artifacts",
+   "name": "클로드 앱",
+   "items": [
+    "pilsa",
+    "salary",
+    "news",
+    "aibrief"
+   ],
+   "adminOnly": false,
+   "img": "/icon/f-artifacts.webp"
+  },
+  "f-board": {
+   "id": "f-board",
+   "name": "보드게임",
+   "items": [
+    "chess",
+    "janggi",
+    "omok",
+    "rumicube"
+   ],
+   "adminOnly": false,
+   "img": "/icon/f-board.webp"
+  },
+  "f-check": {
+   "id": "f-check",
+   "name": "확인 필요",
+   "items": [
+    "treasure",
+    "moasolo",
+    "ebooknanum",
+    "forestnanum",
+    "fallingmoon"
+   ],
+   "adminOnly": false
+  }
+ },
+ "pages": [
+  [
+   "geulssugi",
+   "engvoca",
+   "hanja",
+   "vocab40",
+   "sudam",
+   "haru",
+   "timemachine",
+   "typing",
+   "coding",
+   "vibe",
+   "opic",
+   "chin"
+  ],
+  [
+   "try-idea",
+   "classon",
+   "daheat",
+   "garden",
+   "mic",
+   "photo",
+   "safety",
+   "vote",
+   "pdf",
+   "factcheck",
+   "ebook",
+   "classdeco",
+   "eco",
+   "energy",
+   "mindmap",
+   "f-timetable",
+   "f-artifacts"
+  ],
+  [
+   "f-board",
+   "kart",
+   "snake",
+   "cathome",
+   "schooldash",
+   "bolt",
+   "caravan",
+   "pill",
+   "pixel",
+   "pet",
+   "drink",
+   "skysquad",
+   "bloodmoon",
+   "foodtycoon",
+   "explore",
+   "eggstar",
+   "ocean",
+   "mergecafe",
+   "archers",
+   "herb",
+   "daramteam",
+   "castlewar",
+   "bellcurve",
+   "trade",
+   "hidden"
+  ],
+  [
+   "f-check"
+  ],
+  [
+   "daram",
+   "bank",
+   "idea",
+   "f-teacher"
+  ]
+ ],
+ "dock": [
+  "try-math",
+  "tamsu",
+  "try-bank",
+  "tool"
+ ],
+ "widget": {
+  "show": true,
+  "title": "오늘",
+  "left": [
+   {
+    "text": "다람노트에 오신 것을 환영함"
+   }
+  ],
+  "rightTitle": "알림",
+  "notes": [
+   {
+    "text": "앱을 누르면 새 탭으로 열림",
+    "sub": "오른쪽 위 🔍로 이름 검색"
+   },
+   {
+    "text": "짧은 주소로 바로 들어가기",
+    "sub": "예: math.daramnote.com"
+   }
+  ]
+ },
+ "pageNames": [
+  "📚 학습",
+  "🏫 학급",
+  "🎮 게임",
+  "🧩 기타",
+  "관리"
+ ],
+ "theme": {
+  "accent": "sage"
+ },
+ "contact": "인스타그램 DM @daramssam33333",
+ "contactUrl": "https://ig.me/m/daramssam33333",
+ "pageAdmin": [
+  false,
+  false,
+  false,
+  false,
+  true
+ ]
+}

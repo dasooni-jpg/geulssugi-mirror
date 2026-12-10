@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>아이디어 보드 · 실제 화면 둘러보기</title>
+<meta name="theme-color" content="#f2f6f2">
+<meta name="description" content="반 전체가 함께 쓰는 실시간 아이디어 보드. 글·사진·그림·파일 올리기, 좋아요·댓글, 공지 고정·잠금·PDF 저장 기능을 실제 학생 화면과 선생님 화면 캡처로 미리 봄.">
+<link rel="canonical" href="https://daramnote.com/try/idea">
+<meta property="og:site_name" content="다람노트">
+<meta property="og:type" content="website">
+<meta property="og:title" content="아이디어 보드 실제 화면 둘러보기 · 반 전체 실시간 생각 모으기">
+<meta property="og:description" content="반 전체가 함께 쓰는 실시간 아이디어 보드. 글·사진·그림·파일 올리기, 좋아요·댓글, 공지 고정·잠금·PDF 저장 기능을 실제 학생 화면과 선생님 화면 캡처로 미리 봄.">
+<meta property="og:url" content="https://daramnote.com/try/idea">
+<meta property="og:image" content="https://daramnote.com/icon-512.png">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+/* 실제 앱 화면 둘러보기 (다람노트 세이지 그린) */
+:root{--accent:#4f7758;--deep:#2e4d35;--soft:#e4efe6;--mid:#c2d7c6;--bg:#f2f6f2;--line:#dde7df;--text:#1c2920;--muted:#5c6f61}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background-image:radial-gradient(ellipse 85% 40% at 50% -8%,rgba(79,119,88,.13),transparent 72%)}
+a{color:inherit}
+.bar{position:sticky;top:0;z-index:5;background:rgba(242,246,242,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.bar a.home{text-decoration:none;font-weight:700;color:var(--deep);border:1px solid var(--mid);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px}
+.bar .tabs{margin-left:auto;display:flex;gap:6px}
+.bar .tabs a{text-decoration:none;font-size:14px;font-weight:700;color:var(--muted);padding:8px 12px;border-radius:999px}
+.bar .tabs a:hover{background:var(--soft);color:var(--deep)}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+.hero{display:flex;gap:16px;align-items:center;background:#fff;border:1px solid var(--mid);border-radius:26px;padding:20px;box-shadow:0 3.5px 0 rgba(194,215,198,.55),0 10px 22px rgba(46,77,53,.07)}
+.hero img{width:84px;height:84px;border-radius:24px;flex:0 0 auto}
+.hero h1{margin:0;font-size:27px;letter-spacing:-.5px;color:var(--deep)}
+.hero .sub{margin:4px 0 0;color:var(--muted);font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
+.lead{font-size:16px;line-height:1.65;margin:16px 4px 10px;word-break:keep-all}
+.points{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 8px;padding:0;list-style:none}
+.points li{background:var(--soft);color:var(--deep);font-weight:700;font-size:14px;border-radius:999px;padding:7px 13px}
+.note{color:var(--muted);font-size:13px;margin:6px 4px 0}
+h2{font-size:21px;margin:34px 4px 4px;color:var(--deep);scroll-margin-top:70px}
+h2 small{font-size:14px;color:var(--muted);font-weight:600;margin-left:6px}
+.hint{color:var(--muted);font-size:14px;margin:0 4px 12px}
+/* 학생 화면: 가로로 넘겨 보기 */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:min(72vw,250px);gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px;scrollbar-width:thin}
+.rail figure{scroll-snap-align:start}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 3px 0 rgba(210,224,213,.65),0 8px 20px rgba(34,58,40,.05)}
+figure button{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:14px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;border-radius:14px;background:#eef3ef}
+.rail figure img{aspect-ratio:520/1088;object-fit:cover;object-position:top}
+figcaption{padding:10px 4px 4px;font-size:13.5px;line-height:1.5;color:var(--muted);word-break:keep-all}
+figcaption b{display:block;color:var(--text);font-size:15px;margin-bottom:2px}
+figcaption i{font-style:normal;color:var(--accent);font-weight:800;margin-right:4px}
+/* 선생님 화면 */
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+.ask{margin-top:34px;background:#fff6dc;border:1px solid #f0e2b0;border-radius:24px;padding:22px;text-align:center}
+.ask p{margin:0 0 14px;font-size:16px;line-height:1.65;word-break:keep-all}
+.dm{display:inline-block;font-weight:800;text-decoration:none;color:#fff;border-radius:14px;padding:13px 22px;background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888)}
+.dm[hidden]{display:none}
+/* 크게 보기 */
+#lb{position:fixed;inset:0;z-index:20;background:rgba(18,26,20,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:calc(100vh - 120px);border-radius:12px;background:#fff}
+#lb .cap{color:#fff;font-size:15px;margin-top:10px;text-align:center;word-break:keep-all;max-width:720px}
+#lb .cap b{display:block;font-size:17px}
+#lb button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;width:48px;height:48px;border-radius:50%;font-size:24px;cursor:pointer}
+#lb .x{top:14px;right:14px} #lb .pv{left:10px;top:50%} #lb .nx{right:10px;top:50%}
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6673872791902228"
+     crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <a class="home" href="/">← 다람노트</a>
+  <nav class="tabs" aria-label="바로가기"><a href="#student">학생 화면</a><a href="#teacher">선생님 화면</a><a href="#ask">문의</a></nav>
+</div></div>
+<main>
+  <section class="hero">
+    <img src="/icon/idea.webp" alt="">
+    <div><h1>아이디어 보드<span class="tag">실제 화면</span></h1><p class="sub">반 전체가 함께 쓰는 실시간 생각 모으기 보드</p></div>
+  </section>
+  <p class="lead">주제별 게시판에 글·사진·그림·파일로 생각을 올리고 좋아요·댓글로 이어 감. 선생님은 게시판과 학생 계정, 공지와 잠금을 관리함.</p>
+  <ul class="points"><li>실시간 보드</li><li>그림 그리기 · 사진 · 파일</li><li>좋아요 · 댓글 · 쪽지</li><li>공지 고정 · 잠금 · PDF 저장</li></ul>
+  <p class="note">※ 아래 화면은 실제 앱에 시험용 학생(번호 + 별명)을 넣어 찍은 것임. 실제 학생 정보는 없음.</p>
+
+  <h2 id="student">🧑‍🎓 학생 화면 <small>6장 · 옆으로 넘겨 보기</small></h2>
+  <p class="hint">그림을 누르면 크게 볼 수 있음</p>
+  <div class="rail"><figure data-t="게시판 목록"><button type="button" aria-label="게시판 목록 크게 보기"><img src="/shot/idea/01-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="게시판 목록 화면"></button><figcaption><b><i>1</i>게시판 목록</b><span>주제별 게시판을 골라 들어감</span></figcaption></figure><figure data-t="아이디어 보드"><button type="button" aria-label="아이디어 보드 크게 보기"><img src="/shot/idea/02-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="아이디어 보드 화면"></button><figcaption><b><i>2</i>아이디어 보드</b><span>친구들의 생각이 카드로 모임 · 그림도 함께 보임</span></figcaption></figure><figure data-t="아이디어 올리기"><button type="button" aria-label="아이디어 올리기 크게 보기"><img src="/shot/idea/03-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="아이디어 올리기 화면"></button><figcaption><b><i>3</i>아이디어 올리기</b><span>글과 함께 사진·그림·파일을 붙임</span></figcaption></figure><figure data-t="그림 그리기"><button type="button" aria-label="그림 그리기 크게 보기"><img src="/shot/idea/04-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="그림 그리기 화면"></button><figcaption><b><i>4</i>그림 그리기</b><span>색·붓 굵기·지우개로 생각을 그림으로 표현</span></figcaption></figure><figure data-t="좋아요 · 댓글"><button type="button" aria-label="좋아요 · 댓글 크게 보기"><img src="/shot/idea/05-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="좋아요 · 댓글 화면"></button><figcaption><b><i>5</i>좋아요 · 댓글</b><span>친구 생각에 반응하고 의견을 덧붙임</span></figcaption></figure><figure data-t="쪽지"><button type="button" aria-label="쪽지 크게 보기"><img src="/shot/idea/06-s.webp" width="520" height="1088" loading="lazy" decoding="async" alt="쪽지 화면"></button><figcaption><b><i>6</i>쪽지</b><span>선생님께 고민이나 하고 싶은 말을 보냄</span></figcaption></figure></div>
+
+  <h2 id="teacher">🧑‍🏫 선생님 화면 <small>3장</small></h2>
+  <div class="grid"><figure data-t="선생님 홈"><button type="button" aria-label="선생님 홈 크게 보기"><img src="/shot/idea/07-t.webp" width="1280" height="889" loading="lazy" decoding="async" alt="선생님 홈 화면"></button><figcaption><b><i>7</i>선생님 홈</b><span>게시판을 만들고 순서·고정을 관리</span></figcaption></figure><figure data-t="보드 관리"><button type="button" aria-label="보드 관리 크게 보기"><img src="/shot/idea/08-t.webp" width="1280" height="889" loading="lazy" decoding="async" alt="보드 관리 화면"></button><figcaption><b><i>8</i>보드 관리</b><span>공지 고정, 글 잠금, 좋아요 조정, 삭제</span></figcaption></figure><figure data-t="학생 관리"><button type="button" aria-label="학생 관리 크게 보기"><img src="/shot/idea/09-t.webp" width="1280" height="889" loading="lazy" decoding="async" alt="학생 관리 화면"></button><figcaption><b><i>9</i>학생 관리</b><span>번호 + PIN 계정과 닉네임 관리</span></figcaption></figure></div>
+
+  <section class="ask" id="ask">
+    <p>🐿️ 우리 반에서 <b>아이디어 보드</b>을(를) 쓰고 싶다면 연락 주세요<br><b id="contact"></b></p>
+    <a class="dm" id="dmBtn" target="_blank" rel="noopener noreferrer" hidden>📩 인스타그램 DM 보내기</a>
+  </section>
+</main>
+<div id="lb" role="dialog" aria-modal="true" aria-label="크게 보기">
+  <img alt=""><div class="cap"></div>
+  <button class="x" type="button" aria-label="닫기">✕</button>
+  <button class="pv" type="button" aria-label="이전">‹</button>
+  <button class="nx" type="button" aria-label="다음">›</button>
+</div>
+<script id="cfg" type="application/json">__TRY_CFG__</script>
+<script>
+(function () {
+  "use strict";
+  let C = {}; try { C = JSON.parse(document.getElementById("cfg").textContent); } catch (e) {}
+  document.getElementById("contact").textContent = C.contact || "인스타그램 DM";
+  const btn = document.getElementById("dmBtn");
+  if (/^https:\/\/[^\s"'<>]+$/.test(C.contactUrl || "")) { btn.href = C.contactUrl; btn.hidden = false; }
+  // 방문 집계: 기기마다 무작위 번호만 보냄 (관리자 로그인 기기는 세지 않음)
+  try {
+    if (!localStorage.getItem("dn_token")) {
+      let v = localStorage.getItem("dn_vid") || "";
+      if (!/^[a-z0-9]{12,40}$/.test(v)) { v = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => (b % 36).toString(36)).join(""); localStorage.setItem("dn_vid", v); }
+      const body = JSON.stringify({ v, k: "try:idea" });
+      if (!(navigator.sendBeacon && navigator.sendBeacon("/api/hit", new Blob([body], { type: "text/plain" })))) fetch("/api/hit", { method: "POST", body, keepalive: true }).catch(() => {});
+    }
+  } catch (e) {}
+  // 크게 보기
+  const figs = [...document.querySelectorAll("figure")];
+  const lb = document.getElementById("lb"), img = lb.querySelector("img"), cap = lb.querySelector(".cap");
+  let cur = 0;
+  const show = (i) => {
+    cur = (i + figs.length) % figs.length;
+    const f = figs[cur];
+    img.src = f.querySelector("img").src;
+    cap.textContent = "";
+    const b = document.createElement("b"); b.textContent = f.dataset.t;
+    cap.append(b, document.createTextNode(f.querySelector("figcaption span").textContent));
+    lb.classList.add("on");
+  };
+  figs.forEach((f, i) => f.querySelector("button").addEventListener("click", () => show(i)));
+  lb.querySelector(".x").onclick = () => lb.classList.remove("on");
+  lb.querySelector(".pv").onclick = (e) => { e.stopPropagation(); show(cur - 1); };
+  lb.querySelector(".nx").onclick = (e) => { e.stopPropagation(); show(cur + 1); };
+  lb.addEventListener("click", (e) => { if (e.target === lb) lb.classList.remove("on"); });
+  document.addEventListener("keydown", (e) => {
+    if (!lb.classList.contains("on")) return;
+    if (e.key === "Escape") lb.classList.remove("on");
+    if (e.key === "ArrowLeft") show(cur - 1);
+    if (e.key === "ArrowRight") show(cur + 1);
+  });
+  let sx = null;
+  lb.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+})();
+</script>
+</body>
+</html>
