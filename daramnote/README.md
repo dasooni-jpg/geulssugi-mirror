@@ -17,6 +17,8 @@
 | `try/*.html` | 실제 화면 둘러보기 3쪽 → `/try/math` 등 |
 | `build.py` | 위 파일을 모아 `daramnote-worker.js` 한 파일로 만듦 |
 | `check_same.py` | 빌드 결과와 배포본 비교 |
+| `APP-REVIEW.md` | 앱 소개 사실 검토 결과 |
+| `NAVER-GUIDE.md` | 네이버 서치어드바이저 등록 순서 |
 | `wrangler.toml` | `npx wrangler deploy` 배포 설정 |
 
 ## 고치고 올리는 순서
@@ -29,6 +31,7 @@
 ## 검색(Search Console) 관련 설정 — 지우지 말 것
 - `/google7b0b1a4e5c323d51.html`, `/google0184f006570f882a.html` : 소유권 확인 파일
 - `/robots.txt` : `/admin`, `/api/` 크롤링 막음
+- `/rss.xml` : 활용 가이드 10편 RSS (네이버 제출용)
 - `/sitemap.xml` : 한국어 페이지 + 한국어 앱 소개(`/apps`) + 영어 페이지 자동 생성
 - `/try`, `/try/` → 홈으로 301 이동
 - `/api/...` 응답과 모든 4xx 응답에 `X-Robots-Tag: noindex, nofollow`
@@ -39,6 +42,12 @@
 - 색인 앞당기기 방법은 `INDEXING-GUIDE.md` 참고
 - 2026-12-10: 소개 페이지 태그 배포 완료
 - 2026-12-10: 한국어 앱 소개 `/apps`(목록) + `/apps/<앱>` 53쪽 추가, 영어 앱 페이지와 hreflang 연결, 메뉴·홈 하단에 "앱 소개" 링크, 휴대폰 위쪽 메뉴 정리 — 배포 완료
+
+- 2026-12-10: 앱 소개 사실 검토(오목·하늘편대·글쓰기 거울·타자·장기·영단어 수정, `APP-REVIEW.md`), 국어·문해력 가이드 2,800자로 보강, 네이버 준비(확인 파일 KV 방식·`/rss.xml`, `NAVER-GUIDE.md`) — **배포 승인 대기**
+
+## 검색엔진 확인 파일 추가 (코드 배포 없이)
+Cloudflare KV `NOTE` 의 `verify.v1` 키에 파일 이름 JSON 배열을 넣음. 예: `["naver1a2b….html"]`
+구글 파일은 템플릿의 `VERIFY_FILES` 에도 고정되어 있음.
 
 ## 새 앱을 추가할 때
 1. 템플릿의 `EN_APPS` 에 영어 소개를 넣음 (`path` 가 한국어·영어 주소 이름이 됨)

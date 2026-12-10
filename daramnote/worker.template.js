@@ -276,7 +276,7 @@ async function addHit(env, vid, k) {
 
 /* ── 활용 가이드 · 소개 · 개인정보처리방침 · 문의하기 · SEO (SSR · 다람노트 OS 크림·브라운 + 다크모드) ── */
 const SITE_URL = "https://daramnote.com";
-const DOC_UPDATED = "2026-12-08";
+const DOC_UPDATED = "2026-12-10";
 const ROBOTS_TXT = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: https://daramnote.com/sitemap.xml\n";
 const DOC_GUIDES = [
   {
@@ -307,26 +307,42 @@ const DOC_GUIDES = [
 <div class="callout"><strong>운영 팁:</strong> 모든 앱은 새 탭으로 열리므로 활동을 마친 뒤 탭만 닫으면 다시 다람노트 홈 화면으로 돌아옵니다.</div>`
   },
   {
-    slug: "korean-literacy-apps", cat: "교과 학습", icon: "🪞", read: "5분",
+    slug: "korean-literacy-apps", cat: "교과 학습", icon: "🪞", read: "8분",
     short: "국어·문해력 앱 활용법",
     title: "초등 국어·문해력 앱 4종 비교 및 아침활동 활용법",
-    summary: "글쓰기 거울, 오늘의 한자, 매일 어휘, 수담의 특징을 비교하고 초등 교실 아침 10분 문해력 루틴을 설계하는 구체적인 방법을 안내합니다.",
+    summary: "매일 어휘, 오늘의 한자, 글쓰기 거울, 수담의 실제 기능을 비교하고, 아침 10분 문해력 루틴과 6학년 주장하는 글 2차시 적용 예시, 자주 묻는 질문을 정리했습니다.",
     apps: [["글쓰기 거울","/icon/geulssugi.webp","https://geul.daramnote.com"],["오늘의 한자","/icon/hanja.webp","https://hanja.daramnote.com"],["매일 어휘","/icon/vocab40.webp","https://word.daramnote.com"],["수담","/icon/sudam.webp","https://sudam.daramnote.com"]],
-    body: `<p>초등 시기의 문해력은 국어 과목뿐 아니라 수학 문장제, 사회·과학 개념 이해의 바탕이 됩니다. 하지만 매시간 긴 독해 문제집을 풀게 하면 아이들이 금세 지치기 쉽습니다. 다람노트의 <strong>국어·문해력 영역</strong>에는 짧은 시간 동안 매일 꾸준히 어휘·한자·글쓰기 감각을 기를 수 있는 4가지 웹앱이 준비되어 있습니다.</p>
-<h2>1. 국어·문해력 앱 4종 한눈에 비교하기</h2>
-<table><thead><tr><th>앱 이름</th><th>핵심 영역</th><th>권장 시간</th><th>수업·아침활동 포인트</th></tr></thead><tbody>
-<tr><td><strong>🪞 글쓰기 거울</strong></td><td>작문 · 퇴고 · 피드백</td><td>15~25분</td><td>자신이 쓴 글을 스스로 점검하고 고쳐 쓰는 과정에 집중</td></tr>
-<tr><td><strong>漢 오늘의 한자</strong></td><td>한자어 · 어원 이해</td><td>5~10분</td><td>교과서 핵심 한자어의 뜻을 음·훈과 함께 익히기</td></tr>
-<tr><td><strong>📖 매일 어휘</strong></td><td>기초 어휘 · 문맥 활용</td><td>5~10분</td><td>학년 수준에 맞는 필수 어휘를 매일 조금씩 반복 학습</td></tr>
-<tr><td><strong>💬 수담</strong></td><td>생각 나누기 · 표현</td><td>10~15분</td><td>짧은 주제로 친구들과 의견을 주고받으며 문장력 기르기</td></tr>
+    body: `<p>초등 시기의 문해력은 국어 과목만의 일이 아닙니다. 수학 문장제를 읽는 힘, 사회·과학의 개념어를 이해하는 힘이 모두 낱말과 문장을 다루는 능력에서 나옵니다. 그런데 매일 긴 독해 문제집을 풀게 하면 아이들은 금세 지칩니다. 다람노트의 문해력 앱 4종은 <strong>하루 5~15분</strong>처럼 짧은 시간을 꾸준히 쌓도록 만든 도구입니다. 이 글에서는 앱별 실제 기능을 비교하고, 아침활동 루틴과 6학년 글쓰기 단원 적용 예시를 정리합니다.</p>
+<h2>1. 문해력 앱 4종 한눈에 비교하기</h2>
+<table><thead><tr><th>앱 이름</th><th>기르는 힘</th><th>권장 시간</th><th>핵심 기능</th></tr></thead><tbody>
+<tr><td><strong>📖 매일 어휘</strong></td><td>기초 어휘 · 문맥 활용</td><td>5~10분</td><td>학년별 단계, 뜻 고르기·빈칸 채우기·비슷한 말 문제, 오답 노트</td></tr>
+<tr><td><strong>漢 오늘의 한자</strong></td><td>한자어 · 개념어 이해</td><td>5분</td><td>뜻과 음, 글자 모양의 유래, 예시 낱말, 오늘·내일·모레 복습</td></tr>
+<tr><td><strong>🪞 글쓰기 거울</strong></td><td>계획 · 초고 · 고쳐 쓰기</td><td>20~40분</td><td>9가지 글 갈래, 갈래별 계획 질문과 점검표, 갈래 도장판</td></tr>
+<tr><td><strong>💬 수담</strong></td><td>근거를 들어 말하기</td><td>10~15분</td><td>수학 토의방, 주장과 근거 쓰기, 교사의 반례 카드</td></tr>
 </tbody></table>
-<h2>2. 아침 10분 문해력 주간 루틴 예시</h2>
-<ul><li><strong>월·수요일 — 매일 어휘 + 오늘의 한자:</strong> 등교 후 5분간 오늘의 어휘를 풀고, 헷갈렸던 낱말 1개를 공책에 적어 짧은 문장으로 만들어 봅니다.</li><li><strong>화·목요일 — 수담으로 한 문단 생각 쓰기:</strong> 아침 주제(예: ‘오늘 급식에서 기대되는 메뉴와 이유’, ‘우리 반에 꼭 필요한 약속’)에 대해 근거를 들어 3문장 이상 써 봅니다.</li><li><strong>금요일 — 글쓰기 거울로 주간 글 다듬기:</strong> 한 주 동안 쓴 일기나 독후감 중 하나를 골라 <em>글쓰기 거울</em>에 옮겨 보고, 맞춤법·문장 호응·반복 표현을 스스로 고쳐 봅니다.</li></ul>
-<h2>3. ‘글쓰기 거울’ 수업 적용 시 효과적인 지도 팁</h2>
-<h3>초고 → 거울 점검 → 최종본 3단계 지키기</h3>
-<p>학생들은 글을 한 번 쓰고 나면 그대로 제출해 버리는 경향이 강합니다. <em>글쓰기 거울</em>을 활용할 때는 “처음부터 완벽하게 쓰기”보다 “먼저 생각나는 대로 5문장 이상 쓴 뒤, 거울로 비춰 보며 최소 2곳 이상 고치기”를 목표로 제시해 주세요. 고친 전후를 스스로 비교할 때 글쓰기 실력이 가장 크게 늡니다.</p>
-<h3>교과 한자어와 연계하기</h3>
-<p>사회나 과학 단원을 시작하기 전 <em>오늘의 한자</em>에서 관련 한자를 먼저 짚어 주면 낯선 개념어(예: 생산·소비, 기온·습도, 민주·자치)를 외우지 않고도 뜻을 유추하는 힘이 생깁니다. 칠판 한쪽에 ‘오늘 배운 한자어 1개’를 적어 두고 수업 중 다시 언급하면 기억에 오래 남습니다.</p>`
+<p>네 앱 모두 회원가입이 없고 학생 실명을 받지 않습니다. 이름이 필요한 곳에는 별명이나 번호를 씁니다.</p>
+<h2>2. 앱별로 알아 두면 좋은 점</h2>
+<h3>매일 어휘 — 반 전체가 같은 낱말을 공부함</h3>
+<p>학생은 처음에 자기 단계(초등 1~6학년, 중·고등)를 고르고, 하루에 몇 개를 할지 정합니다. 같은 단계의 학생은 그날 같은 낱말을 받습니다. 그래서 아침활동 뒤 "오늘 나온 낱말 중 하나로 문장 만들기"처럼 학급 전체 활동으로 이어 가기 좋습니다. 틀린 낱말은 오답 노트에 모였다가 다음 확인 문제에 다시 나옵니다. 다른 기기에서 이어 할 때는 6자리 코드를 씁니다.</p>
+<h3>오늘의 한자 — 개념어의 뜻을 짐작하는 힘</h3>
+<p>교과서 개념어의 상당수는 한자어입니다. 사회·과학 단원을 시작하기 전에 관련 한자를 먼저 짚어 주면 낯선 낱말의 뜻을 스스로 짐작하는 힘이 생깁니다. 예를 들어 '생산·소비', '기온·습도', '민주·자치' 같은 낱말입니다. 앱이 오늘·내일·모레 복습할 글자를 알려 주므로, 교사는 칠판 한쪽에 '오늘의 한자어 1개'만 적어 두면 됩니다.</p>
+<h3>글쓰기 거울 — 쓰고 끝내지 않게 하는 장치</h3>
+<p>주장하는 글, 설명하는 글, 체험 감상 글, 매체로 표현하는 글, 이야기 쓰기, 시 쓰기, 독서 감상문, 요약하는 글, 기사문 쓰기의 9가지 갈래를 다룹니다. 갈래를 고르면 계획 질문과 점검표가 그 갈래에 맞게 바뀝니다. 계획하기 → 초고 쓰기 → 거울 피드백 → 돌아보기의 4단계를 차례로 거치기 때문에, 한 번 쓰고 바로 내는 습관을 자연스럽게 바꿀 수 있습니다. 거울 피드백은 잘한 점, 다시 볼 곳, 생각해 볼 질문을 색깔 카드로 나눠 보여 줍니다.</p>
+<h3>수담 — 국어 밖에서 기르는 '근거 쓰기'</h3>
+<p>수담은 수학 수업용 토의 도구입니다. 학생은 방 번호로 들어와 주장과 그 까닭을 함께 씁니다. 교사가 반례 카드를 내밀면 학생은 자기 근거를 다시 살펴야 합니다. 국어에서 배운 '주장과 근거' 쓰기를 수학 시간에 한 번 더 연습하는 셈입니다.</p>
+<h2>3. 아침 10분 문해력 주간 루틴 예시</h2>
+<ul><li><strong>월·수요일 — 매일 어휘 + 오늘의 한자:</strong> 5분 동안 오늘의 낱말 문제를 풀고, 헷갈린 낱말 1개를 공책에 적어 짧은 문장을 만듭니다.</li><li><strong>화·목요일 — 한 문단 생각 쓰기:</strong> 아침 주제(예: '우리 반에 꼭 필요한 약속')에 대해 주장 1문장과 근거 2문장을 씁니다.</li><li><strong>금요일 — 글쓰기 거울로 고쳐 쓰기:</strong> 한 주 동안 쓴 글 하나를 골라 점검표로 비춰 보고 두 곳 이상 고칩니다.</li></ul>
+<h2>4. 6학년 '주장하는 글' 단원 적용 예시 (2차시)</h2>
+<p>아래는 글쓰기 거울을 단원 마무리 활동에 넣는 흐름의 예시입니다. 학급 사정에 맞게 시간을 조절하면 됩니다.</p>
+<ol><li><strong>1차시 앞 10분 — 함께 계획하기:</strong> 칠판에 주제를 하나 정하고, 글쓰기 거울의 계획 질문(읽는 사람, 쓰는 까닭, 주장, 근거)을 화면에 띄워 학급 전체가 함께 답해 봅니다.</li><li><strong>1차시 나머지 — 혼자 초고 쓰기:</strong> 학생마다 자기 주제를 골라 계획 질문에 답한 뒤 초고를 씁니다. "처음부터 완벽하게"보다 "끝까지 쓰기"를 목표로 안내합니다.</li><li><strong>2차시 앞 15분 — 거울 점검:</strong> 갈래별 점검표로 자기 글을 비춰 보고 최소 두 곳을 고칩니다. 짝과 화면을 바꿔 서로의 점검표를 확인하는 방법도 좋습니다.</li><li><strong>2차시 나머지 — 발표와 돌아보기:</strong> 고친 글을 발표하고, 무엇을 왜 고쳤는지 한 문장으로 적습니다. 완성한 학생은 갈래 도장을 받습니다.</li></ol>
+<p>학생이 <strong>"선생님께 보여주기"</strong>를 누르면 글이 전체 화면으로 크게 뜹니다. 교사는 순회하며 바로 확인할 수 있고, 글을 모아야 할 때는 "파일로 내보내기"로 받으면 됩니다.</p>
+<h2>5. 자주 묻는 질문</h2>
+<h3>태블릿이나 크롬북에서도 되나요?</h3>
+<p>네. 네 앱 모두 설치 없이 웹 브라우저에서 열립니다. 짧은 주소(예: geul.daramnote.com, word.daramnote.com)를 칠판에 적어 두면 학생이 바로 들어옵니다.</p>
+<h3>학생 기록은 어디에 남나요?</h3>
+<p>글쓰기 거울의 글은 그 기기의 브라우저에 저장됩니다. 다만 거울 피드백을 받을 때는 글 내용이 다람노트의 AI 서버로 보내져 피드백을 만들고, 서버에 연결되지 않으면 기기 안의 규칙으로 피드백합니다. 오늘의 한자 진도도 기기에 저장되며, 선생님이 만든 학급 계정에 연결하면 다른 기기에서 이어 할 수 있습니다. 매일 어휘는 학습 기록을 서버에 두되, 실명 대신 별명과 기기 코드로 학생을 구분합니다. 글에 실명이나 연락처를 쓰지 않도록 미리 안내하고, 공용 기기라면 같은 학생이 같은 기기를 쓰도록 자리를 정해 두는 편이 좋습니다.</p>
+<h3>문해력이 낮은 학생도 따라올 수 있나요?</h3>
+<p>매일 어휘는 학생이 자기 단계와 하루 양을 직접 고르므로 수준 차이가 큰 학급에서도 쓸 수 있습니다. 글쓰기 거울은 계획 질문에 답하는 것만으로 글의 뼈대가 생기므로, 무엇을 써야 할지 막막한 학생에게 특히 도움이 됩니다.</p>`
   },
   {
     slug: "english-speaking-routine", cat: "교과 학습", icon: "🗣️", read: "4분",
@@ -658,6 +674,17 @@ function escHtml(s) {
   return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+// 검색엔진 소유권 확인 파일 이름 (코드에 고정). 새 파일은 KV "verify.v1" 로도 추가 가능.
+const VERIFY_FILES = ["google7b0b1a4e5c323d51.html", "google0184f006570f882a.html"];
+
+// RSS: 활용 가이드 글 목록 (네이버 서치어드바이저 등 RSS 제출용)
+function buildRssXml() {
+  const x = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const date = new Date(DOC_UPDATED + "T09:00:00+09:00").toUTCString();
+  const items = DOC_GUIDES.map((g) => "  <item>\n    <title>" + x(g.title) + "</title>\n    <link>" + SITE_URL + "/guides/" + g.slug + "</link>\n    <guid isPermaLink=\"true\">" + SITE_URL + "/guides/" + g.slug + "</guid>\n    <description>" + x(g.summary) + "</description>\n    <category>" + x(g.cat) + "</category>\n    <pubDate>" + date + "</pubDate>\n  </item>").join("\n");
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n  <title>다람노트 활용 가이드</title>\n  <link>' + SITE_URL + '/guides</link>\n  <description>초등 교실 웹앱 허브 다람노트의 수업 활용 가이드와 지침</description>\n  <language>ko</language>\n  <lastBuildDate>' + date + "</lastBuildDate>\n" + items + "\n</channel>\n</rss>\n";
+}
+
 function buildSitemapXml(extra = []) {
   const paths = ["/", "/guides", "/about", "/privacy", "/contact", "/try/math", "/try/bank", "/try/idea", ...DOC_GUIDES.map(g => "/guides/" + g.slug), ...extra];
   const nodes = paths.map(p => {
@@ -681,6 +708,7 @@ function renderDocShell({ path, title, desc, contentHtml, extraScript = "", json
 <meta name="description" content="${escHtml(desc)}">
 <link rel="canonical" href="${canonical}">
 ${(altEn || path === "/about" || path === "/privacy") ? '<link rel="alternate" hreflang="ko" href="' + canonical + '">\n<link rel="alternate" hreflang="en" href="' + SITE_URL + (altEn || '/en' + path) + '">\n<link rel="alternate" hreflang="x-default" href="' + canonical + '">\n' : ""}<meta property="og:type" content="article">
+<link rel="alternate" type="application/rss+xml" title="다람노트 활용 가이드" href="${SITE_URL}/rss.xml">
 <meta property="og:site_name" content="다람노트">
 <meta property="og:title" content="${escHtml(title)} · 다람노트">
 <meta property="og:description" content="${escHtml(desc)}">
@@ -930,7 +958,7 @@ const EN_APPS = {
     classroom: "Use it for short speaking drills or as homework for students who want more speaking practice." },
   geulssugi: { path: "writing-mirror", cat: "study", grades: "Grade 6 (also grades 4–5)", tag: "Writing coach that guides planning, drafting and self-review",
     intro: "Writing Mirror is a writing helper for 6th-grade Korean class that covers every genre in the curriculum. It walks students through four stages — plan, draft, 'mirror' feedback and reflection — with planning questions and checklists that change for each genre.",
-    features: ["Nine writing genres, each with its own planning questions and checklist", "Mirror feedback stage for checking and revising a draft", "Genre stamp board and badges for finished pieces", "Personal writing shelf and export of all writing to a file", "Teacher screen for following class progress"],
+    features: ["Nine writing genres, each with its own planning questions and checklist", "Mirror feedback with color cards: strengths, places to look again and questions to think about", "Genre stamp board and badges for finished pieces", "Personal writing shelf and export of all writing to a file", "Full-screen \"show the teacher\" view"],
     classroom: "Use it across a writing unit: plan together, draft individually, then use the mirror checklist for peer or self-review before publishing." },
   sudam: { path: "math-talk-discussion", cat: "study", grades: "Grades 5–6", tag: "Real-time math discussion software for the whole class",
     intro: "Math Talk (Sudam) is a discussion tool for math lessons. The teacher opens a discussion room with a question, students join with a room number and write their claim and reasoning, and the teacher sees responses live and can introduce counterexample cards to push the discussion further.",
@@ -1012,10 +1040,10 @@ const EN_APPS = {
     intro: "Janggi is Korean chess. This app follows the official rules — piece setup choices, scoring, bikjang and notation — and lets players face the computer at four levels, play two-player on one screen or solve checkmate puzzles verified by the engine.",
     features: ["Computer opponent from easy to very hard", "Two-player mode on one screen", "Checkmate puzzles checked by the engine", "Rules guide for every piece, scoring and notation", "Personal win/draw/loss record by level"],
     classroom: "A good way to introduce a traditional Korean game in social studies or creative-activity time." },
-  omok: { path: "omok-gomoku", cat: "game", grades: "All grades", tag: "Five-in-a-row against the computer, a friend or online",
-    intro: "Omok Playground is the classic five-in-a-row game (Gomoku). Place stones on the intersections and be the first to connect five horizontally, vertically or diagonally. Play the computer, a friend on the same device or classmates online with a room code.",
-    features: ["Computer, two-player and online modes", "Room codes for online matches", "Undo move and new game", "Nickname rankings"],
-    classroom: "Set up an omok tournament for break time or a class event." },
+  omok: { path: "omok-gomoku", cat: "game", grades: "All grades", tag: "Five-in-a-row against the computer or a friend, with class tournaments and leagues",
+    intro: "Omok Playground is the classic five-in-a-row game (Gomoku). Place stones on the intersections and be the first to connect five horizontally, vertically or diagonally. Play the computer at three levels, take turns with a friend on the same device, or run a class tournament or league. All records stay in the browser on that device.",
+    features: ["Computer opponent at easy, normal and hard levels, with points by level", "One-on-one play with a friend on the same device", "Tournaments with automatic brackets", "Round-robin leagues ranked by points", "Overall rankings and match history with date filters", "Resign and draw options"],
+    classroom: "Use computer games for practice at break time, and tournaments or leagues for class events. Passing one device around keeps brackets and rankings in one place." },
   rumicube: { path: "rummikub-companion", cat: "game", grades: "Grades 3–6", tag: "Number-tile game with an AI opponent and smart hints",
     intro: "Rummikub Companion is a number-tile game in the Rummikub style. Play solo against an AI opponent and use the AI hand advisor, which searches for the best combinations you can play from your tiles.",
     features: ["Solo play against an AI player", "AI hand advisor for the best possible play", "Sort tiles by color or number", "Builds number sense and pattern recognition"],
@@ -1052,9 +1080,9 @@ const EN_APPS = {
     intro: "Pet Survival is a merge defense game. Summon six kinds of pets onto the grid, merge two of the same pet and level to make a stronger one, and let them automatically attack enemies on the path before they reach the base.",
     features: ["Summon, merge and upgrade with coins", "Waves of enemies with increasing difficulty", "Speed control and pause"],
     classroom: "A short strategy game for break time or class rewards." },
-  skysquad: { path: "sky-squad-coop-shooter", cat: "game", grades: "All grades", tag: "Co-op flight shooter for up to five players, 1,200 stages",
-    intro: "Sky Squad is a cooperative flight shooter. Up to five friends fly together to clear 1,200 stages split into twelve themed expeditions, from storm and dimension-rift worlds to space and a journey inside the human body.",
-    features: ["Up to five players in one room", "1,200 stages across twelve parts", "Different planes with their own abilities", "Landscape play on tablets and phones"],
+  skysquad: { path: "sky-squad-coop-shooter", cat: "game", grades: "All grades", tag: "Co-op flight shooter for up to six players, 1,200 stages",
+    intro: "Sky Squad is a cooperative flight shooter. Up to six friends fly together to clear 1,200 stages split into twelve themed expeditions, from storm and dimension-rift worlds to space and a journey inside the human body.",
+    features: ["Up to six players in one room", "1,200 stages across twelve parts", "Different planes with their own abilities", "Landscape play on tablets and phones"],
     classroom: "A teamwork game for class events where students must cooperate to progress." },
   bloodmoon: { path: "blood-moon-sanctuary", cat: "game", grades: "Grades 5–6", tag: "Idle survival game with handcrafted dungeons and a math trial",
     intro: "Blood Moon Sanctuary is an idle survival game. Your sanctuary hunts on its own while you upgrade equipment, collect relics and fight pattern-based bosses across 16 handcrafted dungeons, with manual controls available too. A math trial mode adds practice problems.",
@@ -1462,15 +1490,27 @@ const MAIN = {
       return new Response(null, { status: 302, headers: { location: to, "cache-control": "no-store" } });
     }
 
-    // Google Search Console 소유권 확인 파일 (지우지 말 것)
-    if (p === "/google7b0b1a4e5c323d51.html" || p === "/google0184f006570f882a.html") {
-      return new Response("google-site-verification: " + p.slice(1), {
-        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=86400" },
-      });
+    // 검색엔진 소유권 확인 파일 (지우지 말 것)
+    //  - 구글: 아래 VERIFY_FILES 에 적힌 파일
+    //  - 네이버 등 새 파일: 코드 배포 없이 KV "verify.v1" 에 파일 이름 목록(JSON 배열)을 넣으면 바로 응답함
+    const vm = /^\/((google[0-9a-f]{16})|(naver[0-9a-f]{16,40}))\.html$/.exec(p);
+    if (vm) {
+      const extra = (await env.NOTE.get("verify.v1", "json").catch(() => null)) || [];
+      const name = vm[1] + ".html";
+      if (VERIFY_FILES.includes(name) || (Array.isArray(extra) && extra.includes(name))) {
+        const body = (vm[3] ? "naver-site-verification: " : "google-site-verification: ") + name;
+        return new Response(body, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=3600" } });
+      }
+      return new Response("페이지를 찾을 수 없음", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
     }
     if (p === "/robots.txt") {
       return new Response(ROBOTS_TXT, {
         headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=86400" },
+      });
+    }
+    if (p === "/rss.xml") {
+      return new Response(buildRssXml(), {
+        headers: { "content-type": "application/rss+xml; charset=utf-8", "cache-control": "public, max-age=3600" },
       });
     }
     if (p === "/sitemap.xml") {
