@@ -2204,6 +2204,7 @@ class Kart {
     this.rank = 1; this.finished = false; this.finishTime = null;
     this.lapTimes = []; this.lastLapStart = 0;
     this.bestLap = null;
+    this.maxLap = 0;            // 지금까지 가장 멀리 간 바퀴(되돌아갔다 다시 넘을 때 기록 안 주려고)
     this.offRoad = false; this.wrongWay = false;
     this.respawnT = 0;
     this.aiSeed = Math.random() * 100;
@@ -2218,7 +2219,7 @@ class Kart {
     this.trackI = g.i; this.lat = g.lat;
     this.tx = this.x; this.tz = this.z; this.ty = this.y; this.th = this.h;
     // 출발선 뒤에서 시작하므로 결승선을 처음 지날 때 1바퀴째가 시작됨
-    this.lap = -1; this.prog = g.prog != null ? g.prog : 0;
+    this.lap = -1; this.maxLap = -1; this.prog = g.prog != null ? g.prog : 0;
     this.finished = false; this.finishTime = null;
     this.lapTimes = []; this.bestLap = null; this.lastLapStart = 0;
     this.boost = 0; this.spin = 0; this.shield = 0; this.item = null;
@@ -2388,7 +2389,10 @@ class Kart {
     const along = track.headingAt(loc2.i);
     this.wrongWay = sAbs > 4 && Math.abs(wrapAngle(along - this.h)) > 2.1;
 
-    if (this.lap !== wasLap && this.lap > wasLap && race) {
+    // 출발선 근처에서 뒤로 넘었다가 다시 앞으로 넘는 것은 새 바퀴가 아님:
+    // 지금까지 가장 멀리 간 바퀴를 넘어설 때만 바퀴 기록을 남긴다
+    if (this.lap > wasLap && this.lap > this.maxLap && race) {
+      this.maxLap = this.lap;
       const t = race.clock;
       if (this.lap >= 1) {
         const lt = t - this.lastLapStart;
