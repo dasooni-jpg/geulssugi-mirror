@@ -1,6 +1,35 @@
 <!DOCTYPE html>
 <html lang="ko">
-<head>
+<head><!--dn-en--><script>(function(){"use strict";var CFG={"skip":[],"btn":"bl","title":"Kart Grand Prix — 3D kart racing for the class using nicknames only","noButton":false};
+var KEY = "dn_app_lang", HANGUL = /[가-힣ㄱ-ㆎ]/;
+var sp = new URLSearchParams(location.search), q = sp.get("lang");
+var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+/* 검색 로봇은 주소 그대로(?lang=en 일 때만 영어) — 한국어 주소가 영어로 색인되지 않게 */
+var bot = /bot|crawl|spider|slurp|lighthouse|headless|inspectiontool/i.test(navigator.userAgent || "");
+var lang = (q === "en" || q === "ko") ? q : (bot ? "ko" : (saved || (/^ko\b/i.test(navigator.language || "ko") ? "ko" : "en")));
+if (q === "en" || q === "ko") { try { localStorage.setItem(KEY, q); } catch (e) {} }
+window.__dnLang = lang;
+function addButton() {
+if (CFG.noButton || document.getElementById("dn-lang-btn")) return;
+var b = document.createElement("button");
+b.id = "dn-lang-btn"; b.type = "button";
+b.textContent = lang === "en" ? "한국어" : "English";
+b.setAttribute("aria-label", lang === "en" ? "한국어로 보기" : "View in English");
+b.setAttribute("translate", "no");
+var pos = CFG.btn || "bl";
+b.style.cssText = "position:fixed;z-index:2147483647;" + (pos.indexOf("t") === 0 ? "top:8px;" : "bottom:8px;") + (pos.slice(-1) === "r" ? "right:8px;" : "left:8px;") +
+"font:700 12px/1 system-ui,-apple-system,'Segoe UI',sans-serif;padding:6px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.18);" +
+"background:rgba(255,255,255,.88);color:#222;box-shadow:0 2px 8px rgba(0,0,0,.15);cursor:pointer;opacity:.82";
+b.onclick = function () {
+var to = lang === "en" ? "ko" : "en";
+try { localStorage.setItem(KEY, to); } catch (e) {}
+var u = new URL(location.href); u.searchParams.set("lang", to); location.href = u.toString();
+};
+(document.body || document.documentElement).appendChild(b);
+}
+if (document.body) addButton(); else document.addEventListener("DOMContentLoaded", addButton);
+if (lang === "en") document.write('<script src="__dn_en.js?v=256-mxh5jv7t"><\/script>');
+})();</script><link rel="alternate" hreflang="ko" href="https://dasooni-jpg.github.io/geulssugi-mirror/kart/"><link rel="alternate" hreflang="en" href="https://dasooni-jpg.github.io/geulssugi-mirror/kart/?lang=en"><link rel="alternate" hreflang="x-default" href="https://dasooni-jpg.github.io/geulssugi-mirror/kart/"><!--/dn-en-->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0b1020" />
