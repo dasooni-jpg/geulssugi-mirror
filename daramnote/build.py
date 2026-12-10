@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """
 다람노트 Worker 빌드:  python3 build.py
-  worker.template.js + app.html + seed.json + favicon/ + icons/ + try/
+  worker.template.js + app.html + seed.json + ko-apps.json + favicon/ + icons/ + try/
   → daramnote-worker.js (Cloudflare 워커 daramnote 에 올리는 파일 하나)
 
 이 폴더는 2026-12-10 배포본을 거꾸로 풀어 복원한 원본임.
-python3 build.py 로 다시 만들면 배포본과 글자 하나까지 똑같이 나옴 (check_same.py 로 확인).
+check_same.py 로 Cloudflare 배포본과 같은지 확인할 수 있음.
 """
 import base64, json, os
 
@@ -32,6 +32,7 @@ TRY = {fn[:-5]: open(os.path.join("try", fn), encoding="utf-8").read()
 
 html = open("app.html", encoding="utf-8").read().replace("__ICON_IDS__", json.dumps(sorted(icons)))
 seed = json.load(open("seed.json", encoding="utf-8"))
+ko_apps = json.load(open("ko-apps.json", encoding="utf-8"))  # 한국어 앱 소개 글 (/apps/*)
 tpl = open("worker.template.js", encoding="utf-8").read()
 
 out = tpl
@@ -41,6 +42,7 @@ for key, val in (
     ("__FILES__", json.dumps(FILES)),
     ("__ICONS__", json.dumps(icons)),
     ("__TRY__", json.dumps(TRY, ensure_ascii=False, separators=(",", ":"))),
+    ("__KO_APPS__", json.dumps(ko_apps, ensure_ascii=False)),
 ):
     out = out.replace("const %s = %s;" % (key.strip("_"), key), "const %s = %s;" % (key.strip("_"), val), 1)
 open("daramnote-worker.js", "w", encoding="utf-8").write(out)

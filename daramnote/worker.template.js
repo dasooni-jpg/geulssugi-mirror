@@ -650,6 +650,8 @@ footer.site-ft { border-top: 1px solid var(--dn-border); background: var(--dn-ra
 .ft-links a { text-decoration: none; font-weight: 700; color: var(--dn-ink-soft); }
 .ft-links a:hover { color: var(--dn-accent); text-decoration: underline; }
 @media (max-width: 640px) { .topbar { padding: 0 14px; } .top-nav a { padding: 5px 8px; font-size: 12.5px; } .article-card table { display: block; overflow-x: auto; } }
+.top-home { white-space: nowrap; flex: none; }
+@media (max-width: 640px) { .top-nav a[href="/"], .top-nav a[href="/about"], .top-nav a[href="/privacy"], .top-nav a[href="/contact"] { display: none; } }
 `;
 
 function escHtml(s) {
@@ -659,17 +661,17 @@ function escHtml(s) {
 function buildSitemapXml(extra = []) {
   const paths = ["/", "/guides", "/about", "/privacy", "/contact", "/try/math", "/try/bank", "/try/idea", ...DOC_GUIDES.map(g => "/guides/" + g.slug), ...extra];
   const nodes = paths.map(p => {
-    const pri = p === "/" ? "1.0" : (p === "/guides" || p === "/en" ? "0.9" : (p.startsWith("/guides/") ? "0.8" : (p.startsWith("/en/apps/") ? "0.7" : "0.6")));
+    const pri = p === "/" ? "1.0" : (p === "/guides" || p === "/apps" || p === "/en" ? "0.9" : (p.startsWith("/guides/") || p.startsWith("/apps/") ? "0.8" : (p.startsWith("/en/apps/") ? "0.7" : "0.6")));
     return "  <url><loc>" + SITE_URL + p + "</loc><lastmod>" + DOC_UPDATED + "</lastmod><priority>" + pri + "</priority></url>";
   });
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + nodes.join("\n") + "\n</urlset>\n";
 }
 
-function renderDocShell({ path, title, desc, contentHtml, extraScript = "", jsonLd = null }) {
+function renderDocShell({ path, title, desc, contentHtml, extraScript = "", jsonLd = null, altEn = null }) {
   const canonical = SITE_URL + path;
   const ld = jsonLd ? '<script type="application/ld+json">' + JSON.stringify(jsonLd).replace(/</g, "\\u003c") + "</script>" : "";
   const sbItem = (href, ico, tx) => '<a class="nav-item' + (path === href ? " active" : "") + '" href="' + href + '"><span class="nav-left"><span class="nav-ico">' + ico + '</span><span class="nav-tx">' + escHtml(tx) + "</span></span></a>";
-  const navCls = (prefix) => (path === prefix || (prefix === "/guides" && path.startsWith("/guides"))) ? ' class="on"' : "";
+  const navCls = (prefix) => (path === prefix || ((prefix === "/guides" || prefix === "/apps") && path.startsWith(prefix + "/"))) ? ' class="on"' : "";
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -678,7 +680,7 @@ function renderDocShell({ path, title, desc, contentHtml, extraScript = "", json
 <title>${escHtml(title)} · 다람노트</title>
 <meta name="description" content="${escHtml(desc)}">
 <link rel="canonical" href="${canonical}">
-${(path === "/about" || path === "/privacy") ? '<link rel="alternate" hreflang="ko" href="' + canonical + '">\n<link rel="alternate" hreflang="en" href="' + SITE_URL + '/en' + path + '">\n<link rel="alternate" hreflang="x-default" href="' + canonical + '">\n' : ""}<meta property="og:type" content="article">
+${(altEn || path === "/about" || path === "/privacy") ? '<link rel="alternate" hreflang="ko" href="' + canonical + '">\n<link rel="alternate" hreflang="en" href="' + SITE_URL + (altEn || '/en' + path) + '">\n<link rel="alternate" hreflang="x-default" href="' + canonical + '">\n' : ""}<meta property="og:type" content="article">
 <meta property="og:site_name" content="다람노트">
 <meta property="og:title" content="${escHtml(title)} · 다람노트">
 <meta property="og:description" content="${escHtml(desc)}">
@@ -707,6 +709,7 @@ ${ld}
       <div class="rail-label">앱 분류</div>
       <nav class="nav-group" aria-label="앱 분류">
         ${sbItem("/", "⊞", "전체 앱 홈")}
+        ${sbItem("/apps", "🗂️", "앱 소개 전체보기")}
         ${sbItem("/?cat=0", "📚", "학습 앱")}
         ${sbItem("/?cat=1", "🏫", "학급 앱")}
         ${sbItem("/?cat=2", "🎮", "교육용 게임")}
@@ -746,6 +749,7 @@ ${ld}
       </div>
       <nav class="top-nav" aria-label="주요 메뉴">
         <a href="/">앱 홈</a>
+        <a href="/apps"${navCls("/apps")}>앱 소개</a>
         <a href="/guides"${navCls("/guides")}>가이드</a>
         <a href="/about"${navCls("/about")}>소개</a>
         <a href="/privacy"${navCls("/privacy")}>개인정보</a>
@@ -759,6 +763,7 @@ ${ld}
         <span>🐿️ 다람노트 (daramnote.com) · 학생 개인정보 없이 안전하게 쓰는 초등 교실 웹앱 허브</span>
         <nav class="ft-links" aria-label="하단 안내">
           <a href="/">앱 홈</a>
+          <a href="/apps">앱 소개</a>
           <a href="/guides">활용 가이드</a>
           <a href="/about">소개</a>
           <a href="/privacy">개인정보처리방침</a>
@@ -1203,7 +1208,7 @@ ${ld}
         <a href="/en"${path === "/en" ? ' class="on"' : ""}>Apps</a>
         <a href="/en/about"${on("/en/about")}>About</a>
         <a href="/en/privacy"${on("/en/privacy")}>Privacy</a>
-        <a href="/" hreflang="ko" lang="ko">한국어</a>
+        <a href="${altKo || "/"}" hreflang="ko" lang="ko">한국어</a>
       </nav>
     </header>
     <main class="doc-main">${contentHtml}</main>
@@ -1214,7 +1219,7 @@ ${ld}
           <a href="/en">Apps</a>
           <a href="/en/about">About</a>
           <a href="/en/privacy">Privacy policy</a>
-          <a href="/" hreflang="ko" lang="ko">한국어</a>
+          <a href="${altKo || "/"}" hreflang="ko" lang="ko">한국어</a>
         </nav>
       </div>
     </footer>
@@ -1300,7 +1305,7 @@ function enAppPage(pub, appPath) {
 </div>
 ${chips ? '<section class="rel-box"><h2>More ' + escHtml(cat.label.toLowerCase()) + '</h2><div class="app-chips">' + chips + "</div></section>" : ""}
 <nav class="pager">${pager}</nav></article>`;
-  return enShell({ path: "/en/apps/" + e.path, title: x.name + " — " + e.tag, desc: e.intro.length > 155 ? e.intro.slice(0, e.intro.lastIndexOf(" ", 152)) + "…" : e.intro, contentHtml,
+  return enShell({ path: "/en/apps/" + e.path, altKo: KO_APPS[x.id] ? "/apps/" + e.path : null, title: x.name + " — " + e.tag, desc: e.intro.length > 155 ? e.intro.slice(0, e.intro.lastIndexOf(" ", 152)) + "…" : e.intro, contentHtml,
     jsonLd: { "@context": "https://schema.org", "@type": "SoftwareApplication", name: x.name, alternateName: a.name, applicationCategory: e.cat === "game" ? "GameApplication" : "EducationalApplication",
       operatingSystem: "Web browser", url: SITE_URL + "/en/apps/" + e.path, description: e.intro, inLanguage: "ko", isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, audience: { "@type": "EducationalAudience", educationalRole: "student" },
@@ -1339,6 +1344,96 @@ async function enSitemapPaths(env) {
 }
 
 /* ==== EN-PAGES END ==== */
+
+/* ==== KO-APPS START ==== */
+/* ── 한국어 앱 소개 (/apps, /apps/*) ─────────────────────────────────────
+   소개 글은 ko-apps.json (build.py 가 KO_APPS 로 넣음). 주소 이름·분류는 EN_APPS 를 함께 씀.
+   실제 주소·아이콘·공개 여부는 KV 의 실서버 데이터(publicView)를 따름.
+   → 관리자 화면에서 숨긴 앱은 한국어 소개·사이트맵에서도 저절로 빠짐. */
+const KO_APPS = __KO_APPS__;
+const KO_UPDATED = "2026-12-10";
+const KO_CATS = {
+  study: { label: "학습 앱", icon: "📚", blurb: "문해력·글쓰기, 영어와 외국어, 코딩·타자, 매일 습관을 돕는 초등 학습 앱입니다." },
+  class: { label: "학급 앱", icon: "🏫", blurb: "판서·완료판·랜덤뽑기·투표·PDF와 사진 편집·책 만들기 등 학급 운영과 수업 활동 도구입니다." },
+  game: { label: "교육용 게임", icon: "🎮", blurb: "쉬는시간, 학급 보상, 교과 연계 놀이에 쓰는 보드게임·퍼즐·전략 게임입니다." },
+  teacher: { label: "교사 도구 · 학급 시스템", icon: "🧰", blurb: "교사 업무 도구와 실제 화면으로 둘러보는 학급 시스템(연산·학급 경제·아이디어 보드)입니다." },
+};
+const KO_NAMES = { "try-math": "다람연산", "try-bank": "학급은행", "try-idea": "아이디어 보드" };
+
+function koAppList(pub) {
+  const apps = (pub && pub.apps) || {};
+  return Object.keys(EN_APPS).filter((id) => KO_APPS[id] && apps[id] && apps[id].url).map((id) => {
+    const a = apps[id];
+    return { id, e: EN_APPS[id], k: KO_APPS[id], a, name: KO_NAMES[id] || a.name };
+  });
+}
+
+// 검색 설명문 길이 맞추기: 문장 끝에서 자르고, 안 되면 낱말 끝에서 자름
+function koCut(s, n) {
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n), dot = cut.lastIndexOf(". ");
+  return dot > n * 0.5 ? cut.slice(0, dot + 1) : cut.slice(0, cut.lastIndexOf(" ")) + "…";
+}
+
+function koAppsHome(pub) {
+  const list = koAppList(pub);
+  const card = (x) => '<a class="g-card" href="/apps/' + x.e.path + '"><div class="en-card"><img src="' + escHtml(x.a.img || "/apple-touch-icon.png") + '" alt="" loading="lazy" width="48" height="48"><div><h3>' + escHtml(x.name) + '</h3><div class="ko">' + escHtml(x.k.grades) + '</div></div></div><p>' + escHtml(x.k.tag) + '</p><span class="more">자세히 보기 →</span></a>';
+  const secs = Object.entries(KO_CATS).map(([c, cat]) => {
+    const items = list.filter((x) => x.e.cat === c);
+    if (!items.length) return "";
+    return '<section class="en-sec" id="' + c + '"><h2>' + cat.icon + " " + escHtml(cat.label) + ' <span class="pill muted">' + items.length + '</span></h2><p class="sub">' + escHtml(cat.blurb) + '</p><div class="g-grid">' + items.map(card).join("") + "</div></section>";
+  }).join("");
+  const jump = Object.entries(KO_CATS).map(([c, cat]) => '<a class="pill" href="#' + c + '">' + cat.icon + " " + escHtml(cat.label) + "</a>").join("");
+  const contentHtml = `<style>${EN_CSS}</style><section class="hero-card"><div class="pill-row"><span class="pill">🗂️ 앱 소개</span><span class="pill muted">${list.length}개 앱</span><span class="pill muted">${KO_UPDATED} 갱신</span></div><h1>다람노트 앱 소개 — 초등 교실 웹앱 ${list.length}개</h1><p class="lead">다람노트의 모든 앱을 한 쪽씩 소개합니다. 앱마다 무엇을 하는지, 주요 기능, 수업에서 쓰는 방법을 정리했습니다. 모든 앱은 무료이고, 설치 없이 웹 브라우저에서 바로 열리며, 학생 실명·연락처를 받지 않습니다.</p><div class="pill-row">${jump}</div></section>
+${secs}
+<div class="article-card"><h2>더 알아보기</h2><p>앱을 수업 흐름에 맞게 묶어 쓰는 방법은 <a href="/guides">활용 가이드</a>에 정리했습니다. 영어 소개는 <a href="/en" hreflang="en" lang="en">English</a> 페이지에서 볼 수 있습니다.</p></div>`;
+  return renderDocShell({ path: "/apps", title: "앱 소개 — 초등 교실 학습·학급·게임 웹앱 " + list.length + "개",
+    desc: "다람노트의 초등 교실 웹앱 " + list.length + "개를 한 쪽씩 소개합니다. 학습 앱, 학급 앱, 교육용 게임, 교사 도구의 기능과 수업 활용법을 정리했습니다. 모두 무료이며 설치 없이 브라우저에서 열립니다.",
+    contentHtml,
+    jsonLd: { "@context": "https://schema.org", "@type": "CollectionPage", name: "다람노트 앱 소개", url: SITE_URL + "/apps", inLanguage: "ko",
+      mainEntity: { "@type": "ItemList", itemListElement: list.map((x, i) => ({ "@type": "ListItem", position: i + 1, url: SITE_URL + "/apps/" + x.e.path, name: x.name })) } } });
+}
+
+function koAppPage(pub, appPath) {
+  const list = koAppList(pub);
+  const x = list.find((y) => y.e.path === appPath);
+  if (!x) return null;
+  const { e, k, a } = x;
+  const cat = KO_CATS[e.cat];
+  const ext = !a.url.startsWith("/");
+  const short = a.slug && ext ? '<p class="en-short">짧은 주소: <code>' + escHtml(a.slug) + '.daramnote.com</code> — 칠판에 적어 두면 학생이 바로 들어옵니다.</p>' : "";
+  const same = list.filter((y) => y.e.cat === e.cat && y.id !== x.id).slice(0, 8);
+  const chips = same.map((y) => '<a class="app-chip" href="/apps/' + y.e.path + '"><img src="' + escHtml(y.a.img || "/apple-touch-icon.png") + '" alt=""><span>' + escHtml(y.name) + "</span></a>").join("");
+  const idx = list.indexOf(x), prev = list[idx - 1], next = list[idx + 1];
+  const pager = (prev ? '<a href="/apps/' + prev.e.path + '"><small>← 이전 앱</small><b>' + escHtml(prev.name) + "</b></a>" : '<a href="/apps"><small>← 돌아가기</small><b>앱 소개 전체</b></a>') +
+    (next ? '<a href="/apps/' + next.e.path + '"><small>다음 앱 →</small><b>' + escHtml(next.name) + "</b></a>" : '<a href="/apps"><small>목록으로 →</small><b>앱 소개 전체</b></a>');
+  const facts = [["대상", k.grades], ["분류", cat.label], ["가격", "무료"], ["실행 환경", "웹 브라우저 (설치 없음)"]];
+  if (a.slug && ext) facts.push(["짧은 주소", a.slug + ".daramnote.com"]);
+  const contentHtml = `<style>${EN_CSS}</style><nav class="crumb"><a href="/">다람노트</a><span>›</span><a href="/apps">앱 소개</a><span>›</span><a href="/apps#${e.cat}">${escHtml(cat.label)}</a><span>›</span><span>${escHtml(x.name)}</span></nav>
+<article><header class="hero-card"><div class="en-app-head"><img src="${escHtml(a.img || "/apple-touch-icon.png")}" alt="${escHtml(x.name)} 아이콘" width="72" height="72"><div><div class="pill-row"><span class="pill">${cat.icon} ${escHtml(cat.label)}</span><span class="pill muted">${escHtml(k.grades)}</span><span class="pill muted">무료</span></div><h1>${escHtml(x.name)}</h1><p class="lead">${escHtml(k.tag)}</p></div></div>
+<a class="en-open" href="${escHtml(a.url)}"${ext ? ' target="_blank" rel="noopener"' : ""}>${escHtml(k.openLabel || x.name + " 열기")} ↗</a>${short}</header>
+<div class="article-card">
+<h2>${escHtml(x.name)} 소개</h2><p>${escHtml(k.intro)}</p>
+<h2>주요 기능</h2><ul>${k.features.map((f) => "<li>" + escHtml(f) + "</li>").join("")}</ul>
+<h2>수업에서 이렇게 씁니다</h2><p>${escHtml(k.classroom)}</p>
+<h2>한눈에 보기</h2><dl class="en-facts">${facts.map(([t, d]) => "<dt>" + escHtml(t) + "</dt><dd>" + escHtml(d) + "</dd>").join("")}</dl>
+<div class="callout">다람노트는 학생의 실명, 이메일, 전화번호를 받지 않습니다. 이름이 필요한 앱에서는 별명이나 번호를 씁니다. 자세한 내용은 <a href="/privacy">개인정보처리방침</a>을 참고하세요.</div>
+<p>다른 앱과 함께 쓰는 방법은 <a href="/guides">활용 가이드</a>에 있습니다. · <a href="/en/apps/${e.path}" hreflang="en" lang="en">English</a></p>
+</div>
+${chips ? '<section class="rel-box"><h2>같은 분류의 다른 앱</h2><div class="app-chips">' + chips + "</div></section>" : ""}
+<nav class="pager">${pager}</nav></article>`;
+  return renderDocShell({ path: "/apps/" + e.path, altEn: "/en/apps/" + e.path, title: x.name + " — " + k.tag, desc: koCut(k.intro, 150), contentHtml,
+    jsonLd: { "@context": "https://schema.org", "@type": "SoftwareApplication", name: x.name, applicationCategory: e.cat === "game" ? "GameApplication" : "EducationalApplication",
+      operatingSystem: "Web browser", url: SITE_URL + "/apps/" + e.path, description: k.intro, inLanguage: "ko", isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "KRW" }, audience: { "@type": "EducationalAudience", educationalRole: e.cat === "teacher" ? "teacher" : "student" },
+      publisher: { "@type": "Organization", name: "다람노트", url: SITE_URL } } });
+}
+
+async function koSitemapPaths(env) {
+  const pub = publicView(await loadData(env));
+  return ["/apps", ...koAppList(pub).map((x) => "/apps/" + x.e.path)];
+}
+/* ==== KO-APPS END ==== */
 
 const MAIN = {
   async fetch(req, env, ctx) {
@@ -1379,7 +1474,7 @@ const MAIN = {
       });
     }
     if (p === "/sitemap.xml") {
-      return new Response(buildSitemapXml(await enSitemapPaths(env)), {
+      return new Response(buildSitemapXml([...(await koSitemapPaths(env)), ...(await enSitemapPaths(env))]), {
         headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" },
       });
     }
@@ -1413,6 +1508,14 @@ const MAIN = {
           headers: { "content-type": "text/html; charset=utf-8", "cache-control": normP === "/contact" ? "no-cache" : "public, max-age=3600" },
         });
       }
+    }
+
+    // 한국어 앱 소개: /apps (목록), /apps/<앱 주소 이름>
+    if (normP === "/apps" || normP.startsWith("/apps/")) {
+      const pub = publicView(await loadData(env));
+      const html = normP === "/apps" ? koAppsHome(pub) : koAppPage(pub, normP.slice(6));
+      if (html) return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=600" } });
+      return new Response("페이지를 찾을 수 없음", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
     }
 
     if (Object.prototype.hasOwnProperty.call(FILES, p)) {

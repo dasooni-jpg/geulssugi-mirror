@@ -11,6 +11,7 @@
 | `worker.template.js` | 서버 코드 (주소별 처리, 관리자 API, 가이드·영어 페이지, 사이트맵, robots.txt) |
 | `app.html` | 홈 화면 (관리자 화면 포함) |
 | `seed.json` | 처음 실행할 때 쓰는 기본 앱 배치 (실제 배치는 KV 에 저장됨) |
+| `ko-apps.json` | 한국어 앱 소개 글 53개 → `/apps/<주소 이름>` (주소 이름·분류는 템플릿의 `EN_APPS` 와 같음) |
 | `favicon/` | 파비콘·홈 화면 아이콘 |
 | `icons/*.webp` | 앱 캐릭터 아이콘 93개 → `/icon/<이름>.webp` |
 | `try/*.html` | 실제 화면 둘러보기 3쪽 → `/try/math` 등 |
@@ -28,14 +29,21 @@
 ## 검색(Search Console) 관련 설정 — 지우지 말 것
 - `/google7b0b1a4e5c323d51.html`, `/google0184f006570f882a.html` : 소유권 확인 파일
 - `/robots.txt` : `/admin`, `/api/` 크롤링 막음
-- `/sitemap.xml` : 한국어 페이지 + 영어 페이지 자동 생성
+- `/sitemap.xml` : 한국어 페이지 + 한국어 앱 소개(`/apps`) + 영어 페이지 자동 생성
 - `/try`, `/try/` → 홈으로 301 이동
 - `/api/...` 응답과 모든 4xx 응답에 `X-Robots-Tag: noindex, nofollow`
 
 ## 변경 이력
 - 2026-12-10: Search Console 404·401 정리 (위 마지막 세 항목, 인증 파일 1개 추가) — 배포 완료
-- 2026-12-10: 소개 페이지 3개(`try/*.html`)에 설명·canonical·og 태그 추가 — **아직 배포 안 함** (사용자 승인 대기)
+- 2026-12-10: 소개 페이지 3개(`try/*.html`)에 설명·canonical·og 태그 추가
 - 색인 앞당기기 방법은 `INDEXING-GUIDE.md` 참고
+- 2026-12-10: 소개 페이지 태그 배포 완료
+- 2026-12-10: 한국어 앱 소개 `/apps`(목록) + `/apps/<앱>` 53쪽 추가, 영어 앱 페이지와 hreflang 연결, 메뉴·홈 하단에 "앱 소개" 링크, 휴대폰 위쪽 메뉴 정리 — **배포 승인 대기**
+
+## 새 앱을 추가할 때
+1. 템플릿의 `EN_APPS` 에 영어 소개를 넣음 (`path` 가 한국어·영어 주소 이름이 됨)
+2. `ko-apps.json` 에 같은 앱 id 로 한국어 소개(grades, tag, intro, features, classroom)를 넣음
+3. 둘 중 하나라도 없으면 그 언어 소개 페이지만 생기지 않음 (오류 없음)
 
 ## 되돌리기
 Cloudflare 대시보드 → Workers → daramnote → 배포(Deployments) → 이전 버전 롤백.
