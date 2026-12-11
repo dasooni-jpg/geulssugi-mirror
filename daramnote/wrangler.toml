@@ -19,3 +19,10 @@ class_name = "Stats"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Stats"]
+
+# 로그·추적 (대시보드 관찰 기능 유지)
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+# 하위 도메인(geul.daramnote.com 등)은 워커 경로 *.daramnote.com/* 로 연결돼 있음 (대시보드에서 관리)

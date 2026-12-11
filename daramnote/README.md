@@ -1,71 +1,58 @@
-# 다람노트 (daramnote.com) — 앱 홈 화면
+# 다람노트 (daramnote.com) — Cloudflare 워커 원본
 
-다람쌤이 만든 앱들을 탭·카드로 모아 둔 첫 화면(밝은 바탕·흰 카드·세이지 초록 강조). Cloudflare Worker `daramnote` 로 배포됨.
+## 이 폴더의 정체
+- 2026-12-10 기준 **실제 배포본을 거꾸로 풀어 복원한 원본**임.
+- `python3 build.py` 로 다시 만들면 배포본과 똑같은 `daramnote-worker.js` 가 나옴 (복원 때 바이트 단위 일치 확인).
+- 예전 원본(`claude/daramnote-app-layout-admin-t43aoa` 브랜치)은 영어 페이지·가이드·소개 페이지·인증 파일이 빠진 **옛 버전**이므로 쓰지 않음.
 
-## 쓰는 법
-- 앱 아이콘을 누르면 새 탭으로 열림. 아래 `🔍 검색`으로 이름 검색.
-- **관리자 모드**: 화면 아무 곳이나 0.5초 길게 누르기 (또는 `daramnote.com/admin`) → 비밀번호.
-  - 아이콘 끌기: 순서 바꾸기 · 독으로 옮기기 · 화면 가장자리에 잠시 머물면 옆 페이지로
-  - 아이콘 누르기: 이름·주소·이모지·색·그림·배지·관리자만 보기·위치 편집
-  - `−` : 홈에서 빼기(보관함) 또는 완전 삭제
-  - 위쪽 버튼: ＋앱 · ＋폴더 · ＋페이지 · －이 페이지 · 보관함 · 배경 · 위젯 · 설정(비밀번호·백업) · 완료
-- 바꾼 내용은 자동 저장되며 직전 10개 상태가 자동 백업됨(설정 → 복원).
-
-## 파일
-| 파일 | 설명 |
+## 파일 구성
+| 파일 | 내용 |
 |---|---|
-| `app.html` | 화면 전체 |
-| `worker.template.js` | 서버(저장·로그인·백업) 원본 |
-| `seed.py` → `seed.json` | 처음 앱 배치 |
-| `icons/<앱id>.webp` | 캐릭터 아이콘(180×180). 파일 이름이 앱 id 와 같으면 seed.py 가 자동 연결, 주소는 `/icon/<앱id>.webp` |
-| `try/*.html` | 실제 화면 둘러보기 페이지 (showcase.py 가 만듦) |
-| `shots/<앱>/*.webp` | 실제 앱 캡처 (KV `shot:*` 로 올림, upload_shots.py) |
-| `showcase.py` | 캡처 설명 문구와 소개 페이지 틀 |
+| `worker.template.js` | 서버 코드 (주소별 처리, 관리자 API, 가이드·영어 페이지, 사이트맵, robots.txt) |
+| `app.html` | 홈 화면 (관리자 화면 포함) |
+| `seed.json` | 처음 실행할 때 쓰는 기본 앱 배치 (실제 배치는 KV 에 저장됨) |
+| `ko-apps.json` | 한국어 앱 소개 글 53개 → `/apps/<주소 이름>` (주소 이름·분류는 템플릿의 `EN_APPS` 와 같음) |
 | `favicon/` | 파비콘·홈 화면 아이콘 |
-| `build.py` | `python3 build.py` → `daramnote-worker.js` 생성 (이 파일을 Cloudflare 에 올림) |
+| `icons/*.webp` | 앱 캐릭터 아이콘 93개 → `/icon/<이름>.webp` |
+| `try/*.html` | 실제 화면 둘러보기 3쪽 → `/try/math` 등 |
+| `build.py` | 위 파일을 모아 `daramnote-worker.js` 한 파일로 만듦 |
+| `check_same.py` | 빌드 결과와 배포본 비교 |
+| `APP-REVIEW.md` | 앱 소개 사실 검토 결과 |
+| `NAVER-GUIDE.md` | 네이버 서치어드바이저 등록 순서 |
+| `wrangler.toml` | `npx wrangler deploy` 배포 설정 |
 
-## 관리자 전용 탭 · 체험판 (2026-12-06)
-- 편집 모드 → 「탭 설정」 → 「🔒 관리자만 보기」를 켜면 그 탭과 안의 앱·폴더가 학생 화면과 학생용 데이터에서 통째로 빠짐.
-- 다람연산·학급은행·아이디어 보드(설정이 필요한 실제 앱)와 교사용 폴더는 「관리」 탭(관리자 전용)으로 옮김.
-- 그 자리에 체험판을 둠: `/try/math`, `/try/bank`, `/try/idea` (`try/*.html`). 서버 저장 없이 그 기기 브라우저에만 기록함.
-  - 짧은 주소: math-demo / bank-demo / idea-demo .daramnote.com
-  - 체험판 위쪽 안내의 연락처 문구는 「설정 → 체험판 연락처 문구」에서 바꿈.
-- `migrate_trial.py`: 위 배치를 seed 와 실제 저장본(KV)에 똑같이 적용하는 스크립트(여러 번 실행해도 같음).
-- 파비콘: `favicon/` (favicon.ico, favicon-32x32.png, apple-touch-icon.png, icon-512.png).
+## 고치고 올리는 순서
+1. `worker.template.js` 나 `app.html` 등을 고침
+2. `python3 build.py`
+3. `node --check daramnote-worker.js` (문법 확인)
+4. `npx wrangler deploy` 또는 Cloudflare 대시보드 → Workers → daramnote → 편집 → 붙여넣기
+   - 비밀값 4개(ADMIN_CODE, SESSION_SECRET, GOOGLE_CLIENT_ID, ADMIN_EMAILS)는 Cloudflare 에 저장돼 있어 그대로 유지됨
 
-## 옛 앱 허브(hub) 정리 (2026-12-06)
-- `hub.dasooni.workers.dev` 는 이제 `daramnote.com` 으로 넘겨주기만 함(302).
-- 원래 hub 코드는 KV `daram-hub` 의 `backup.hub-worker.js` 에 보관함. 키·비밀값·KV 자료는 그대로 둠.
-- 되돌리려면: 그 백업 파일을 내려받아 hub 워커에 다시 올리면 됨.
+## 검색(Search Console) 관련 설정 — 지우지 말 것
+- `/google7b0b1a4e5c323d51.html`, `/google0184f006570f882a.html` : 소유권 확인 파일
+- `/robots.txt` : `/admin`, `/api/` 크롤링 막음
+- `/rss.xml` : 활용 가이드 10편 RSS (네이버 제출용)
+- `/sitemap.xml` : 한국어 페이지 + 한국어 앱 소개(`/apps`) + 영어 페이지 자동 생성
+- `/try`, `/try/` → 홈으로 301 이동
+- `/api/...` 응답과 모든 4xx 응답에 `X-Robots-Tag: noindex, nofollow`
 
-## Cloudflare 설정
-- KV 바인딩 `NOTE` → 네임스페이스 `daramnote`
-- Secret `ADMIN_CODE`(처음 비밀번호), `SESSION_SECRET`
-- 사용자 지정 도메인: `daramnote.com`, `www.daramnote.com`(→ 맨 주소로 이동)
-- 짧은 주소: DNS `*` AAAA 100::(프록시) + Worker 라우트 `*.daramnote.com/*` → `math.daramnote.com` 이 앱의 `slug` 로 찾아 302 이동
+## 변경 이력
+- 2026-12-10: Search Console 404·401 정리 (위 마지막 세 항목, 인증 파일 1개 추가) — 배포 완료
+- 2026-12-10: 소개 페이지 3개(`try/*.html`)에 설명·canonical·og 태그 추가
+- 색인 앞당기기 방법은 `INDEXING-GUIDE.md` 참고
+- 2026-12-10: 소개 페이지 태그 배포 완료
+- 2026-12-10: 한국어 앱 소개 `/apps`(목록) + `/apps/<앱>` 53쪽 추가, 영어 앱 페이지와 hreflang 연결, 메뉴·홈 하단에 "앱 소개" 링크, 휴대폰 위쪽 메뉴 정리 — 배포 완료
 
-학생 개인정보는 저장하지 않음(앱 이름·주소·배치·배경 그림만 저장).
+- 2026-12-10: 앱 소개 사실 검토(오목·하늘편대·글쓰기 거울·타자·장기·영단어 수정, `APP-REVIEW.md`), 국어·문해력 가이드 2,800자로 보강, 네이버 준비(확인 파일 KV 방식·`/rss.xml`, `NAVER-GUIDE.md`) — **배포 승인 대기**
 
-## 구글 로그인 (관리자)
+## 검색엔진 확인 파일 추가 (코드 배포 없이)
+Cloudflare KV `NOTE` 의 `verify.v1` 키에 파일 이름 JSON 배열을 넣음. 예: `["naver1a2b….html"]`
+구글 파일은 템플릿의 `VERIFY_FILES` 에도 고정되어 있음.
 
-- Cloudflare 워커 `daramnote` 의 비밀값 두 개를 넣으면 로그인 창에 구글 버튼이 생김
-  - `GOOGLE_CLIENT_ID`: Google Cloud 콘솔 → API 및 서비스 → 사용자 인증 정보 → OAuth 클라이언트 ID(웹 애플리케이션). 승인된 JavaScript 원본에 `https://daramnote.com` 추가
-  - `ADMIN_EMAILS`: 관리자로 허용할 구글 메일(쉼표로 여러 개)
-- 서버가 구글 공개키로 서명·발급 대상·만료·메일 인증 여부를 확인함. 등록되지 않은 메일은 거부함
-- 설정 → 「로그인 방식」에서 비밀번호 로그인 끄기, 다른 기기 모두 로그아웃 가능
-- 메일 주소는 공개 저장소에 넣지 말고 비밀값으로만 보관함
+## 새 앱을 추가할 때
+1. 템플릿의 `EN_APPS` 에 영어 소개를 넣음 (`path` 가 한국어·영어 주소 이름이 됨)
+2. `ko-apps.json` 에 같은 앱 id 로 한국어 소개(grades, tag, intro, features, classroom)를 넣음
+3. 둘 중 하나라도 없으면 그 언어 소개 페이지만 생기지 않음 (오류 없음)
 
-## 체험판 → 실제 화면 둘러보기 (2026-12-06)
-
-- `/try/math`, `/try/bank`, `/try/idea` 는 이제 체험판이 아니라 실제 앱 화면을 모아 보여 주는 소개 페이지임.
-- 캡처는 실제 앱 워커를 로컬에서 시험용 학생(번호 + 별명)으로 돌려 찍음. 실제 학생 정보·학급 코드·교사 계정은 화면에 없음.
-- 그림 46장(약 1.3MB)은 워커 크기를 늘리지 않도록 KV(NOTE)의 `shot:<앱>/<파일>` 에 두고 `/shot/<앱>/<파일>` 로 내보냄.
-- 설명 문구를 바꾸려면 `showcase.py` 의 `shots` 목록을 고친 뒤 `python3 build.py`. 그림을 바꾸면 `upload_shots.py` 로 다시 올림.
-
-## 방문 통계 (2026-12-06)
-
-- 관리자 모드 편집 칩 「📊 방문 통계」: 오늘·어제 방문자, 기간(7·30·90일) 하루 평균, 하루 방문자 막대그래프, 많이 연 앱, 소개 페이지 열람, 짧은 주소 이용, 날짜별 표.
-- 방문자 = 그날 다람노트를 연 기기 수(같은 기기는 하루 1명, 한국 시각). 기기마다 브라우저에 만든 무작위 번호(`dn_vid`)만 보냄. 이름·IP 등 개인정보는 저장하지 않음.
-- 관리자로 로그인한 기기와 검색 봇은 세지 않음.
-- 저장소: 워커 안의 SQLite 방식 Durable Object `Stats` (바인딩 `STATS`). D1 데이터베이스는 계정 무료 한도(10개)가 차 있어 쓰지 않음.
-- 배포할 때 `STATS` 연결이 빠지면 통계 창에 "아직 켜지지 않음"이 뜸. wrangler 로 배포할 때는 `wrangler.toml` 을 그대로 쓰면 연결이 유지됨.
+## 되돌리기
+Cloudflare 대시보드 → Workers → daramnote → 배포(Deployments) → 이전 버전 롤백.
