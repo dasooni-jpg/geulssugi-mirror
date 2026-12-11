@@ -75,6 +75,60 @@ const GAME_PASS_HOSTS = {
 function passGameId(appUrl) {
   try { return GAME_PASS_HOSTS[new URL(String(appUrl || "")).hostname] || ""; } catch { return ""; }
 }
+/* ── 교사 코드 (2026-12-11): 다른 선생님이 쉬는 시간 게임 체험권 QR을 만들 때 쓰는 코드 ──
+   KV "tcodes" 에 코드의 해시만 저장함(코드 원문은 만들 때 한 번만 보여 줌). 메모는 "인스타 ○○쌤" 같은 별칭만.
+   학생 정보는 다루지 않음. 게임 ID는 다람연산 GAME_CATALOG 와 같은 이름을 씀(나중에 잠글 때 GAME_ID 로 사용). */
+const TEACHER_GAME_IDS = ["chess", "janggi", "omok", "rumicube", "caravan", "pixel", "kart", "snake", "schooldash", "skysquad", "pill", "ocean", "bloodmoon", "explore", "archers", "daramteam", "castlewar", "pet", "foodtycoon", "eggstar", "herb", "cathome", "bolt", "drink", "mergecafe"];
+const PASS_ID_BY_URL = {
+  "cathome.dasooni.workers.dev/": "catHome", "schooldash.dasooni.workers.dev/": "schoolDash", "boltgame.dasooni.workers.dev/": "skyBolt",
+  "color-caravan.dasooni.workers.dev/": "colorCaravan", "shy-dew-40e2.dasooni.workers.dev/": "pillDefense", "pixel.dasooni.workers.dev/": "pixelArt",
+  "pet.dasooni.workers.dev/": "petCare", "drink-merge.dasooni.workers.dev/": "drinkMerge", "skysquad.dasooni.workers.dev/": "skySquad",
+  "bloodmoon.dasooni.workers.dev/": "bloodMoon", "foodtycoon.dasooni.workers.dev/": "foodTycoon", "dasooni-jpg.github.io/geulssugi-mirror/kart/": "kartGP",
+  "daram-explore.dasooni.workers.dev/": "daramExplore", "petgame.dasooni.workers.dev/": "eggToStar", "ocean.dasooni.workers.dev/": "wildOcean",
+  "merge-cafe.dasooni.workers.dev/": "mergeCafe", "archers.dasooni.workers.dev/": "archers", "forest.dasooni.workers.dev/": "herbClinic",
+  "daram-team.dasooni.workers.dev/": "daramSquad",
+};
+function teacherGameId(app) {
+  try { const u = new URL(String(app.url || "")); return PASS_ID_BY_URL[u.hostname + u.pathname] || app.id; } catch { return ""; }
+}
+const TCODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function newTeacherCode() {
+  const r = crypto.getRandomValues(new Uint8Array(10));
+  const c = [...r].map((b) => TCODE_ABC[b % 32]).join("");
+  return c.slice(0, 5) + "-" + c.slice(5);
+}
+function normCode(c) { return String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 40); }
+async function codeHash(env, code) { return sha256hex("tcode:" + sessionSecret(env) + ":" + normCode(code)); }
+async function loadTcodes(env) { return (await env.NOTE.get("tcodes", "json")) || []; }
+function untilMs(until) { return /^\d{4}-\d{2}-\d{2}$/.test(until || "") ? Date.parse(until + "T23:59:59+09:00") : 0; }
+async function findTeacher(env, code) {
+  if (normCode(code).length !== 10) return null;
+  const h = await codeHash(env, code), list = await loadTcodes(env);
+  const t = list.find((x) => safeEqual(x.hash, h));
+  if (!t || !t.on) return null;
+  if (t.until && untilMs(t.until) < Date.now()) return null;
+  return { t, list };
+}
+async function tooManyCodeFails(env, ip) { return parseInt((await env.NOTE.get("tfail:" + ip)) || "0", 10) >= 8; }
+async function addCodeFail(env, ip) {
+  const n = parseInt((await env.NOTE.get("tfail:" + ip)) || "0", 10) + 1;
+  await env.NOTE.put("tfail:" + ip, String(n), { expirationTtl: 900 });
+}
+function teacherGames(d) {
+  return TEACHER_GAME_IDS.filter((id) => d.apps && d.apps[id] && d.apps[id].url).map((id) => {
+    const a = d.apps[id];
+    return { id, name: a.name, icon: a.icon || "", img: a.img && a.img.length < 300 ? a.img : "", color: a.color || "", locked: !!passGameId(a.url) };
+  });
+}
+async function signPass(env, app, gid, minutes) {
+  const exp = Math.floor(Date.now() / 1000) + minutes * 60;
+  const sig = await hmacHex(env.GAME_PASS_KEY, "dpass1|" + gid + "|" + exp);
+  const u = new URL(app.url);
+  u.searchParams.set("dpass", gid + "." + exp + "." + sig);
+  return { url: u.href, exp, minutes, gameId: gid };
+}
+function passMinutes(v) { return Math.min(60, Math.max(5, Math.round(Number(v) || 20))); }
+
 async function hmacHex(secret, text) {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -2228,6 +2282,25 @@ const MAIN = {
       return json({ token: await makeToken(env, auth.ver) });
     }
 
+    if ((p === "/api/teacher/check" || p === "/api/teacher/pass") && req.method === "POST") {
+      if (await tooManyCodeFails(env, ip)) return json({ error: "코드를 여러 번 틀려 15분 동안 잠겼어요" }, 429);
+      const body = await req.json().catch(() => ({}));
+      const found = await findTeacher(env, body.code);
+      if (!found) { await addCodeFail(env, ip); return json({ error: "코드가 맞지 않거나 사용할 수 없는 코드예요" }, 401); }
+      const d = await loadData(env);
+      if (p === "/api/teacher/check") return json({ ok: true, games: teacherGames(d) });
+      if (!env.GAME_PASS_KEY) return json({ error: "체험권 설정이 아직 끝나지 않았어요" }, 500);
+      const id = String(body.id || "");
+      if (!TEACHER_GAME_IDS.includes(id) || !d.apps || !d.apps[id]) return json({ error: "쉬는 시간 게임을 골라 주세요" }, 400);
+      const gid = teacherGameId(d.apps[id]);
+      if (!gid) return json({ error: "이 게임은 체험권을 만들 수 없어요" }, 400);
+      const r = await signPass(env, d.apps[id], gid, passMinutes(body.minutes));
+      const t = found.list.find((x) => x.id === found.t.id);
+      t.lastUsed = Date.now(); t.uses = (t.uses || 0) + 1;
+      await env.NOTE.put("tcodes", JSON.stringify(found.list));
+      return json(r);
+    }
+
     // 여기부터는 관리자만
     if (p.startsWith("/api/")) {
       if (!(await isAdmin(req, env))) return json({ error: "관리자 로그인이 필요함" }, 401);
@@ -2251,6 +2324,40 @@ const MAIN = {
         }
         await env.NOTE.put(DATA_KEY, JSON.stringify(d));
         return json({ ok: true, savedAt: d.savedAt });
+      }
+
+      if (p === "/api/tcodes" && req.method === "GET") {
+        return json((await loadTcodes(env)).map(({ hash, ...x }) => x));
+      }
+      if (p === "/api/tcodes" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const list = await loadTcodes(env);
+        if (list.length >= 500) return json({ error: "코드가 너무 많음 · 안 쓰는 코드를 지워 주세요" }, 400);
+        const code = newTeacherCode();
+        const t = { id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), memo: String(b.memo || "").trim().slice(0, 40) || "이름 없는 코드",
+          until: /^\d{4}-\d{2}-\d{2}$/.test(b.until || "") ? b.until : "", on: true, created: Date.now(), lastUsed: 0, uses: 0, hash: await codeHash(env, code) };
+        list.unshift(t);
+        await env.NOTE.put("tcodes", JSON.stringify(list));
+        const { hash, ...pub } = t;
+        return json({ code, item: pub });
+      }
+      if (p === "/api/tcodes/update" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const list = await loadTcodes(env), t = list.find((x) => x.id === b.id);
+        if (!t) return json({ error: "없음" }, 404);
+        if (typeof b.on === "boolean") t.on = b.on;
+        if (typeof b.memo === "string") t.memo = b.memo.trim().slice(0, 40) || t.memo;
+        if (typeof b.until === "string") t.until = /^\d{4}-\d{2}-\d{2}$/.test(b.until) ? b.until : "";
+        await env.NOTE.put("tcodes", JSON.stringify(list));
+        return json({ ok: true });
+      }
+      if (p === "/api/tcodes/delete" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        const list = await loadTcodes(env), n = list.length;
+        const left = list.filter((x) => x.id !== b.id);
+        if (left.length === n) return json({ error: "없음" }, 404);
+        await env.NOTE.put("tcodes", JSON.stringify(left));
+        return json({ ok: true });
       }
 
       if (p === "/api/game-pass" && req.method === "POST") {

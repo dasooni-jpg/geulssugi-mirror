@@ -642,6 +642,16 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
 .qr-full-url { font-size: clamp(16px, 2.2vw, 28px); font-family: ui-monospace, Menlo, monospace; color: #333; }
 .qr-full-hint { font-size: clamp(14px, 1.8vw, 22px); color: #666; }
 .qr-full-x { position: absolute; top: 18px; right: 18px; padding: 10px 16px; border-radius: 12px; border: 1px solid #ddd; background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; color: #111; }
+.tp-entry{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tp-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0}
+.tp-game{display:flex;align-items:center;gap:6px;padding:9px 10px;border:1px solid var(--line,#e5dccb);border-radius:10px;background:var(--dn-card,#fffdf8);cursor:pointer;font:inherit;text-align:left}
+.tp-game.on{outline:2px solid var(--dn-accent,#89562E);background:var(--dn-accent-soft,#f5ead9)}
+.tp-game small{margin-left:auto}
+.tp-ico{font-size:18px}
+.tp-err{color:#b3261e}
+.tc-meta{color:var(--muted,#7a6a58);font-weight:400}
+.tc-new{border:2px dashed var(--dn-accent,#89562E);border-radius:12px;padding:12px;margin-bottom:10px;text-align:center}
+.tc-code{font-size:28px;font-weight:800;letter-spacing:2px;margin:8px 0;user-select:all}
 .pass-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .pass-row select{padding:6px 10px;border-radius:8px}
 .pass-until{font-weight:700;color:var(--dn-accent,#89562E)}
@@ -719,6 +729,7 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
         <button class="eb-btn" type="button" data-act="library">보관함</button>
         <button class="eb-btn" type="button" data-act="links">짧은 주소</button>
         <button class="eb-btn" type="button" data-act="passqr">🎟️ 게임 열기 QR</button>
+        <button class="eb-btn" type="button" data-act="tcodes">🔑 교사 코드</button>
         <button class="eb-btn" type="button" data-act="widget">알림 카드</button>
         <button class="eb-btn" type="button" data-act="stats">📊 통계</button>
         <button class="eb-btn" type="button" data-act="settings">⚙️ 설정</button>
@@ -809,6 +820,7 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
         </div>
         <div id="sceneTabs" class="scene-tabs" role="tablist"></div>
         <div id="scenePanel" class="scene-panel hidden"></div>
+        <div class="tp-entry"><button id="btnTeacherPass" class="btn" type="button">🎟️ 선생님 체험권 만들기</button><span id="tpEntrySub" class="hint">교사 코드로 쉬는 시간 게임을 정한 시간만 여는 QR을 만들어요.</span></div>
       </section>
       <section id="dockSection" aria-label="자주 쓰는 대표 앱">
         <div class="sec-head">
@@ -1460,6 +1472,21 @@ function openPassPicker() {
   ids.forEach(id => { const a = D().apps[id]; list.append(el("div", { class: "li" }, el("span", { class: "ic c-" + a.color }, faceOf(a)), el("span", { class: "grow", text: a.name }), el("button", { type: "button", text: "🎟️ 열기 QR", onclick: () => openPassQr(id) }))); });
   openSheet("게임 열기 QR", el("div", {}, el("p", { class: "hint", style: "margin-bottom:10px;", text: "다람연산 전용으로 잠긴 게임을 정한 시간 동안 열어 주는 QR입니다. 시간이 지나면 다시 잠깁니다." }), list));
 }
+function showPassResult(out, r, name, remake) {
+  const until = hhmm(r.exp * 1000), note = until + "까지 열림 (" + r.minutes + "분)";
+  const big = qrCanvas(r.url, 1200);
+  out.textContent = "";
+  out.append(
+    el("div", { class: "qr-frame" }, qrCanvas(r.url, 300)),
+    el("div", { class: "qr-name", text: name }),
+    el("div", { class: "qr-url pass-until", text: "⏰ " + note }),
+    el("p", { class: "hint", text: "학생이 이 QR로 들어오면 " + until + "까지 게임을 할 수 있습니다. 시간이 지나면 잠김 화면이 나옵니다. 체험권에는 게임 이름과 끝나는 시각만 들어 있습니다." }),
+    el("div", { class: "qr-actions" },
+      el("button", { type: "button", class: "btn pri", text: "📺 전체 화면으로 띄우기", onclick: () => qrFull(r.url, name, "⏰ " + note, "카메라로 찍어서 들어오세요 · " + note) }),
+      el("button", { type: "button", class: "btn", text: "🖨️ 인쇄", onclick: () => qrPrint(big.toDataURL("image/png"), name, "⏰ " + note, "카메라로 찍으면 게임이 열립니다 · " + note) }),
+      el("button", { type: "button", class: "btn", text: "🔗 주소 복사", onclick: () => copyText(r.url) }),
+      remake ? el("button", { type: "button", class: "btn", text: "🔄 지금부터 다시 만들기", onclick: remake }) : null));
+}
 async function openPassQr(id) {
   const a = D().apps[id]; if (!a || !S.admin) return;
   if (!S.passMin) S.passMin = 20;
@@ -1470,24 +1497,97 @@ async function openPassQr(id) {
     S.passMin = Number(sel.value) || 20;
     out.textContent = ""; out.append(el("p", { class: "hint", text: "QR을 만드는 중…" }));
     let r; try { r = await api("/api/game-pass", { method: "POST", body: JSON.stringify({ id, minutes: S.passMin }) }); } catch (e) { out.textContent = ""; out.append(el("p", { class: "hint", text: "만들지 못함: " + e.message })); return; }
-    const until = hhmm(r.exp * 1000), note = until + "까지 열림 (" + r.minutes + "분)";
-    const big = qrCanvas(r.url, 1200);
-    out.textContent = "";
-    out.append(
-      el("div", { class: "qr-frame" }, qrCanvas(r.url, 300)),
-      el("div", { class: "qr-name", text: name }),
-      el("div", { class: "qr-url pass-until", text: "⏰ " + note }),
-      el("p", { class: "hint", text: "학생이 이 QR로 들어오면 " + until + "까지 게임을 할 수 있습니다. 시간이 지나면 잠김 화면이 나옵니다. 입장권에는 게임 이름과 끝나는 시각만 들어 있습니다." }),
-      el("div", { class: "qr-actions" },
-        el("button", { type: "button", class: "btn pri", text: "📺 전체 화면으로 띄우기", onclick: () => qrFull(r.url, name, "⏰ " + note, "카메라로 찍어서 들어오세요 · " + note) }),
-        el("button", { type: "button", class: "btn", text: "🖨️ 인쇄", onclick: () => qrPrint(big.toDataURL("image/png"), name, "⏰ " + note, "카메라로 찍으면 게임이 열립니다 · " + note) }),
-        el("button", { type: "button", class: "btn", text: "🔗 주소 복사", onclick: () => copyText(r.url) }),
-        el("button", { type: "button", class: "btn", text: "🔄 지금부터 다시 만들기", onclick: make })));
+    showPassResult(out, r, name, make);
   };
   openSheet("🎟️ 시간제 열기 QR · " + name, el("div", {},
     el("div", { class: "pass-row" }, el("span", { text: "열어 둘 시간" }), sel, el("button", { type: "button", class: "btn", text: "만들기", onclick: make })),
     out));
   make();
+}
+
+/* ===== 선생님 체험권 (2026-12-11): 교사 코드를 넣으면 쉬는 시간 게임 체험권 QR을 만듦 =====
+   코드는 서버 확인용으로만 보내고, QR·체험권 주소에는 절대 넣지 않음. "이 브라우저에 기억"을 고른 경우만 localStorage 에 둠. */
+async function tpost(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  let j = null; try { j = await r.json(); } catch {}
+  if (!r.ok) throw new Error((j && j.error) || ("오류 " + r.status));
+  return j;
+}
+function openTeacherPass() {
+  const saved = localStorage.getItem("dn_tcode") || "";
+  const box = el("div", { class: "tp" });
+  const askCode = (msg) => {
+    const inp = el("input", { type: "text", placeholder: "예: ABCDE-FGH23", autocomplete: "off", spellcheck: "false", maxlength: "20", "aria-label": "교사 코드" });
+    const keep = el("input", { type: "checkbox" }); keep.checked = true;
+    const err = el("p", { class: "hint tp-err", text: msg || "" });
+    const go = async () => {
+      const code = inp.value.trim(); if (!code) { inp.focus(); return; }
+      err.textContent = "확인하는 중…";
+      try { const r = await tpost("/api/teacher/check", { code }); if (keep.checked) localStorage.setItem("dn_tcode", code); else localStorage.removeItem("dn_tcode"); pickGame(code, r.games); }
+      catch (e) { err.textContent = e.message; }
+    };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+    box.textContent = "";
+    box.append(
+      el("p", { class: "hint", style: "margin-bottom:10px;", text: "다람쌤에게 받은 교사 코드를 넣으면 쉬는 시간 게임을 정한 시간 동안 여는 QR을 만들 수 있어요. 학생 정보는 필요 없어요." }),
+      el("div", { class: "pass-row" }, inp, el("button", { type: "button", class: "btn pri", text: "확인", onclick: go })),
+      el("label", { class: "chk" }, keep, el("span", { text: "이 브라우저에 코드 기억하기 (학생과 함께 쓰는 기기에서는 끄세요)" })),
+      err);
+    setTimeout(() => inp.focus(), 50);
+  };
+  const pickGame = (code, games) => {
+    if (!S.passMin) S.passMin = 20;
+    const sel = el("select", { "aria-label": "열어 둘 시간" }); PASS_MINUTES.forEach(m => sel.append(el("option", { value: String(m), text: m + "분" }))); sel.value = String(S.passMin);
+    const out = el("div", { class: "qr-sheet" });
+    const grid = el("div", { class: "tp-games" });
+    let cur = null;
+    const make = async () => {
+      if (!cur) return; S.passMin = Number(sel.value) || 20;
+      out.textContent = ""; out.append(el("p", { class: "hint", text: "QR을 만드는 중…" }));
+      try { const r = await tpost("/api/teacher/pass", { code, id: cur.id, minutes: S.passMin }); showPassResult(out, r, cur.name, make); out.scrollIntoView({ block: "nearest" }); }
+      catch (e) { out.textContent = ""; out.append(el("p", { class: "hint tp-err", text: "만들지 못함: " + e.message })); }
+    };
+    games.forEach(g => grid.append(el("button", { type: "button", class: "tp-game", onclick: (e) => { cur = g; grid.querySelectorAll(".tp-game").forEach(b => b.classList.remove("on")); e.currentTarget.classList.add("on"); make(); } },
+      el("span", { class: "tp-ico", text: g.icon || "🎮" }), el("span", { text: g.name }), g.locked ? el("small", { text: "🔒" }) : null)));
+    box.textContent = "";
+    box.append(
+      el("div", { class: "pass-row" }, el("span", { text: "열어 둘 시간" }), sel,
+        el("button", { type: "button", class: "btn", text: "코드 바꾸기", onclick: () => { localStorage.removeItem("dn_tcode"); askCode(); } })),
+      el("p", { class: "hint", text: "게임을 누르면 QR이 바로 만들어져요. 🔒 표시는 체험권이 있어야 들어갈 수 있는 게임이에요." }),
+      grid, out);
+  };
+  openSheet("🎟️ 선생님 체험권 만들기", box);
+  if (saved) { box.append(el("p", { class: "hint", text: "저장된 코드를 확인하는 중…" })); tpost("/api/teacher/check", { code: saved }).then(r => pickGame(saved, r.games)).catch(e => { localStorage.removeItem("dn_tcode"); askCode(e.message); }); }
+  else askCode();
+}
+function fmtTime(ms) { if (!ms) return "아직 안 씀"; const t = new Date(ms); return (t.getMonth() + 1) + "/" + t.getDate() + " " + hhmm(ms); }
+async function openTcodes(justMade) {
+  let list = [];
+  try { list = await api("/api/tcodes"); } catch (e) { toast(e.message); return; }
+  const memo = el("input", { type: "text", placeholder: "메모 (예: 인스타 ○○쌤) · 실명 불필요", maxlength: "40" });
+  const until = el("input", { type: "date", "aria-label": "사용 기한" });
+  const create = async () => {
+    try { const r = await api("/api/tcodes", { method: "POST", body: JSON.stringify({ memo: memo.value, until: until.value }) }); openTcodes(r); }
+    catch (e) { toast(e.message); }
+  };
+  const rows = el("div", { class: "list" });
+  if (!list.length) rows.append(el("div", { class: "li", text: "아직 만든 교사 코드가 없음" }));
+  list.forEach(t => {
+    const expired = t.until && Date.parse(t.until + "T23:59:59+09:00") < Date.now();
+    const state = !t.on ? "꺼짐" : expired ? "기한 지남" : "사용 중";
+    rows.append(el("div", { class: "li tc-row" },
+      el("span", { class: "grow" }, el("b", { text: t.memo }), el("br"), el("small", { class: "tc-meta", text: state + " · 기한 " + (t.until || "없음") + " · 마지막 사용 " + fmtTime(t.lastUsed) + " · " + (t.uses || 0) + "회" })),
+      el("button", { type: "button", text: t.on ? "끄기" : "켜기", onclick: async () => { try { await api("/api/tcodes/update", { method: "POST", body: JSON.stringify({ id: t.id, on: !t.on }) }); openTcodes(); } catch (e) { toast(e.message); } } }),
+      el("button", { type: "button", text: "삭제", onclick: () => confirmSheet("교사 코드 삭제", "‘" + t.memo + "’ 코드를 지웁니다. 이 코드로는 더 이상 체험권을 만들 수 없습니다.", "삭제", async () => { try { await api("/api/tcodes/delete", { method: "POST", body: JSON.stringify({ id: t.id }) }); openTcodes(); } catch (e) { toast(e.message); } }) })));
+  });
+  openSheet("🔑 교사 코드", el("div", {},
+    justMade ? el("div", { class: "tc-new" },
+      el("p", { text: "새 코드 · ‘" + justMade.item.memo + "’ — 지금 한 번만 보여요. 복사해서 DM으로 보내 주세요." }),
+      el("div", { class: "tc-code tabular", text: justMade.code }),
+      el("button", { type: "button", class: "btn pri", text: "🔗 코드 복사", onclick: () => copyText(justMade.code) })) : null,
+    el("p", { class: "hint", style: "margin:8px 0;", text: "선생님마다 코드를 따로 만들어 주세요. 코드가 퍼지면 그 코드만 끄면 됩니다. 게시물·댓글에 코드를 올리지 말고 DM으로 보내 주세요." }),
+    el("div", { class: "pass-row" }, memo, el("span", { text: "기한" }), until, el("button", { type: "button", class: "btn pri", text: "코드 만들기", onclick: create })),
+    rows));
 }
 
 function homeTop() { return !S.editing && S.filter === "all" && !S.q.trim(); }
@@ -1799,7 +1899,7 @@ $("#editbar").addEventListener("click", e => {
   else if (act === "addPage") { const names = pageNames(); D().pages.splice(S.cur + 1, 0, []); names.splice(S.cur + 1, 0, "새 탭"); D().pageAdmin.splice(S.cur + 1, 0, false); S.cur += 1; render(); save(); renamePage(); }
   else if (act === "renamePage") renamePage(); else if (act === "delPage") delPage();
   else if (act === "library") openLibrary(); else if (act === "links") openLinks();
-  else if (act === "widget") openWidget(); else if (act === "settings") openSettings(); else if (act === "stats") openStats(); else if (act === "passqr") openPassPicker();
+  else if (act === "widget") openWidget(); else if (act === "settings") openSettings(); else if (act === "stats") openStats(); else if (act === "passqr") openPassPicker(); else if (act === "tcodes") openTcodes();
 });
 
 function renamePage() { const names = pageNames(); const inp = el("input", { type: "text", value: names[S.cur], maxlength: "12" }); const adm = el("input", { type: "checkbox" }); adm.checked = !!D().pageAdmin[S.cur]; const go = () => { if (adm.checked && D().pageAdmin.filter((v, i) => !v && i !== S.cur).length === 0) { toast("학생에게 보이는 탭이 하나는 있어야 함"); return; } names[S.cur] = inp.value.trim() || (S.cur + 1) + "쪽"; D().pageAdmin[S.cur] = adm.checked; closeSheet(); render(); save(); }; inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); }); openSheet("탭 설정", el("div", {}, fld("이름", inp), el("label", { class: "chk" }, adm, el("span", { text: "🔒 관리자만 보기" })), el("button", { class: "btn pri wide", type: "button", text: "저장", onclick: go }))); setTimeout(() => inp.select(), 50); }
@@ -1861,6 +1961,7 @@ function drawAuth(box, a) {
 function restore(d, msg) { confirmSheet("되돌리기", "이 상태로 복원할까요?", "바꾸기", () => { S.data = d; S.cur = 0; S.filter = "all"; render(); save(true); toast(msg); }); }
 function exportData() { const blob = new Blob([JSON.stringify(D(), null, 1)], { type: "application/json" }); const a = el("a", { href: URL.createObjectURL(blob), download: "daramnote-" + new Date().toISOString().slice(0, 10) + ".json" }); document.body.append(a); a.click(); a.remove(); }
 function resizeImage(file, maxW, maxH) { return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const w = img.naturalWidth, h = img.naturalHeight, s = Math.min(w, h); const c = document.createElement("canvas"); c.width = maxW; c.height = maxH; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, maxW, maxH); g.drawImage(img, (w - s) / 2, (h - s) / 2, s, s, 0, 0, maxW, maxH); URL.revokeObjectURL(img.src); res(c.toDataURL("image/jpeg", 0.86)); }; img.onerror = rej; img.src = URL.createObjectURL(file); }); }
+document.getElementById("btnTeacherPass").addEventListener("click", openTeacherPass);
 function setToken(t) { S.token = t; if (t) localStorage.setItem("dn_token", t); else localStorage.removeItem("dn_token"); }
 async function api(path, opt = {}) { const headers = Object.assign({}, opt.headers || {}); if (S.token) headers.authorization = "Bearer " + S.token; if (opt.body && typeof opt.body === "string" && !headers["content-type"]) headers["content-type"] = "application/json"; const r = await fetch(path, Object.assign({}, opt, { headers })); let j = null; try { j = await r.json(); } catch {} if (r.status === 401 && path !== "/api/login" && path !== "/api/login/google") { setToken(""); S.admin = false; } if (!r.ok) throw new Error((j && j.error) || ("오류 " + r.status)); return j; }
 let saveT = 0, saving = false, dirty = false;
