@@ -603,7 +603,9 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
 .starter-grid .tc-cat { color: var(--dn-eyebrow); font-weight: 750; }
 
 /* 상황별 입구 */
-.scene-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.scene-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.scene-head-btns { display: flex; gap: 6px; }
+.cat-desc { margin-left: 4px; }
 .scene-tab { display: flex; align-items: center; gap: 10px; text-align: left; padding: 13px 12px; border-radius: 15px; background: var(--dn-card); border: 1px solid var(--dn-border); box-shadow: var(--dn-shadow-xs); transition: all .15s ease; min-width: 0; cursor: pointer; color: var(--dn-ink); }
 .scene-tab:hover { border-color: var(--dn-accent-border); transform: translateY(-2px); box-shadow: var(--dn-shadow-sm); }
 .scene-tab.on { border-color: var(--dn-accent); background: var(--dn-accent-soft); box-shadow: 0 0 0 2px var(--dn-accent-soft); }
@@ -956,7 +958,7 @@ const EMOJIS = "🐿️🌰📚✏️📝🧮➗🔢🔤🌏🧪🔬🎨🎵🎤
 const DOMAIN = /daramnote\.com$/.test(location.hostname) ? "daramnote.com" : (location.hostname || "daramnote.com");
 const DAYS = ["일요일","월요일","화요일","수요일","목요일","금요일","토요일"];
 
-const TAB_EN = { "학습": "Study", "학급": "Classroom", "게임": "Games", "기타": "More", "관리": "Admin" };
+const TAB_EN = { "아침 활동": "Morning", "수업 시간": "In Class", "학급 운영": "Class Management", "쉬는 시간·보상": "Break & Rewards", "체험권 게임": "Pass-only Games", "선생님 업무": "Teacher Tools", "학습": "Study", "학급": "Classroom", "게임": "Games", "기타": "More", "관리": "Admin" };
 const GROUP_EN = {
   "국어 · 문해력": "Korean & Literacy", "영어 · 외국어": "English & Languages",
   "코딩 · 디지털": "Coding & Digital", "기록 · 습관": "Journal & Habits",
@@ -1113,6 +1115,7 @@ function pageNames() {
 }
 function cleanTabLabel(s) { return String(s || "").replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, "").trim() || s; }
 function tabIcon(s) {
+  const m = sceneMetaOf(s); if (m) return m.icon;
   if (s.includes("학습")) return "📖";
   if (s.includes("학급")) return "🏫";
   if (s.includes("게임")) return "🎮";
@@ -1121,6 +1124,8 @@ function tabIcon(s) {
 }
 function catColorVars(pageIdx) {
   const name = pageNames()[pageIdx] || "";
+  if (name.includes("체험권") || name.includes("쉬는")) return { c: "var(--dn-game)", bg: "var(--dn-game-bg)" };
+  if (name.includes("수업") || name.includes("아침")) return { c: "var(--dn-learn)", bg: "var(--dn-learn-bg)" };
   if (name.includes("학습")) return { c: "var(--dn-learn)", bg: "var(--dn-learn-bg)" };
   if (name.includes("학급")) return { c: "var(--dn-class)", bg: "var(--dn-class-bg)" };
   if (name.includes("게임")) return { c: "var(--dn-game)", bg: "var(--dn-game-bg)" };
@@ -1213,7 +1218,7 @@ function buildCardEl(id, ctx, idx, colStyle, mode, catLabel) {
       el("span", { class: "cc-name", text: (it.adminOnly || (!isFolder(id) && isPassGame(it)) ? "🔒 " : "") + labelName }),
       el("span", { class: "cc-sub", text: sub })
     ));
-    if (!S.editing && !isFolder(id) && QR_IDS.has(id)) c.append(qrBtn(id));
+    if (!S.editing && !isFolder(id) && isQrId(id)) c.append(qrBtn(id));
     if (!S.editing && !isFolder(id)) {
       c.append(el("button", { type: "button", class: "fav-btn" + (isFav ? " on" : ""), title: L("즐겨찾기", "Favorite"), text: isFav ? "★" : "☆", onclick: (e) => toggleFav(id, e) }));
     } else {
@@ -1233,7 +1238,7 @@ function buildCardEl(id, ctx, idx, colStyle, mode, catLabel) {
     isFolder(id) ? (imgOk(it.img) ? el("img", { src: it.img, alt: "" }) : "📁") : faceOf(it));
   const rightTop = el("div", { class: "tc-right" },
     el("span", { class: "tc-badge" + (ctx === "d" ? " feat" : ""), text: ctx === "d" ? (isTry ? L("대표 소개", "Preview") : L("대표 도구", "Featured")) : L("무료", "Free") }),
-    !S.editing && !isFolder(id) && QR_IDS.has(id) ? qrBtn(id) : null,
+    !S.editing && !isFolder(id) && isQrId(id) ? qrBtn(id) : null,
     !S.editing && !isFolder(id) ? el("button", { type: "button", class: "fav-btn" + (isFav ? " on" : ""), title: L("즐겨찾기", "Favorite"), text: isFav ? "★" : "☆", onclick: (e) => toggleFav(id, e) }) : null
   );
   const displayName = tItemName(it, ctx === "d");
@@ -1344,16 +1349,16 @@ function renderNav() {
   const favCnt = [...S.favs].filter(id => D().apps[id]).length;
 
   $("#navHome").classList.toggle("active", !S.editing && S.filter === "all" && !S.q);
-  $("#navAllApps").classList.remove("active");
+  $("#navAllApps").classList.toggle("active", !S.editing && S.filter === "apps" && !S.q);
   $("#navFav").classList.toggle("active", !S.editing && S.filter === "fav" && !S.q);
 
   if (!S.editing) {
-    const allOn = S.filter === "all" && !S.q;
+    const allOn = S.filter === "apps" && !S.q;
     railNav.append(el("button", { type: "button", class: "nav-item" + (allOn ? " active" : ""),
-      onclick: () => { S.filter = "all"; clearQuickSearch(false); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      onclick: () => { S.filter = "apps"; clearQuickSearch(false); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
     }, el("span", { class: "nav-left" }, el("span", { class: "nav-ico", text: "⊞" }), L("전체", "All")), el("span", { class: "nav-num tabular", text: String(total) })));
     mBar.append(el("button", { type: "button", class: "mcat-pill" + (allOn ? " active" : ""), text: L("전체 ", "All ") + total,
-      onclick: () => { S.filter = "all"; clearQuickSearch(false); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }));
+      onclick: () => { S.filter = "apps"; clearQuickSearch(false); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }));
 
     names.forEach((n, i) => {
       const cnt = countPageApps(D().pages[i] || []);
@@ -1389,22 +1394,27 @@ const STARTER = [
   { id: "garden", ko: "2 · 발표 순서, 구슬 경주로 공정하게", en: "2 · Fair turns with a marble race" },
   { id: "engvoca", ko: "3 · 아침 5분 학년별 영단어", en: "3 · 5-minute daily words by grade" }
 ];
-const SCENES = [
-  { key: "morning", icon: "🌅", ko: "아침 활동", en: "Morning", dko: "등교 후 1교시 전, 혼자 하는 5~10분 루틴", den: "5–10 minute routines before first period",
-    ids: ["engvoca", "hanja", "paper", "haru"] },
-  { key: "lesson", icon: "📚", ko: "수업 시간", en: "In Class", dko: "교과 수업에서 학생이 직접 쓰는 활동", den: "Activities students use in lessons",
-    ids: ["geulssugi", "opic", "chin", "coding", "vibe", "typing", "timemachine", "eco", "energy", "trade", "ebook", "kidspaint"] },
-  { key: "class", icon: "🏫", ko: "학급 운영", en: "Class Management", dko: "전자칠판에 띄워 반 전체를 움직일 때", den: "Put it on the board for the whole class",
-    ids: ["classon", "daheat", "garden", "appmxcmar8db6c", "play"] },
-  { key: "break", icon: "🎮", ko: "쉬는 시간·보상", en: "Break & Rewards", dko: "쉬는 시간, 자투리 시간, 학급 보상", den: "Break time, spare minutes, class rewards",
-    ids: ["chess", "janggi", "omok", "rumicube", "caravan", "pixel", "kart", "snake", "schooldash", "skysquad", "pill", "ocean", "bloodmoon", "explore", "archers", "daramteam", "castlewar", "pet", "foodtycoon", "eggstar", "herb"] },
-  { key: "teacher", icon: "🧰", ko: "선생님 업무", en: "Teacher Tools", dko: "수업 준비와 행정, 교사만 쓰는 도구", den: "Lesson prep and admin, for teachers",
-    ids: ["tool", "photo", "memo", "salary"] }
+/* 분류 = 상황별 입구 (2026-12-11 개편): 왼쪽 분류·홈 상황별 입구·분류 페이지가 모두 데이터의 공개 분류(pages)를 그대로 씀.
+   여기에는 분류 이름으로 찾는 아이콘·영어·설명만 둠. 앱 목록은 관리자 편집(분류 탭)에서 바꿈. */
+const SCENE_META = [
+  { key: "morning", m: "아침", icon: "🌅", ko: "아침 활동", en: "Morning", dko: "등교 후 1교시 전, 혼자 하는 5~10분 루틴", den: "5–10 minute routines before first period" },
+  { key: "lesson", m: "수업", icon: "📚", ko: "수업 시간", en: "In Class", dko: "교과 수업에서 학생이 직접 쓰는 활동", den: "Activities students use in lessons" },
+  { key: "class", m: "학급", icon: "🏫", ko: "학급 운영", en: "Class Management", dko: "전자칠판에 띄워 반 전체를 움직일 때", den: "Put it on the board for the whole class" },
+  { key: "pass", m: "체험권", icon: "🎟️", ko: "체험권 게임", en: "Pass-only Games", dko: "선생님 체험권 QR로 정한 시간만 여는 게임", den: "Games that open with a teacher's timed pass" },
+  { key: "break", m: "쉬는", icon: "🎮", ko: "쉬는 시간·보상", en: "Break & Rewards", dko: "쉬는 시간, 자투리 시간, 바로 여는 무료 게임", den: "Free games for breaks and spare minutes" },
+  { key: "teacher", m: "선생님", icon: "🧰", ko: "선생님 업무", en: "Teacher Tools", dko: "수업 준비와 행정, 교사만 쓰는 도구", den: "Lesson prep and admin, for teachers" }
 ];
+function sceneMetaOf(name) { const n = String(name || ""); return SCENE_META.find(x => n.includes(x.m)) || null; }
+function flatIds(ids) { const out = []; for (const id of ids || []) { if (isFolder(id)) out.push(...(D().folders[id].items || [])); else if (D().apps[id]) out.push(id); } return out; }
+function getScenes() {
+  const names = pageNames();
+  return names.map((n, i) => ({ i, n, meta: sceneMetaOf(n) })).filter(x => !D().pageAdmin[x.i])
+    .map(x => Object.assign({ icon: tabIcon(x.n), ko: cleanTabLabel(x.n), en: tTab(x.n), dko: "", den: "", key: "p" + x.i }, x.meta || {}, { page: x.i, ids: flatIds(D().pages[x.i]) }));
+}
 
 /* ===== 앱 QR (2026-12-11): 쉬는 시간·보상 앱 카드의 QR 버튼 =====
    QR은 위 qrcode-generator 로 브라우저 안에서 그림. 외부 QR 서비스·학생 정보 없음. */
-const QR_IDS = new Set(SCENES.find(sc => sc.key === "break").ids);
+function isQrId(id) { return getScenes().some(sc => (sc.key === "break" || sc.key === "pass") && sc.ids.includes(id)); }
 function qrUrl(a) { return shortUrl(a) || new URL(safeUrl(a.url), location.origin).href; }
 function qrBtn(id) {
   return el("button", { type: "button", class: "fav-btn qr-btn", title: L("QR 코드 보기", "Show QR code"), "aria-label": L("QR 코드 보기", "Show QR code"),
@@ -1620,8 +1630,10 @@ function renderScenes() {
   sec.classList.toggle("hidden", !homeTop());
   $("#sceneTitle").textContent = L("상황별 입구", "Find by moment");
   $("#sceneSub").textContent = L("지금 하려는 일을 고르면 그때 쓰기 좋은 앱만 보여 드려요.", "Choose what you're doing now to see the apps that fit.");
+  const SCENES = getScenes();
   $("#sceneCnt").textContent = isEn() ? (SCENES.length + " entries") : (SCENES.length + "곳");
   tabs.textContent = ""; panel.textContent = "";
+  tabs.style.setProperty("--scene-n", String(SCENES.length));
   SCENES.forEach(sc => {
     const ids = sc.ids.filter(id => D().apps[id]);
     const on = S.scene === sc.key;
@@ -1639,7 +1651,9 @@ function renderScenes() {
   const ids = cur.ids.filter(id => D().apps[id]);
   panel.append(el("div", { class: "scene-panel-head" },
     el("b", { text: cur.icon + " " + L(cur.ko, cur.en) + (isEn() ? " · " + ids.length + " apps" : " · " + ids.length + "개") }),
-    el("button", { type: "button", class: "btn", text: L("닫기", "Close"), onclick: () => { S.scene = null; renderScenes(); } })));
+    el("span", { class: "scene-head-btns" },
+      el("button", { type: "button", class: "btn", text: L("이 분류 페이지로 →", "Open category →"), onclick: () => { S.filter = cur.page; S.cur = cur.page; S.scene = null; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }),
+      el("button", { type: "button", class: "btn", text: L("닫기", "Close"), onclick: () => { S.scene = null; renderScenes(); } }))));
   const grid = el("div", { class: S.density === "card" ? "cards-3col" : "cards-dense", "data-ctx": "x" });
   ids.forEach((id, k) => { const c = buildCardEl(id, "x", k, { c: "var(--dn-accent)", bg: "var(--dn-accent-soft)" }, S.density, L(cur.ko, cur.en)); if (c) grid.append(c); });
   panel.append(grid);
@@ -1647,7 +1661,7 @@ function renderScenes() {
 
 function renderDock() {
   const sec = $("#dockSection"); const dock = $("#dock"); dock.textContent = "";
-  const show = S.editing || (S.filter === "all" && !S.q.trim());
+  const show = S.editing; // 홈에서 앱 중복을 없애려고 대표 앱 묶음은 편집 화면에서만 보임
   sec.classList.toggle("hidden", !show || (!D().dock.length && !S.editing));
   $("#dockCntPill").textContent = isEn() ? (D().dock.length + " apps") : (D().dock.length + "개");
   if (!D().dock.length) {
@@ -1688,20 +1702,23 @@ function renderCategorized() {
     return;
   }
 
-  const pageIndices = S.filter === "all" ? D().pages.map((_, i) => i) : [Math.min(S.filter, D().pages.length - 1)];
+  if (S.filter === "all") return; // 홈: 처음 3개·상황별 입구만 (앱을 다시 늘어놓지 않음)
+  const listAll = S.filter === "apps";
+  const pageIndices = listAll ? D().pages.map((_, i) => i) : [Math.min(S.filter, D().pages.length - 1)];
   for (const i of pageIndices) {
     const ids = D().pages[i] || [];
-    if (S.filter === "all" && !ids.length) continue;
+    if (listAll && !ids.length) continue;
     const col = catColorVars(i); const cnt = countPageApps(ids); const groups = groupIdsForPage(ids);
     const sec = el("section", { style: "display:flex;flex-direction:column;gap:14px;" });
     sec.append(el("div", { class: "sec-head", style: "margin-bottom:0;" },
       el("div", { class: "sec-head-left" },
         el("h2", { class: "sec-h2", text: (D().pageAdmin[i] ? "🔒 " : "") + tTab(names[i]) }),
-        el("span", { class: "sec-count-pill tabular", style: "background:" + col.bg + ";color:" + col.c + ";", text: isEn() ? (cnt + " apps") : (cnt + "개") })
+        el("span", { class: "sec-count-pill tabular", style: "background:" + col.bg + ";color:" + col.c + ";", text: isEn() ? (cnt + " apps") : (cnt + "개") }),
+        (sceneMetaOf(names[i]) ? el("span", { class: "sec-sub cat-desc", text: L(sceneMetaOf(names[i]).dko, sceneMetaOf(names[i]).den) }) : null)
       ),
-      S.filter === "all"
+      listAll
         ? el("button", { class: "folder-btn", type: "button", text: L("이 분류만 보기 →", "View category →"), onclick: () => { S.filter = i; S.cur = i; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } })
-        : el("button", { class: "folder-btn", type: "button", text: L("← 전체 보기", "← View all"), onclick: () => { S.filter = "all"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } })
+        : el("button", { class: "folder-btn", type: "button", text: L("← 전체 분류 보기", "← All categories"), onclick: () => { S.filter = "apps"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); } })
     ));
 
     groups.forEach(g => {
@@ -1811,7 +1828,7 @@ const goHome = () => { S.filter = "all"; clearQuickSearch(false); render(); wind
 $("#brandHomeBtn").addEventListener("click", goHome);
 $("#mobileBrandHomeBtn").addEventListener("click", goHome);
 $("#navHome").addEventListener("click", goHome);
-$("#navAllApps").addEventListener("click", () => { S.filter = "all"; clearQuickSearch(false); render(); const el2 = $("#mainInner"); if (el2) el2.scrollIntoView({ behavior: "smooth" }); });
+$("#navAllApps").addEventListener("click", () => { S.filter = "apps"; clearQuickSearch(false); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 $("#navFav").addEventListener("click", () => { S.filter = "fav"; clearQuickSearch(false); render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
 
 const handleAdminClick = () => { if (!S.admin) openLogin(); else if (S.editing) exitEdit(); else enterEdit(); };
