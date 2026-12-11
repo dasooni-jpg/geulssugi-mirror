@@ -545,6 +545,14 @@ html.dn-dark .hg-all { color: #F5ECE3; background: rgba(154,107,66,.24); border-
 .hg-meta { font-size: 11.5px; font-weight: 700; color: var(--dn-accent); }
 .hg-card b { font-size: 14px; font-weight: 750; color: var(--dn-ink); line-height: 1.4; word-break: keep-all; }
 .hg-card span { font-size: 12.5px; color: var(--dn-ink-soft); line-height: 1.55; word-break: keep-all; }
+.hg-slim { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.hg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hg-row h2 { font-size: 14px; font-weight: 800; color: var(--dn-ink); letter-spacing: -0.02em; }
+.hg-slim .hg-all { padding: 4px 11px; font-size: 12px; white-space: nowrap; }
+.hg-links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.hg-links a { font-size: 12.5px; font-weight: 600; color: var(--dn-ink-soft); text-decoration: none; }
+.hg-links a::before { content: "· "; color: var(--dn-accent); }
+.hg-links a:hover { color: var(--dn-accent-deep); text-decoration: underline; }
 .home-ft {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   padding: 14px 4px 2px; border-top: 1px solid var(--dn-border); font-size: 12.5px; color: var(--dn-ink-muted);
@@ -825,34 +833,18 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
         <div id="dock" class="featured-grid" data-ctx="d"></div>
       </section>
       <div id="mainInner" style="display:flex;flex-direction:column;gap:22px;"><section class="home-guides"><h2>다람노트 — 초등 교실 학습·학급·게임 웹앱 모음</h2><p style="font-size:13.5px;color:var(--dn-ink-soft);line-height:1.7;margin-top:6px;">글쓰기 거울, 오늘의 한자, 매일 어휘, 수담, 매일 영단어, 말하는 영어·중국어, 타닥타닥 타자, 다람코딩, 다람바이브, 교실ON, 다했숲, 다람가든, PDF 편집기, 사진 편집실, e북 공방, 어린이 체스, 오목 대회 등 50여 종의 교실 웹앱과 수업 활용 가이드를 무료로 이용할 수 있습니다.</p></section></div>
-      <section class="home-guides" aria-label="다람노트 교실 활용 가이드 및 지침">
-        <div class="hg-head">
-          <h2>📖 다람노트 교실 활용 가이드 · 지침</h2>
-          <a class="hg-all" href="/guides">가이드 10편 전체보기 →</a>
+      <nav class="home-guides hg-slim" id="homeGuides" aria-label="다람노트 교실 활용 가이드 및 지침">
+        <div class="hg-row">
+          <h2 data-en="📖 Classroom guides (Korean)">📖 활용 가이드 · 지침</h2>
+          <a class="hg-all" href="/guides" data-en="All 10 →">10편 전체보기 →</a>
         </div>
-        <div class="hg-grid">
-          <a class="hg-card" href="/guides/daramnote-getting-started">
-            <div class="hg-meta">🌿 시작 · 안전 · 읽기 4분</div>
-            <b>다람노트 100% 활용 가이드: 초등 교실 디지털 앱 허브 시작하기</b>
-            <span>상황별 6개 분류 구성부터 빠른 검색, 홈 화면 추가까지 교실 첫 화면 세팅법을 정리했습니다.</span>
-          </a>
-          <a class="hg-card" href="/guides/korean-literacy-apps">
-            <div class="hg-meta">🪞 아침 활동 · 읽기 5분</div>
-            <b>초등 국어·문해력 앱 4종 비교 및 아침활동 활용법</b>
-            <span>글쓰기 거울, 오늘의 한자, 매일 어휘, 수담의 특징을 비교하고 아침 10분 문해력 루틴을 제안합니다.</span>
-          </a>
-          <a class="hg-card" href="/guides/classroom-management-tools">
-            <div class="hg-meta">🏫 학급 운영 · 읽기 5분</div>
-            <b>학급경영 디지털 도구 조합: 교실ON·다했숲·다람가든·시간표 활용법</b>
-            <span>등교부터 과제 체크, 학급 보상, 하교 정리까지 하루 일과에 맞춰 학급 앱을 연결하는 실전 루틴입니다.</span>
-          </a>
-          <a class="hg-card" href="/guides/student-privacy-and-safe-web">
-            <div class="hg-meta">🛡️ 시작 · 안전 · 읽기 4분</div>
-            <b>학생 개인정보 없이 안전하게 교실 웹앱을 운영하는 기준과 보안 수칙</b>
-            <span>학생 회원가입·실명·IP를 수집하지 않는 다람노트 설계 원칙과 공용 태블릿 이용 수칙을 안내합니다.</span>
-          </a>
+        <div class="hg-links">
+          <a href="/guides/daramnote-getting-started" data-en="Getting started">시작 가이드</a>
+          <a href="/guides/educational-games-guide" data-en="Games &amp; teacher pass">게임·체험권 운영 지침</a>
+          <a href="/guides/classroom-management-tools" data-en="Class management tools">학급경영 도구 조합</a>
+          <a href="/guides/student-privacy-and-safe-web" data-en="Privacy &amp; safety">개인정보·안전 수칙</a>
         </div>
-      </section>
+      </nav>
       <footer class="home-ft">
         <span>🐿️ 다람노트 (daramnote.com) · 학생 개인정보 없이 안전하게 쓰는 초등 교실 웹앱 허브</span>
         <nav class="home-ft-links" aria-label="하단 안내">
@@ -1290,6 +1282,7 @@ function render() {
   $("#navAllLabel").textContent = L("앱 모음", "All Apps");
   $("#navFavLabel").textContent = L("즐겨찾기", "Favorites");
   $("#railCatLabel").textContent = L("앱 분류", "Categories");
+  document.querySelectorAll("#homeGuides [data-en]").forEach(x => { if (!x.dataset.ko) x.dataset.ko = x.textContent; x.textContent = isEn() ? x.dataset.en : x.dataset.ko; });
   $("#railGuideLabel").textContent = L("활용 가이드 · 지침", "Guides");
   $("#navGuideStart").textContent = L("다람노트 시작 가이드", "Getting started (Korean)");
   $("#navGuideAll").textContent = L("활용 가이드 전체보기", "All classroom guides (Korean)");
