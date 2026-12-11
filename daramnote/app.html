@@ -642,6 +642,10 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
 .qr-full-url { font-size: clamp(16px, 2.2vw, 28px); font-family: ui-monospace, Menlo, monospace; color: #333; }
 .qr-full-hint { font-size: clamp(14px, 1.8vw, 22px); color: #666; }
 .qr-full-x { position: absolute; top: 18px; right: 18px; padding: 10px 16px; border-radius: 12px; border: 1px solid #ddd; background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; color: #111; }
+.pass-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pass-row select{padding:6px 10px;border-radius:8px}
+.pass-until{font-weight:700;color:var(--dn-accent,#89562E)}
+.pass-open{margin-top:12px}
 </style>
 </head>
 <body>
@@ -714,6 +718,7 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
       <div class="editbar-group">
         <button class="eb-btn" type="button" data-act="library">보관함</button>
         <button class="eb-btn" type="button" data-act="links">짧은 주소</button>
+        <button class="eb-btn" type="button" data-act="passqr">🎟️ 게임 열기 QR</button>
         <button class="eb-btn" type="button" data-act="widget">알림 카드</button>
         <button class="eb-btn" type="button" data-act="stats">📊 통계</button>
         <button class="eb-btn" type="button" data-act="settings">⚙️ 설정</button>
@@ -1414,10 +1419,11 @@ function openQr(id) {
       el("button", { type: "button", class: "btn pri", text: L("📺 전체 화면으로 띄우기", "📺 Show full screen"), onclick: () => qrFull(url, name, shown) }),
       el("button", { type: "button", class: "btn", text: L("⬇️ 이미지 저장", "⬇️ Save image"), onclick: () => { const x = el("a", { href: big.toDataURL("image/png"), download: fname }); document.body.append(x); x.click(); x.remove(); } }),
       el("button", { type: "button", class: "btn", text: L("🖨️ 인쇄", "🖨️ Print"), onclick: () => qrPrint(big.toDataURL("image/png"), name, shown) }),
-      el("button", { type: "button", class: "btn", text: L("🔗 주소 복사", "🔗 Copy link"), onclick: () => copyText(url) })));
+      el("button", { type: "button", class: "btn", text: L("🔗 주소 복사", "🔗 Copy link"), onclick: () => copyText(url) })),
+    S.admin && isPassGame(a) ? el("button", { type: "button", class: "btn wide pass-open", text: "🎟️ 관리자: 시간제 열기 QR 만들기", onclick: () => openPassQr(id) }) : null);
   openSheet(L("QR 코드", "QR code") + " · " + name, box);
 }
-function qrFull(url, name, shown) {
+function qrFull(url, name, shown, note) {
   const old = $("#qrFull"); if (old) old.remove();
   const side = Math.min(window.innerWidth, window.innerHeight) * 0.68;
   const close = () => { const o = $("#qrFull"); if (o) o.remove(); document.removeEventListener("keydown", onKey, true); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); };
@@ -1427,18 +1433,61 @@ function qrFull(url, name, shown) {
     el("div", { class: "qr-full-name", text: name }),
     qrCanvas(url, Math.round(side * (window.devicePixelRatio || 1))),
     el("div", { class: "qr-full-url", text: shown }),
-    el("div", { class: "qr-full-hint", text: L("카메라로 찍어서 들어오세요", "Scan with your camera to join") }));
+    el("div", { class: "qr-full-hint", text: note || L("카메라로 찍어서 들어오세요", "Scan with your camera to join") }));
   ov.querySelector("canvas").style.cssText = "width:" + side + "px;height:" + side + "px;";
   document.body.append(ov);
   document.addEventListener("keydown", onKey, true);
   document.addEventListener("fullscreenchange", function fc() { if (!document.fullscreenElement) { document.removeEventListener("fullscreenchange", fc); const o = $("#qrFull"); if (o) close(); } });
   if (ov.requestFullscreen) ov.requestFullscreen().catch(() => {});
 }
-function qrPrint(png, name, shown) {
+function qrPrint(png, name, shown, note) {
   const w = window.open("", "_blank"); if (!w) { toast(L("팝업이 막혀 인쇄 창을 열 수 없음", "Pop-up blocked")); return; }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(name) + ' QR</title><style>body{font-family:sans-serif;text-align:center;margin:40px}img{width:12cm;height:12cm;image-rendering:pixelated}h1{font-size:34px;margin:0 0 18px}p{font-size:20px;margin:14px 0 0;color:#333}</style></head><body><h1>' + esc(name) + '</h1><img src="' + png + '" alt="QR"><p>' + esc(shown) + '</p><p style="font-size:14px;color:#777">카메라로 찍으면 앱이 바로 열립니다 · 다람노트</p><script>window.onload=function(){setTimeout(function(){window.print()},200)}<\/script></body></html>');
+  w.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>' + esc(name) + ' QR</title><style>body{font-family:sans-serif;text-align:center;margin:40px}img{width:12cm;height:12cm;image-rendering:pixelated}h1{font-size:34px;margin:0 0 18px}p{font-size:20px;margin:14px 0 0;color:#333}</style></head><body><h1>' + esc(name) + '</h1><img src="' + png + '" alt="QR"><p>' + esc(shown) + '</p><p style="font-size:14px;color:#777">' + esc(note || "카메라로 찍으면 앱이 바로 열립니다") + ' · 다람노트</p><script>window.onload=function(){setTimeout(function(){window.print()},200)}<\/script></body></html>');
   w.document.close();
+}
+
+/* ===== 게임 열기 QR (2026-12-11, 입장권 2단계): 관리자만 · 잠긴 게임을 정해진 시간 동안 열어 줌 =====
+   입장권은 서버(/api/game-pass)가 서명함. 화면은 어떤 게임에 버튼을 보일지만 판단함. */
+const PASS_HOSTS = new Set(["cathome.dasooni.workers.dev", "boltgame.dasooni.workers.dev", "drink-merge.dasooni.workers.dev", "merge-cafe.dasooni.workers.dev"]);
+const PASS_MINUTES = [10, 20, 30, 40];
+function isPassGame(a) { try { return !!a && PASS_HOSTS.has(new URL(a.url).hostname); } catch { return false; } }
+function passGameIds() { return Object.keys(D().apps).filter(id => isPassGame(D().apps[id])); }
+function hhmm(ms) { const t = new Date(ms); return String(t.getHours()).padStart(2, "0") + ":" + String(t.getMinutes()).padStart(2, "0"); }
+function openPassPicker() {
+  const ids = passGameIds(), list = el("div", { class: "list" });
+  if (!ids.length) list.append(el("div", { class: "li", text: "입장권이 필요한 게임이 없음" }));
+  ids.forEach(id => { const a = D().apps[id]; list.append(el("div", { class: "li" }, el("span", { class: "ic c-" + a.color }, faceOf(a)), el("span", { class: "grow", text: a.name }), el("button", { type: "button", text: "🎟️ 열기 QR", onclick: () => openPassQr(id) }))); });
+  openSheet("게임 열기 QR", el("div", {}, el("p", { class: "hint", style: "margin-bottom:10px;", text: "다람연산 전용으로 잠긴 게임을 정한 시간 동안 열어 주는 QR입니다. 시간이 지나면 다시 잠깁니다." }), list));
+}
+async function openPassQr(id) {
+  const a = D().apps[id]; if (!a || !S.admin) return;
+  if (!S.passMin) S.passMin = 20;
+  const name = tItemName(a, false);
+  const sel = el("select", { "aria-label": "열어 둘 시간" }); PASS_MINUTES.forEach(m => sel.append(el("option", { value: String(m), text: m + "분" }))); sel.value = String(S.passMin);
+  const out = el("div", { class: "qr-sheet" }, el("p", { class: "hint", text: "QR을 만드는 중…" }));
+  const make = async () => {
+    S.passMin = Number(sel.value) || 20;
+    out.textContent = ""; out.append(el("p", { class: "hint", text: "QR을 만드는 중…" }));
+    let r; try { r = await api("/api/game-pass", { method: "POST", body: JSON.stringify({ id, minutes: S.passMin }) }); } catch (e) { out.textContent = ""; out.append(el("p", { class: "hint", text: "만들지 못함: " + e.message })); return; }
+    const until = hhmm(r.exp * 1000), note = until + "까지 열림 (" + r.minutes + "분)";
+    const big = qrCanvas(r.url, 1200);
+    out.textContent = "";
+    out.append(
+      el("div", { class: "qr-frame" }, qrCanvas(r.url, 300)),
+      el("div", { class: "qr-name", text: name }),
+      el("div", { class: "qr-url pass-until", text: "⏰ " + note }),
+      el("p", { class: "hint", text: "학생이 이 QR로 들어오면 " + until + "까지 게임을 할 수 있습니다. 시간이 지나면 잠김 화면이 나옵니다. 입장권에는 게임 이름과 끝나는 시각만 들어 있습니다." }),
+      el("div", { class: "qr-actions" },
+        el("button", { type: "button", class: "btn pri", text: "📺 전체 화면으로 띄우기", onclick: () => qrFull(r.url, name, "⏰ " + note, "카메라로 찍어서 들어오세요 · " + note) }),
+        el("button", { type: "button", class: "btn", text: "🖨️ 인쇄", onclick: () => qrPrint(big.toDataURL("image/png"), name, "⏰ " + note, "카메라로 찍으면 게임이 열립니다 · " + note) }),
+        el("button", { type: "button", class: "btn", text: "🔗 주소 복사", onclick: () => copyText(r.url) }),
+        el("button", { type: "button", class: "btn", text: "🔄 지금부터 다시 만들기", onclick: make })));
+  };
+  openSheet("🎟️ 시간제 열기 QR · " + name, el("div", {},
+    el("div", { class: "pass-row" }, el("span", { text: "열어 둘 시간" }), sel, el("button", { type: "button", class: "btn", text: "만들기", onclick: make })),
+    out));
+  make();
 }
 
 function homeTop() { return !S.editing && S.filter === "all" && !S.q.trim(); }
@@ -1750,7 +1799,7 @@ $("#editbar").addEventListener("click", e => {
   else if (act === "addPage") { const names = pageNames(); D().pages.splice(S.cur + 1, 0, []); names.splice(S.cur + 1, 0, "새 탭"); D().pageAdmin.splice(S.cur + 1, 0, false); S.cur += 1; render(); save(); renamePage(); }
   else if (act === "renamePage") renamePage(); else if (act === "delPage") delPage();
   else if (act === "library") openLibrary(); else if (act === "links") openLinks();
-  else if (act === "widget") openWidget(); else if (act === "settings") openSettings(); else if (act === "stats") openStats();
+  else if (act === "widget") openWidget(); else if (act === "settings") openSettings(); else if (act === "stats") openStats(); else if (act === "passqr") openPassPicker();
 });
 
 function renamePage() { const names = pageNames(); const inp = el("input", { type: "text", value: names[S.cur], maxlength: "12" }); const adm = el("input", { type: "checkbox" }); adm.checked = !!D().pageAdmin[S.cur]; const go = () => { if (adm.checked && D().pageAdmin.filter((v, i) => !v && i !== S.cur).length === 0) { toast("학생에게 보이는 탭이 하나는 있어야 함"); return; } names[S.cur] = inp.value.trim() || (S.cur + 1) + "쪽"; D().pageAdmin[S.cur] = adm.checked; closeSheet(); render(); save(); }; inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); }); openSheet("탭 설정", el("div", {}, fld("이름", inp), el("label", { class: "chk" }, adm, el("span", { text: "🔒 관리자만 보기" })), el("button", { class: "btn pri wide", type: "button", text: "저장", onclick: go }))); setTimeout(() => inp.select(), 50); }
@@ -1774,7 +1823,7 @@ function quickMenu(id) { const a = D().apps[id]; if (!a) return; const adm = inA
 function iconSheet(id) { const a = D().apps[id]; if (!a) return; const prev = el("div", { class: "preview" }); const draw = () => { prev.textContent = ""; prev.append(el("span", { class: "ic c-" + a.color }, faceOf(a))); }; const apply = () => { draw(); render(); save(); }; const pick = iconPicker(a.img, src => { a.img = src; apply(); toast("아이콘 바뀜"); }); pick.classList.add("big"); const emojis = el("div", { class: "emojis" }, [...new Intl.Segmenter("ko", { granularity: "grapheme" }).segment(EMOJIS)].map(g => el("button", { type: "button", text: g.segment, onclick: () => { a.icon = g.segment; a.img = ""; apply(); } }))); const sw = el("div", { class: "swatches" }, COLORS.map(c => { const b = el("span", { class: "sw c-" + c + (a.color === c ? " on" : ""), onclick: () => { a.color = c; apply(); } }); return b; })); const file = el("input", { type: "file", accept: "image/*", style: "display:none" }); file.addEventListener("change", async () => { if (!file.files[0]) return; try { a.img = await resizeImage(file.files[0], 180, 180); apply(); toast("그림 올림"); } catch {} }); draw(); openSheet("아이콘 바꾸기 · " + a.name, el("div", {}, prev, fld("그림 아이콘", pick), el("div", { class: "row" }, el("button", { class: "btn", type: "button", text: "📷 내 그림 올리기", onclick: () => file.click() }), el("button", { class: "btn red", type: "button", text: "그림 지우기", onclick: () => { a.img = ""; apply(); } }), file), fld("이모지", emojis), fld("배경색", sw), el("div", { class: "actions" }, el("button", { class: "btn pri", type: "button", text: "완료", onclick: closeSheet })))); }
 function editItem(id, isNew) { if (isFolder(id)) return editFolder(id, isNew); const a = D().apps[id], st = { ...a }; const prev = el("div", { class: "preview" }); const drawPrev = () => { prev.textContent = ""; prev.append(el("span", { class: "ic c-" + st.color }, faceOf(st))); }; const name = el("input", { type: "text", value: a.name, maxlength: "20" }); const url = el("input", { type: "url", value: a.url, placeholder: "https://..." }); const slug = el("input", { type: "text", value: a.slug || "", placeholder: "예: math" }); const groupInp = el("input", { type: "text", value: a.group || "", placeholder: "비워 두면 자동 분류" }); const icon = el("input", { type: "text", value: a.icon, maxlength: "4" }); icon.addEventListener("input", () => { st.icon = icon.value; drawPrev(); }); const pick = iconPicker(st.img, src => { st.img = src; drawPrev(); }); const badge = el("input", { type: "text", value: a.badge || "", maxlength: "4" }); const adminOnly = el("input", { type: "checkbox" }); adminOnly.checked = !!a.adminOnly; const loc = locationSelect(id); drawPrev(); openSheet(isNew ? "앱 추가" : "앱 편집", el("div", {}, prev, fld("이름", name), fld("주소", url), el("div", { class: "fld" }, el("label", { text: "짧은 주소" }), el("div", { class: "slug" }, slug, el("span", { text: "." + DOMAIN }))), fld("소그룹", groupInp), fld("이모지", icon), fld("캐릭터 아이콘", pick), fld("배지", badge), el("label", { class: "chk" }, adminOnly, el("span", { text: "관리자만 보기" })), fld("위치", loc), el("div", { class: "actions" }, el("button", { class: "btn", type: "button", text: "닫기", onclick: () => { if (isNew) { detach(id); delete D().apps[id]; render(); } closeSheet(); } }), el("button", { class: "btn pri", type: "button", text: "저장", onclick: () => { const sv = slug.value.trim().toLowerCase(), p = slugProblem(sv, id); if (p) { toast(p); return; } Object.assign(a, st, { name: name.value.trim() || "이름 없음", url: safeUrl(url.value), slug: sv, group: groupInp.value.trim(), icon: icon.value.trim(), badge: badge.value.trim(), adminOnly: adminOnly.checked }); if (loc.value !== whereIs(id).ctx) { detach(id); place(id, loc.value, null); } closeSheet(); render(); save(); toast("저장됨"); } })), isNew ? null : el("button", { class: "btn red wide", type: "button", text: "이 앱 빼기·삭제", onclick: () => askRemove(id) }))); }
 function editFolder(id, isNew) { const f = D().folders[id]; const name = el("input", { type: "text", value: f.name, maxlength: "20" }); const adminOnly = el("input", { type: "checkbox" }); adminOnly.checked = !!f.adminOnly; const loc = locationSelect(id); const pick = el("div", { class: "list" }); const candidates = Object.values(D().apps).filter(a => { const w = whereIs(a.id); return w.ctx === "f:" + id || w.ctx === "lib" || w.ctx === "p:" + S.cur; }); const checks = new Map(); candidates.forEach(a => { const cb = el("input", { type: "checkbox" }); cb.checked = f.items.includes(a.id); checks.set(a.id, cb); pick.append(el("label", { class: "li" }, cb, el("span", { class: "ic c-" + a.color }, faceOf(a)), el("span", { class: "grow", text: a.name }))); }); openSheet(isNew ? "폴더 추가" : "폴더 편집", el("div", {}, fld("폴더 이름", name), el("label", { class: "chk" }, adminOnly, el("span", { text: "관리자만 보기" })), fld("위치", loc), el("div", { class: "sec", text: "폴더에 넣을 앱" }), pick, el("div", { class: "actions" }, el("button", { class: "btn", type: "button", text: "닫기", onclick: () => { if (isNew) { detach(id); delete D().folders[id]; render(); } closeSheet(); } }), el("button", { class: "btn pri", type: "button", text: "저장", onclick: () => { f.name = name.value.trim() || "폴더"; f.adminOnly = adminOnly.checked; for (const [aid, cb] of checks) { const inside = f.items.includes(aid); if (cb.checked && !inside) { detach(aid); f.items.push(aid); } if (!cb.checked && inside) { detach(aid); D().pages[S.cur].push(aid); } } if (loc.value !== whereIs(id).ctx) { detach(id); if (loc.value === "lib") D().pages[S.cur].push(id); else place(id, loc.value, null); } closeSheet(); render(); save(); toast("저장됨"); } })), isNew ? null : el("button", { class: "btn red wide", type: "button", text: "폴더 풀기", onclick: () => { closeSheet(); unfold(id); } }))); }
-function openLibrary() { const ids = libraryIds(), list = el("div", { class: "list" }); if (!ids.length) list.append(el("div", { class: "li", text: "보관함이 비어 있음" })); ids.forEach(id => { const a = D().apps[id]; list.append(el("div", { class: "li" }, el("span", { class: "ic c-" + a.color }, faceOf(a)), el("span", { class: "grow", text: a.name }), el("button", { type: "button", text: "이 탭에 놓기", onclick: () => { D().pages[S.cur].push(id); render(); save(); openLibrary(); } }), el("button", { type: "button", text: "편집", onclick: () => editItem(id) }))); }); openSheet("보관함", el("div", {}, list)); }
+function openLibrary() { const ids = libraryIds(), list = el("div", { class: "list" }); if (!ids.length) list.append(el("div", { class: "li", text: "보관함이 비어 있음" })); ids.forEach(id => { const a = D().apps[id]; list.append(el("div", { class: "li" }, el("span", { class: "ic c-" + a.color }, faceOf(a)), el("span", { class: "grow", text: a.name }), el("button", { type: "button", text: "이 탭에 놓기", onclick: () => { D().pages[S.cur].push(id); render(); save(); openLibrary(); } }), isPassGame(a) ? el("button", { type: "button", text: "🎟️ 열기 QR", onclick: () => openPassQr(id) }) : null, el("button", { type: "button", text: "편집", onclick: () => editItem(id) }))); }); openSheet("보관함", el("div", {}, list)); }
 function copyText(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("복사됨: " + t)).catch(() => prompt("복사하세요", t)); }
 function openLinks() { const apps = Object.values(D().apps).sort((a, b) => (a.slug ? 0 : 1) - (b.slug ? 0 : 1) || a.name.localeCompare(b.name, "ko")); const list = el("div", { class: "list" }); apps.forEach(a => list.append(el("div", { class: "li" }, el("span", { class: "ic c-" + a.color }, faceOf(a)), el("span", { class: "grow" }, a.name, el("small", { text: a.slug ? a.slug + "." + DOMAIN : "없음" })), a.slug ? el("button", { type: "button", text: "복사", onclick: () => copyText(shortUrl(a)) }) : null, el("button", { type: "button", text: "편집", onclick: () => editItem(a.id) })))); openSheet("짧은 주소", el("div", {}, list)); }
 function openWidget() { const w = D().widget || (D().widget = { show: true, title: "오늘", notes: [] }); const left = el("textarea", {}); left.value = (w.left || []).map(n => n.text).join("\n"); openSheet("알림 카드", el("div", {}, fld("안내 문구 (사이드바에 표시)", left), el("button", { class: "btn pri wide", type: "button", text: "저장", onclick: () => { w.left = left.value.split("\n").map(s => s.trim()).filter(Boolean).slice(0, 3).map(text => ({ text })); closeSheet(); render(); save(); toast("저장됨"); } }))); }

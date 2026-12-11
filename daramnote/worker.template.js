@@ -63,6 +63,23 @@ function safeEqual(a, b) {
   return r === 0;
 }
 
+/* ── 게임 입장권 2단계 (2026-12-11): 관리자가 잠긴 게임의 "N분 열기" 입장권을 만듦 ──
+   형식은 다람연산과 같음: ?dpass=게임ID.만료(초).HMAC-SHA256("dpass1|게임ID|만료") hex · 비밀값 GAME_PASS_KEY 공유
+   입장권에는 게임 ID와 끝나는 시각만 들어감(학생 정보 없음). */
+const GAME_PASS_HOSTS = {
+  "cathome.dasooni.workers.dev": "catHome",
+  "boltgame.dasooni.workers.dev": "skyBolt",
+  "drink-merge.dasooni.workers.dev": "drinkMerge",
+  "merge-cafe.dasooni.workers.dev": "mergeCafe",
+};
+function passGameId(appUrl) {
+  try { return GAME_PASS_HOSTS[new URL(String(appUrl || "")).hostname] || ""; } catch { return ""; }
+}
+async function hmacHex(secret, text) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", key, enc.encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 async function getAuth(env) {
   return (await env.NOTE.get(AUTH_KEY, "json")) || { ver: 1 };
 }
@@ -2234,6 +2251,21 @@ const MAIN = {
         }
         await env.NOTE.put(DATA_KEY, JSON.stringify(d));
         return json({ ok: true, savedAt: d.savedAt });
+      }
+
+      if (p === "/api/game-pass" && req.method === "POST") {
+        if (!env.GAME_PASS_KEY) return json({ error: "입장권 비밀값(GAME_PASS_KEY)이 설정되지 않음" }, 500);
+        const b = await req.json().catch(() => ({}));
+        const d = await loadData(env);
+        const a = d.apps && Object.prototype.hasOwnProperty.call(d.apps, String(b.id || "")) ? d.apps[String(b.id)] : null;
+        const gid = a ? passGameId(a.url) : "";
+        if (!gid) return json({ error: "입장권이 필요한 잠긴 게임이 아님" }, 400);
+        const minutes = Math.min(60, Math.max(5, Math.round(Number(b.minutes) || 20)));
+        const exp = Math.floor(Date.now() / 1000) + minutes * 60;
+        const sig = await hmacHex(env.GAME_PASS_KEY, "dpass1|" + gid + "|" + exp);
+        const u = new URL(a.url);
+        u.searchParams.set("dpass", gid + "." + exp + "." + sig);
+        return json({ url: u.href, exp, minutes, gameId: gid });
       }
 
       if (p === "/api/backups" && req.method === "GET") {
