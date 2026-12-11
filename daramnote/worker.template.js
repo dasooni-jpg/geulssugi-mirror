@@ -1164,6 +1164,22 @@ const EN_APPS = {
     intro: "Wild Ocean is a raft survival and building game. Expand your raft, welcome residents, research new technology, send out expeditions and trade with others, while production continues even when the screen is resting.",
     features: ["Build, residents, research, expedition and trade menus", "Records and achievements", "Idle production calculated when you return"],
     classroom: "Use it as free-time play that practices planning and resource management." },
+  cathome: { path: "cat-in-house-push-puzzle", cat: "game", grades: "All grades", tag: "Push colored houses to bring home cats of the same color",
+    intro: "Cat In is a puzzle game where you push colored houses one square at a time to bring cats of the same color inside. Move straight, L-shaped and T-shaped houses by swiping or with arrow buttons, and clear the stage when every cat counter reaches zero.",
+    features: ["Houses in several shapes and colors", "Other-colored cats, gray sleeping cats and other houses block the way", "Undo one move or restart the stage", "A cloud-village map where each stage unlocks the next"],
+    classroom: "A spatial-reasoning puzzle about planning moves ahead. As a pass-only game it opens only for the time a teacher sets, so it works well as a reward after an activity." },
+  bolt: { path: "skybolt-odyssey-3d-puzzle", cat: "game", grades: "All grades", tag: "3D puzzle: match colors to unscrew bolts and take machines apart",
+    intro: "SkyBolt Odyssey is a 3D puzzle game set in a sky workshop. Drag to rotate each machine, unscrew bolts by matching colors and remove every part to clear the stage. There are 100 stages to play in order.",
+    features: ["3D machines you rotate by dragging", "100 stages with three-star records", "Undo, hints and restart", "Move count, timer and continue-where-you-left-off"],
+    classroom: "Builds the habit of looking at a solid from several sides and planning an order. As a pass-only game it opens only for the time a teacher sets." },
+  drink: { path: "drink-merge-cafe", cat: "game", grades: "All grades", tag: "Shop game: merge matching drinks and fill the orders",
+    intro: "Drink Merge Cafe is a shop game where you place cups on a table and merge matching drinks. Two or more of the same drink side by side become the next drink up, and making a drink that matches an order on the line delivers it for coins. The game ends when the table is full.",
+    features: ["Chain merges when two or more matching drinks touch", "Coins for delivered orders", "Shop helpers: swap, discard, remove a cup, new orders", "Teacher settings for table size, customer pace and shop prices"],
+    classroom: "Teacher settings let you tune the difficulty for your class. As a pass-only game it opens only for the time a teacher sets." },
+  mergecafe: { path: "daram-merge-cafe", cat: "game", grades: "All grades", tag: "Merge game: combine items and serve customer orders",
+    intro: "Daram Merge Cafe is a merge game: drag two identical items together to make the next item up. Tap generators for ingredients, fill customer orders to earn coins and spend coins decorating the cafe.",
+    features: ["Merge two items to level them up", "Generators such as a mixer, oven and flower cart, powered by energy", "Three new daily quests and an attendance reward", "Decorate the cafe with sofas, lights and plants"],
+    classroom: "The simple level-up rule is easy even for younger students. As a pass-only game it opens only for the time a teacher sets." },
   schooldash: { path: "school-guardians-tower-defense", cat: "game", grades: "All grades", tag: "School-themed tower defense with club guardians",
     intro: "School Guardians is a stage-based tower defense game set in a school. Place club 'guardians' on empty spots to protect the school gate, upgrade them up to level 6, unlock special abilities and call support such as the school nurse.",
     features: ["Five chapters with boss stages", "Club guardians with upgrades and special skills", "Support actions using pencil currency", "Best-record tracking"],
@@ -1265,6 +1281,7 @@ const EN_NAMES = {
   appmxco0lj86a9: "PE Whistle", kidspaint: "Kids Paint Studio", memo: "Sticky Memo Board", chess: "Kids Chess", janggi: "Janggi (Korean Chess)",
   omok: "Omok Playground", rumicube: "Rummikub Companion", kart: "Kart Grand Prix", snake: "Snake Clash", ocean: "Wild Ocean Raft",
   schooldash: "School Guardians", caravan: "Color Caravan", pill: "Pill Defense", pixel: "Pixel Flow", pet: "Pet Survival",
+  cathome: "Cat In", bolt: "SkyBolt Odyssey", drink: "Drink Merge Cafe", mergecafe: "Daram Merge Cafe",
   skysquad: "Sky Squad 1200", bloodmoon: "Blood Moon Sanctuary", foodtycoon: "Cafeteria Tycoon", explore: "Daram Explorers",
   eggstar: "Egg to Star", archers: "Castle Wall Archers", herb: "Forest Herb Clinic", daramteam: "Daram Squad", castlewar: "Blue Castle War",
   trade: "Trade Voyage", salary: "Teacher Salary Calculator", play: "Classroom Games", "try-math": "Daram Math", "try-bank": "Class Bank", "try-idea": "Idea Board", tool: "Teacher Toolbox",
@@ -1442,7 +1459,7 @@ function enAppPage(pub, appPath) {
 <h2>Main features</h2><ul>${e.features.map((f) => "<li>" + escHtml(f) + "</li>").join("")}</ul>
 <h2>Using it in class</h2><p>${escHtml(e.classroom)}</p>
 <h2>At a glance</h2><dl class="en-facts"><dt>Korean name</dt><dd lang="ko">${escHtml(a.name)}</dd><dt>Best for</dt><dd>${escHtml(e.grades)}</dd><dt>Category</dt><dd>${escHtml(cat.label)}</dd><dt>Price</dt><dd>Free</dd><dt>Runs on</dt><dd>Any modern web browser (PC, Chromebook, tablet, interactive whiteboard)</dd><dt>Language</dt><dd>Korean interface</dd><dt>Sign-up</dt><dd>No student account needed</dd></dl>
-<div class="callout">DaramNote does not ask students for real names, email addresses or phone numbers. Where an app needs a name, use a nickname or class number. See the <a href="/en/privacy">privacy policy</a>.</div>
+${isPassApp(a) ? '<div class="callout"><strong>🎟️ Pass-only game:</strong> this game does not open from its address alone. A teacher creates a time-limited pass QR (5–60 minutes) with a teacher code from “Teacher pass” on the DaramNote home page; students scan it and play until the time runs out, then the game locks again.</div>\n' : ""}<div class="callout">DaramNote does not ask students for real names, email addresses or phone numbers. Where an app needs a name, use a nickname or class number. See the <a href="/en/privacy">privacy policy</a>.</div>
 </div>
 ${chips ? '<section class="rel-box"><h2>More ' + escHtml(cat.label.toLowerCase()) + '</h2><div class="app-chips">' + chips + "</div></section>" : ""}
 <nav class="pager">${pager}</nav></article>`;
@@ -1501,6 +1518,8 @@ const KO_CATS = {
 };
 const KO_NAMES = { "try-math": "다람연산", "try-bank": "학급은행", "try-idea": "아이디어 보드" };
 
+/* 체험권 게임인지: 앱 주소의 호스트가 잠금 목록(GAME_PASS_HOSTS)에 있으면 true */
+function isPassApp(a) { try { return !!GAME_PASS_HOSTS[new URL(a.url).hostname]; } catch { return false; } }
 function koAppList(pub) {
   const apps = (pub && pub.apps) || {};
   return Object.keys(EN_APPS).filter((id) => KO_APPS[id] && apps[id] && apps[id].url).map((id) => {
@@ -2095,7 +2114,7 @@ function koAppPage(pub, appPath) {
 ${koWhyHtml}<h2>주요 기능</h2><ul>${koFeatHtml}</ul>
 <h2>수업에서 이렇게 씁니다</h2><p>${escHtml(k.classroom)}</p>
 ${koFlowHtml}${koTipHtml}<h2>한눈에 보기</h2><dl class="en-facts">${facts.map(([t, d]) => "<dt>" + escHtml(t) + "</dt><dd>" + escHtml(d) + "</dd>").join("")}</dl>
-<div class="callout">다람노트는 학생의 실명, 이메일, 전화번호를 받지 않습니다. 이름이 필요한 앱에서는 별명이나 번호를 씁니다. 자세한 내용은 <a href="/privacy">개인정보처리방침</a>을 참고하세요.</div>
+${isPassApp(a) ? '<div class="callout"><strong>🎟️ 체험권 게임:</strong> 이 게임은 주소만으로는 열리지 않습니다. 선생님이 다람노트 홈의 ‘선생님 체험권’에서 교사코드로 체험권 QR을 만들면, 학생은 QR을 찍어 정해진 시간(5~60분) 동안만 플레이합니다. 시간이 지나면 다시 잠깁니다. 운영 방법은 <a href="/guides/educational-games-guide">게임·체험권 운영 지침</a>에서 볼 수 있습니다.</div>\n' : ""}<div class="callout">다람노트는 학생의 실명, 이메일, 전화번호를 받지 않습니다. 이름이 필요한 앱에서는 별명이나 번호를 씁니다. 자세한 내용은 <a href="/privacy">개인정보처리방침</a>을 참고하세요.</div>
 <p>다른 앱과 함께 쓰는 방법은 <a href="/guides">활용 가이드</a>에 있습니다. · <a href="/en/apps/${e.path}" hreflang="en" lang="en">English</a></p>
 </div>
 ${chips ? '<section class="rel-box"><h2>같은 분류의 다른 앱</h2><div class="app-chips">' + chips + "</div></section>" : ""}
