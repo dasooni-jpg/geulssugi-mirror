@@ -775,7 +775,7 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
           <h1 id="heroTitle" class="hero-h1">오늘 교실에서 무엇을 하시나요?</h1>
           <p id="heroSubDesc" class="hero-desc">상황을 고르면 그때 쓰기 좋은 앱만 보여 드려요.</p>
           <div class="hero-kpis">
-            <div class="hero-kpi"><div class="hero-kpi-ico">❖</div><div><b id="heroAppCnt">46개</b><small id="heroKpi1Sub">교실 웹앱</small></div></div>
+            <div class="hero-kpi"><div class="hero-kpi-ico">❖</div><div><b id="heroAppCnt">50개</b><small id="heroKpi1Sub">교실 웹앱</small></div></div>
             <div class="hero-kpi"><div class="hero-kpi-ico">ϟ</div><div><b id="heroKpi2Title">로그인 없이 바로 실행</b><small id="heroKpi2Sub">초등 교실 맞춤 설계</small></div></div>
           </div>
           <div class="hero-ctas">
@@ -1271,7 +1271,7 @@ function render() {
   const dateStr = isEn()
     ? now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })
     : ((now.getMonth() + 1) + "월 " + now.getDate() + "일 " + DAYS[now.getDay()]);
-  const totalApps = Object.keys(D().apps).length;
+  const totalApps = placedAppCount(true);
   $("#railDateText").textContent = dateStr;
   $("#railAllCnt").textContent = String(totalApps);
   $("#railFavCnt").textContent = String([...S.favs].filter(id => D().apps[id]).length);
@@ -1333,7 +1333,7 @@ function render() {
 function renderNav() {
   const railNav = $("#railNav"); railNav.textContent = "";
   const mBar = $("#mobileCatBar"); mBar.textContent = "";
-  const names = pageNames(); const total = Object.keys(D().apps).length;
+  const names = pageNames(); const total = placedAppCount(false);
   const favCnt = [...S.favs].filter(id => D().apps[id]).length;
 
   $("#navHome").classList.toggle("active", !S.editing && S.filter === "all" && !S.q);
@@ -1394,6 +1394,12 @@ const SCENE_META = [
   { key: "teacher", m: "선생님", icon: "🧰", ko: "선생님 업무", en: "Teacher Tools", dko: "수업 준비와 행정, 교사만 쓰는 도구", den: "Lesson prep and admin, for teachers" }
 ];
 function sceneMetaOf(name) { const n = String(name || ""); return SCENE_META.find(x => n.includes(x.m)) || null; }
+/* 분류 탭에 실제로 놓인 앱 수(폴더 속 앱 포함, 중복 제외). publicOnly면 관리자 전용 탭은 뺌 */
+function placedAppCount(publicOnly) {
+  const set = new Set();
+  (D().pages || []).forEach((ids, i) => { if (publicOnly && D().pageAdmin[i]) return; flatIds(ids).forEach(id => set.add(id)); });
+  return set.size;
+}
 function flatIds(ids) { const out = []; for (const id of ids || []) { if (isFolder(id)) out.push(...(D().folders[id].items || [])); else if (D().apps[id]) out.push(id); } return out; }
 function getScenes() {
   const names = pageNames();
