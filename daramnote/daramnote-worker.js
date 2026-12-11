@@ -1497,8 +1497,8 @@ function enDocPage(p) {
 }
 
 async function enSitemapPaths(env) {
-  const pub = publicView(await loadData(env));
-  return ["/en", "/en/about", "/en/privacy", ...enAppList(pub).map((x) => "/en/apps/" + x.e.path)];
+  // 영어 앱 소개(/en/apps/*)는 페이지는 그대로 두고 사이트맵에서만 뺌 (애드센스 재심사 대비)
+  return ["/en", "/en/about", "/en/privacy"];
 }
 
 /* ==== EN-PAGES END ==== */
