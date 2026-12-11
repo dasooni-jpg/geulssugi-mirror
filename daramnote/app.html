@@ -552,6 +552,80 @@ html.dn-dark .hg-all { color: #F5ECE3; background: rgba(154,107,66,.24); border-
 .home-ft-links { display: flex; flex-wrap: wrap; gap: 14px; }
 .home-ft-links a { text-decoration: none; font-weight: 700; color: var(--dn-ink-soft); }
 .home-ft-links a:hover { color: var(--dn-accent); text-decoration: underline; }
+
+/* ===== 다람쥐·도토리 홈 테마 (2026-12-11, Canva 시안 DAHdZsyaVCg) =====
+   색·배경 장식·히어로 배치만 바꿈. 기능용 id·버튼은 그대로임. */
+:root {
+  --dn-bg: #FCF8F0; --dn-rail: #F7F0E4; --dn-card: #FFFDF8; --dn-card-alt: #FBF4EA;
+  --dn-subtle: #F4EBDD; --dn-hover: #EEE1CF; --dn-border: #EBDDCA; --dn-border-strong: #D6C0A4;
+  --dn-accent: #89562E; --dn-accent-deep: #6A4220; --dn-accent-soft: #F4E8D8; --dn-accent-border: #E3CDB1;
+  --dn-eyebrow: #91613C; --sq-blob: #F1E5CF;
+}
+html.dn-dark { --sq-blob: #3A2E23; --dn-eyebrow: #D3A77C; --dn-accent: #C69568; --dn-accent-deep: #E2B48A; --dn-accent-soft: rgba(198,149,104,.16); --dn-accent-border: rgba(198,149,104,.35); }
+body:not(.editing) .workspace { background-color: var(--dn-bg); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%238B5A2B' stroke-opacity='.10' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M30 40c-8 0-13 7-12 15 1 9 6 15 12 18 6-3 11-9 12-18 1-8-4-15-12-15z'/%3E%3Cpath d='M17 40c3-6 23-6 26 0M30 33v-5'/%3E%3Cpath d='M112 100c10-12 26-12 30-6-4 14-18 20-30 6zM112 100l26-5'/%3E%3Cpath d='M118 30c-6 0-10 5-9 11 1 7 5 11 9 13 4-2 8-6 9-13 1-6-3-11-9-11zM108 30c2-4 18-4 20 0'/%3E%3Cpath d='M40 120c8-9 20-9 23-4-3 10-13 15-23 4zM40 120l20-3'/%3E%3C/g%3E%3C/svg%3E"); background-size: 160px 160px; }
+html.dn-dark body:not(.editing) .workspace { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23C69568' stroke-opacity='.10' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M30 40c-8 0-13 7-12 15 1 9 6 15 12 18 6-3 11-9 12-18 1-8-4-15-12-15zM17 40c3-6 23-6 26 0M30 33v-5'/%3E%3Cpath d='M112 100c10-12 26-12 30-6-4 14-18 20-30 6zM112 100l26-5'/%3E%3C/g%3E%3C/svg%3E"); }
+.topbar { background: rgba(252, 248, 240, 0.92); }
+html.dn-dark .topbar { background: rgba(21, 18, 16, 0.92); }
+.search-input { background: #F8F2E7; border-color: #E8D9C5; }
+html.dn-dark .search-input { background: var(--dn-subtle); border-color: var(--dn-border); }
+
+/* 히어로: 왼쪽 글·버튼, 오른쪽 아래 다람쥐 */
+.hero-banner { background-color: transparent; background-image: none; border: 0; border-radius: 0; padding: 34px 4px 30px; min-height: 238px; overflow: visible; align-items: flex-start; }
+html.dn-dark .hero-banner { background-color: transparent; background-image: none; }
+.hero-left { gap: 10px; max-width: 640px; position: relative; z-index: 1; }
+.hero-pill { background: transparent; border: 0; padding: 0; color: var(--dn-eyebrow); font-size: 13px; font-weight: 800; }
+.hero-pill::before { display: none; }
+.hero-subpill { color: var(--dn-eyebrow); font-size: 13px; font-weight: 800; }
+.hero-subpill:not(:empty)::before { content: "·"; margin-right: 8px; }
+.hero-h1 { font-size: 34px; font-weight: 850; letter-spacing: -0.04em; line-height: 1.2; }
+.hero-desc { font-size: 16px; color: var(--dn-ink-soft); }
+.hero-kpis { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 4px; }
+.hero-kpi { background: transparent; border: 0; padding: 0; box-shadow: none; display: flex; align-items: center; gap: 6px; }
+.hero-kpi-ico { width: auto; height: auto; background: transparent; color: var(--dn-eyebrow); font-size: 14px; }
+.hero-kpi > div:last-child { display: flex; gap: 4px; align-items: baseline; }
+.hero-kpi b, .hero-kpi small { display: inline; font-size: 13px; font-weight: 600; color: var(--dn-ink-soft); margin: 0; }
+#heroKpi2Sub { display: none; }
+.hero-ctas { margin-top: 8px; gap: 10px; }
+.hero-btn-pri, .hero-btn-sec { flex: none; height: 44px; padding: 0 18px; border-radius: 12px; font-size: 14px; font-weight: 800; gap: 8px; }
+.hero-btn-pri { background: var(--dn-accent); color: #fff; border: 0; box-shadow: 0 4px 12px rgba(137, 86, 46, 0.25); cursor: pointer; }
+html.dn-dark .hero-btn-pri { color: #1B1410; }
+.hero-btn-sec { background: var(--dn-card); border: 1px solid #E8D9C5; color: var(--dn-ink); }
+html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
+.hero-art { position: absolute; right: 0; bottom: -6px; width: 300px; pointer-events: none; z-index: 0; }
+.hero-art svg { display: block; width: 100%; height: auto; }
+
+/* 섹션 제목 앞 작은 도토리 */
+.sec-h2::before { content: ""; display: inline-block; width: 14px; height: 16px; margin-right: 7px; vertical-align: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16'%3E%3Cpath d='M7 5c-4 0-6 3-5.5 6.5C2 14 4.5 15.5 7 16c2.5-.5 5-2 5.5-4.5C13 8 11 5 7 5z' fill='%23B9824A'/%3E%3Cpath d='M1 6c1-3 11-3 12 0-2 2-10 2-12 0z' fill='%236A4220'/%3E%3Cpath d='M7 3V0' stroke='%236A4220' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat center / contain; }
+.tool-card, .compact-card { background: var(--dn-card); }
+
+/* 처음이라면 이 3개부터 */
+.starter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.starter-grid .tc-cat { color: var(--dn-eyebrow); font-weight: 750; }
+
+/* 상황별 입구 */
+.scene-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.scene-tab { display: flex; align-items: center; gap: 10px; text-align: left; padding: 13px 12px; border-radius: 15px; background: var(--dn-card); border: 1px solid var(--dn-border); box-shadow: var(--dn-shadow-xs); transition: all .15s ease; min-width: 0; cursor: pointer; color: var(--dn-ink); }
+.scene-tab:hover { border-color: var(--dn-accent-border); transform: translateY(-2px); box-shadow: var(--dn-shadow-sm); }
+.scene-tab.on { border-color: var(--dn-accent); background: var(--dn-accent-soft); box-shadow: 0 0 0 2px var(--dn-accent-soft); }
+.scene-ico { font-size: 22px; flex-shrink: 0; }
+.scene-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.scene-txt b { font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scene-txt small { font-size: 11.5px; color: var(--dn-ink-muted); line-height: 1.35; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.scene-n { font-size: 12px; font-weight: 800; color: var(--dn-accent-deep); background: var(--dn-accent-soft); border-radius: 999px; padding: 2px 8px; flex-shrink: 0; }
+.scene-tab.on .scene-n { background: var(--dn-accent); color: #fff; }
+.scene-panel { margin-top: 12px; padding: 14px; border-radius: 16px; border: 1px solid var(--dn-accent-border); background: var(--dn-card-alt); }
+.scene-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; font-size: 14px; }
+@media (max-width: 1180px) { .scene-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .hero-art { width: 240px; } }
+@media (max-width: 960px) {
+  .hero-banner { padding: 18px 2px 8px; min-height: 0; }
+  .hero-h1 { font-size: 24px; }
+  .hero-desc { font-size: 14px; }
+  .hero-art { display: none; }
+  .starter-grid { grid-template-columns: 1fr; }
+  .scene-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dn-starter .sec-sub, .dn-scenes .sec-sub { display: none; }
+  .dn-starter .sec-h2, .dn-scenes .sec-h2 { white-space: nowrap; }
+}
 </style>
 </head>
 <body>
@@ -663,19 +737,57 @@ html.dn-dark .hg-all { color: #F5ECE3; background: rgba(154,107,66,.24); border-
             <span id="heroPill" class="hero-pill">교실 웹앱 모음</span>
             <span id="heroDatePill" class="hero-subpill"></span>
           </div>
-          <h1 id="heroTitle" class="hero-h1">선생님과 학생의 하루를 <em>한곳에서.</em></h1>
-          <p id="heroSubDesc" class="hero-desc">학습·학급 운영·교육 게임까지, 매일 쓰는 교실 웹앱을 한눈에 꺼내 쓰세요.</p>
-        </div>
-        <div class="hero-right">
+          <h1 id="heroTitle" class="hero-h1">오늘 교실에서 무엇을 하시나요?</h1>
+          <p id="heroSubDesc" class="hero-desc">상황을 고르면 그때 쓰기 좋은 앱만 보여 드려요.</p>
           <div class="hero-kpis">
-            <div class="hero-kpi"><div class="hero-kpi-ico">❖</div><div><b id="heroAppCnt">53개</b><small id="heroKpi1Sub">교실 웹앱 모음</small></div></div>
-            <div class="hero-kpi"><div class="hero-kpi-ico">✓</div><div><b id="heroKpi2Title">로그인 없이 바로 실행</b><small id="heroKpi2Sub">초등 교실 맞춤 설계</small></div></div>
+            <div class="hero-kpi"><div class="hero-kpi-ico">❖</div><div><b id="heroAppCnt">46개</b><small id="heroKpi1Sub">교실 웹앱</small></div></div>
+            <div class="hero-kpi"><div class="hero-kpi-ico">ϟ</div><div><b id="heroKpi2Title">로그인 없이 바로 실행</b><small id="heroKpi2Sub">초등 교실 맞춤 설계</small></div></div>
           </div>
           <div class="hero-ctas">
-            <a id="heroInstaBtn" href="https://www.instagram.com/daramssam33333/" target="_blank" rel="noopener" class="hero-btn-pri">다람쌤 인스타 팔로우하기 →</a>
-            <button id="btnHeroSearch" class="hero-btn-sec" type="button">🔍 앱 찾기</button>
+            <button id="btnHeroSearch" class="hero-btn-pri" type="button">앱 찾기</button>
+            <a id="heroInstaBtn" href="https://www.instagram.com/daramssam33333/" target="_blank" rel="noopener" class="hero-btn-sec">다람쌤 인스타 팔로우하기</a>
           </div>
         </div>
+        <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 240 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+  <ellipse cx="128" cy="112" rx="108" ry="66" fill="var(--sq-blob)"/>
+  <path d="M150 140c34 4 58-20 54-52-3-26-26-42-46-34-15 6-17 24-6 31 8 5 18 0 17-8" fill="none" stroke="#B9783F" stroke-width="30" stroke-linecap="round"/>
+  <path d="M150 140c34 4 58-20 54-52-3-26-26-42-46-34" fill="none" stroke="#D69A5B" stroke-width="10" stroke-linecap="round" opacity=".55"/>
+  <ellipse cx="122" cy="124" rx="32" ry="30" fill="#C88648"/>
+  <ellipse cx="122" cy="130" rx="19" ry="20" fill="#F4DDBB"/>
+  <circle cx="118" cy="80" r="27" fill="#C88648"/>
+  <path d="M98 60l-6-17 16 9zM132 56l9-15 3 18z" fill="#B9783F"/>
+  <path d="M99 57l-3-9 8 5zM134 54l5-8 1 10z" fill="#F0C9A0"/>
+  <ellipse cx="111" cy="90" rx="13" ry="10" fill="#F4DDBB"/>
+  <circle cx="109" cy="77" r="3.6" fill="#3A2618"/><circle cx="128" cy="77" r="3.6" fill="#3A2618"/>
+  <circle cx="110.2" cy="75.8" r="1.1" fill="#fff"/><circle cx="129.2" cy="75.8" r="1.1" fill="#fff"/>
+  <ellipse cx="117" cy="86" rx="3.2" ry="2.4" fill="#5A3A22"/>
+  <path d="M112 92q5 4 10 0" fill="none" stroke="#5A3A22" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="102" cy="88" r="4" fill="#EFA58A" opacity=".55"/><circle cx="134" cy="88" r="4" fill="#EFA58A" opacity=".55"/>
+  <path d="M118 108c-9 0-14 7-13 15 1 8 6 13 13 15 7-2 12-7 13-15 1-8-4-15-13-15z" fill="#A9692F"/>
+  <path d="M104 110c3-8 25-8 28 0-5 5-23 5-28 0z" fill="#6A4220"/>
+  <path d="M118 103v-5" stroke="#6A4220" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="104" cy="118" rx="7" ry="6" fill="#C88648"/><ellipse cx="132" cy="118" rx="7" ry="6" fill="#C88648"/>
+  <ellipse cx="108" cy="153" rx="11" ry="5" fill="#B9783F"/><ellipse cx="138" cy="153" rx="11" ry="5" fill="#B9783F"/>
+  <g transform="translate(46 150)"><path d="M0 0c6-10 18-12 22-6-4 9-14 13-22 6z" fill="#D9A15F"/><path d="M0 0l18-5" stroke="#9A6233" stroke-width="1.4"/></g>
+  <g transform="translate(176 156) rotate(-20)"><path d="M0 0c6-10 18-12 22-6-4 9-14 13-22 6z" fill="#C98E4E"/><path d="M0 0l18-5" stroke="#8B5A2B" stroke-width="1.4"/></g>
+  <g transform="translate(72 150)"><path d="M8 4c-5 0-8 4-7 9 1 5 4 8 7 9 3-1 6-4 7-9 1-5-2-9-7-9z" fill="#B57A40"/><path d="M0 5c2-5 14-5 16 0-3 3-13 3-16 0z" fill="#6A4220"/></g>
+  <g transform="translate(196 140)"><path d="M8 4c-5 0-8 4-7 9 1 5 4 8 7 9 3-1 6-4 7-9 1-5-2-9-7-9z" fill="#C88A4C"/><path d="M0 5c2-5 14-5 16 0-3 3-13 3-16 0z" fill="#6A4220"/></g>
+</svg></div>
+      </section>
+      <section id="starterSection" class="dn-starter" aria-label="처음이라면 이 3개부터">
+        <div class="sec-head">
+          <div class="sec-head-left"><h2 id="starterTitle" class="sec-h2">처음이라면 이 3개부터</h2><span class="sec-count-pill tabular">3개</span></div>
+          <span id="starterSub" class="sec-sub">설치·로그인 없이 오늘 바로 효과를 보는 앱입니다.</span>
+        </div>
+        <div id="starterGrid" class="featured-grid starter-grid" data-ctx="x"></div>
+      </section>
+      <section id="sceneSection" class="dn-scenes" aria-label="상황별 입구">
+        <div class="sec-head">
+          <div class="sec-head-left"><h2 id="sceneTitle" class="sec-h2">상황별 입구</h2><span id="sceneCnt" class="sec-count-pill tabular">5곳</span></div>
+          <span id="sceneSub" class="sec-sub">지금 하려는 일을 고르면 그때 쓰기 좋은 앱만 보여 드려요.</span>
+        </div>
+        <div id="sceneTabs" class="scene-tabs" role="tablist"></div>
+        <div id="scenePanel" class="scene-panel hidden"></div>
       </section>
       <section id="dockSection" aria-label="자주 쓰는 대표 앱">
         <div class="sec-head">
@@ -1132,7 +1244,7 @@ function render() {
   $("#railDateText").textContent = dateStr;
   $("#railAllCnt").textContent = String(totalApps);
   $("#railFavCnt").textContent = String([...S.favs].filter(id => D().apps[id]).length);
-  $("#heroDatePill").textContent = dateStr + (isEn() ? " · / Search" : " · / 검색");
+  $("#heroDatePill").textContent = dateStr;
   $("#heroAppCnt").textContent = isEn() ? (totalApps + " Apps") : (totalApps + "개");
 
   $("#navHomeLabel").textContent = L("홈", "Home");
@@ -1154,13 +1266,13 @@ function render() {
   $("#btnViewCard").textContent = L("카드형", "Cards");
   $("#topInstaBtn").textContent = L("다람쌤 인스타 팔로우하기 ↗", "Follow @daramssam ↗");
   $("#heroPill").textContent = L("교실 웹앱 모음", "Classroom Web Apps");
-  $("#heroTitle").innerHTML = isEn() ? "Your classroom day, <em>all in one place.</em>" : "선생님과 학생의 하루를 <em>한곳에서.</em>";
-  $("#heroSubDesc").textContent = L("학습·학급 운영·교육 게임까지, 매일 쓰는 교실 웹앱을 한눈에 꺼내 쓰세요.", "Study tools, classroom management, and educational games — ready whenever you need them.");
-  $("#heroKpi1Sub").textContent = L("교실 웹앱 모음", "Classroom web apps");
+  $("#heroTitle").textContent = L("오늘 교실에서 무엇을 하시나요?", "What's happening in your classroom today?");
+  $("#heroSubDesc").textContent = L("상황을 고르면 그때 쓰기 좋은 앱만 보여 드려요.", "Pick a moment of the school day and we'll show only the apps that fit.");
+  $("#heroKpi1Sub").textContent = L("교실 웹앱", "classroom web apps");
   $("#heroKpi2Title").textContent = L("로그인 없이 바로 실행", "Instant Launch");
   $("#heroKpi2Sub").textContent = L("초등 교실 맞춤 설계", "No sign-in required");
-  $("#heroInstaBtn").textContent = L("다람쌤 인스타 팔로우하기 →", "Follow @daramssam →");
-  $("#btnHeroSearch").textContent = L("🔍 앱 찾기", "🔍 Find Apps");
+  $("#heroInstaBtn").innerHTML = ICON_INSTA + "<span>" + L("다람쌤 인스타 팔로우하기", "Follow @daramssam") + "</span>";
+  $("#btnHeroSearch").innerHTML = ICON_SEARCH + "<span>" + L("앱 찾기", "Find Apps") + "</span>";
   $("#dockTitle").textContent = L("대표 앱 모음", "Featured Apps");
   $("#dockSub").textContent = L("오늘 필요한 앱을 찾아 바로 시작하세요.", "Pick a classroom app and launch right away.");
   $("#sInput").placeholder = L("전체 앱 검색 (폴더 안 앱 · 짧은 주소 포함)", "Search all apps (including folders & short URLs)");
@@ -1175,6 +1287,8 @@ function render() {
   $("#heroBanner").classList.toggle("hidden", S.editing || !!S.q.trim() || S.filter !== "all");
   renderNav();
   renderDock();
+  renderStarter();
+  renderScenes();
   if (S.editing) renderEditCanvas();
   else renderCategorized();
   if (S.openFolder) renderFolder();
@@ -1220,6 +1334,68 @@ function renderNav() {
         onclick: () => { if (i === S.cur) renamePage(); else { S.cur = i; render(); } } }));
     });
   }
+}
+
+
+/* ===== 홈 리디자인 (2026-12-11): '처음이라면 이 3개부터' + 상황별 입구 5개 =====
+   배정은 Claude Doc '다람노트 상황별 개편안' 3장 표를 따름. 공개 목록(D().apps)에 없는 앱은 자동으로 빠짐. */
+const ICON_SEARCH = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+const ICON_INSTA = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>';
+const STARTER = [
+  { id: "classon", ko: "1 · 아침에 켜 두는 교실 첫 화면", en: "1 · The classroom start screen for the whole day" },
+  { id: "garden", ko: "2 · 발표 순서, 구슬 경주로 공정하게", en: "2 · Fair turns with a marble race" },
+  { id: "engvoca", ko: "3 · 아침 5분 학년별 영단어", en: "3 · 5-minute daily words by grade" }
+];
+const SCENES = [
+  { key: "morning", icon: "🌅", ko: "아침 활동", en: "Morning", dko: "등교 후 1교시 전, 혼자 하는 5~10분 루틴", den: "5–10 minute routines before first period",
+    ids: ["engvoca", "hanja", "paper", "haru"] },
+  { key: "lesson", icon: "📚", ko: "수업 시간", en: "In Class", dko: "교과 수업에서 학생이 직접 쓰는 활동", den: "Activities students use in lessons",
+    ids: ["geulssugi", "opic", "chin", "coding", "vibe", "typing", "timemachine", "eco", "energy", "trade", "ebook", "kidspaint"] },
+  { key: "class", icon: "🏫", ko: "학급 운영", en: "Class Management", dko: "전자칠판에 띄워 반 전체를 움직일 때", den: "Put it on the board for the whole class",
+    ids: ["classon", "daheat", "garden", "appmxcmar8db6c", "play"] },
+  { key: "break", icon: "🎮", ko: "쉬는 시간·보상", en: "Break & Rewards", dko: "쉬는 시간, 자투리 시간, 학급 보상", den: "Break time, spare minutes, class rewards",
+    ids: ["chess", "janggi", "omok", "rumicube", "caravan", "pixel", "kart", "snake", "schooldash", "skysquad", "pill", "ocean", "bloodmoon", "explore", "archers", "daramteam", "castlewar", "pet", "foodtycoon", "eggstar", "herb"] },
+  { key: "teacher", icon: "🧰", ko: "선생님 업무", en: "Teacher Tools", dko: "수업 준비와 행정, 교사만 쓰는 도구", den: "Lesson prep and admin, for teachers",
+    ids: ["tool", "photo", "memo", "salary"] }
+];
+function homeTop() { return !S.editing && S.filter === "all" && !S.q.trim(); }
+function renderStarter() {
+  const sec = $("#starterSection"), grid = $("#starterGrid"); grid.textContent = "";
+  const list = STARTER.filter(x => D().apps[x.id]);
+  sec.classList.toggle("hidden", !homeTop() || !list.length);
+  $("#starterTitle").textContent = L("처음이라면 이 3개부터", "New here? Start with these 3");
+  $("#starterSub").textContent = L("설치·로그인 없이 오늘 바로 효과를 보는 앱입니다.", "No install, no sign-in — they work in class today.");
+  sec.querySelector(".sec-count-pill").textContent = isEn() ? (list.length + " apps") : (list.length + "개");
+  list.forEach((x, k) => { const c = buildCardEl(x.id, "x", k, { c: "var(--dn-accent)", bg: "var(--dn-accent-soft)" }, "card", L(x.ko, x.en)); if (c) grid.append(c); });
+}
+function renderScenes() {
+  const sec = $("#sceneSection"), tabs = $("#sceneTabs"), panel = $("#scenePanel");
+  sec.classList.toggle("hidden", !homeTop());
+  $("#sceneTitle").textContent = L("상황별 입구", "Find by moment");
+  $("#sceneSub").textContent = L("지금 하려는 일을 고르면 그때 쓰기 좋은 앱만 보여 드려요.", "Choose what you're doing now to see the apps that fit.");
+  $("#sceneCnt").textContent = isEn() ? (SCENES.length + " entries") : (SCENES.length + "곳");
+  tabs.textContent = ""; panel.textContent = "";
+  SCENES.forEach(sc => {
+    const ids = sc.ids.filter(id => D().apps[id]);
+    const on = S.scene === sc.key;
+    tabs.append(el("button", { type: "button", class: "scene-tab" + (on ? " on" : ""), role: "tab", "aria-selected": on ? "true" : "false",
+      onclick: () => { S.scene = on ? null : sc.key; renderScenes(); } },
+      el("span", { class: "scene-ico", text: sc.icon }),
+      el("span", { class: "scene-txt" },
+        el("b", { text: L(sc.ko, sc.en) }),
+        el("small", { text: L(sc.dko, sc.den) })),
+      el("span", { class: "scene-n tabular", text: String(ids.length) })));
+  });
+  const cur = SCENES.find(sc => sc.key === S.scene);
+  panel.classList.toggle("hidden", !cur);
+  if (!cur) return;
+  const ids = cur.ids.filter(id => D().apps[id]);
+  panel.append(el("div", { class: "scene-panel-head" },
+    el("b", { text: cur.icon + " " + L(cur.ko, cur.en) + (isEn() ? " · " + ids.length + " apps" : " · " + ids.length + "개") }),
+    el("button", { type: "button", class: "btn", text: L("닫기", "Close"), onclick: () => { S.scene = null; renderScenes(); } })));
+  const grid = el("div", { class: S.density === "card" ? "cards-3col" : "cards-dense", "data-ctx": "x" });
+  ids.forEach((id, k) => { const c = buildCardEl(id, "x", k, { c: "var(--dn-accent)", bg: "var(--dn-accent-soft)" }, S.density, L(cur.ko, cur.en)); if (c) grid.append(c); });
+  panel.append(grid);
 }
 
 function renderDock() {
