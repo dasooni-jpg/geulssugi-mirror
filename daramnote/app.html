@@ -682,20 +682,11 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
       <div id="railCatLabel" class="rail-label">앱 분류</div>
       <nav id="railNav" class="nav-group" aria-label="앱 분류"></nav>
       <div class="nav-divider"></div>
-      <div class="rail-label">활용 가이드 · 지침</div>
+      <div id="railGuideLabel" class="rail-label">활용 가이드 · 지침</div>
       <nav class="nav-group" aria-label="활용 가이드 및 수업 지침">
-        <a class="nav-item" href="/apps"><span class="nav-left"><span class="nav-ico">🗂️</span><span class="nav-tx">앱 소개 전체보기</span></span></a>
-        <a class="nav-item" href="/guides"><span class="nav-left"><span class="nav-ico">📖</span><span class="nav-tx">활용 가이드 전체보기</span></span><span class="nav-num tabular">10</span></a>
-        <a class="nav-item" href="/guides/daramnote-getting-started"><span class="nav-left"><span class="nav-ico">🌿</span><span class="nav-tx">다람노트 시작 가이드</span></span></a>
-        <a class="nav-item" href="/guides/korean-literacy-apps"><span class="nav-left"><span class="nav-ico">🪞</span><span class="nav-tx">국어·문해력 앱 활용법</span></span></a>
-        <a class="nav-item" href="/guides/english-speaking-routine"><span class="nav-left"><span class="nav-ico">🗣️</span><span class="nav-tx">영어·외국어 연습 루틴</span></span></a>
-        <a class="nav-item" href="/guides/coding-typing-class"><span class="nav-left"><span class="nav-ico">🧩</span><span class="nav-tx">타자·코딩 수업 가이드</span></span></a>
-        <a class="nav-item" href="/guides/classroom-management-tools"><span class="nav-left"><span class="nav-ico">🏫</span><span class="nav-tx">학급경영 도구 조합</span></span></a>
-        <a class="nav-item" href="/guides/interactive-class-activities"><span class="nav-left"><span class="nav-ico">💡</span><span class="nav-tx">토의·발표 참여 도구</span></span></a>
-        <a class="nav-item" href="/guides/teacher-document-tools"><span class="nav-left"><span class="nav-ico">📄</span><span class="nav-tx">문서·사진·e북 제작 팁</span></span></a>
-        <a class="nav-item" href="/guides/educational-games-guide"><span class="nav-left"><span class="nav-ico">♟️</span><span class="nav-tx">교육용 게임 운영 지침</span></span></a>
-        <a class="nav-item" href="/guides/short-url-and-device-tips"><span class="nav-left"><span class="nav-ico">🔗</span><span class="nav-tx">짧은 주소·기기 세팅법</span></span></a>
-        <a class="nav-item" href="/guides/student-privacy-and-safe-web"><span class="nav-left"><span class="nav-ico">🛡️</span><span class="nav-tx">개인정보·안전 이용 수칙</span></span></a>
+        <a class="nav-item" href="/guides/daramnote-getting-started"><span class="nav-left"><span class="nav-ico">🌿</span><span id="navGuideStart" class="nav-tx">다람노트 시작 가이드</span></span></a>
+        <a class="nav-item" href="/guides"><span class="nav-left"><span class="nav-ico">📖</span><span id="navGuideAll" class="nav-tx">활용 가이드 전체보기</span></span><span class="nav-num tabular">10</span></a>
+        <a class="nav-item" href="/apps"><span class="nav-left"><span class="nav-ico">🗂️</span><span id="navAppsIntro" class="nav-tx">앱 소개 전체보기</span></span></a>
       </nav>
       <div class="nav-divider"></div>
       <div class="rail-label">다람노트 안내</div>
@@ -841,12 +832,12 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
         </div>
         <div class="hg-grid">
           <a class="hg-card" href="/guides/daramnote-getting-started">
-            <div class="hg-meta">🌿 시작 · 세팅 · 읽기 4분</div>
+            <div class="hg-meta">🌿 시작 · 안전 · 읽기 4분</div>
             <b>다람노트 100% 활용 가이드: 초등 교실 디지털 앱 허브 시작하기</b>
-            <span>학습·학급·게임 3대 영역 구성부터 빠른 검색, 홈 화면 추가까지 교실 첫 화면 세팅법을 정리했습니다.</span>
+            <span>상황별 6개 분류 구성부터 빠른 검색, 홈 화면 추가까지 교실 첫 화면 세팅법을 정리했습니다.</span>
           </a>
           <a class="hg-card" href="/guides/korean-literacy-apps">
-            <div class="hg-meta">🪞 교과 학습 · 읽기 5분</div>
+            <div class="hg-meta">🪞 아침 활동 · 읽기 5분</div>
             <b>초등 국어·문해력 앱 4종 비교 및 아침활동 활용법</b>
             <span>글쓰기 거울, 오늘의 한자, 매일 어휘, 수담의 특징을 비교하고 아침 10분 문해력 루틴을 제안합니다.</span>
           </a>
@@ -856,7 +847,7 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
             <span>등교부터 과제 체크, 학급 보상, 하교 정리까지 하루 일과에 맞춰 학급 앱을 연결하는 실전 루틴입니다.</span>
           </a>
           <a class="hg-card" href="/guides/student-privacy-and-safe-web">
-            <div class="hg-meta">🛡️ 안전 · 정책 · 읽기 4분</div>
+            <div class="hg-meta">🛡️ 시작 · 안전 · 읽기 4분</div>
             <b>학생 개인정보 없이 안전하게 교실 웹앱을 운영하는 기준과 보안 수칙</b>
             <span>학생 회원가입·실명·IP를 수집하지 않는 다람노트 설계 원칙과 공용 태블릿 이용 수칙을 안내합니다.</span>
           </a>
@@ -1299,6 +1290,10 @@ function render() {
   $("#navAllLabel").textContent = L("앱 모음", "All Apps");
   $("#navFavLabel").textContent = L("즐겨찾기", "Favorites");
   $("#railCatLabel").textContent = L("앱 분류", "Categories");
+  $("#railGuideLabel").textContent = L("활용 가이드 · 지침", "Guides");
+  $("#navGuideStart").textContent = L("다람노트 시작 가이드", "Getting started (Korean)");
+  $("#navGuideAll").textContent = L("활용 가이드 전체보기", "All classroom guides (Korean)");
+  $("#navAppsIntro").textContent = L("앱 소개 전체보기", "App introductions (Korean)");
   $("#railPromoTag").textContent = L("다람쌤 소식", "Daramssam Updates");
   $("#railPromoBtn").textContent = L("인스타 팔로우하기 ↗", "Follow on Instagram ↗");
   const w = D().widget || {};
@@ -1363,10 +1358,11 @@ function renderNav() {
     names.forEach((n, i) => {
       const cnt = countPageApps(D().pages[i] || []);
       const on = S.filter === i && !S.q;
-      const label = (D().pageAdmin[i] ? "🔒 " : "") + tTab(n);
+      const adm = !!D().pageAdmin[i];
+      const label = (adm ? "🔒 " : "") + tTab(n);
       railNav.append(el("button", { type: "button", class: "nav-item" + (on ? " active" : ""),
         onclick: () => { S.filter = i; S.cur = i; clearQuickSearch(false); render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
-      }, el("span", { class: "nav-left" }, el("span", { class: "nav-ico", text: tabIcon(n) }), label), el("span", { class: "nav-num tabular", text: String(cnt) })));
+      }, el("span", { class: "nav-left" }, el("span", { class: "nav-ico", text: adm ? "🔒" : tabIcon(n) }), tTab(n)), el("span", { class: "nav-num tabular", text: String(cnt) })));
       mBar.append(el("button", { type: "button", class: "mcat-pill" + (on ? " active" : ""), text: label + " " + cnt,
         onclick: () => { S.filter = i; S.cur = i; clearQuickSearch(false); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }));
     });
@@ -1374,10 +1370,10 @@ function renderNav() {
       onclick: () => { S.filter = "fav"; clearQuickSearch(false); render(); window.scrollTo({ top: 0, behavior: "smooth" }); } }));
   } else {
     names.forEach((n, i) => {
-      const on = i === S.cur; const label = (D().pageAdmin[i] ? "🔒 " : "") + cleanTabLabel(n);
+      const on = i === S.cur; const adm = !!D().pageAdmin[i]; const label = (adm ? "🔒 " : "") + cleanTabLabel(n);
       railNav.append(el("button", { type: "button", class: "nav-item" + (on ? " active" : ""),
         onclick: () => { if (i === S.cur) renamePage(); else { S.cur = i; render(); } }
-      }, el("span", { class: "nav-left" }, el("span", { class: "nav-ico", text: tabIcon(n) }), label), el("span", { class: "nav-num tabular", text: String((D().pages[i] || []).length) })));
+      }, el("span", { class: "nav-left" }, el("span", { class: "nav-ico", text: adm ? "🔒" : tabIcon(n) }), cleanTabLabel(n)), el("span", { class: "nav-num tabular", text: String((D().pages[i] || []).length) })));
       mBar.append(el("button", { type: "button", class: "mcat-pill" + (on ? " active" : ""), text: label,
         onclick: () => { if (i === S.cur) renamePage(); else { S.cur = i; render(); } } }));
     });

@@ -365,18 +365,22 @@ const DOC_UPDATED = "2026-12-10";
 const ROBOTS_TXT = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: https://daramnote.com/sitemap.xml\n";
 const DOC_GUIDES = [
   {
-    slug: "daramnote-getting-started", cat: "시작 · 세팅", icon: "🌿", read: "4분",
+    slug: "daramnote-getting-started", cat: "시작 · 안전", icon: "🌿", read: "4분",
     short: "다람노트 시작 가이드",
     title: "다람노트 100% 활용 가이드: 초등 교실 디지털 앱 허브 시작하기",
-    summary: "학습·학급·게임 3대 영역 구성부터 빠른 검색, 즐겨찾기, 홈 화면 추가까지 다람노트를 교실 첫 화면으로 쓰는 방법을 정리했습니다.",
+    summary: "상황별 6개 분류 구성부터 빠른 검색, 즐겨찾기, 홈 화면 추가까지 다람노트를 교실 첫 화면으로 쓰는 방법을 정리했습니다.",
     apps: [["글쓰기 거울","/icon/geulssugi.webp","https://geul.daramnote.com"],["도구상자","/icon/tool.webp","https://tool.daramnote.com"],["교실ON","/icon/classon.webp","https://classon.daramnote.com"],["다람연산 둘러보기","/icon/daram.webp","/try/math"]],
     body: `<p>교실에서 디지털 기기를 꺼낼 때마다 매번 긴 주소를 칠판에 적거나 QR코드를 새로 띄우는 일은 생각보다 많은 수업 시간을 빼앗습니다. <strong>다람노트(daramnote.com)</strong>는 초등 교실에서 자주 쓰는 학습 도구, 학급 운영 웹앱, 교육용 미니게임을 한곳에 모아 학생과 선생님 모두 <strong>주소 하나만 외우면 바로 수업에 들어갈 수 있도록</strong> 만든 교실 전용 앱 허브입니다.</p>
-<h2>1. 다람노트 3대 카테고리 구성 한눈에 보기</h2>
-<p>다람노트 홈 화면은 수업 목적에 따라 크게 세 가지 영역과 세부 기능으로 나뉘어 있습니다. 왼쪽 접이식 카테고리 바를 통해 필요한 영역만 빠르게 골라 볼 수 있습니다.</p>
-<table><thead><tr><th>카테고리</th><th>세부 기능 그룹</th><th>주요 활용 시간</th></tr></thead><tbody>
-<tr><td><strong>📚 학습</strong></td><td>국어·문해력, 영어·외국어, 코딩·디지털, 기록·습관</td><td>아침활동, 교과 수업, 자기주도 복습</td></tr>
-<tr><td><strong>🏫 학급</strong></td><td>학급 운영·소통, 수업 활동·참여, 제작·문서 도구, 교과·탐구</td><td>조회·종례, 토의·발표, 과제 제출</td></tr>
-<tr><td><strong>🎮 게임</strong></td><td>보드·두뇌·퍼즐, 액션·아케이드, 전략·방어·모험, 경영·키우기</td><td>쉬는시간, 창체 활동, 학급 보상</td></tr>
+<h2>1. 상황별 6개 분류 한눈에 보기</h2>
+<p>다람노트 홈 화면은 “지금 교실에서 무엇을 하는가”에 따라 여섯 가지 분류로 나뉘어 있습니다. 홈에서 상황을 고르거나 왼쪽 카테고리 바에서 필요한 분류만 골라 볼 수 있습니다.</p>
+
+<table><thead><tr><th>분류</th><th>쓰는 때</th><th>대표 앱</th></tr></thead><tbody>
+<tr><td><strong>🌅 아침 활동</strong></td><td>등교 후 1교시 전 5~10분</td><td>매일 영단어, 오늘의 한자, 오늘의 어린이신문, 하루 한 장</td></tr>
+<tr><td><strong>📚 수업 시간</strong></td><td>교과 수업에서 학생이 직접 쓰는 활동</td><td>글쓰기 거울, 말하는 영어, 다람코딩, 타닥타닥 타자</td></tr>
+<tr><td><strong>🏫 학급 운영</strong></td><td>전자칠판에 띄워 반 전체를 움직일 때</td><td>교실ON, 다했숲, 랜덤뽑기</td></tr>
+<tr><td><strong>🎮 쉬는 시간·보상</strong></td><td>쉬는 시간, 자투리 시간에 바로 여는 무료 게임</td><td>어린이 체스, 장기, 오목, 카트 그랑프리</td></tr>
+<tr><td><strong>🎟️ 체험권 게임</strong></td><td>선생님 체험권 QR로 정한 시간만 여는 게임</td><td>고양이 게임, 학교 대시, 픽셀 아트 등 18종</td></tr>
+<tr><td><strong>🧰 선생님 업무</strong></td><td>수업 준비와 행정, 교사만 쓰는 도구</td><td>도구상자, 사진 편집실, 스티커 메모</td></tr>
 </tbody></table>
 <h2>2. 학생과 선생님이 꼭 알아두면 좋은 기본 기능 4가지</h2>
 <h3>① 상단 빠른 검색(/)으로 2초 만에 앱 찾기</h3>
@@ -392,7 +396,7 @@ const DOC_GUIDES = [
 <div class="callout"><strong>운영 팁:</strong> 모든 앱은 새 탭으로 열리므로 활동을 마친 뒤 탭만 닫으면 다시 다람노트 홈 화면으로 돌아옵니다.</div>`
   },
   {
-    slug: "korean-literacy-apps", cat: "교과 학습", icon: "🪞", read: "8분",
+    slug: "korean-literacy-apps", cat: "아침 활동", icon: "🪞", read: "8분",
     short: "국어·문해력 앱 활용법",
     title: "초등 국어·문해력 앱 4종 비교 및 아침활동 활용법",
     summary: "매일 어휘, 오늘의 한자, 글쓰기 거울, 수담의 실제 기능을 비교하고, 아침 10분 문해력 루틴과 6학년 주장하는 글 2차시 적용 예시, 자주 묻는 질문을 정리했습니다.",
@@ -430,7 +434,7 @@ const DOC_GUIDES = [
 <p>매일 어휘는 학생이 자기 단계와 하루 양을 직접 고르므로 수준 차이가 큰 학급에서도 쓸 수 있습니다. 글쓰기 거울은 계획 질문에 답하는 것만으로 글의 뼈대가 생기므로, 무엇을 써야 할지 막막한 학생에게 특히 도움이 됩니다.</p>`
   },
   {
-    slug: "english-speaking-routine", cat: "교과 학습", icon: "🗣️", read: "4분",
+    slug: "english-speaking-routine", cat: "아침 활동", icon: "🗣️", read: "4분",
     short: "영어·외국어 연습 루틴",
     title: "매일 10분 초등 영어·외국어 말하기·단어 연습 루틴",
     summary: "매일 영단어, 말하는 영어, 말하는 중국어 앱을 활용해 눈으로만 보는 암기에서 벗어나 직접 소리 내어 익히는 교실·가정 루틴을 소개합니다.",
@@ -449,7 +453,7 @@ const DOC_GUIDES = [
 <div class="callout"><strong>가정 연계 팁:</strong> 짧은 주소(<code>voca.daramnote.com</code>, <code>opic.daramnote.com</code>)를 알림장에 적어 보내면 별도 설치나 회원가입 없이 집에서도 5분 만에 복습할 수 있습니다.</div>`
   },
   {
-    slug: "coding-typing-class", cat: "교과 학습", icon: "🧩", read: "5분",
+    slug: "coding-typing-class", cat: "수업 시간", icon: "🧩", read: "5분",
     short: "타자·코딩 수업 가이드",
     title: "초등 타자·블록코딩·바이브코딩 단계별 수업 운영 가이드",
     summary: "타닥타닥 타자, 다람코딩, 다람바이브 3개 앱을 학년과 수준에 맞게 연결해 40분 디지털 기초 수업을 구성하는 방법을 정리했습니다.",
@@ -493,7 +497,7 @@ const DOC_GUIDES = [
 <ul><li><a href="/try/bank"><strong>학급은행 실제 화면 둘러보기</strong></a> — 출근·직업·주급·세금·저축·주식까지 교실 경제 활동 전체 흐름 확인</li><li><a href="/try/math"><strong>다람연산 실제 화면 둘러보기</strong></a> — 단원별 연산, 오답 원인 자동 분석, 교사용 진도·학습 분석 화면 확인</li><li><a href="/try/idea"><strong>아이디어 보드 실제 화면 둘러보기</strong></a> — 실시간 글·그림·파일 공유와 공지·잠금 관리 기능 확인</li></ul>`
   },
   {
-    slug: "interactive-class-activities", cat: "학급 운영", icon: "💡", read: "5분",
+    slug: "interactive-class-activities", cat: "수업 시간", icon: "💡", read: "5분",
     short: "토의·발표 참여 도구",
     title: "학생 모두가 참여하는 토의·발표 수업 도구 5종 활용 지침",
     summary: "아이디어 보드, 마인드맵, 사실 확인 노트, 라운드 좋아요, 마이크를 연결해 소극적인 학생도 목소리를 내는 참여형 수업 흐름을 설계합니다.",
@@ -507,7 +511,7 @@ const DOC_GUIDES = [
 <div class="callout">1) 친구의 생각 카드에 장난 댓글이나 비방 표현을 쓰지 않습니다.<br>2) 좋아요·투표는 친한 친구 기준이 아니라 ‘근거가 탄탄한 생각’ 기준으로 누릅니다.<br>3) 다른 사람의 글이나 자료를 인용할 때는 꼭 출처를 밝힙니다.</div>`
   },
   {
-    slug: "teacher-document-tools", cat: "학급 운영", icon: "📄", read: "4분",
+    slug: "teacher-document-tools", cat: "선생님 업무", icon: "📄", read: "4분",
     short: "문서·사진·e북 제작 팁",
     title: "설치 없이 브라우저에서 바로 쓰는 교실 문서·사진·e북 제작 도구 가이드",
     summary: "PDF 편집기, 사진 편집실, e북 공방, 안전교육 문구 도구를 활용해 학교 PC 보안 환경에서도 설치 없이 수업 자료와 학급 결과물을 만드는 방법입니다.",
@@ -526,25 +530,32 @@ const DOC_GUIDES = [
 <ul><li><strong>초상권 및 이름표 가리기:</strong> 학급 행사 사진을 외부에 공유해야 할 때는 학생 얼굴·명찰·칠판 속 학급 코드가 노출되지 않도록 사전에 가려 주세요.</li><li><strong>공공·무료 글꼴과 이미지 사용:</strong> 수업 자료에 넣는 그림이나 폰트는 교육 목적 사용이 허용된 라이선스인지 확인하는 습관이 중요합니다.</li></ul>`
   },
   {
-    slug: "educational-games-guide", cat: "교과 학습", icon: "♟️", read: "5분",
+    slug: "educational-games-guide", cat: "쉬는 시간 · 체험권", icon: "♟️", read: "5분",
     short: "교육용 게임 운영 지침",
-    title: "쉬는시간·창체 시간 교육용 보드게임·미니게임 운영 지침",
-    summary: "체스·장기·오목·루미큐브 같은 두뇌 보드게임부터 친환경 농업·자원 에너지 탐구 게임까지, 학급에서 건전하게 활용하는 규칙과 추천 목록을 정리했습니다.",
+    title: "쉬는 시간·보상 게임과 체험권 게임 운영 지침",
+    summary: "바로 여는 쉬는 시간 게임과 선생님 체험권 QR로 정한 시간만 여는 체험권 게임의 차이, 체험권 발급 순서, 학급에서 건전하게 활용하는 약속을 정리했습니다.",
     apps: [["어린이 체스","/icon/sq-chess.webp","https://chess.daramnote.com"],["오목 대회","/icon/sq-omok.webp","https://omok.daramnote.com"],["친환경 농업","/icon/eco.webp","https://eco.daramnote.com"],["자원·에너지","/icon/energy.webp","https://energy.daramnote.com"],["무역왕 항해기","/icon/trade.webp","https://trade.daramnote.com"]],
-    body: `<p>다람노트의 <strong>게임 카테고리</strong>는 단순히 시간을 때우는 자극적인 오락 사이트가 아니라, 초등 교실의 쉬는시간·비 오는 날 실내 놀이·창의적 체험활동·교과 탐구 보상으로 안심하고 열 수 있는 건전한 웹게임들로 구성되어 있습니다. 외부 유해 링크 없이 브라우저에서 바로 실행되는 것이 가장 큰 장점입니다.</p>
+    body: `<p>다람노트의 게임은 <strong>🎮 쉬는 시간·보상</strong>과 <strong>🎟️ 체험권 게임</strong> 두 분류로 나뉘어 있습니다. 두 분류 모두 단순히 시간을 때우는 자극적인 오락 사이트가 아니라, 초등 교실의 쉬는시간·비 오는 날 실내 놀이·창의적 체험활동·교과 탐구 보상으로 안심하고 열 수 있는 건전한 웹게임들로 구성되어 있습니다. 외부 유해 링크 없이 브라우저에서 바로 실행되는 것이 가장 큰 장점입니다.</p>
 <h2>1. 목적별 추천 게임 분류</h2>
 <table><thead><tr><th>목적</th><th>추천 앱</th><th>기대 교육 효과</th></tr></thead><tbody>
 <tr><td><strong>사고력 · 수리 · 전략</strong></td><td>어린이 체스, 장기 한판, 오목 대회, 루미큐브, 벨 커브</td><td>수 읽기, 규칙 이해, 확률·패턴 감각 기르기</td></tr>
 <tr><td><strong>사회 · 과학 · 교과 연계</strong></td><td>친환경 농업, 자원·에너지, 무역왕 항해기, 시간도둑 박물관</td><td>환경·에너지 순환, 교역·경제 원리, 역사·시간 개념 체험</td></tr>
-<tr><td><strong>협동 · 창의 · 표현</strong></td><td>픽셀 아트, 컬러 캐러밴, 급식왕 타이쿤, 머지 카페</td><td>색채 감각, 자원 배분, 간단한 경영·계획 세우기</td></tr>
-<tr><td><strong>짧은 휴식 · 순발력</strong></td><td>카트 그랑프리, 뱀 대격돌, 학교 대시, 고양이 게임</td><td>쉬는시간 5분 스트레스 해소, 학급 소규모 친선전</td></tr>
+<tr><td><strong>협동 · 창의 · 표현</strong></td><td>픽셀 아트🎟️, 컬러 캐러밴🎟️, 급식왕 타이쿤🎟️, 머지 카페🎟️</td><td>색채 감각, 자원 배분, 간단한 경영·계획 세우기</td></tr>
+<tr><td><strong>짧은 휴식 · 순발력</strong></td><td>카트 그랑프리, 뱀 대격돌, 학교 대시🎟️, 고양이 게임🎟️</td><td>쉬는시간 5분 스트레스 해소, 학급 소규모 친선전</td></tr>
 </tbody></table>
-<h2>2. 학급에서 디지털 게임을 건강하게 운영하는 5가지 약속</h2>
+<p>🎟️ 표시는 체험권 게임입니다. 주소만으로는 열리지 않고, 선생님이 발급한 체험권 QR로만 정해진 시간 동안 열립니다.</p>
+
+<h2>2. 🎟️ 체험권 게임과 선생님 체험권</h2>
+<p>체험권 게임 18종은 학생이 아무 때나 접속하지 않도록 잠겨 있습니다. 선생님이 보상이나 활동 시간에 맞춰 <strong>몇 분짜리 체험권</strong>을 만들어 주면, 학생은 QR을 찍어 그 시간 동안만 게임을 엽니다.</p>
+<ol><li><strong>교사코드 준비:</strong> 다람쌤 인스타그램에서 나눔하는 선생님 교사코드를 받습니다. 학생에게는 알려 주지 않습니다.</li><li><strong>체험권 만들기:</strong> 다람노트 홈의 <strong>‘선생님 체험권’</strong> 버튼을 누르고 교사코드를 입력합니다. 열 게임과 시간(5~60분)을 고릅니다.</li><li><strong>QR 띄우기:</strong> 만들어진 QR을 전자칠판에 띄우면 학생이 태블릿으로 찍어 바로 입장합니다.</li><li><strong>시간 종료:</strong> 정한 시간이 지나면 게임이 다시 잠깁니다. 더 하려면 새 체험권을 만듭니다.</li></ol>
+<div class="callout"><strong>운영 팁:</strong> 교사코드는 QR 안에 들어가지 않으므로 학생이 QR을 다시 찍어도 코드를 알 수 없습니다. 잠긴 게임 카드에는 🔒 표시와 ‘체험권으로 열기’ 안내가 보입니다.</div>
+
+<h2>3. 학급에서 디지털 게임을 건강하게 운영하는 5가지 약속</h2>
 <ol><li><strong>정해진 시간에만 열기:</strong> “과제를 다 마친 뒤 5분” 또는 “비 오는 날 점심시간 15분”처럼 사용 시간을 명확히 정해 둡니다.</li><li><strong>소리 끄기(음소거) 기본:</strong> 교실에서는 기기 볼륨을 끄거나 이어폰을 사용해 다른 친구를 배려합니다.</li><li><strong>승패보다 과정 존중하기:</strong> 체스·오목·카트 같은 대전 게임을 할 때 이겼을 때 놀리지 않기, 졌을 때 기기를 거칠게 다루지 않기를 약속합니다.</li><li><strong>눈 휴식 챙기기:</strong> 15분 이상 화면을 본 뒤에는 창밖 먼 곳을 20초 이상 바라보며 눈을 쉬게 합니다.</li><li><strong>교과 활동과 연결하기:</strong> 5~6학년 사회·과학 단원에서는 <em>친환경 농업</em>, <em>자원·에너지</em>, <em>무역왕 항해기</em>를 먼저 10분 체험한 뒤 교과서 개념을 정리하면 몰입도가 높아집니다.</li></ol>
 <div class="callout"><strong>선생님 팁:</strong> 점심시간에 <em>오목 대회</em>나 <em>어린이 체스</em>로 미니 토너먼트를 열어 보면 평소 발표가 적던 학생들도 전략을 보여 주며 자신감을 얻는 경우가 많습니다.</div>`
   },
   {
-    slug: "short-url-and-device-tips", cat: "시작 · 세팅", icon: "🔗", read: "4분",
+    slug: "short-url-and-device-tips", cat: "시작 · 안전", icon: "🔗", read: "4분",
     short: "짧은 주소·기기 세팅법",
     title: "짧은 주소(*.daramnote.com)와 태블릿·크롬북 3초 접속 세팅법",
     summary: "수업 중 칠판에 짧게 적어 바로 들어가게 하는 짧은 주소 목록과 iPad·안드로이드·크롬북 홈 화면 추가, 접속 오류 해결 체크리스트를 안내합니다.",
@@ -570,7 +581,7 @@ const DOC_GUIDES = [
 <ul><li><strong>오타 확인:</strong> <code>daramnote.com</code> 철자가 맞는지, 주소창에 정확히 입력했는지 확인합니다.</li><li><strong>팝업 차단 해제:</strong> 앱 아이콘을 누르면 새 탭으로 열리므로 브라우저 팝업 차단 설정에서 <code>daramnote.com</code>을 허용해 주세요.</li><li><strong>캐시 새로고침:</strong> 앱 배치가 바뀌었는데 옛날 화면이 보이면 <code>Ctrl + Shift + R</code>(모바일은 아래로 당겨 새로고침)을 실행합니다.</li><li><strong>학교 방화벽 확인:</strong> 교육청·학교 보안 필터가 신규 서브도메인을 임시 차단하는 경우 <a href="/contact">문의 페이지</a>로 알려 주세요.</li></ul>`
   },
   {
-    slug: "student-privacy-and-safe-web", cat: "안전 · 정책", icon: "🛡️", read: "4분",
+    slug: "student-privacy-and-safe-web", cat: "시작 · 안전", icon: "🛡️", read: "4분",
     short: "개인정보·안전 이용 수칙",
     title: "학생 개인정보 없이 안전하게 교실 웹앱을 운영하는 기준과 보안 수칙",
     summary: "다람노트가 학생의 실명·이메일·IP를 수집하지 않는 설계 원칙과 공용 태블릿 사용 후 정리 습관, 학부모 안내 시 참고할 핵심 내용을 정리했습니다.",
@@ -823,16 +834,19 @@ ${ld}
       <nav class="nav-group" aria-label="앱 분류">
         ${sbItem("/", "⊞", "전체 앱 홈")}
         ${sbItem("/apps", "🗂️", "앱 소개 전체보기")}
-        ${sbItem("/?cat=0", "📚", "학습 앱")}
-        ${sbItem("/?cat=1", "🏫", "학급 앱")}
-        ${sbItem("/?cat=2", "🎮", "교육용 게임")}
-        ${sbItem("/?cat=3", "🧩", "기타 앱")}
+        ${sbItem("/?cat=0", "🌅", "아침 활동")}
+        ${sbItem("/?cat=1", "📚", "수업 시간")}
+        ${sbItem("/?cat=2", "🏫", "학급 운영")}
+        ${sbItem("/?cat=3", "🎮", "쉬는 시간·보상")}
+        ${sbItem("/?cat=4", "🎟️", "체험권 게임")}
+        ${sbItem("/?cat=5", "🧰", "선생님 업무")}
       </nav>
       <div class="nav-divider"></div>
       <div class="rail-label">활용 가이드 · 지침</div>
       <nav class="nav-group" aria-label="활용 가이드 및 수업 지침">
+        ${sbItem("/guides/daramnote-getting-started", "🌿", "다람노트 시작 가이드")}
         ${sbItem("/guides", "📖", "활용 가이드 전체보기")}
-        ${DOC_GUIDES.map(g => sbItem("/guides/" + g.slug, g.icon, g.short)).join("")}
+        ${sbItem("/guides/student-privacy-and-safe-web", "🛡️", "개인정보·안전 이용 수칙")}
       </nav>
       <div class="nav-divider"></div>
       <div class="rail-label">실제 화면 둘러보기</div>
@@ -878,6 +892,7 @@ ${ld}
           <a href="/">앱 홈</a>
           <a href="/apps">앱 소개</a>
           <a href="/guides">활용 가이드</a>
+          <a href="/guides/student-privacy-and-safe-web">안전 이용 수칙</a>
           <a href="/about">소개</a>
           <a href="/privacy">개인정보처리방침</a>
           <a href="/contact">문의하기</a>
@@ -923,7 +938,7 @@ ${extraScript}
 
 function renderDocPage(normP, contactCfg) {
   if (normP === "/guides") {
-    const cats = ["전체", "시작 · 세팅", "교과 학습", "학급 운영", "안전 · 정책"];
+    const cats = ["전체", "시작 · 안전", "아침 활동", "수업 시간", "학급 운영", "쉬는 시간 · 체험권", "선생님 업무"];
     const tabs = cats.map((c, i) => '<button type="button" class="' + (i === 0 ? "on" : "") + '" data-cat="' + escHtml(c) + '">' + escHtml(c) + "</button>").join("");
     const cards = DOC_GUIDES.map(g => '<a class="g-card" href="/guides/' + g.slug + '" data-cat="' + escHtml(g.cat) + '"><div class="meta"><span class="pill">' + g.icon + " " + escHtml(g.cat) + '</span><span class="pill muted">읽기 ' + g.read + "</span></div><h3>" + escHtml(g.title) + "</h3><p>" + escHtml(g.summary) + '</p><span class="more">자세히 읽기 →</span></a>').join("");
     const contentHtml = `<nav class="crumb"><a href="/">다람노트 홈</a><span>›</span><span>활용 가이드 · 지침</span></nav>
