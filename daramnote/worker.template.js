@@ -71,6 +71,20 @@ const GAME_PASS_HOSTS = {
   "boltgame.dasooni.workers.dev": "skyBolt",
   "drink-merge.dasooni.workers.dev": "drinkMerge",
   "merge-cafe.dasooni.workers.dev": "mergeCafe",
+  "schooldash.dasooni.workers.dev": "schoolDash",
+  "color-caravan.dasooni.workers.dev": "colorCaravan",
+  "shy-dew-40e2.dasooni.workers.dev": "pillDefense",
+  "pixel.dasooni.workers.dev": "pixelArt",
+  "pet.dasooni.workers.dev": "petCare",
+  "skysquad.dasooni.workers.dev": "skySquad",
+  "bloodmoon.dasooni.workers.dev": "bloodMoon",
+  "foodtycoon.dasooni.workers.dev": "foodTycoon",
+  "daram-explore.dasooni.workers.dev": "daramExplore",
+  "petgame.dasooni.workers.dev": "eggToStar",
+  "ocean.dasooni.workers.dev": "wildOcean",
+  "archers.dasooni.workers.dev": "archers",
+  "forest.dasooni.workers.dev": "herbClinic",
+  "daram-team.dasooni.workers.dev": "daramSquad",
 };
 function passGameId(appUrl) {
   try { return GAME_PASS_HOSTS[new URL(String(appUrl || "")).hostname] || ""; } catch { return ""; }

@@ -652,6 +652,8 @@ html.dn-dark .hero-btn-sec { border-color: var(--dn-border); }
 .tc-meta{color:var(--muted,#7a6a58);font-weight:400}
 .tc-new{border:2px dashed var(--dn-accent,#89562E);border-radius:12px;padding:12px;margin-bottom:10px;text-align:center}
 .tc-code{font-size:28px;font-weight:800;letter-spacing:2px;margin:8px 0;user-select:all}
+.lock-ico{font-size:54px;text-align:center}
+.lock-msg{font-size:18px;font-weight:700;text-align:center;margin:6px 0}
 .pass-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .pass-row select{padding:6px 10px;border-radius:8px}
 .pass-until{font-weight:700;color:var(--dn-accent,#89562E)}
@@ -1208,7 +1210,7 @@ function buildCardEl(id, ctx, idx, colStyle, mode, catLabel) {
     const ico = el("span", { class: "cc-ico", style: imgOk(it.img) ? "background:transparent;" : ("background:" + colStyle.bg + ";color:" + colStyle.c + ";") },
       isFolder(id) ? (imgOk(it.img) ? el("img", { src: it.img, alt: "" }) : "📁") : faceOf(it));
     c.append(ico, el("span", { class: "cc-meta" },
-      el("span", { class: "cc-name", text: (it.adminOnly ? "🔒 " : "") + labelName }),
+      el("span", { class: "cc-name", text: (it.adminOnly || (!isFolder(id) && isPassGame(it)) ? "🔒 " : "") + labelName }),
       el("span", { class: "cc-sub", text: sub })
     ));
     if (!S.editing && !isFolder(id) && QR_IDS.has(id)) c.append(qrBtn(id));
@@ -1239,11 +1241,11 @@ function buildCardEl(id, ctx, idx, colStyle, mode, catLabel) {
     el("div", { class: "tc-top" }, ico, rightTop),
     el("div", { style: "min-width:0;" },
       el("div", { class: "tc-cat truncate", text: catLabel || (it.slug ? it.slug + "." + DOMAIN : L("다람노트 앱", "DaramNote App")) }),
-      el("div", { class: "tc-name", text: (it.adminOnly ? "🔒 " : "") + displayName }),
+      el("div", { class: "tc-name", text: (it.adminOnly || (!isFolder(id) && isPassGame(it)) ? "🔒 " : "") + displayName }),
       el("div", { class: "tc-desc", text: sub })
     ),
     el("div", { class: "tc-foot" },
-      el("span", { text: S.editing ? L("편집하기", "Edit") : (isTry ? L("화면 둘러보기", "Preview") : L("도구 열기", "Open App")) }),
+      el("span", { text: S.editing ? L("편집하기", "Edit") : (isTry ? L("화면 둘러보기", "Preview") : (!isFolder(id) && isPassGame(it)) ? L("체험권으로 열기", "Open with a pass") : L("도구 열기", "Open App")) }),
       el("span", { text: "↗" })
     )
   );
@@ -1416,8 +1418,21 @@ function qrCanvas(text, px) {
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect((c + quiet) * cell, (r + quiet) * cell, cell, cell);
   return cv;
 }
+function openLockedInfo(id) {
+  const a = D().apps[id]; if (!a) return;
+  const name = tItemName(a, false);
+  if (!S.token) hit("app:" + id);
+  openSheet("🔒 " + name, el("div", { class: "qr-sheet" },
+    el("div", { class: "lock-ico", text: "🔒" }),
+    el("p", { class: "lock-msg", text: L("이 게임은 체험권이 있어야 열려요.", "This game opens only with a pass.") }),
+    el("p", { class: "hint", text: L("선생님은 교사 코드로 ‘선생님 체험권’을 만들어 QR로 띄워 주세요. 학생이 QR을 찍으면 정한 시간 동안 게임을 할 수 있어요. 교사 코드는 다람쌤 인스타그램 DM으로 받을 수 있어요.", "Teachers can make a timed pass QR with a teacher code. Students scan it to play for the time you choose.") }),
+    el("div", { class: "qr-actions" },
+      el("button", { type: "button", class: "btn pri", text: L("🎟️ 선생님 체험권 만들기", "🎟️ Make a teacher pass"), onclick: () => openTeacherPass() }),
+      S.admin ? el("button", { type: "button", class: "btn", text: "🎟️ 관리자: 시간제 열기 QR", onclick: () => openPassQr(id) }) : null)));
+}
 function openQr(id) {
   const a = D().apps[id]; if (!a) return;
+  if (isPassGame(a)) { openLockedInfo(id); return; }
   const url = qrUrl(a), name = tItemName(a, false), shown = url.replace(/^https?:\/\//, "").replace(/\/$/, "");
   const big = qrCanvas(url, 1200);
   const view = qrCanvas(url, 300);
@@ -1461,7 +1476,7 @@ function qrPrint(png, name, shown, note) {
 
 /* ===== 게임 열기 QR (2026-12-11, 입장권 2단계): 관리자만 · 잠긴 게임을 정해진 시간 동안 열어 줌 =====
    입장권은 서버(/api/game-pass)가 서명함. 화면은 어떤 게임에 버튼을 보일지만 판단함. */
-const PASS_HOSTS = new Set(["cathome.dasooni.workers.dev", "boltgame.dasooni.workers.dev", "drink-merge.dasooni.workers.dev", "merge-cafe.dasooni.workers.dev"]);
+const PASS_HOSTS = new Set(["cathome.dasooni.workers.dev", "boltgame.dasooni.workers.dev", "drink-merge.dasooni.workers.dev", "merge-cafe.dasooni.workers.dev", "schooldash.dasooni.workers.dev", "color-caravan.dasooni.workers.dev", "shy-dew-40e2.dasooni.workers.dev", "pixel.dasooni.workers.dev", "pet.dasooni.workers.dev", "skysquad.dasooni.workers.dev", "bloodmoon.dasooni.workers.dev", "foodtycoon.dasooni.workers.dev", "daram-explore.dasooni.workers.dev", "petgame.dasooni.workers.dev", "ocean.dasooni.workers.dev", "archers.dasooni.workers.dev", "forest.dasooni.workers.dev", "daram-team.dasooni.workers.dev"]); // 입장권이 있어야 열리는 게임(잠긴 게임) — 서버 GAME_PASS_HOSTS 와 같게
 const PASS_MINUTES = [10, 20, 30, 40];
 function isPassGame(a) { try { return !!a && PASS_HOSTS.has(new URL(a.url).hostname); } catch { return false; } }
 function passGameIds() { return Object.keys(D().apps).filter(id => isPassGame(D().apps[id])); }
@@ -1741,6 +1756,7 @@ function openItem(id) {
   if (isFolder(id)) { S.openFolder = id; renderFolder(); $("#folderView").classList.add("show"); return; }
   const a = D().apps[id]; if (!a) return;
   const u = safeUrl(a.url); if (!u) { toast("주소가 비어 있음"); return; }
+  if (!S.editing && isPassGame(a)) { openLockedInfo(id); return; }
   if (!S.token && !S.editing) hit("app:" + id);
   window.open(u, "_blank", "noopener");
 }
