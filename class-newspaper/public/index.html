@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리반 매일 학급신문</title>
+  <meta name="description" content="매일 발행되는 우리 반 학급신문을 웹에서 바로 읽고 PDF로 저장하세요." />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232C5E4F'/%3E%3Crect x='14' y='12' width='36' height='40' rx='3' fill='%23FAF6EE'/%3E%3Crect x='20' y='19' width='24' height='5' rx='1' fill='%232C5E4F'/%3E%3Crect x='20' y='28' width='11' height='10' rx='1' fill='%23C85A32'/%3E%3Crect x='34' y='28' width='10' height='3' rx='1' fill='%234A433B'/%3E%3Crect x='34' y='34' width='10' height='3' rx='1' fill='%234A433B'/%3E%3Crect x='20' y='42' width='24' height='3' rx='1' fill='%234A433B'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@600;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="paper-shell">
+    <!-- 신문 제호 (Masthead) -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <div class="meta-left">
+          <span id="todayDateText" class="meta-chip">오늘 날짜</span>
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <span id="classNameBadge" class="meta-chip">우리 반</span>
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <span id="totalIssuesBadge" class="meta-chip">총 0호 발행</span>
+        </div>
+        <div class="meta-right">
+          <button id="openAdminBtn" class="btn-ghost btn-sm" type="button">
+            <span class="icon" aria-hidden="true">✎</span>
+            <span id="adminBtnLabel">선생님 관리</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="masthead-brand">
+        <div class="masthead-ornament">DAILY CLASS NEWSPAPER</div>
+        <h1 id="siteTitle" class="masthead-title">우리반 매일 학급신문</h1>
+        <p id="siteSubtitle" class="masthead-subtitle">매일매일 자라나는 우리 반의 소중한 이야기</p>
+      </div>
+
+      <div id="noticeBanner" class="notice-banner" hidden>
+        <span class="notice-tag" id="teacherTag">담임 선생님 알림</span>
+        <p id="siteNotice" class="notice-text"></p>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 오늘의 신문 / 선택된 학급신문 뷰어 -->
+      <section id="viewerSection" class="viewer-section" aria-label="학급신문 읽기">
+        <!-- 초기 로딩 상태 -->
+        <div id="initialLoading" class="state-card">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="state-title">학급신문을 펼쳐보는 중입니다...</p>
+        </div>
+
+        <!-- 신문이 아직 없을 때 -->
+        <div id="emptyState" class="state-card empty-state" hidden>
+          <div class="empty-emblem" aria-hidden="true">📰</div>
+          <h2 class="state-title">아직 발행된 학급신문이 없습니다</h2>
+          <p class="state-desc">
+            선생님 관리 화면에서 첫 번째 PDF 학급신문을 올려보세요.<br />
+            업로드 즉시 화면에서 바로 넘겨보고 PDF로 저장할 수 있습니다.
+          </p>
+          <button id="emptyUploadBtn" class="btn-primary" type="button">첫 학급신문 올리기</button>
+        </div>
+
+        <!-- 선택된 신문 뷰어 본체 -->
+        <article id="issueReader" class="issue-reader" hidden>
+          <div class="issue-headline-bar">
+            <div class="issue-headline-meta">
+              <span id="activeIssueNumber" class="issue-badge">제 1호</span>
+              <time id="activeIssueDate" class="issue-date"></time>
+              <span id="activeIssueInfo" class="issue-file-meta"></span>
+            </div>
+            <h2 id="activeIssueTitle" class="issue-title"></h2>
+            <p id="activeIssueSummary" class="issue-summary" hidden></p>
+          </div>
+
+          <!-- PDF 조작 및 공유/다운로드 툴바 -->
+          <div class="viewer-toolbar" role="toolbar" aria-label="신문 보기 도구">
+            <div class="toolbar-group">
+              <div class="segmented" role="group" aria-label="보기 방식">
+                <button id="modeScrollBtn" class="seg-btn active" type="button" title="모든 페이지를 세로로 쭉 내려보기">
+                  전체 스크롤
+                </button>
+                <button id="modeSingleBtn" class="seg-btn" type="button" title="한 페이지씩 넘겨보기">
+                  한 쪽씩
+                </button>
+              </div>
+
+              <div id="pageNavGroup" class="page-nav" hidden>
+                <button id="prevPageBtn" class="tool-btn" type="button" aria-label="이전 쪽">◀</button>
+                <span id="pageIndicator" class="page-indicator">1 / 1</span>
+                <button id="nextPageBtn" class="tool-btn" type="button" aria-label="다음 쪽">▶</button>
+              </div>
+
+              <div class="zoom-group">
+                <button id="zoomOutBtn" class="tool-btn" type="button" aria-label="축소" title="축소">−</button>
+                <button id="zoomResetBtn" class="tool-btn zoom-label" type="button" title="화면 폭에 맞추기">폭 맞춤</button>
+                <button id="zoomInBtn" class="tool-btn" type="button" aria-label="확대" title="확대">+</button>
+              </div>
+            </div>
+
+            <div class="toolbar-group toolbar-actions">
+              <button id="likeIssueBtn" class="btn-like" type="button" title="잘 읽었어요 공감하기">
+                <span class="heart" aria-hidden="true">♥</span>
+                <span>잘 읽었어요</span>
+                <span id="likeCount" class="like-count">0</span>
+              </button>
+              <button id="shareLinkBtn" class="btn-secondary" type="button" title="이 신문 주소 복사">
+                링크 복사
+              </button>
+              <button id="printPdfBtn" class="btn-secondary" type="button" title="새 창으로 열어 인쇄">
+                인쇄
+              </button>
+              <a id="downloadPdfLink" class="btn-accent" href="#" download>
+                PDF 다운로드
+              </a>
+            </div>
+          </div>
+
+          <!-- PDF 캔버스 렌더링 스테이지 -->
+          <div id="pdfStage" class="pdf-stage">
+            <div id="pdfLoading" class="pdf-loading" hidden>
+              <div class="spinner" aria-hidden="true"></div>
+              <p>신문을 선명하게 불러오는 중...</p>
+            </div>
+            <div id="pdfPagesContainer" class="pdf-pages"></div>
+            <div id="pdfFallback" class="pdf-fallback" hidden>
+              <p>현재 브라우저 환경에서 내장 미리보기를 표시할 수 없습니다.</p>
+              <div class="fallback-actions">
+                <a id="fallbackOpenLink" class="btn-secondary" href="#" target="_blank" rel="noopener">새 창에서 보기</a>
+                <a id="fallbackDownloadLink" class="btn-accent" href="#" download>PDF 다운로드</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 이전호 / 다음호 빠른 이동 -->
+          <nav class="issue-pager" aria-label="이전호 및 다음호 이동">
+            <button id="olderIssueBtn" class="pager-btn" type="button" hidden>
+              <span class="pager-dir">← 지난 호</span>
+              <span id="olderIssueTitle" class="pager-title"></span>
+            </button>
+            <button id="newerIssueBtn" class="pager-btn pager-next" type="button" hidden>
+              <span class="pager-dir">다음 호 →</span>
+              <span id="newerIssueTitle" class="pager-title"></span>
+            </button>
+          </nav>
+        </article>
+      </section>
+
+      <!-- 지난 학급신문 아카이브 (달력 + 목록) -->
+      <section id="archiveSection" class="archive-section" aria-label="지난 학급신문 아카이브">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">지난 학급신문 서고</h2>
+            <p class="section-sub">달력이나 목록에서 원하는 날짜의 학급신문을 바로 펼쳐보세요.</p>
+          </div>
+          <div class="archive-controls">
+            <div class="search-box">
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="제목, 내용, 날짜(2026-12) 검색..."
+                aria-label="학급신문 검색"
+              />
+            </div>
+            <div class="segmented" role="group" aria-label="아카이브 보기 방식">
+              <button id="viewCalendarBtn" class="seg-btn active" type="button">달력</button>
+              <button id="viewListBtn" class="seg-btn" type="button">목록</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 달력 뷰 -->
+        <div id="calendarView" class="calendar-panel">
+          <div class="calendar-header">
+            <button id="prevMonthBtn" class="tool-btn" type="button" aria-label="이전 달">◀</button>
+            <h3 id="calendarMonthLabel" class="calendar-month">2026년 12월</h3>
+            <button id="nextMonthBtn" class="tool-btn" type="button" aria-label="다음 달">▶</button>
+          </div>
+          <div class="calendar-weekdays" aria-hidden="true">
+            <span class="sun">일</span>
+            <span>월</span>
+            <span>화</span>
+            <span>수</span>
+            <span>목</span>
+            <span>금</span>
+            <span class="sat">토</span>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+          <p class="calendar-legend">
+            <span class="legend-dot"></span> 신문이 발행된 날짜를 누르면 해당 학급신문이 바로 열립니다.
+          </p>
+        </div>
+
+        <!-- 목록 뷰 -->
+        <div id="listView" class="list-panel" hidden>
+          <div id="monthChips" class="month-chips" role="tablist" aria-label="월별 필터"></div>
+          <div id="archiveList" class="archive-grid"></div>
+          <p id="noSearchResult" class="empty-search" hidden>검색 조건에 맞는 학급신문이 없습니다.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="paper-footer">
+      <p id="footerCopy">우리반 매일 학급신문 · Cloudflare Workers로 안전하게 운영됩니다.</p>
+    </footer>
+  </div>
+
+  <!-- 선생님 관리 모달 -->
+  <div id="adminModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="adminModalTitle" class="modal-title">선생님 관리실</h2>
+          <p class="modal-sub">매일 새 학급신문 PDF를 올리고 신문 정보를 관리합니다.</p>
+        </div>
+        <button id="closeAdminBtn" class="modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <!-- 로그인 화면 -->
+      <div id="adminLoginPanel" class="modal-body">
+        <form id="adminLoginForm" class="login-form">
+          <label class="field-label" for="adminPasswordInput">관리자 비밀번호</label>
+          <input
+            id="adminPasswordInput"
+            type="password"
+            class="text-input"
+            placeholder="비밀번호를 입력하세요"
+            autocomplete="current-password"
+            required
+          />
+          <p id="loginErrorMsg" class="error-text" hidden></p>
+          <button id="loginSubmitBtn" class="btn-primary full-width" type="submit">로그인</button>
+        </form>
+      </div>
+
+      <!-- 로그인 후 관리 패널 -->
+      <div id="adminDashboardPanel" class="modal-body" hidden>
+        <div class="admin-tabs" role="tablist">
+          <button class="admin-tab active" data-tab="upload" type="button">새 신문 올리기</button>
+          <button class="admin-tab" data-tab="manage" type="button">발행 목록 관리</button>
+          <button class="admin-tab" data-tab="settings" type="button">신문 설정</button>
+          <button id="adminLogoutBtn" class="admin-tab tab-logout" type="button">로그아웃</button>
+        </div>
+
+        <!-- 탭 1: 새 신문 올리기 -->
+        <div id="tabUpload" class="admin-tab-panel">
+          <form id="uploadForm" class="admin-form">
+            <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="PDF 파일 선택 또는 끌어다 놓기">
+              <input id="pdfFileInput" type="file" accept="application/pdf,.pdf" hidden />
+              <div id="dropZoneEmpty" class="drop-empty">
+                <div class="drop-icon" aria-hidden="true">📄</div>
+                <p class="drop-title">학급신문 PDF 파일을 끌어다 놓거나 클릭해 선택하세요</p>
+                <p class="drop-hint">최대 20MB · 선택하면 자동으로 페이지 수와 미리보기를 확인합니다</p>
+              </div>
+              <div id="dropZoneSelected" class="drop-selected" hidden>
+                <canvas id="uploadPreviewCanvas" class="preview-thumb"></canvas>
+                <div class="preview-info">
+                  <strong id="selectedFileName"></strong>
+                  <span id="selectedFileMeta"></span>
+                  <button id="changeFileBtn" class="btn-ghost btn-sm" type="button">다른 파일 고르기</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label class="field-label" for="issueDateInput">발행일 *</label>
+                <input id="issueDateInput" type="date" class="text-input" required />
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="issueNumberInput">발행 호수 *</label>
+                <input id="issueNumberInput" type="number" min="1" class="text-input" required />
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="issueTitleInput">신문 제목 *</label>
+              <input
+                id="issueTitleInput"
+                type="text"
+                maxlength="120"
+                class="text-input"
+                placeholder="예: 겨울맞이 교실 꾸미기와 독서 릴레이"
+                required
+              />
+            </div>
+
+            <div class="form-field">
+              <label class="field-label" for="issueSummaryInput">오늘의 한줄 요약 (선택)</label>
+              <textarea
+                id="issueSummaryInput"
+                rows="2"
+                maxlength="300"
+                class="text-input"
+                placeholder="학부모님께 전할 간단한 오늘의 주요 소식을 적어주세요."
+              ></textarea>
+            </div>
+
+            <p id="uploadErrorMsg" class="error-text" hidden></p>
+            <button id="uploadSubmitBtn" class="btn-primary full-width" type="submit">학급신문 발행하기</button>
+          </form>
+        </div>
+
+        <!-- 탭 2: 발행 목록 관리 -->
+        <div id="tabManage" class="admin-tab-panel" hidden>
+          <div id="manageIssuesList" class="manage-list"></div>
+          <p id="manageEmptyMsg" class="empty-search" hidden>등록된 학급신문이 아직 없습니다.</p>
+        </div>
+
+        <!-- 탭 3: 신문 설정 및 비밀번호 변경 -->
+        <div id="tabSettings" class="admin-tab-panel" hidden>
+          <form id="settingsForm" class="admin-form">
+            <div class="form-field">
+              <label class="field-label" for="settingTitleInput">학급신문 이름</label>
+              <input id="settingTitleInput" type="text" maxlength="60" class="text-input" required />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="settingSubtitleInput">신문 부제</label>
+              <input id="settingSubtitleInput" type="text" maxlength="120" class="text-input" />
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="field-label" for="settingClassNameInput">학급명</label>
+                <input id="settingClassNameInput" type="text" maxlength="40" class="text-input" />
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="settingTeacherNameInput">담임 선생님 표기</label>
+                <input id="settingTeacherNameInput" type="text" maxlength="40" class="text-input" />
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="settingNoticeInput">상단 알림 한마디 (비워두면 숨김)</label>
+              <textarea id="settingNoticeInput" rows="2" maxlength="240" class="text-input"></textarea>
+            </div>
+
+            <hr class="divider" />
+            <h3 class="sub-heading">관리자 비밀번호 변경 (필요할 때만 입력)</h3>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="field-label" for="currentPwdInput">현재 비밀번호</label>
+                <input id="currentPwdInput" type="password" class="text-input" autocomplete="current-password" />
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="newPwdInput">새 비밀번호 (4자 이상)</label>
+                <input id="newPwdInput" type="password" minlength="4" maxlength="64" class="text-input" autocomplete="new-password" />
+              </div>
+            </div>
+
+            <p id="settingsErrorMsg" class="error-text" hidden></p>
+            <button id="settingsSubmitBtn" class="btn-primary full-width" type="submit">설정 저장하기</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 신문 수정 서브 모달 -->
+  <div id="editIssueModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="editModalTitle" class="modal-title">학급신문 정보 수정</h2>
+        <button id="closeEditBtn" class="modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="editIssueForm" class="admin-form">
+          <input id="editIssueId" type="hidden" />
+          <div class="form-row">
+            <div class="form-field">
+              <label class="field-label" for="editIssueDate">발행일</label>
+              <input id="editIssueDate" type="date" class="text-input" required />
+            </div>
+            <div class="form-field">
+              <label class="field-label" for="editIssueNumber">호수</label>
+              <input id="editIssueNumber" type="number" min="1" class="text-input" required />
+            </div>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editIssueTitle">신문 제목</label>
+            <input id="editIssueTitle" type="text" maxlength="120" class="text-input" required />
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editIssueSummary">한줄 요약</label>
+            <textarea id="editIssueSummary" rows="2" maxlength="300" class="text-input"></textarea>
+          </div>
+          <div class="form-field">
+            <label class="field-label" for="editPdfFile">PDF 파일 교체 (선택)</label>
+            <input id="editPdfFile" type="file" accept="application/pdf,.pdf" class="text-input" />
+          </div>
+          <p id="editErrorMsg" class="error-text" hidden></p>
+          <button id="editSubmitBtn" class="btn-primary full-width" type="submit">수정 완료</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="/app.js"></script>
+<script data-dn-home>(function(){try{if(window.top!==window.self)return;if(document.getElementById("dn-home-host"))return;function mount(){if(document.getElementById("dn-home-host"))return;var h=document.createElement("div");h.id="dn-home-host";h.style.cssText="position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:2147483646;pointer-events:none;";var r=h.attachShadow?h.attachShadow({mode:"open"}):h;r.innerHTML='<style>@media print{:host{display:none!important}}a{pointer-events:auto;display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px 0 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#1B221D;border:1px solid rgba(79,119,88,.32);box-shadow:0 3px 12px rgba(27,34,29,.14),0 1px 2px rgba(27,34,29,.08);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:700 12px/1 -apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em;text-decoration:none;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer;transition:transform .14s ease,border-color .14s ease,background .14s ease,box-shadow .14s ease;}a:hover{border-color:#4F7758;background:rgba(245,249,246,.98);transform:translateY(-1px);box-shadow:0 6px 16px rgba(79,119,88,.22);}a:active{transform:scale(.97);}.ic{font-size:13px;line-height:1;}.ar{font-size:11px;color:#4F7758;font-weight:800;}@media(prefers-color-scheme:dark){a{background:rgba(24,29,25,.88);color:#F1F5F0;border-color:rgba(111,161,124,.38);}a:hover{background:rgba(31,37,32,.96);border-color:#6FA17C;}.ar{color:#6FA17C;}}@media(max-width:640px){a{height:30px;padding:0 9px 0 8px;font-size:11.5px;}}</style><a href="https://daramnote.com/" title="다람노트로 돌아가기 (드래그해서 이동 가능)"><span class="ar">←</span><span class="ic">🐿️</span><span>다람노트</span></a>';(document.body||document.documentElement).appendChild(h);var a=r.querySelector("a");var K="dn_home_pos";try{var sv=JSON.parse(sessionStorage.getItem(K)||"null");if(sv&&typeof sv.x==="number"&&typeof sv.y==="number"){h.style.right="auto";h.style.bottom="auto";h.style.left=Math.max(8,Math.min(window.innerWidth-100,sv.x))+"px";h.style.top=Math.max(8,Math.min(window.innerHeight-40,sv.y))+"px";}}catch(e){}var sx=0,sy=0,ox=0,oy=0,moved=false,down=false;a.addEventListener("pointerdown",function(e){if(e.button&&e.button!==0)return;down=true;moved=false;var rc=h.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=rc.left;oy=rc.top;try{a.setPointerCapture(e.pointerId);}catch(err){}});a.addEventListener("pointermove",function(e){if(!down)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)>6)moved=true;if(moved){var nx=Math.max(6,Math.min(window.innerWidth-h.offsetWidth-6,ox+dx));var ny=Math.max(6,Math.min(window.innerHeight-h.offsetHeight-6,oy+dy));h.style.right="auto";h.style.bottom="auto";h.style.left=nx+"px";h.style.top=ny+"px";}});function end(){if(!down)return;down=false;if(moved){var rc=h.getBoundingClientRect();try{sessionStorage.setItem(K,JSON.stringify({x:Math.round(rc.left),y:Math.round(rc.top)}));}catch(e){}}}a.addEventListener("pointerup",end);a.addEventListener("pointercancel",end);a.addEventListener("click",function(e){if(moved){e.preventDefault();moved=false;}});}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();}catch(e){}})();</script>
+</body>
+</html>
