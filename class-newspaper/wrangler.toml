@@ -1,0 +1,27 @@
+# 우리반 학급신문 (paper.daramnote.com) — Cloudflare Worker 설정
+name = "class-newspaper"
+main = "src/worker.js"
+account_id = "2e12774e3e2f42e7ab7cc15861d6967a"
+compatibility_date = "2026-12-06"
+compatibility_flags = ["nodejs_compat"]
+
+routes = [
+  { pattern = "paper.daramnote.com", custom_domain = true }
+]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[kv_namespaces]]
+binding = "NEWSPAPER_KV"
+id = "3bb7c99022a04cb396bffd9999f6327e"
+
+# 비밀값(코드에 적지 않음, wrangler secret put 으로 등록)
+#   ADMIN_PASSWORD  관리자 처음 비밀번호
+#   SESSION_SECRET  로그인 쿠키 서명 키
+#   UPLOAD_TOKEN    (예전부터 등록된 값, 현재 코드에서는 쓰지 않음)
+#   PUBLISH_TOKEN   자동 발행 API(/api/publish) 인증 토큰
