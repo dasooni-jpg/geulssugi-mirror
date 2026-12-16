@@ -20,6 +20,10 @@ const MAXP = 60;        // 방 하나 최대 인원
 const MAXPARTY = 4;     // 무리 최대 인원
 const MAXLEN = 600;     // 메시지 한 개 최대 글자
 const QN = 8, EN = 6;   // 빠른 말 개수, 감정 표현 개수 (화면 쪽 QUICK, EMO 와 같아야 함)
+const TICK = 100;       // 이동 정보를 모아 보내는 간격(ms). 50명이 한 지역에 있어도 보내는 횟수가 크게 줄어듦
+// 반 보스 설정: 제한 시간(초), 참가자 한 명당 체력(레벨에 비례), 난이도 배율, 한 번에 받는 최대 피해
+const RAID = { secs: 600, hpBase: 10, hpPerLv: 3, hpMul: 400, level: { easy: 0.6, normal: 1, hard: 1.6 }, maxHit: 5000 };
+const QMAX = 3000;      // 방 하나에 남기는 퀴즈 기록 최대 개수 (넘으면 오래된 것부터 지움)
 
 // 거친 말 (띄어쓰기·숫자·기호를 지운 뒤 포함 여부로 검사). 완전하지 않으므로 기본값은 '빠른 말만'.
 const BAD = ['시발', '씨발', '씨바', '시바', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '븅신', '빙신', '개새', '새끼', '쌔끼', '존나', '졸라', 'ㅈㄴ',
@@ -35,6 +39,7 @@ function badText(s) {
 const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const cleanNick = (s) => String(s || '').replace(/[^\p{L}\p{N} _]/gu, '').trim().slice(0, 8) || '나그네';
 const cleanLook = (l) => ({ s: int(l?.s, 0, 3) ? l.s : 0, c: int(l?.c, 0, 7) ? l.c : 0, h: int(l?.h, 0, 3) ? l.h : 0 });
+const cleanTxt = (s, n) => String(s ?? '').replace(/[^\p{L}\p{N} _\-/]/gu, '').slice(0, n);
 const cleanHp = (v) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1, Math.round(v * 20) / 20)) : 1);
 
 export default {
@@ -60,12 +65,59 @@ export class World {
     this.cfg = null;
     this.dead = new Set();
     this.fails = [];
+    this.dirty = new Map();   // 이동한 사람: id → [id,x,y,d,map]
+    this.tickT = null;
+    this.raid = undefined;    // 반 보스 상태 (저장소에서 한 번 읽음)
+    this.raidDirty = false;
+    this.raidSaved = 0;
+    ctx.storage.sql.exec(`CREATE TABLE IF NOT EXISTS qres(t INTEGER, nick TEXT, topic TEXT, lv INTEGER, c INTEGER, n INTEGER, r INTEGER, practice INTEGER, code TEXT)`);
     // 연결 유지용 ping 은 방을 깨우지 않고 바로 답함 (비용 절약)
     try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}')); } catch (e) {}
   }
   async conf() {
     if (!this.cfg) this.cfg = (await this.ctx.storage.get('cfg')) || { mode: 'quick', pin: '', ban: [] };
     return this.cfg;
+  }
+  async loadRaid() {
+    if (this.raid === undefined) this.raid = (await this.ctx.storage.get('raid')) || null;
+    return this.raid;
+  }
+  raidPub() {
+    const r = this.raid; if (!r) return null;
+    return { hp: r.hp, max: r.max, end: r.end, lvl: r.lvl };
+  }
+  // 이동·보스 체력을 TICK 마다 한꺼번에 보냄
+  schedule() { if (!this.tickT) this.tickT = setTimeout(() => this.flush(), TICK); }
+  flush() {
+    this.tickT = null;
+    const byMap = new Map();
+    for (const v of this.dirty.values()) { const l = byMap.get(v[4]) || []; l.push(v.slice(0, 4)); byMap.set(v[4], l); }
+    this.dirty.clear();
+    const msgs = new Map([...byMap].map(([k, l]) => [k, JSON.stringify({ t: 'mvs', l })]));
+    const rmsg = this.raidDirty && this.raid ? JSON.stringify({ t: 'raid', hp: this.raid.hp, max: this.raid.max }) : null;
+    this.raidDirty = false;
+    for (const x of this.all()) {
+      const m = msgs.get(x.a.map); if (m) this.tx(x.w, m);
+      if (rmsg) this.tx(x.w, rmsg);
+    }
+    if (rmsg && Date.now() - this.raidSaved > 3000) { this.raidSaved = Date.now(); this.ctx.storage.put('raid', this.raid); }
+  }
+  async endRaid(win) {
+    const r = this.raid; if (!r) return;
+    this.raid = null; this.raidDirty = false;
+    await this.ctx.storage.delete('raid');
+    try { await this.ctx.storage.deleteAlarm(); } catch (e) {}
+    const list = Object.entries(r.dmg).sort((a, b) => b[1] - a[1]);
+    const top = list.slice(0, 10);
+    for (const x of this.all()) {
+      const my = r.dmg[x.a.nick] || 0;
+      const rank = my ? list.findIndex((e) => e[0] === x.a.nick) + 1 : 0;
+      this.tx(x.w, { t: 'raidend', win, top, n: list.length, my, rank });
+    }
+  }
+  async alarm() {
+    await this.loadRaid();
+    if (this.raid && Date.now() >= this.raid.end - 500) await this.endRaid(false);
   }
   async fetch() {
     const [client, server] = Object.values(new WebSocketPair());
@@ -88,7 +140,7 @@ export class World {
   find(id) { return this.all().find((x) => x.a.id === id); }
   tx(w, o) { try { w.send(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) {} }
   bc(o, pred) { const s = JSON.stringify(o); for (const x of this.all()) if (pred(x.a)) this.tx(x.w, s); }
-  pub(a) { return { id: a.id, nick: a.nick, cls: a.cls, look: a.look, lv: a.lv, map: a.map, x: a.x, y: a.y, d: a.d, hp: a.hp }; }
+  pub(a) { return { id: a.id, nick: a.nick, cls: a.cls, look: a.look, lv: a.lv, map: a.map, x: a.x, y: a.y, d: a.d, hp: a.hp, pr: a.pr }; }
   put(w, a) { try { w.serializeAttachment(a); } catch (e) {} }
   members(pid) { return pid ? this.all().filter((x) => x.a.p === pid) : []; }
   sendParty(pid) {
@@ -131,10 +183,11 @@ export class World {
         id: crypto.randomUUID().slice(0, 8), nick, base,
         cls: CLS.has(m.cls) ? m.cls : 'sword', look: cleanLook(m.look), lv: int(m.lv, 1, 999) ? m.lv : 1,
         map: MAPS.has(m.map) ? m.map : 'town', x: int(m.x, 0, 99) ? m.x : 15, y: int(m.y, 0, 99) ? m.y : 12,
-        d: int(m.d, 0, 3) ? m.d : 0, hp: cleanHp(m.hp), p: null, inv: null, ct: 0, et: 0,
+        d: int(m.d, 0, 3) ? m.d : 0, hp: cleanHp(m.hp), pr: m.pr ? 1 : 0, p: null, inv: null, ct: 0, et: 0,
       });
       this.put(w, a);
-      this.tx(w, { t: 'welcome', id: a.id, nick, mode: cfg.mode, list: this.all(w).map((x) => this.pub(x.a)) });
+      await this.loadRaid();
+      this.tx(w, { t: 'welcome', id: a.id, nick, mode: cfg.mode, raid: this.raidPub(), list: this.all(w).map((x) => this.pub(x.a)) });
       this.bc({ t: 'join', p: this.pub(a) }, (o) => o.id !== a.id);
       return;
     }
@@ -144,19 +197,20 @@ export class World {
       case 'mv':
         if (!int(m.x, 0, 99) || !int(m.y, 0, 99) || !int(m.d, 0, 3)) break;
         a.x = m.x; a.y = m.y; a.d = m.d; this.put(w, a);
-        this.bc({ t: 'mv', id: a.id, x: a.x, y: a.y, d: a.d }, (o) => o.id !== a.id && o.map === a.map);
+        this.dirty.set(a.id, [a.id, a.x, a.y, a.d, a.map]); this.schedule();
         return;
       case 'map':
         if (!MAPS.has(m.map) || !int(m.x, 0, 99) || !int(m.y, 0, 99)) break;
-        a.map = m.map; a.x = m.x; a.y = m.y; this.put(w, a);
+        a.map = m.map; a.x = m.x; a.y = m.y; this.put(w, a); this.dirty.delete(a.id);
         this.bc({ t: 'map', id: a.id, map: a.map, x: a.x, y: a.y }, (o) => o.id !== a.id);
         return;
       case 'st':
         if (int(m.lv, 1, 999)) a.lv = m.lv;
         if (m.hp != null) a.hp = cleanHp(m.hp);
         if (m.look) a.look = cleanLook(m.look);
+        if (m.pr != null) a.pr = m.pr ? 1 : 0;
         this.put(w, a);
-        this.bc({ t: 'st', id: a.id, lv: a.lv, hp: a.hp, look: a.look }, (o) => o.id !== a.id);
+        this.bc({ t: 'st', id: a.id, lv: a.lv, hp: a.hp, look: a.look, pr: a.pr }, (o) => o.id !== a.id);
         return;
       case 'chat': {
         const cfg = await this.conf();
@@ -208,7 +262,30 @@ export class World {
       case 'heal': {
         if (!a.p || !int(m.a, 1, 5000)) break;
         const b = this.find(m.to);
-        if (b && b.a.p === a.p && b.a.map === a.map) this.tx(b.w, { t: 'healed', a: m.a, from: a.id });
+        if (b && b.a.p === a.p && b.a.map === a.map) this.tx(b.w, { t: 'healed', a: m.a, from: a.id, g: m.g ? 1 : 0 });
+        break;
+      }
+      case 'rhit': {
+        await this.loadRaid();
+        const r = this.raid; if (!r || !int(m.a, 1, RAID.maxHit)) break;
+        if (!a.hw || now - a.hw >= 1000) { a.hw = now; a.hc = 0; }
+        if (++a.hc > 10) break;                       // 1초에 10번 넘게 때리면 무시
+        if (now > r.end) { await this.endRaid(false); break; }
+        const hitA = Math.min(m.a, r.hp);
+        r.hp -= hitA;
+        r.dmg[a.nick] = (r.dmg[a.nick] || 0) + hitA;
+        if (r.hp <= 0) { this.put(w, a); await this.endRaid(true); return; }
+        this.raidDirty = true; this.schedule();
+        break;
+      }
+      case 'qres': {
+        if (!int(m.c, 0, 50) || !int(m.n, 1, 50) || !int(m.r, 0, 50) || !int(m.lv, 1, 3)) break;
+        if (now - (a.qt || 0) < 5000) break;          // 5초에 한 번까지
+        a.qt = now;
+        const sql = this.ctx.storage.sql;
+        sql.exec('INSERT INTO qres VALUES (?,?,?,?,?,?,?,?,?)', now, a.nick, cleanTxt(m.topic, 12), m.lv, m.c, m.n, m.r, m.p ? 1 : 0, cleanTxt(m.code, 80));
+        const cnt = sql.exec('SELECT COUNT(*) AS k FROM qres').one().k;
+        if (cnt > QMAX) sql.exec('DELETE FROM qres WHERE rowid IN (SELECT rowid FROM qres ORDER BY t LIMIT ?)', cnt - QMAX);
         break;
       }
       case 'teach': await this.teach(w, a, m, now); break;
@@ -240,6 +317,26 @@ export class World {
       }
     }
     if (m.unban) { cfg.ban = []; msg += '내보낸 학생이 다시 들어올 수 있음.'; }
+    if (m.raid && RAID.level[m.raid]) {
+      await this.loadRaid();
+      if (this.raid) msg += '이미 반 보스가 나와 있음.';
+      else {
+        const ps = this.all();
+        const max = Math.round(ps.reduce((s, x) => s + (RAID.hpBase + RAID.hpPerLv * x.a.lv) * RAID.hpMul, 0) * RAID.level[m.raid]) || 1000;
+        this.raid = { hp: max, max, end: now + RAID.secs * 1000, lvl: m.raid, dmg: {} };
+        await this.ctx.storage.put('raid', this.raid);
+        await this.ctx.storage.setAlarm(this.raid.end);
+        this.bc({ t: 'raidstart', raid: this.raidPub() }, () => true);
+        msg += `반 보스를 불러냄 (체력 ${max.toLocaleString()}, 10분).`;
+      }
+    }
+    if (m.raidStop) { await this.loadRaid(); if (this.raid) { await this.endRaid(false); msg += '반 보스를 거둬들임.'; } }
+    if (m.qclear) { this.ctx.storage.sql.exec('DELETE FROM qres'); msg += '퀴즈 기록을 모두 지움.'; }
+    if (m.qlist) {
+      const rows = this.ctx.storage.sql.exec('SELECT t,nick,topic,lv,c,n,r,practice,code FROM qres ORDER BY t DESC LIMIT 1000').toArray();
+      this.tx(w, { t: 'qlist', rows: rows.map((o) => [o.t, o.nick, o.topic, o.lv, o.c, o.n, o.r, o.practice, o.code]) });
+      if (!msg) return;
+    }
     await this.ctx.storage.put('cfg', cfg);
     this.tx(w, { t: 'tok', m: msg || '비밀번호 확인됨.', mode: cfg.mode, ban: cfg.ban.length });
   }
