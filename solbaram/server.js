@@ -6,6 +6,8 @@
  *
  *  - 주소 /           : 게임 화면
  *  - 주소 /ws?room=코드 : 함께하기 방 (방 코드 하나 = Durable Object 하나)
+ *  - 주소 /chs?room=코드 : 채널(1~9)별 인원과 별명 (채널 옮기기·친구 찾기용)
+ *  - 채널(코드_2 … 코드_9)은 선생님 설정을 본 방(1채널)에서 받아 씀. 설정은 본 방에만 저장함.
  *
  * 저장하는 것: 방 설정(채팅 방식, 선생님 비밀번호, 내보낸 별명)뿐임.
  * 학생 기록(레벨·장비·퀴즈)은 서버에 저장하지 않고 각 기기 브라우저에만 남음.
@@ -13,7 +15,7 @@
  */
 const APP_HTML = /*__APP_HTML__*/'';
 
-const MAPS = new Set(['town', 'field', 'forest', 'valley', 'beach', 'cave', 'market', 'shrine']);
+const MAPS = new Set(['town', 'field', 'forest', 'valley', 'beach', 'cave', 'market', 'shrine', 'dgn']);
 const CLS = new Set(['sword', 'bow', 'shaman']);
 const MODES = new Set(['quick', 'free', 'off']);
 const MAXP = 60;        // 방 하나 최대 인원
@@ -24,6 +26,11 @@ const QN = 8, EN = 6;   // 빠른 말 개수, 감정 표현 개수 (화면 쪽 Q
 const TICK = 100;       // 이동 정보를 모아 보내는 간격(ms). 50명이 한 지역에 있어도 보내는 횟수가 크게 줄어듦
 // 반 보스 설정: 제한 시간(초), 참가자 한 명당 체력(레벨에 비례), 난이도 배율, 한 번에 받는 최대 피해
 const RAID = { secs: 600, hpBase: 10, hpPerLv: 3, hpMul: 400, level: { easy: 0.6, normal: 1, hard: 1.6 }, maxHit: 5000 };
+const CHMAX = 9;          // 방 하나의 채널 수
+const CFG_TTL = 60000;   // 채널이 본 방 설정을 다시 확인하는 간격(ms). 선생님이 바꾸면 바로 알려 주므로 보통은 쓰이지 않음
+// 밤 시간 채팅 제한 기본값 (꺼짐). 선생님이 설정 화면에서 켜고 시간을 고름. 시각은 한국 시간 기준
+const NIGHT_DEF = { on: 0, from: 21, to: 8, mode: 'quick' };
+const RANK = { free: 0, quick: 1, off: 2 };
 const QMAX = 10000;      // 방 하나에 남기는 퀴즈 기록 최대 개수 (넘으면 오래된 것부터 지움)
 
 // 거친 말 (띄어쓰기·숫자·기호를 지운 뒤 포함 여부로 검사). 완전하지 않으므로 기본값은 '빠른 말만'.
@@ -41,6 +48,16 @@ const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const cleanNick = (s) => String(s || '').replace(/[^\p{L}\p{N} _]/gu, '').trim().slice(0, 8) || '나그네';
 const cleanLook = (l) => ({ s: int(l?.s, 0, 3) ? l.s : 0, c: int(l?.c, 0, 7) ? l.c : 0, h: int(l?.h, 0, 3) ? l.h : 0 });
 const cleanTxt = (s, n) => String(s ?? '').replace(/[^\p{L}\p{N} _\-/]/gu, '').slice(0, n);
+const baseOf = (room) => room.replace(/_[2-9]$/, '');
+const kstHour = (now) => (new Date(now).getUTCHours() + 9) % 24;
+function nightNow(cfg, now) {
+  const n = cfg.night; if (!n || !n.on || n.from === n.to) return false;
+  const h = kstHour(now);
+  return n.from < n.to ? h >= n.from && h < n.to : h >= n.from || h < n.to;
+}
+// 실제로 적용되는 채팅 방식: 밤 시간이면 선생님 설정과 밤 설정 중 더 엄격한 쪽
+const effMode = (cfg, now) => (nightNow(cfg, now) && RANK[cfg.night.mode] > RANK[cfg.mode] ? cfg.night.mode : cfg.mode);
+const newCfg = () => ({ mode: 'quick', pin: '', ban: [], night: { ...NIGHT_DEF } });
 const cleanHp = (v) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1, Math.round(v * 20) / 20)) : 1);
 
 export default {
@@ -52,6 +69,17 @@ export default {
       const room = (url.searchParams.get('room') || '').trim().toLowerCase();
       if (!/^[0-9a-z가-힣_-]{1,12}(_[2-9])?$/.test(room)) return new Response('bad room', { status: 400 });
       return env.ROOM.get(env.ROOM.idFromName(room)).fetch(request);
+    }
+    if (url.pathname === '/chs') {
+      const base = (url.searchParams.get('room') || '').trim().toLowerCase();
+      const cors = { 'access-control-allow-origin': '*', 'cache-control': 'no-store' };
+      if (!/^[0-9a-z가-힣_-]{1,12}$/.test(base) || baseOf(base) !== base) return new Response('bad room', { status: 400, headers: cors });
+      const chs = await Promise.all(Array.from({ length: CHMAX }, (_, i) => {
+        const r = i ? `${base}_${i + 1}` : base;
+        return env.ROOM.get(env.ROOM.idFromName(r)).fetch(`https://room/count?room=${encodeURIComponent(r)}`)
+          .then((x) => x.json()).catch(() => ({ n: 0, nicks: [] }));
+      }));
+      return Response.json({ chs }, { headers: cors });
     }
     if (url.pathname === '/favicon.ico') return new Response(null, { status: 204 });
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });
@@ -77,10 +105,42 @@ export class World {
     // 연결 유지용 ping 은 방을 깨우지 않고 바로 답함 (비용 절약)
     try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}')); } catch (e) {}
   }
+  // ── 채널 ──
+  isCh() { return !!this.room && baseOf(this.room) !== this.room; }
+  stub(room) { return this.env.ROOM.get(this.env.ROOM.idFromName(room)); }
+  async callBase(path, body) {
+    const base = baseOf(this.room);
+    const r = await this.stub(base).fetch(`https://room${path}?room=${encodeURIComponent(base)}`, body ? { method: 'POST', body: JSON.stringify(body) } : undefined);
+    return r.json();
+  }
+  // 본 방이 설정을 바꾸면 2~9채널에 바로 알림
+  async pushAll(path, body) {
+    if (!this.room || this.isCh()) return;
+    await Promise.all(Array.from({ length: CHMAX - 1 }, (_, i) => {
+      const r = `${this.room}_${i + 2}`;
+      return this.stub(r).fetch(`https://room${path}?room=${encodeURIComponent(r)}`, { method: 'POST', body: JSON.stringify(body) }).catch(() => {});
+    }));
+  }
   async conf() {
-    if (!this.cfg) this.cfg = (await this.ctx.storage.get('cfg')) || { mode: 'quick', pin: '', ban: [] };
+    if (this.isCh()) {
+      if (!this.cfg || Date.now() - this.cfgT > CFG_TTL) {
+        try { this.cfg = await this.callBase('/cfg'); this.cfgT = Date.now(); } catch (e) { if (!this.cfg) this.cfg = newCfg(); }
+      }
+    } else if (!this.cfg) this.cfg = (await this.ctx.storage.get('cfg')) || newCfg();
+    if (!this.cfg.night) this.cfg.night = { ...NIGHT_DEF };
     return this.cfg;
   }
+  // 적용 중인 채팅 방식이 바뀌었으면(밤 시간 시작·끝, 선생님 변경) 모두에게 알림
+  checkMode() {
+    if (!this.cfg) return;
+    const now = Date.now(), e = effMode(this.cfg, now), n = nightNow(this.cfg, now);
+    if (e !== this.lastEff || n !== this.lastNight) { this.lastEff = e; this.lastNight = n; this.bc({ t: 'mode', mode: e, night: n ? 1 : 0 }, () => true); }
+  }
+  // 내보낸 별명이 이 채널에 있으면 내보냄
+  kickBanned() {
+    for (const x of this.all()) if (this.cfg.ban.includes(x.a.base)) { this.gone(x.w); try { x.w.close(4001, 'kicked'); } catch (e) {} }
+  }
+  applyCfg(cfg) { this.cfg = cfg; this.cfgT = Date.now(); this.checkMode(); this.kickBanned(); }
   async loadRaid() {
     if (this.raid === undefined) this.raid = (await this.ctx.storage.get('raid')) || null;
     return this.raid;
@@ -131,6 +191,20 @@ export class World {
   }
   async fetch(request) {
     const url = new URL(request.url);
+    const rn = (url.searchParams.get('room') || '').trim().toLowerCase(); if (rn) this.room = rn;
+    // 아래 주소들은 Worker 안에서만 부름 (밖에서 오는 요청은 /ws 만 이 방으로 넘어옴)
+    if (url.pathname === '/count') { const l = this.all(); return Response.json({ n: l.length, nicks: l.map((x) => x.a.nick) }); }
+    if (url.pathname === '/cfg') {
+      if (request.method === 'POST') { try { this.applyCfg(await request.json()); } catch (e) {} return new Response('ok'); }
+      return Response.json(await this.conf());
+    }
+    if (url.pathname === '/teach' && request.method === 'POST') {
+      try { const b = await request.json(); return Response.json(await this.applyTeach(b.m || {}, Date.now(), b.banNick)); } catch (e) { return Response.json({ err: '설정을 처리하지 못했어요.' }); }
+    }
+    if (url.pathname === '/raid' && request.method === 'POST') {
+      try { const b = await request.json(); if (b.stop) { await this.loadRaid(); if (this.raid) await this.endRaid(false); } else await this.startRaid(b.lvl, Date.now()); } catch (e) {}
+      return new Response('ok');
+    }
     if (url.pathname === '/qres' && request.method === 'POST') {
       try { const row = await request.json(); if (Array.isArray(row) && row.length === 9) this.saveQ(row); } catch (e) {}
       return new Response('ok');
@@ -187,12 +261,14 @@ export class World {
     if (!m || typeof m.t !== 'string') return;
     const a = w.deserializeAttachment() || {};
     const now = Date.now();
+    if (!this.room && a.room) this.room = a.room;
     if (!a.rw || now - a.rw >= 1000) { a.rw = now; a.rc = 0; }
     if (++a.rc > 30) { this.put(w, a); return; }   // 1초에 30개 넘으면 무시
 
     if (m.t === 'hello') {
       if (a.id) return;
       const cfg = await this.conf();
+      this.checkMode();
       let base = cleanNick(m.nick); if (badText(base)) base = '나그네';
       if (cfg.ban.includes(base)) { w.close(4001, 'kicked'); return; }
       const taken = new Set(this.all(w).map((x) => x.a.nick));
@@ -205,11 +281,12 @@ export class World {
       });
       this.put(w, a);
       await this.loadRaid();
-      this.tx(w, { t: 'welcome', id: a.id, nick, mode: cfg.mode, raid: this.raidPub(), list: this.all(w).map((x) => this.pub(x.a)) });
+      this.tx(w, { t: 'welcome', id: a.id, nick, mode: effMode(cfg, now), night: nightNow(cfg, now) ? 1 : 0, raid: this.raidPub(), list: this.all(w).map((x) => this.pub(x.a)) });
       this.bc({ t: 'join', p: this.pub(a) }, (o) => o.id !== a.id);
       return;
     }
     if (!a.id) return;
+    if (m.t !== 'mv') { await this.conf(); this.checkMode(); }
 
     switch (m.t) {
       case 'mv':
@@ -232,13 +309,13 @@ export class World {
         this.bc({ t: 'st', id: a.id, lv: a.lv, hp: a.hp, look: a.look, pr: a.pr, lf: a.lf }, (o) => o.id !== a.id);
         return;
       case 'chat': {
-        const cfg = await this.conf();
-        if (cfg.mode === 'off') { this.err(w, '선생님이 채팅을 꺼 두었어요.'); break; }
+        const cfg = await this.conf(), mode = effMode(cfg, now);
+        if (mode === 'off') { this.err(w, nightNow(cfg, now) ? '밤 시간이라 채팅이 꺼져 있어요.' : '선생님이 채팅을 꺼 두었어요.'); break; }
         if (now - a.ct < 1500) { this.err(w, '조금 천천히 말해 주세요.'); break; }
         let out;
         if (m.q != null) { if (!int(m.q, 0, QN - 1)) break; out = { t: 'chat', id: a.id, q: m.q }; }
         else {
-          if (cfg.mode !== 'free') { this.err(w, '지금은 빠른 말만 쓸 수 있어요.'); break; }
+          if (mode !== 'free') { this.err(w, nightNow(cfg, now) ? '밤 시간에는 빠른 말만 쓸 수 있어요.' : '지금은 빠른 말만 쓸 수 있어요.'); break; }
           const txt = String(m.txt || '').replace(/\s+/g, ' ').trim().slice(0, 40);
           if (!txt) break;
           const bad = badText(txt); if (bad) { this.err(w, bad); break; }
@@ -295,6 +372,11 @@ export class World {
         this.sendParty(a.p);
         return;
       }
+      case 'pnote':                                   // 파티 알림 (0: 파티 던전 왕을 물리침)
+        if (!a.p || !int(m.k, 0, 3) || now - (a.nt || 0) < 3000) break;
+        a.nt = now;
+        this.bc({ t: 'pnote', id: a.id, k: m.k, map: a.map }, (o) => o.p === a.p && o.id !== a.id);
+        break;
       case 'pexp':
         if (!a.p || !int(m.e, 1, 100000)) break;
         this.bc({ t: 'pexp', e: m.e, from: a.id }, (o) => o.id !== a.id && o.p === a.p && o.map === a.map);
@@ -335,52 +417,77 @@ export class World {
     this.put(w, a);
   }
 
+  // 선생님 설정: 어느 채널에서 하든 본 방(1채널)이 처리하고 모든 채널에 알림
   async teach(w, a, m, now) {
+    const b = m.kick ? this.find(m.kick) : null;
+    const req = { ...m }; delete req.kick; delete req.t;
+    const banNick = b ? b.a.base : null;
+    let r;
+    if (this.isCh()) {
+      try { r = await this.callBase('/teach', { m: req, banNick }); } catch (e) { this.err(w, '1채널과 연결하지 못했어요. 잠시 뒤 다시 해 주세요.'); return; }
+      if (r.cfg) this.applyCfg(r.cfg);
+    } else r = await this.applyTeach(req, now, banNick);
+    if (r.err) { this.err(w, r.err); return; }
+    if (b) { this.gone(b.w); try { b.w.close(4001, 'kicked'); } catch (e) {} }
+    if (r.rows) { this.tx(w, { t: 'qlist', rows: r.rows }); if (r.quiet) return; }
+    this.tx(w, { t: 'tok', m: (r.msg || '비밀번호 확인됨.') + (b ? ` ${b.a.nick}님을 내보냄.` : ''), mode: r.cfg.mode, night: r.cfg.night, ban: r.cfg.ban.length });
+  }
+  async startRaid(lvl, now) {
+    if (!RAID.level[lvl]) return '';
+    await this.loadRaid();
+    if (this.raid) return '이미 반 보스가 나와 있음.';
+    const ps = this.all();
+    if (!ps.length) return '';
+    const max = Math.round(ps.reduce((s, x) => s + (RAID.hpBase + RAID.hpPerLv * x.a.lv) * RAID.hpMul, 0) * RAID.level[lvl]) || 1000;
+    this.raid = { hp: max, max, end: now + RAID.secs * 1000, lvl, dmg: {} };
+    await this.ctx.storage.put('raid', this.raid);
+    await this.ctx.storage.setAlarm(this.raid.end);
+    this.bc({ t: 'raidstart', raid: this.raidPub() }, () => true);
+    return `반 보스를 불러냄 (체력 ${max.toLocaleString()}, 10분).`;
+  }
+  // 본 방에서만 실행됨. 돌려주는 값: { err } 또는 { msg, cfg, rows, quiet }
+  async applyTeach(m, now, banNick) {
     const cfg = await this.conf();
     this.fails = this.fails.filter((t) => now - t < 600000);
-    if (this.fails.length >= 10) { this.err(w, '비밀번호를 여러 번 틀려서 10분 동안 잠겼어요.'); return; }
+    if (this.fails.length >= 10) return { err: '비밀번호를 여러 번 틀려서 10분 동안 잠겼어요.' };
     const pin = String(m.pin || '');
-    if (!/^\d{4,8}$/.test(pin)) { this.err(w, '선생님 비밀번호는 숫자 4~8자리예요.'); return; }
-    let msg = '';
-    if (!cfg.pin) { cfg.pin = pin; msg = '이 숫자를 이 방의 선생님 비밀번호로 정함. '; }
-    else if (cfg.pin !== pin) { this.fails.push(now); this.err(w, '선생님 비밀번호가 맞지 않아요.'); return; }
-    if (MODES.has(m.mode)) {
-      cfg.mode = m.mode;
-      this.bc({ t: 'mode', mode: cfg.mode }, () => true);
-      msg += '채팅 방식을 바꿈.';
+    if (!/^\d{4,8}$/.test(pin)) return { err: '선생님 비밀번호는 숫자 4~8자리예요.' };
+    let msg = '', changed = false;
+    if (!cfg.pin) { cfg.pin = pin; msg = '이 숫자를 이 방의 선생님 비밀번호로 정함. '; changed = true; }
+    else if (cfg.pin !== pin) { this.fails.push(now); return { err: '선생님 비밀번호가 맞지 않아요.' }; }
+    if (MODES.has(m.mode)) { cfg.mode = m.mode; changed = true; msg += '채팅 방식을 바꿈 (모든 채널).'; }
+    const n = m.night;
+    if (n && typeof n === 'object') {
+      if (!n.on) { cfg.night = { ...cfg.night, on: 0 }; msg += '밤 시간 채팅 제한을 끔.'; changed = true; }
+      else if (int(n.from, 0, 23) && int(n.to, 0, 23) && n.from !== n.to && MODES.has(n.mode) && n.mode !== 'free') {
+        cfg.night = { on: 1, from: n.from, to: n.to, mode: n.mode }; changed = true;
+        msg += `밤 ${n.from}시~${n.to}시(한국 시간)에는 '${n.mode === 'off' ? '채팅 끔' : '빠른 말만'}'으로 바뀜.`;
+      } else return { err: '밤 시간 설정이 올바르지 않아요.' };
     }
-    if (m.kick) {
-      const b = this.find(m.kick);
-      if (b) {
-        if (!cfg.ban.includes(b.a.base)) cfg.ban = cfg.ban.concat(b.a.base).slice(-100);
-        this.gone(b.w);
-        try { b.w.close(4001, 'kicked'); } catch (e) {}
-        msg += `${b.a.nick}님을 내보냄.`;
-      }
+    if (banNick) { if (!cfg.ban.includes(banNick)) cfg.ban = cfg.ban.concat(banNick).slice(-100); changed = true; }
+    if (m.unban) { cfg.ban = []; changed = true; msg += '내보낸 학생이 다시 들어올 수 있음.'; }
+    if (changed) {
+      await this.ctx.storage.put('cfg', cfg);
+      this.checkMode(); this.kickBanned();
+      await this.pushAll('/cfg', cfg);
     }
-    if (m.unban) { cfg.ban = []; msg += '내보낸 학생이 다시 들어올 수 있음.'; }
     if (m.raid && RAID.level[m.raid]) {
-      await this.loadRaid();
-      if (this.raid) msg += '이미 반 보스가 나와 있음.';
-      else {
-        const ps = this.all();
-        const max = Math.round(ps.reduce((s, x) => s + (RAID.hpBase + RAID.hpPerLv * x.a.lv) * RAID.hpMul, 0) * RAID.level[m.raid]) || 1000;
-        this.raid = { hp: max, max, end: now + RAID.secs * 1000, lvl: m.raid, dmg: {} };
-        await this.ctx.storage.put('raid', this.raid);
-        await this.ctx.storage.setAlarm(this.raid.end);
-        this.bc({ t: 'raidstart', raid: this.raidPub() }, () => true);
-        msg += `반 보스를 불러냄 (체력 ${max.toLocaleString()}, 10분).`;
-      }
+      const r1 = await this.startRaid(m.raid, now);
+      await this.pushAll('/raid', { lvl: m.raid });
+      msg += r1 === '이미 반 보스가 나와 있음.' ? r1 : '모든 채널에 반 보스를 불러냄 (10분).';
     }
-    if (m.raidStop) { await this.loadRaid(); if (this.raid) { await this.endRaid(false); msg += '반 보스를 거둬들임.'; } }
+    if (m.raidStop) {
+      await this.loadRaid(); if (this.raid) await this.endRaid(false);
+      await this.pushAll('/raid', { stop: 1 });
+      msg += '모든 채널의 반 보스를 거둬들임.';
+    }
     if (m.qclear) { this.ctx.storage.sql.exec('DELETE FROM qres'); msg += '퀴즈 기록을 모두 지움.'; }
+    let rows = null;
     if (m.qlist) {
-      const rows = this.ctx.storage.sql.exec('SELECT t,nick,topic,lv,c,n,r,practice,code FROM qres ORDER BY t DESC LIMIT 1000').toArray();
-      this.tx(w, { t: 'qlist', rows: rows.map((o) => [o.t, o.nick, o.topic, o.lv, o.c, o.n, o.r, o.practice, o.code]) });
-      if (!msg) return;
+      rows = this.ctx.storage.sql.exec('SELECT t,nick,topic,lv,c,n,r,practice,code FROM qres ORDER BY t DESC LIMIT 1000').toArray()
+        .map((o) => [o.t, o.nick, o.topic, o.lv, o.c, o.n, o.r, o.practice, o.code]);
     }
-    await this.ctx.storage.put('cfg', cfg);
-    this.tx(w, { t: 'tok', m: msg || '비밀번호 확인됨.', mode: cfg.mode, ban: cfg.ban.length });
+    return { msg, cfg, rows, quiet: !!rows && !msg && !banNick };
   }
 
   async webSocketClose(w) { this.gone(w); try { w.close(1000, 'bye'); } catch (e) {} }

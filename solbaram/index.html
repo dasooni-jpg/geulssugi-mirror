@@ -208,7 +208,7 @@ kbd{background:#0d1916;border:1px solid var(--line);border-radius:4px;padding:0 
       </div>
     </div>
     <div class="card" id="netcard" hidden><h4>함께하기</h4><p id="netst" class="eqv"></p><div id="party" class="pt"></div>
-      <div class="row" style="margin-top:8px"><button id="partyb">파티 (P)</button><button id="whob">함께하는 사람</button><button id="teachb">선생님 설정</button></div></div>
+      <div class="row" style="margin-top:8px"><button id="partyb">파티 (P)</button><button id="chb">채널 (J)</button><button id="whob">사람들 (F)</button><button id="teachb">선생님</button></div></div>
     <div class="card"><h4>장비</h4><div id="eqv" class="eqv"></div><div class="row" style="margin-top:8px"><button id="bagb">가방 열기 (I)</button></div></div>
     <div class="card"><h4>부탁 목록</h4><p id="quest">마을의 촌장에게 말을 걸어 봄.</p></div>
     <div class="card"><h4 id="minit">지도</h4><canvas id="mini" width="160" height="120"></canvas></div>
@@ -217,7 +217,7 @@ kbd{background:#0d1916;border:1px solid var(--line);border-radius:4px;padding:0 
   </aside>
 </div>
 <footer>
-  <kbd>방향키</kbd>·<kbd>WASD</kbd> 걷기 · <kbd>Space</kbd> 공격 · <kbd>Q</kbd>/<kbd>1</kbd> 직업 기술 · <kbd>C</kbd>/<kbd>6</kbd> 승급 기술 · <kbd>R</kbd>/<kbd>2</kbd> 치유 · <kbd>Z</kbd>/<kbd>3</kbd> 약초탕 · <kbd>X</kbd>/<kbd>4</kbd> 맑은 차 · <kbd>E</kbd>/<kbd>Enter</kbd> 대화 · <kbd>M</kbd> 음악 켜고 끄기 · <kbd>I</kbd> 가방 · <kbd>H</kbd>/<kbd>5</kbd> 귀환 부적 · <kbd>T</kbd> 말하기 · <kbd>P</kbd> 파티 · <kbd>F</kbd> 함께하는 사람 · 대화창에서는 숫자키로 고름
+  <kbd>방향키</kbd>·<kbd>WASD</kbd> 걷기 · <kbd>Space</kbd> 공격 · <kbd>Q</kbd>/<kbd>1</kbd> 직업 기술 · <kbd>C</kbd>/<kbd>6</kbd> 승급 기술 · <kbd>R</kbd>/<kbd>2</kbd> 치유 · <kbd>Z</kbd>/<kbd>3</kbd> 약초탕 · <kbd>X</kbd>/<kbd>4</kbd> 맑은 차 · <kbd>E</kbd>/<kbd>Enter</kbd> 대화 · <kbd>M</kbd> 음악 켜고 끄기 · <kbd>I</kbd> 가방 · <kbd>H</kbd>/<kbd>5</kbd> 귀환 부적 · <kbd>T</kbd> 말하기 · <kbd>P</kbd> 파티 · <kbd>J</kbd> 채널 · <kbd>F</kbd> 함께하는 사람 · 대화창에서는 숫자키로 고름
 </footer>
 <script>
 {
@@ -326,6 +326,10 @@ const MOB={
   jang:{n:'떠도는 장승',lv:14,g:G_JANG,pal:{W:'#c8a070',D:'#9a7048',R:'#c8372d',T:'#3a2a1a'},aggr:1},
   tiger:{n:'산군 호랑이',lv:16,g:G_TIG,pal:{O:'#e8902a',W:'#f6efe2',Y:'#f2e04b',N:'#222'},aggr:1},
   imugi:{n:'서리 이무기',lv:24,g:G_SN,pal:{G:'#9fd8f0',Y:'#ffffff',R:'#5ad0ff'},aggr:1,boss:1},
+  // 파티 던전(달빛 도깨비굴) 몬스터: 레벨은 파티 평균에 맞춰 정해짐 (scale)
+  dimp:{n:'굴 도깨비',lv:1,scale:1,g:G_DOK,pal:{X:'#3a3a6a',H:'#c0d0ff',W:'#fff',O:'#8a9ad8',C:'#2a2a4a'},aggr:1},
+  dguard:{n:'굴 문지기 장승',lv:1,scale:1,add:1,g:G_JANG,pal:{W:'#8a8ab0',D:'#5a5a80',R:'#7fd0ff',T:'#1a1a3a'},aggr:1},
+  dking:{n:'달빛 도깨비 왕',lv:1,scale:1,add:3,g:G_DOK,pal:{X:'#2a2a5a',H:'#fff6a0',W:'#fff',O:'#c8d8ff',C:'#e0e0ff'},aggr:1,boss:1},
   raid:{n:'구름 도깨비 왕',lv:20,g:G_DOK,pal:{X:'#e6e2f2',H:'#ffd34d',W:'#ffffff',O:'#f0b040',C:'#6a5aa0'},aggr:1,boss:1},
 };
 for(const k in MOB){const m=MOB[k];m.r=spr(m.g,m.pal);m.l=flip(m.r);m.wr=sil(m.r);m.wl=sil(m.l)}
@@ -375,8 +379,8 @@ const town=mk(30,22,T.G);
     {id:'teller',n:'이야기꾼',x:16,y:9,dir:0,col:{h:'#222',c:'#7a8a3e',b:'#c8372d',p:'#4a4a2a'}}];
 }
 const field=wild(40,30,T.G,11,{wall:T.TREE,ponds:2,blobs:9,deco:[[T.REED,.08],[T.FLOWER,.04],[T.TREE,.05],[T.ROCK,.015]]});
-clearAt(field,1,15,2,T.G);clearAt(field,24,14,3,T.G);line(field,0,15,34,15,T.PATH);
-Object.assign(field,{name:'갈대 들판 · Lv 1~5',raidAt:[24,12],portals:[{x:0,y:15,to:'town',tx:28,ty:11}],spawns:[['rabbit',7],['squirrel',6],['snake',4]]});
+clearAt(field,1,15,2,T.G);clearAt(field,24,14,3,T.G);clearAt(field,37,15,1,T.G);line(field,0,15,39,15,T.PATH);
+Object.assign(field,{name:'갈대 들판 · Lv 1~5',raidAt:[24,12],portals:[{x:0,y:15,to:'town',tx:28,ty:11},{x:39,y:15,to:'dgn',tx:1,ty:12}],spawns:[['rabbit',7],['squirrel',6],['snake',4]]});
 const forest=wild(40,30,T.DG,22,{wall:T.PINE,ponds:1,blobs:12,deco:[[T.PINE,.13]]});
 clearAt(forest,20,28,2,T.DG);clearAt(forest,20,1,2,T.DG);line(forest,20,0,20,29,T.PATH);clearAt(forest,37,15,1,T.DG);line(forest,20,15,39,15,T.PATH);
 Object.assign(forest,{name:'안개 숲 · Lv 6~10',tint:'rgba(10,40,30,.2)',portals:[{x:20,y:29,to:'town',tx:15,ty:1},{x:20,y:0,to:'valley',tx:18,ty:26},{x:39,y:15,to:'shrine',tx:1,ty:14}],spawns:[['fox',6],['boar',5],['wolf',4]]});
@@ -410,7 +414,11 @@ const shrine=wild(36,28,T.DG,66,{wall:T.PINE,ponds:1,blobs:8,deco:[[T.PINE,.1]]}
 clearAt(shrine,27,9,3,T.STONE);clearAt(shrine,2,14,2,T.DG);house(shrine,24,3,7,4);line(shrine,0,14,27,7,T.PATH);
 Object.assign(shrine,{name:'산신령 사당 · Lv 12~16',tint:'rgba(40,20,10,.12)',portals:[{x:0,y:14,to:'forest',tx:38,ty:15}],spawns:[['wisp',6],['jang',5],['tiger',4]],
   npcs:[{id:'sansin',n:'산신령',x:26,y:8,dir:0,col:{h:'#f4f4f4',c:'#f4f1e6',b:'#8a6a2a',p:'#dcd6c4'}}]});
-const MAPS={town,field,forest,valley,beach,cave,market,shrine};
+// 파티 전용 던전: 갈대 들판 동쪽 끝에서 들어감. 파티(2명 이상)일 때만 들어갈 수 있음
+const dgn=wild(32,24,T.STONE,88,{wall:T.CRAG,ponds:0,blobs:7,deco:[[T.CRYSTAL,.04],[T.CRAG,.05]]});
+clearAt(dgn,1,12,2,T.STONE);clearAt(dgn,26,12,3,T.STONE);line(dgn,0,12,26,12,T.PATH);
+Object.assign(dgn,{name:'달빛 도깨비굴 · 파티 전용',tint:'rgba(30,20,90,.28)',party:1,boss:[26,12],portals:[{x:0,y:12,to:'field',tx:38,ty:15}],spawns:[['dimp',8],['dguard',4],['dking',1]]});
+const MAPS={town,field,forest,valley,beach,cave,market,shrine,dgn};
 for(const k in MAPS){const m=MAPS[k];m.id=k;const p=m.portals[0],seen=new Set([p.x+','+p.y]),q=[[p.x,p.y]];m.reach=[];
   while(q.length){const[x,y]=q.shift();m.reach.push([x,y]);for(const[dx,dy]of DIRS){const nx=x+dx,ny=y+dy,key=nx+','+ny;if(nx<0||ny<0||nx>=m.w||ny>=m.h||seen.has(key)||BLOCK.has(m.t[ny][nx]))continue;seen.add(key);q.push([nx,ny])}}
   m.reachSet=seen;}
@@ -464,7 +472,7 @@ function sfx(k){try{SFX[k]()}catch(e){}}
 // 배경음악: 맵마다 오음계(솔라도레미) 가락을 씨앗값으로 만들어 되풀이함
 const SCALE=[196,220,262,294,330,392,440,523,587,659];
 const BGM={town:{seed:3,bpm:92,wave:'triangle'},field:{seed:8,bpm:118,wave:'triangle'},forest:{seed:13,bpm:80,wave:'sine'},
-  valley:{seed:21,bpm:128,wave:'square',vol:.025},beach:{seed:34,bpm:104,wave:'triangle'},cave:{seed:41,bpm:70,wave:'sine'},market:{seed:55,bpm:136,wave:'triangle'},shrine:{seed:61,bpm:76,wave:'sine'}};
+  valley:{seed:21,bpm:128,wave:'square',vol:.025},beach:{seed:34,bpm:104,wave:'triangle'},cave:{seed:41,bpm:70,wave:'sine'},market:{seed:55,bpm:136,wave:'triangle'},shrine:{seed:61,bpm:76,wave:'sine'},dgn:{seed:71,bpm:96,wave:'square',vol:.022}};
 function bgmStart(id){const c=BGM[id],r=rng(c.seed);let i=5;const mel=[];
   for(let k=0;k<32;k++){if(k%8===7||r()<.2){mel.push(-1);continue}i=Math.max(0,Math.min(9,i+[-2,-1,-1,0,1,1,2][r()*7|0]));mel.push(i)}
   song={...c,mel};step=0;if(AC)nextT=AC.currentTime+.15}
@@ -493,7 +501,8 @@ const ITEMS={
   a1:{s:'a',n:'무명 저고리',lv:1,def:2,price:30},a2:{s:'a',n:'가죽 조끼',lv:5,def:5,hp:20,price:120},a3:{s:'a',n:'쇠비늘 갑옷',lv:10,def:9,hp:45,price:400},
   a4:{s:'a',n:'도깨비 가죽 갑옷',lv:14,def:14,hp:75,price:900},a5:{s:'a',n:'서리 비단 도포',lv:19,def:20,hp:110,mp:30,price:2000},
   c1:{s:'c',n:'솔방울 노리개',lv:1,mp:15,price:40},c2:{s:'c',n:'조개 목걸이',lv:3,hp:30,price:100},c3:{s:'c',n:'여우 구슬',lv:6,atk:3,mp:25,price:300},
-  c4:{s:'c',n:'호랑이 이빨 목걸이',lv:14,atk:6,hp:40,price:800},c5:{s:'c',n:'도깨비 뿔 노리개',lv:12,atk:5,def:3,price:700},c6:{s:'c',n:'이무기 비늘 노리개',lv:20,atk:10,def:5,hp:60,mp:40,price:3000}};
+  c4:{s:'c',n:'호랑이 이빨 목걸이',lv:14,atk:6,hp:40,price:800},c5:{s:'c',n:'도깨비 뿔 노리개',lv:12,atk:5,def:3,price:700},c6:{s:'c',n:'이무기 비늘 노리개',lv:20,atk:10,def:5,hp:60,mp:40,price:3000},
+  c7:{s:'c',n:'우정 매듭 노리개',lv:1,atk:4,def:4,hp:40,mp:30,price:800,friend:1}};
 const SLOT={w:'무기',a:'갑옷',c:'장신구'},BAGMAX=12;
 const DROPS={rabbit:['c1','w1'],squirrel:['c1','a1'],snake:['w1','a1'],crab:['c2'],jelly:['c2','c1'],fox:['c3','w2'],boar:['a2','w2'],wolf:['a2','w3'],wisp:['c3','w3'],jang:['a3','w3'],tiger:['c4','w4'],dokb:['c5','a3'],dokr:['w4','a4','c5'],boss:['a4','w4','c5'],bat:['a4','c4'],ywolf:['a5','w5'],imugi:['c6','a5','w5']};
 const iname=id=>{const it=ITEMS[id];return it.s==='w'?WNAME[P.cls][it.t]:it.n};
@@ -512,7 +521,7 @@ function toast(icon,title,sub,col){const box=$('#toasts');if(!box)return;const t
   const i=document.createElement('i');i.textContent=icon;const d=document.createElement('div');const b=document.createElement('b');b.textContent=title;d.appendChild(b);
   if(sub){const sm=document.createElement('small');sm.textContent=sub;d.appendChild(sm)}t.append(i,d);box.appendChild(t);while(box.children.length>3)box.firstChild.remove();setTimeout(()=>t.remove(),3100)}
 const ICON={w:'⚔️',a:'🥋',c:'📿'};
-function itemToast(id,extra){const it=ITEMS[id],r=RARE.find(x=>it.lv>=x[0]);toast(ICON[it.s],`${r[2]?'['+r[2]+'] ':''}${iname(id)} 획득!`,`${SLOT[it.s]} · ${istat(id)} · Lv${it.lv}${extra?' · '+extra:''}`,r[1])}
+function itemToast(id,extra){const it=ITEMS[id],r=it.friend?[0,'#ff7fb0','우정']:RARE.find(x=>it.lv>=x[0]);toast(ICON[it.s],`${r[2]?'['+r[2]+'] ':''}${iname(id)} 획득!`,`${SLOT[it.s]} · ${istat(id)} · Lv${it.lv}${extra?' · '+extra:''}`,r[1])}
 function gain(id){
   if(P.bag.length>=BAGMAX){const g=ITEMS[id].price>>1;P.gold+=g;log(`가방이 가득 차서 ${jo(iname(id),'을','를')} ${g}냥에 팜.`);itemToast(id,`가방이 가득 차 ${g}냥에 팜`);sfx('coin');return}
   P.bag.push(id);sfx('item');log(`${jo(iname(id),'을','를')} 얻음! (${SLOT[ITEMS[id].s]}, ${istat(id)}) 가방(I)에서 장착할 수 있음.`);float(P.x,P.y,iname(id),'#ffe08a');itemToast(id,'가방에 넣음');
@@ -562,10 +571,11 @@ function spawn(k){
   else for(let i=0;i<80;i++){const c=M.reach[R()*M.reach.length|0];
     if(free(c[0],c[1])&&Math.abs(c[0]-P.x)+Math.abs(c[1]-P.y)>=6&&!M.portals.some(p=>Math.abs(p.x-c[0])+Math.abs(p.y-c[1])<5)){[x,y]=c;break}}
   if(x===null){respawns.push({k,at:performance.now()+3000});return}
-  const hp=Math.round((16+d.lv*13)*(d.boss?7:1));
-  mobs.push({k,d,x,y,fx:x,fy:y,mt:1,face:R()<.5?1:-1,hp,max:hp,lv:d.lv,atk:(2+d.lv*2.4)*(d.boss?1.4:1),def:d.lv*.8,aggro:false,next:0,atkAt:0,flash:0,dead:0,slam:0});
+  const lv=d.scale?dgnLv()+(d.add||0):d.lv,hp=Math.round((16+lv*13)*(d.boss?7:1));
+  mobs.push({k,d,x,y,fx:x,fy:y,mt:1,face:R()<.5?1:-1,hp,max:hp,lv,atk:(2+lv*2.4)*(d.boss?1.4:1),def:lv*.8,aggro:false,next:0,atkAt:0,flash:0,dead:0,slam:0});
 }
 function enterMap(id,x,y){
+  if(MAPS[id].party&&!partyOk()){id='field';x=37;y=15}
   M=MAPS[id];P.map=id;mobs=[];fx=[];floats=[];respawns=[];
   if(!M.reachSet.has(x+','+y)||BLOCK.has(M.t[y][x])){const p=M.portals[0];x=p.x+(p.x===0?1:p.x===M.w-1?-1:0);y=p.y+(p.y===0?1:p.y===M.h-1?-1:0)}
   P.x=P.fx=x;P.y=P.fy=y;P.mt=1;
@@ -587,12 +597,13 @@ function hit(m,a){
 }
 function kill(m){
   const now=performance.now();m.dead=now;sfx('kill');
-  const e=Math.round((4+m.lv*4)*(m.d.boss?12:1)),g=Math.round(m.lv*(1+R()*2))*(m.d.boss?15:1);
+  const e=Math.round((4+m.lv*4)*(m.d.boss?12:1)*(m.d.scale?DGN.xm:1)),g=Math.round(m.lv*(1+R()*2))*(m.d.boss?15:1);
   const near=party.filter(id=>id!==myId&&OP.get(id)?.map===P.map).length,pb=Math.round(e*PCFG.bonus*near);
   P.exp+=e+pb;P.gold+=g;log(`${jo(m.d.n,'을','를')} 물리침. 경험치 +${e}${pb?` (파티 보너스 +${pb})`:''}, 엽전 +${g}냥.`);
   if(party.length>1)nsend({t:'pexp',e});
   setTimeout(()=>float(m.x,m.y,'+'+(e+pb),'#9fe0ff'),150);
-  const dl=DROPS[m.k];if(dl&&(m.d.boss||R()<.07))gain(dl[R()*dl.length|0]);
+  const dl=m.d.scale?dgnPool():DROPS[m.k];if(dl&&dl.length&&(m.d.boss||R()<(m.d.scale?DGN.drop:.07)))gain(dl[R()*dl.length|0]);
+  if(m.d.scale&&m.d.boss)dgnClear();
   if(R()<.1){if(R()<.6){P.hpPot++;log('약초탕 하나를 주움.');toast('🍵','약초탕 1개 획득!',`체력 약 · 가진 개수 ${P.hpPot}`,'#ef6a50')}else{P.mpPot++;log('맑은 차 하나를 주움.');toast('🫖','맑은 차 1개 획득!',`기력 약 · 가진 개수 ${P.mpPot}`,'#6a9cf0')}}
   for(const[nm,list,sf]of QL){const q=list[P['q'+sf]];if(P['qa'+sf]&&q&&q.k===m.k&&P['qn'+sf]<q.n){P['qn'+sf]++;if(P['qn'+sf]===q.n)log(`${nm}의 부탁을 모두 해냄. 돌아가 알리기.`)}}
   respawns.push({k:m.k,at:now+(m.d.boss?45000:9000)});
@@ -927,7 +938,7 @@ function talk(){
 function update(dt,now){
   if(warp){const w=warp;warp=null;if(w.revive){const s=S();P.hp=s.hp;P.mp=s.mp}enterMap(w.to,w.x,w.y);P.combat=0}
   // 플레이어
-  if(P.mt<1){P.mt=Math.min(1,P.mt+dt/170);if(P.mt>=1){const pt=M.portals.find(p=>p.x===P.x&&p.y===P.y);if(pt)warp={to:pt.to,x:pt.tx,y:pt.ty}}}
+  if(P.mt<1){P.mt=Math.min(1,P.mt+dt/170);if(P.mt>=1){const pt=M.portals.find(p=>p.x===P.x&&p.y===P.y);if(pt){if(MAPS[pt.to].party&&!partyOk())dgnBlocked();else warp={to:pt.to,x:pt.tx,y:pt.ty}}}}
   if(P.mt>=1&&!dlgOpen&&!warp&&dirStack.length){
     const d=dirStack[dirStack.length-1];P.dir=d;const nx=P.x+DIRS[d][0],ny=P.y+DIRS[d][1];
     if(free(nx,ny)){P.fx=P.x;P.fy=P.y;P.x=nx;P.y=ny;P.mt=0;nsend({t:'mv',x:nx,y:ny,d})}
@@ -1083,12 +1094,15 @@ function hud(){
 /* ---------- 함께하기 (온라인) ---------- */
 // 교사 설정값: 파티 경험치 나눔 비율, 무녀 치유가 파티에게 닿는 비율·거리 (파티 최대 인원은 서버의 MAXPARTY 와 같게)
 const PCFG={share:.4,bonus:.05,healShare:.6,healRange:3,maxParty:4};
+// 교사 설정값: 파티 던전 경험치 배율, 몬스터가 파티 평균보다 높은 레벨, 일반 몬스터 장비 확률, 왕을 물리쳤을 때 우정 매듭 확률, 파티원 축하 엽전
+const DGN={xm:1.5,add:1,drop:.12,knot:.5,cheer:150};
 // 함께하기 서버 주소: workers.dev 에서 열면 같은 주소, 다른 곳(Pages 등)에서 열면 이 주소로 연결함
 const SERVER='wss://solbaram.dasooni.workers.dev';
 const RKEY='solbaram-room';
 const QUICK=['안녕!','같이 사냥하자!','고마워!','도와줘!','잘했어!','여기로 와!','잠깐 쉴게.','다음에 또 보자!'];
 const EMO=['😀','😮','😢','❤️','👍','💤'];
 const MODEN={quick:'빠른 말만',free:'자유 채팅 (거친 말 막기)',off:'채팅 끔'};
+let nightOn=false,nightCfg=null,chSwitch=false,chMsg='',chsT=0;
 const OP=new Map(),SPRC={};
 let ws=null,netRoom='',myId=null,chatMode='quick',party=[],netOn=false,kicked=false,retry=0,everOpen=false,pingT=null,lastSt=0,lastStS='',hidT=null,softClosed=false,pendInv=null,partyLead=null,netCh=1,chatTo='near',lf=0,tpin='',netMsg='';
 const cleanRoom=s=>String(s||'').trim().replace(/[^0-9A-Za-z가-힣_-]/g,'').slice(0,12);
@@ -1105,12 +1119,13 @@ function netConnect(){
   netStatus('연결하는 중…');
   ws.onopen=()=>{retry=0;everOpen=true;netOn=true;lastStS='';
     nsend({t:'hello',nick:P.nick,cls:P.cls,look:P.look,lv:P.lv,map:P.map,x:P.x,y:P.y,d:P.dir,hp:hpR(),pr:P.promo?1:0,lf});
-    if(netCh>1)log(`방이 가득 차서 ${netCh}채널로 들어감. 같은 채널 친구와 함께함.`);
+    if(chMsg){log(chMsg);chMsg=''}
     clearInterval(pingT);pingT=setInterval(()=>nsend({t:'ping'}),30000)};
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}onNet(m)};
   ws.onclose=e=>{const was=netOn;netOn=false;clearInterval(pingT);OP.clear();party=[];partyLead=null;myId=null;
+    if(chSwitch){chSwitch=false;retry=0;setTimeout(netConnect,150);return}
     if(e.code===4001){kicked=true;netStatus('선생님이 이 방에서 내보냄. 혼자 하기로 이어감.');log('선생님이 방에서 내보냄. 혼자 하기로 이어감.');return}
-    if(e.code===4002){if(netCh<9){netCh++;netStatus(`방이 가득 차서 ${netCh}채널로 옮기는 중…`);setTimeout(netConnect,300);return}kicked=true;netStatus('모든 채널이 가득 참. 다른 방 코드를 써 주세요.');return}
+    if(e.code===4002){if(netCh<9){netCh++;chMsg=`방이 가득 차서 ${netCh}채널로 들어감. 같은 채널 친구와 함께함.`;netStatus(`방이 가득 차서 ${netCh}채널로 옮기는 중…`);setTimeout(netConnect,300);return}kicked=true;netStatus('모든 채널이 가득 참. 다른 방 코드를 써 주세요.');return}
     if(softClosed){netStatus('화면을 오래 비워 잠시 연결을 쉼. 돌아오면 다시 연결함.');return}
     if(!everOpen&&retry>=3){netStatus('서버에 연결할 수 없음. 혼자 하기로 이어감.');return}
     if(was)log('함께하기 연결이 끊김. 다시 연결함.');
@@ -1122,7 +1137,7 @@ function nickOf(id){return id===myId?P.nick:OP.get(id)?.nick||'누군가'}
 function onNet(m){
   const now=performance.now();
   switch(m.t){
-    case 'welcome':myId=m.id;chatMode=m.mode;if(m.raid)raidOn(m.raid,false);else if(RAIDS)raidClear();OP.clear();for(const o of m.list)addOP(o);
+    case 'welcome':myId=m.id;chatMode=m.mode;nightOn=!!m.night;if(m.raid)raidOn(m.raid,false);else if(RAIDS)raidClear();OP.clear();for(const o of m.list)addOP(o);
       if(m.nick!==P.nick)log(`같은 별명이 있어 이 방에서는 '${m.nick}'(으)로 보임.`);
       log(`함께하기 방 '${netRoom}'에 들어옴. 지금 ${OP.size+1}명. P 키로 파티, F 키로 함께하는 사람을 볼 수 있음.`);netStatus('');break;
     case 'join':addOP(m.p);log(`${m.p.nick}님이 들어옴 (${MAPN(m.p.map)}).`);netStatus();break;
@@ -1147,19 +1162,23 @@ function onNet(m){
     case 'party':{const before=party.length,oldLead=partyLead;party=m.ids||[];partyLead=party.length>1?m.lead:null;
       if(party.length>1){lf=0;if(before<2){sfx('lvl');toast('🤝','파티 결성!',party.map(nickOf).join(', '),'#9dffb0')}else if(party.length>before)toast('🤝',`${nickOf(party[party.length-1])}님이 파티에 들어옴`,'','#9dffb0');
         log(`파티: ${party.map(id=>(id===partyLead?'👑':'')+nickOf(id)).join(', ')}`);if(oldLead&&oldLead!==partyLead&&before>1)log(`이제 ${nickOf(partyLead)}님이 파티장임.`)}
-      else{if(before>1){log('파티가 흩어짐.');toast('👋','파티가 흩어짐','','#a8baaf')}if(chatTo==='party')setChatTo('near')}netStatus(null);partyHud(true);break}
+      else{if(before>1){log('파티가 흩어짐.');if(M.party)log('파티가 없어도 이 던전에 머물 수는 있지만, 나가면 다시 들어올 수 없음.');toast('👋','파티가 흩어짐','','#a8baaf')}if(chatTo==='party')setChatTo('near')}netStatus(null);partyHud(true);break}
     case 'pexp':{const g=Math.max(1,Math.round(m.e*PCFG.share));P.exp+=g;setTimeout(()=>float(P.x,P.y,'+'+g,'#9fe0ff'),250);
       log(`파티의 ${nickOf(m.from)}님이 사냥함. 나눔 경험치 +${g}.`);levelCheck();break}
     case 'healed':{const s=S(),a=Math.min(m.a,Math.max(0,s.hp-P.hp));P.hp+=a;if(m.g){P.guard=now+10000;log('수호 굿을 받아 10초 동안 받는 피해가 줄어듦.')}sfx('heal');float(P.x,P.y,'+'+a,'#7dffa0');
       fx.push({type:'heal',t0:now,dur:700});log(`${nickOf(m.from)}님이 치유해 줌. 체력 +${a}.`);break}
-    case 'mode':chatMode=m.mode;log(`선생님이 채팅을 '${MODEN[m.mode]}'(으)로 바꿈.`);netStatus();break;
-    case 'tok':teachDlg(m.m);break;
+    case 'mode':{const ch=m.mode!==chatMode,nb=!!m.night!==nightOn;chatMode=m.mode;nightOn=!!m.night;
+      if(ch)log(nb&&nightOn?`밤 시간이 되어 채팅이 '${MODEN[m.mode]}'(으)로 바뀜.`:nb?`밤 시간이 끝나 채팅이 '${MODEN[m.mode]}'(으)로 돌아옴.`:`선생님이 채팅을 '${MODEN[m.mode]}'(으)로 바꿈.`);
+      netStatus();break}
+    case 'pnote':{const o=OP.get(m.id);if(!o)break;if(m.k===0){toast('🏆',`${o.nick}님이 달빛 도깨비 왕을 물리침!`,P.map==='dgn'?`함께한 파티원 축하 엽전 +${DGN.cheer}냥`:'파티 던전 완료','#ffd34d');
+      if(P.map==='dgn'){P.gold+=DGN.cheer;sfx('coin')}log(`[파티] ${o.nick}님이 달빛 도깨비 왕을 물리침.`)}break}
+    case 'tok':if(m.night)nightCfg=m.night;teachDlg(m.m);break;
     case 'err':warn(m.m);break;
   }
 }
 function partyHud(force){
   if(!netRoom)return;
-  const st=netOn?`방 '${netRoom}'${netCh>1?' '+netCh+'채널':''} · ${OP.size+1}명 접속 · 채팅: ${MODEN[chatMode]}`:`방 '${netRoom}' · 연결 안 됨`;
+  const st=netOn?`방 '${netRoom}'${netCh>1?' '+netCh+'채널':''} · ${OP.size+1}명 접속 · 채팅: ${MODEN[chatMode]}${nightOn?' (밤 시간 제한)':''}`:`방 '${netRoom}' · 연결 안 됨`;
   const t1=st+(netMsg?'\n'+netMsg:'');if(force||$('#netst').textContent!==t1)$('#netst').textContent=t1;
   const rows=party.length>1?party.map(id=>{const me=id===myId,o=me?P:OP.get(id);if(!o)return null;return{id,me,nick:me?P.nick:o.nick,lv:o.lv,cn:cname(o),hp:me?hpR():(o.hp??1),map:o.map}}).filter(Boolean):[];
   const sig=JSON.stringify([rows,partyLead,lf]);const box=$('#party');if(!force&&box.dataset.sig===sig)return;box.dataset.sig=sig;box.textContent='';
@@ -1220,8 +1239,8 @@ function partyDlg(){
   const inP=party.length>1,lead=partyLead===myId;let txt;
   if(inP)txt=`파티원 ${party.length}/${PCFG.maxParty}명\n`+party.map(id=>{const me=id===myId,o=me?P:OP.get(id);if(!o)return'';
       return`${id===partyLead?'👑':'·'} ${me?P.nick+' (나)':o.nick} · Lv${o.lv} ${cname(o)} · 체력 ${pct(me?hpR():(o.hp??1))} · ${MAPN(o.map)}`}).filter(Boolean).join('\n')+
-    `\n\n함께 사냥 혜택: 같은 지역 파티원이 잡으면 경험치 ${pct(PCFG.share)}를 나눠 받음. 내가 잡으면 곁의 파티원 1명당 ${pct(PCFG.bonus)} 더 받음.`;
-  else txt=`아직 파티가 없음.\n· 친구를 누르고 「파티에 초대」를 하면 파티가 만들어지고 내가 파티장(👑)이 됨.\n· 「파티 구함」을 켜면 이름 옆에 🔍가 붙어 친구들이 나를 찾아 초대할 수 있음.\n· 파티는 ${PCFG.maxParty}명까지, 초대는 30초 동안 유효함.`;
+    `\n\n함께 사냥 혜택: 같은 지역 파티원이 잡으면 경험치 ${pct(PCFG.share)}를 나눠 받음. 내가 잡으면 곁의 파티원 1명당 ${pct(PCFG.bonus)} 더 받음.\n파티 전용 던전: 갈대 들판 동쪽 끝 '달빛 도깨비굴'. 몬스터 레벨이 파티 평균에 맞춰지고 경험치 ${pct(DGN.xm)}.`;
+  else txt=`아직 파티가 없음.\n· 친구를 누르고 「파티에 초대」를 하면 파티가 만들어지고 내가 파티장(👑)이 됨.\n· 「파티 구함」을 켜면 이름 옆에 🔍가 붙어 친구들이 나를 찾아 초대할 수 있음.\n· 파티는 ${PCFG.maxParty}명까지, 초대는 30초 동안 유효함.\n· 파티를 맺으면 갈대 들판 동쪽 끝 '달빛 도깨비굴'(파티 전용 던전)에 들어갈 수 있음.`;
   const b=[];
   if(pendInv&&OP.get(pendInv.id)&&performance.now()-pendInv.t<30000)b.push([`${OP.get(pendInv.id).nick}님의 초대 받기`,acceptInv]);
   if(!inP)b.push([lf?'파티 구함 끄기':'파티 구함 켜기 🔍',()=>{lf=lf?0:1;nsend({t:'st',lf});log(lf?'파티 구함을 켬. 이름 옆에 🔍가 보임.':'파티 구함을 끔.');partyDlg()}]);
@@ -1234,25 +1253,65 @@ function partyDlg(){
     if(lead)b.push(['파티장 넘기기',()=>dlg('파티장 넘기기','누구에게 파티장을 넘길까요?',mates.map(o=>[o.nick,()=>{nsend({t:'plead',id:o.id});closeDlg()}]))],
       ['파티원 내보내기',()=>dlg('파티원 내보내기','누구를 파티에서 내보낼까요?',mates.map(o=>[o.nick,()=>{nsend({t:'pkick',id:o.id});closeDlg()}]))]);
     b.push(['파티 나가기',()=>{nsend({t:'pleave'});closeDlg()}])}
-  b.push(['함께하는 사람 · 순위',whoDlg]);
+  b.push(['채널 옮기기 · 친구 찾기',chanDlg],['함께하는 사람 · 순위',whoDlg]);
   dlg(inP?(lead?'파티 · 내가 파티장 👑':'파티'):'파티 맺기',txt,b);
 }
+/* ---------- 파티 던전 ---------- */
+// 몬스터는 기기마다 따로 나타남. 파티원끼리는 경험치 나눔·치유·수호 굿·파티 채팅으로 함께 싸움
+function partyOk(){return netOn&&party.length>=2}
+function dgnBlocked(){if(performance.now()-(dgnBlocked.t||0)<2500)return;dgnBlocked.t=performance.now();sfx('talk');
+  toast('🔒','파티 전용 던전','친구와 파티(2명 이상)를 맺으면 들어갈 수 있음','#c0a0ff');
+  log(netRoom?'달빛 도깨비굴은 파티 전용임. P 키로 파티를 맺고 다시 오기.':'달빛 도깨비굴은 파티 전용임. 방 코드로 시작해 친구와 파티를 맺어야 들어갈 수 있음.')}
+function dgnLv(){const l=[P.lv,...party.filter(id=>id!==myId).map(id=>OP.get(id)?.lv).filter(Boolean)];return Math.max(1,Math.round(l.reduce((a,b)=>a+b,0)/l.length)+DGN.add)}
+function dgnPool(){const out=Object.keys(ITEMS).filter(k=>!ITEMS[k].friend&&ITEMS[k].lv<=P.lv+2&&ITEMS[k].lv>=P.lv-6);return out.length?out:['c1']}
+function dgnClear(){sfx('lvl');toast('🏆','달빛 도깨비 왕을 물리침!','파티 던전 완료','#ffd34d');log('달빛 도깨비 왕을 물리침! 파티원에게 알림이 감.');
+  if(R()<DGN.knot)gain('c7');nsend({t:'pnote',k:0})}
 function goMate(o){
   if(!o)return;closeDlg();
   if(P.scroll<1)return warn('귀환 부적이 없음. 주막에서 살 수 있음.');
   if(o.map===P.map&&Math.abs(o.x-P.x)+Math.abs(o.y-P.y)<=2)return warn('이미 파티원 곁에 있음.');
   P.scroll--;sfx('portal');log(`귀환 부적으로 ${o.nick}님 곁으로 감 (남은 부적 ${P.scroll}장).`);warp={to:o.map,x:o.x,y:o.y};P.combat=0;
 }
+/* ---------- 채널 옮기기 · 친구 찾기 ---------- */
+function httpBase(){const h=location.hostname,same=/workers\.dev$/.test(h)||h==='localhost'||h.startsWith('127.');return same?location.origin:SERVER.replace(/^ws/,'http')}
+async function chanDlg(){
+  if(warp||!needNet())return;
+  if(performance.now()-chsT<2500)return warn('잠시 뒤에 다시 눌러 주세요.');chsT=performance.now();
+  let chs;try{const r=await fetch(httpBase()+'/chs?room='+encodeURIComponent(netRoom));chs=(await r.json()).chs}catch(e){return warn('채널 정보를 불러오지 못함.')}
+  if(!Array.isArray(chs))return warn('채널 정보를 불러오지 못함.');
+  const line=(c,i)=>`${i+1}채널 · ${c.n}명${i+1===netCh?' ← 지금 여기':''}${c.n>=60?' (가득 참)':''}`;
+  const used=chs.map((c,i)=>[c,i]).filter(([c,i])=>c.n>0||i+1===netCh||i===0);
+  const empty=chs.findIndex((c,i)=>c.n===0&&i+1!==netCh);
+  const b=used.filter(([c,i])=>i+1!==netCh&&c.n<60).map(([c,i])=>[`${i+1}채널로 옮기기 (${c.n}명)`,()=>moveCh(i+1)]);
+  if(empty>0)b.push([`빈 ${empty+1}채널로 옮기기`,()=>moveCh(empty+1)]);
+  b.unshift(['별명으로 친구 찾기',()=>{const q=$('#din').value.trim();if(!q)return warn('찾을 친구 별명을 위 칸에 적어 주세요.');
+    const hit=[];chs.forEach((c,i)=>(c.nicks||[]).forEach(n=>{if(n.includes(q))hit.push([n,i+1])}));
+    if(!hit.length)return dlg('친구 찾기',`'${q}' 별명을 가진 사람이 지금 이 방에 없음.\n(별명이 같으면 뒤에 숫자가 붙어 보일 수 있음)`,[['채널 목록으로',chanDlg]]);
+    dlg('친구 찾기',hit.slice(0,8).map(([n,c])=>`${n} → ${c}채널${c===netCh?' (같은 채널)':''}`).join('\n'),hit.filter(([n,c])=>c!==netCh).slice(0,6).map(([n,c])=>[`${n}님이 있는 ${c}채널로 가기`,()=>moveCh(c)]))}]);
+  dlg('채널 옮기기 · 친구 찾기',`방 '${netRoom}'의 채널 (한 채널 60명까지)\n${used.map(([c,i])=>line(c,i)).join('\n')}\n\n같은 채널에 있어야 서로 보이고 파티를 맺을 수 있음. 채널을 옮기면 지금 파티에서는 나가짐.`,b,{ph:'친구 별명'});
+}
+function moveCh(n){if(n===netCh)return warn(`이미 ${n}채널에 있음.`);closeDlg();chMsg=`${n}채널로 옮김.`;netCh=n;chSwitch=true;netStatus(`${n}채널로 옮기는 중…`);try{ws.close(1000,'switch')}catch(e){chSwitch=false;netConnect()}}
+const NIGHTS=[['밤 9시~아침 8시 · 빠른 말만',21,8,'quick'],['밤 9시~아침 8시 · 채팅 끔',21,8,'off'],['밤 10시~아침 7시 · 빠른 말만',22,7,'quick'],['수업 뒤(오후 3시)~아침 9시 · 빠른 말만',15,9,'quick']];
+const nightTxt=n=>n&&n.on?`${n.from}시~${n.to}시 '${n.mode==='off'?'채팅 끔':'빠른 말만'}'`:'꺼짐';
+function nightDlg(){
+  const go=n=>()=>nsend({t:'teach',pin:tpin,night:n});
+  dlg('밤 시간 채팅 제한',`정한 시간(한국 시간)에는 채팅이 자동으로 더 엄격해짐. 낮 설정이 더 엄격하면 낮 설정을 따름.\n모든 채널에 함께 적용됨.\n지금: ${nightTxt(nightCfg)}\n\n직접 정하려면 위 칸에 시작 시각과 끝 시각을 적고(예: 20 7) 아래 '직접 정한 시간'을 누름.`,[
+    ...NIGHTS.map(([l,f,t,m])=>[l,go({on:1,from:f,to:t,mode:m})]),
+    ['직접 정한 시간 · 빠른 말만',()=>{const v=$('#din').value.trim().split(/[^0-9]+/).map(Number);if(v.length<2||v.some(x=>!(x>=0&&x<=23))||v[0]===v[1])return warn('시각을 0~23 사이 두 숫자로 적어 주세요. 예: 20 7');go({on:1,from:v[0],to:v[1],mode:'quick'})()}],
+    ['직접 정한 시간 · 채팅 끔',()=>{const v=$('#din').value.trim().split(/[^0-9]+/).map(Number);if(v.length<2||v.some(x=>!(x>=0&&x<=23))||v[0]===v[1])return warn('시각을 0~23 사이 두 숫자로 적어 주세요. 예: 20 7');go({on:1,from:v[0],to:v[1],mode:'off'})()}],
+    ['밤 시간 제한 끄기',go({on:0})]],{ph:'시작 끝 (예: 20 7)',num:0,v:''});
+}
 function teachDlg(msg){
   if(!netRoom)return warn('방 코드로 시작해야 선생님 설정을 쓸 수 있음.');
   const go=o=>()=>{tpin=$('#din').value.trim();nsend(Object.assign({t:'teach',pin:tpin},o))};
-  dlg('선생님 설정',`방 '${netRoom}' · 지금 채팅: ${MODEN[chatMode]}\n${netCh>1?`지금 ${netCh}채널에 있음. 채팅·내보내기·보스는 채널마다 따로 정함. 퀴즈 결과는 1채널에 모임.\n`:''}처음 넣은 숫자(4~8자리)가 이 방의 선생님 비밀번호가 됨. 잊으면 다른 방 코드를 쓰면 됨.${msg?'\n\n▶ '+msg:''}`,[
+  dlg('선생님 설정',`방 '${netRoom}'${netCh>1?` · 지금 ${netCh}채널`:''} · 지금 채팅: ${MODEN[chatMode]}${nightOn?' (밤 시간 제한 중)':''}\n밤 시간 제한: ${nightCfg?nightTxt(nightCfg):'비밀번호를 넣고 아무 설정이나 누르면 보임'}\n모든 설정은 1~9채널에 함께 적용되고, 퀴즈 결과도 한곳에 모임.\n처음 넣은 숫자(4~8자리)가 이 방의 선생님 비밀번호가 됨. 잊으면 다른 방 코드를 쓰면 됨.${msg?'\n\n▶ '+msg:''}`,[
     ['채팅: 빠른 말만',go({mode:'quick'})],['채팅: 자유 채팅 (거친 말 막기)',go({mode:'free'})],['채팅 끄기',go({mode:'off'})],
     ['학생 내보내기',()=>{tpin=$('#din').value.trim();const l=[...OP.values()];if(!l.length)return warn('지금 이 방에 다른 사람이 없음.');
       dlg('학생 내보내기','누르면 이 방에서 나가게 하고, 같은 별명으로는 다시 못 들어옴.',l.map(o=>[`${o.nick} Lv${o.lv}`,()=>{nsend({t:'teach',pin:tpin,kick:o.id})}]))}],
+    ['밤 시간 채팅 제한',()=>{tpin=$('#din').value.trim();if(!/^\d{4,8}$/.test(tpin))return warn('먼저 선생님 비밀번호를 넣어 주세요.');nightDlg()}],
     ['내보낸 학생 모두 들여보내기',go({unban:1})],
     [RAIDS?'반 보스 거둬들이기':'반 보스 부르기',()=>{tpin=$('#din').value.trim();if(RAIDS)return nsend({t:'teach',pin:tpin,raidStop:1});
-      dlg('반 보스 부르기',`지금 방에 있는 ${OP.size+1}명의 레벨에 맞춰 체력이 정해짐. 제한 시간 10분.\n보스는 갈대 들판 광장에 나타나고, 이기면 참여한 학생 모두 보상을 받음.`,[['쉬움',()=>nsend({t:'teach',pin:tpin,raid:'easy'})],['보통',()=>nsend({t:'teach',pin:tpin,raid:'normal'})],['어려움',()=>nsend({t:'teach',pin:tpin,raid:'hard'})]])}],
+      dlg('반 보스 부르기',`모든 채널에 함께 나타남. 채널마다 그 채널 사람들의 레벨에 맞춰 체력이 정해짐. 제한 시간 10분.\n보스는 갈대 들판 광장에 나타나고, 이기면 참여한 학생 모두 보상을 받음.`,[['쉬움',()=>nsend({t:'teach',pin:tpin,raid:'easy'})],['보통',()=>nsend({t:'teach',pin:tpin,raid:'normal'})],['어려움',()=>nsend({t:'teach',pin:tpin,raid:'hard'})]])}],
     ['퀴즈 결과 보기',()=>{tpin=$('#din').value.trim();nsend({t:'teach',pin:tpin,qlist:1})}],
     ['퀴즈 기록 모두 지우기',()=>{tpin=$('#din').value.trim();dlg('퀴즈 기록 지우기','이 방에 모인 퀴즈 결과를 모두 지움. 되돌릴 수 없음.\n(학생 기기에 남은 개인 기록은 그대로임)',[['모두 지우기',()=>nsend({t:'teach',pin:tpin,qclear:1})]])}]],{ph:'선생님 비밀번호 (숫자)',num:1,pw:1,v:tpin});
 }
@@ -1270,7 +1329,7 @@ document.addEventListener('visibilitychange',()=>{if(!netRoom||kicked)return;
   else{clearTimeout(hidT);if(softClosed){softClosed=false;netConnect()}}});
 $('#chatin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape'){$('#chatin').blur();cv.focus()}});
 $('#chatgo').onclick=sendChat;$('#quickb').onclick=()=>{if(!dlgOpen)quickDlg()};$('#emob').onclick=()=>{if(!dlgOpen)emoDlg()};
-$('#whob').onclick=()=>{if(!dlgOpen)whoDlg()};$('#partyb').onclick=()=>{if(!dlgOpen)partyDlg()};
+$('#whob').onclick=()=>{if(!dlgOpen)whoDlg()};$('#partyb').onclick=()=>{if(!dlgOpen)partyDlg()};$('#chb').onclick=()=>{if(!dlgOpen)chanDlg()};
 $('#chatto').onclick=()=>setChatTo(chatTo==='party'?'near':'party');$('#teachb').onclick=()=>{if(!dlgOpen&&!quizOpen)teachDlg('')};
 
 /* ---------- 반 보스 (선생님이 여는 함께 잡기) ---------- */
@@ -1353,6 +1412,7 @@ addEventListener('keydown',e=>{
     case 't':case 'T':e.preventDefault();openChat();break;
     case 'f':case 'F':whoDlg();break;
     case 'p':case 'P':partyDlg();break;
+    case 'j':case 'J':chanDlg();break;
   }
 });
 addEventListener('keyup',e=>{const d=keyDir[e.key];if(d!==undefined)dirStack=dirStack.filter(x=>x!==d)});
@@ -1393,7 +1453,7 @@ const saved=loadSave();
 if(saved){const c=$('#cont');c.hidden=false;c.textContent=`이어하기 · ${saved.nick} Lv ${saved.lv}`}
 function begin(data,fresh){
   P=Object.assign({mt:1,fx:0,fy:0,combat:0,q2:0,qa2:false,qn2:0,q3:0,qa3:false,qn3:0,eq:{w:'w1',a:'a1',c:null},bag:[],look:{...DEFLOOK[data.cls]},qtopic:'all',qlvl:1,qd:null,qhist:[],qstat:{},scroll:2},data);refreshSpr();$('#start').hidden=true;$('#log').innerHTML='';
-  netRoom=cleanRoom($('#room').value);
+  netRoom=cleanRoom($('#room').value);{const c=+new URLSearchParams(location.search).get('ch');if(c>=2&&c<=9){netCh=c;chMsg=`주소에 적힌 ${c}채널로 들어감.`}}
   if(fresh&&netRoom)Object.assign(P,townSpot());
   enterMap(P.map,P.x,P.y);P.dir=data.dir||0;
   if(fresh){log(`${P.nick}의 이야기가 시작됨.`);log('촌장에게 말을 걸면 첫 부탁을 받을 수 있음. 이야기꾼은 조작법을 알려 줌.')}else log(`${P.nick}, 다시 왔군. ${M.name.split(' · ')[0]}에서 이어감.`);
@@ -1426,7 +1486,7 @@ requestAnimationFrame(loop);
 // 시작 전 배경: 마을 미리보기
 {const c=renderMap(town);ctx.drawImage(c,8*TS,6*TS,W,H,0,0,W,H)}
 // 로컬 시험용 연결 고리 (배포 주소에서는 만들지 않음)
-if(location.hostname==='localhost')window.__dbg={gain,goMate,invite,get P(){return P},OP};
+if(location.hostname==='localhost')window.__dbg={gain,goMate,invite,enterMap,kill,get P(){return P},get M(){return M},get mobs(){return mobs},OP};
 }
 </script>
 </body>
