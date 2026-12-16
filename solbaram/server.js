@@ -1,5 +1,5 @@
 /*
- * 솔바람 이야기 — 화면 + 함께하기 서버 (Cloudflare Worker + Durable Object)
+ * 다람의 나라 — 화면 + 함께하기 서버 (Cloudflare Worker + Durable Object)
  * ─────────────────────────────────────────────────────────────
  * 이 파일은 틀임. build-cloudflare.mjs 가 아래 APP_HTML 자리에 게임 화면을 넣어
  * cloudflare/solbaram-cloudflare.zip 안의 solbaram-worker.js 를 만듦.
@@ -17,13 +17,14 @@ const MAPS = new Set(['town', 'field', 'forest', 'valley', 'beach', 'cave', 'mar
 const CLS = new Set(['sword', 'bow', 'shaman']);
 const MODES = new Set(['quick', 'free', 'off']);
 const MAXP = 60;        // 방 하나 최대 인원
-const MAXPARTY = 4;     // 무리 최대 인원
+const MAXPARTY = 4;     // 파티 최대 인원
+const INVITE_MS = 30000; // 파티 초대 유효 시간
 const MAXLEN = 600;     // 메시지 한 개 최대 글자
 const QN = 8, EN = 6;   // 빠른 말 개수, 감정 표현 개수 (화면 쪽 QUICK, EMO 와 같아야 함)
 const TICK = 100;       // 이동 정보를 모아 보내는 간격(ms). 50명이 한 지역에 있어도 보내는 횟수가 크게 줄어듦
 // 반 보스 설정: 제한 시간(초), 참가자 한 명당 체력(레벨에 비례), 난이도 배율, 한 번에 받는 최대 피해
 const RAID = { secs: 600, hpBase: 10, hpPerLv: 3, hpMul: 400, level: { easy: 0.6, normal: 1, hard: 1.6 }, maxHit: 5000 };
-const QMAX = 3000;      // 방 하나에 남기는 퀴즈 기록 최대 개수 (넘으면 오래된 것부터 지움)
+const QMAX = 10000;      // 방 하나에 남기는 퀴즈 기록 최대 개수 (넘으면 오래된 것부터 지움)
 
 // 거친 말 (띄어쓰기·숫자·기호를 지운 뒤 포함 여부로 검사). 완전하지 않으므로 기본값은 '빠른 말만'.
 const BAD = ['시발', '씨발', '씨바', '시바', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '븅신', '빙신', '개새', '새끼', '쌔끼', '존나', '졸라', 'ㅈㄴ',
@@ -47,8 +48,9 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/ws') {
       if (request.headers.get('Upgrade') !== 'websocket') return new Response('websocket only', { status: 426 });
+      // 방 코드 뒤 _2, _3 … 은 같은 방의 채널 (한 채널이 가득 차면 화면이 다음 채널로 들어감)
       const room = (url.searchParams.get('room') || '').trim().toLowerCase();
-      if (!/^[0-9a-z가-힣_-]{1,12}$/.test(room)) return new Response('bad room', { status: 400 });
+      if (!/^[0-9a-z가-힣_-]{1,12}(_[2-9])?$/.test(room)) return new Response('bad room', { status: 400 });
       return env.ROOM.get(env.ROOM.idFromName(room)).fetch(request);
     }
     if (url.pathname === '/favicon.ico') return new Response(null, { status: 204 });
@@ -60,8 +62,9 @@ export default {
 };
 
 export class World {
-  constructor(ctx) {
+  constructor(ctx, env) {
     this.ctx = ctx;
+    this.env = env;
     this.cfg = null;
     this.dead = new Set();
     this.fails = [];
@@ -119,10 +122,22 @@ export class World {
     await this.loadRaid();
     if (this.raid && Date.now() >= this.raid.end - 500) await this.endRaid(false);
   }
-  async fetch() {
+  // 채널의 퀴즈 기록은 본 방(채널 번호를 뗀 방)으로 모음
+  saveQ(row) {
+    const sql = this.ctx.storage.sql;
+    sql.exec('INSERT INTO qres VALUES (?,?,?,?,?,?,?,?,?)', ...row);
+    const cnt = sql.exec('SELECT COUNT(*) AS k FROM qres').one().k;
+    if (cnt > QMAX) sql.exec('DELETE FROM qres WHERE rowid IN (SELECT rowid FROM qres ORDER BY t LIMIT ?)', cnt - QMAX);
+  }
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === '/qres' && request.method === 'POST') {
+      try { const row = await request.json(); if (Array.isArray(row) && row.length === 9) this.saveQ(row); } catch (e) {}
+      return new Response('ok');
+    }
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({});
+    server.serializeAttachment({ room: (url.searchParams.get('room') || '').trim().toLowerCase() });
     if (this.all(server).length >= MAXP) server.close(4002, 'room full');
     return new Response(null, { status: 101, webSocket: client });
   }
@@ -140,18 +155,21 @@ export class World {
   find(id) { return this.all().find((x) => x.a.id === id); }
   tx(w, o) { try { w.send(typeof o === 'string' ? o : JSON.stringify(o)); } catch (e) {} }
   bc(o, pred) { const s = JSON.stringify(o); for (const x of this.all()) if (pred(x.a)) this.tx(x.w, s); }
-  pub(a) { return { id: a.id, nick: a.nick, cls: a.cls, look: a.look, lv: a.lv, map: a.map, x: a.x, y: a.y, d: a.d, hp: a.hp, pr: a.pr }; }
+  pub(a) { return { id: a.id, nick: a.nick, cls: a.cls, look: a.look, lv: a.lv, map: a.map, x: a.x, y: a.y, d: a.d, hp: a.hp, pr: a.pr, lf: a.lf }; }
   put(w, a) { try { w.serializeAttachment(a); } catch (e) {} }
   members(pid) { return pid ? this.all().filter((x) => x.a.p === pid) : []; }
   sendParty(pid) {
     const ms = this.members(pid);
-    if (ms.length < 2) { for (const x of ms) { x.a.p = null; this.put(x.w, x.a); this.tx(x.w, { t: 'party', ids: [] }); } return; }
+    if (ms.length < 2) { for (const x of ms) { x.a.p = null; x.a.pl = 0; this.put(x.w, x.a); this.tx(x.w, { t: 'party', ids: [] }); } return; }
+    let lead = ms.find((x) => x.a.pl);
+    if (!lead) { lead = ms.find((x) => x.a.id === pid) || ms[0]; lead.a.pl = 1; this.put(lead.w, lead.a); }
+    for (const x of ms) if (x !== lead && x.a.pl) { x.a.pl = 0; this.put(x.w, x.a); }
     const ids = ms.map((x) => x.a.id);
-    for (const x of ms) this.tx(x.w, { t: 'party', ids });
+    for (const x of ms) this.tx(x.w, { t: 'party', ids, lead: lead.a.id });
   }
   leaveParty(w, a) {
     const pid = a.p; if (!pid) return;
-    a.p = null; this.put(w, a); this.tx(w, { t: 'party', ids: [] }); this.sendParty(pid);
+    a.p = null; a.pl = 0; this.put(w, a); this.tx(w, { t: 'party', ids: [] }); this.sendParty(pid);
   }
   gone(w) {
     let a; try { a = w.deserializeAttachment() || {}; } catch (e) { return; }
@@ -183,7 +201,7 @@ export class World {
         id: crypto.randomUUID().slice(0, 8), nick, base,
         cls: CLS.has(m.cls) ? m.cls : 'sword', look: cleanLook(m.look), lv: int(m.lv, 1, 999) ? m.lv : 1,
         map: MAPS.has(m.map) ? m.map : 'town', x: int(m.x, 0, 99) ? m.x : 15, y: int(m.y, 0, 99) ? m.y : 12,
-        d: int(m.d, 0, 3) ? m.d : 0, hp: cleanHp(m.hp), pr: m.pr ? 1 : 0, p: null, inv: null, ct: 0, et: 0,
+        d: int(m.d, 0, 3) ? m.d : 0, hp: cleanHp(m.hp), pr: m.pr ? 1 : 0, lf: m.lf ? 1 : 0, p: null, pl: 0, inv: null, ct: 0, et: 0,
       });
       this.put(w, a);
       await this.loadRaid();
@@ -209,8 +227,9 @@ export class World {
         if (m.hp != null) a.hp = cleanHp(m.hp);
         if (m.look) a.look = cleanLook(m.look);
         if (m.pr != null) a.pr = m.pr ? 1 : 0;
+        if (m.lf != null) a.lf = m.lf && !a.p ? 1 : 0;
         this.put(w, a);
-        this.bc({ t: 'st', id: a.id, lv: a.lv, hp: a.hp, look: a.look, pr: a.pr }, (o) => o.id !== a.id);
+        this.bc({ t: 'st', id: a.id, lv: a.lv, hp: a.hp, look: a.look, pr: a.pr, lf: a.lf }, (o) => o.id !== a.id);
         return;
       case 'chat': {
         const cfg = await this.conf();
@@ -226,6 +245,7 @@ export class World {
           out = { t: 'chat', id: a.id, txt };
         }
         a.ct = now; this.put(w, a);
+        if (m.pt) { if (!a.p) { this.err(w, '파티가 없어요.'); break; } out.pt = 1; this.bc(out, (o) => o.p === a.p); return; }
         this.bc(out, (o) => o.map === a.map || (a.p && o.p === a.p));
         return;
       }
@@ -237,24 +257,44 @@ export class World {
       case 'pinv': {
         const b = this.find(m.to); if (!b || b.a.id === a.id) break;
         if (a.p && b.a.p === a.p) break;
-        if (b.a.p) { this.err(w, `${b.a.nick}님은 이미 다른 무리에 있어요.`); break; }
-        if (this.members(a.p).length >= MAXPARTY) { this.err(w, `무리는 ${MAXPARTY}명까지예요.`); break; }
-        a.inv = b.a.id; this.put(w, a);
-        this.tx(b.w, { t: 'pinv', from: a.id, nick: a.nick });
+        if (a.p && !a.pl) { this.err(w, '파티장만 초대할 수 있어요.'); break; }
+        if (b.a.p) { this.err(w, `${b.a.nick}님은 이미 다른 파티에 있어요.`); break; }
+        if (this.members(a.p).length >= MAXPARTY) { this.err(w, `파티는 ${MAXPARTY}명까지예요.`); break; }
+        if (a.inv === b.a.id && now - (a.invT || 0) < 5000) { this.err(w, '방금 초대했어요. 잠시 기다려 주세요.'); break; }
+        a.inv = b.a.id; a.invT = now; this.put(w, a);
+        this.tx(b.w, { t: 'pinv', from: a.id, nick: a.nick, lv: a.lv, cls: a.cls, pr: a.pr, n: Math.max(1, this.members(a.p).length) });
         return;
       }
       case 'pacc': {
         const x = this.find(m.from);
-        if (!x || x.a.inv !== a.id) { this.err(w, '초대가 사라졌어요.'); break; }
+        if (!x || x.a.inv !== a.id || now - (x.a.invT || 0) > INVITE_MS) { this.err(w, '초대 시간이 지났어요. 다시 초대해 달라고 해 주세요.'); break; }
         if (a.p) this.leaveParty(w, a);
         const pid = x.a.p || x.a.id;
-        if (this.members(pid).length >= MAXPARTY) { this.err(w, '무리가 가득 찼어요.'); break; }
-        x.a.p = pid; x.a.inv = null; this.put(x.w, x.a);
-        a.p = pid; this.put(w, a);
+        if (this.members(pid).length >= MAXPARTY) { this.err(w, '파티가 가득 찼어요.'); break; }
+        if (!x.a.p) x.a.pl = 1;
+        x.a.p = pid; x.a.inv = null; x.a.lf = 0; this.put(x.w, x.a);
+        a.p = pid; a.pl = 0; a.lf = 0; this.put(w, a);
+        this.bc({ t: 'st', id: a.id, lv: a.lv, hp: a.hp, look: a.look, pr: a.pr, lf: 0 }, (o) => o.id !== a.id);
+        this.bc({ t: 'st', id: x.a.id, lv: x.a.lv, hp: x.a.hp, look: x.a.look, pr: x.a.pr, lf: 0 }, (o) => o.id !== x.a.id);
         this.sendParty(pid);
         return;
       }
       case 'pleave': this.leaveParty(w, a); return;
+      case 'pdecl': { const x = this.find(m.from); if (x && x.a.inv === a.id) { x.a.inv = null; this.put(x.w, x.a); this.tx(x.w, { t: 'err', m: `${a.nick}님이 파티 초대를 거절했어요.` }); } return; }
+      case 'pkick': {
+        if (!a.p || !a.pl) { this.err(w, '파티장만 내보낼 수 있어요.'); break; }
+        const b = this.find(m.id); if (!b || b.a.p !== a.p || b.a.id === a.id) break;
+        this.tx(b.w, { t: 'err', m: '파티장이 파티에서 내보냈어요.' });
+        this.leaveParty(b.w, b.a);
+        return;
+      }
+      case 'plead': {
+        if (!a.p || !a.pl) break;
+        const b = this.find(m.id); if (!b || b.a.p !== a.p) break;
+        a.pl = 0; this.put(w, a); b.a.pl = 1; this.put(b.w, b.a);
+        this.sendParty(a.p);
+        return;
+      }
       case 'pexp':
         if (!a.p || !int(m.e, 1, 100000)) break;
         this.bc({ t: 'pexp', e: m.e, from: a.id }, (o) => o.id !== a.id && o.p === a.p && o.map === a.map);
@@ -282,10 +322,12 @@ export class World {
         if (!int(m.c, 0, 50) || !int(m.n, 1, 50) || !int(m.r, 0, 50) || !int(m.lv, 1, 3)) break;
         if (now - (a.qt || 0) < 5000) break;          // 5초에 한 번까지
         a.qt = now;
-        const sql = this.ctx.storage.sql;
-        sql.exec('INSERT INTO qres VALUES (?,?,?,?,?,?,?,?,?)', now, a.nick, cleanTxt(m.topic, 12), m.lv, m.c, m.n, m.r, m.p ? 1 : 0, cleanTxt(m.code, 80));
-        const cnt = sql.exec('SELECT COUNT(*) AS k FROM qres').one().k;
-        if (cnt > QMAX) sql.exec('DELETE FROM qres WHERE rowid IN (SELECT rowid FROM qres ORDER BY t LIMIT ?)', cnt - QMAX);
+        const row = [now, a.nick, cleanTxt(m.topic, 12), m.lv, m.c, m.n, m.r, m.p ? 1 : 0, cleanTxt(m.code, 80)];
+        const base = (a.room || '').replace(/_[2-9]$/, '');
+        if (base && base !== a.room && this.env?.ROOM) {
+          const stub = this.env.ROOM.get(this.env.ROOM.idFromName(base));
+          try { await stub.fetch('https://room/qres', { method: 'POST', body: JSON.stringify(row) }); } catch (e) {}
+        } else this.saveQ(row);
         break;
       }
       case 'teach': await this.teach(w, a, m, now); break;

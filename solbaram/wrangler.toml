@@ -1,4 +1,4 @@
-# 솔바람 이야기 — 화면 + 함께하기 서버 배포 설정
+# 다람의 나라 — 화면 + 함께하기 서버 배포 설정
 # 이 파일과 solbaram-worker.js 를 같은 폴더에 두고 아래 두 줄을 실행함.
 #     npx wrangler login
 #     npx wrangler deploy
