@@ -28,7 +28,8 @@ const APPS = [
   { dir: 'chess',       title: '어린이 체스 교실',        worker: 'kids-chess',  note: '온라인 대국 서버(chess-online-worker.js)는 따로 배포해야 함' },
   { dir: 'kart',        title: '우리 반 카트 그랑프리',   worker: 'kart-game',   note: '친구들과 달리기 서버(kart-online-worker.js)는 따로 배포해야 함. 이 워커 이름을 kart 로 하면 서버와 겹치니 다른 이름을 쓸 것' },
   { dir: 'janggi',      title: '다람쌤 장기 한판',        worker: 'janggi' },
-  { dir: 'solbaram',    title: '솔바람 이야기',           worker: 'solbaram' },
+  { dir: 'solbaram',    title: '솔바람 이야기',           worker: 'solbaram', server: 'server.js', extra: ['wrangler.toml'],
+    note: '함께하기 서버(Durable Object)가 들어 있음. 방법 B 폴더에서 npx wrangler deploy 로 올려야 서버까지 만들어짐(대시보드 붙여넣기로는 서버를 못 만듦). 방법 A(Pages)로 올린 화면도 solbaram.<계정>.workers.dev 서버에 연결됨' },
 ];
 
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
@@ -81,6 +82,8 @@ function inlineApp(app) {
 // ── 워커 파일 ──
 const esc = (s) => s.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
 function workerJs(app, html) {
+  // 서버가 있는 앱: 앱 폴더의 서버 틀에 화면을 넣음
+  if (app.server) return readFileSync(join(root, app.dir, app.server), 'utf8').replace("/*__APP_HTML__*/''", () => '`' + esc(html) + '`');
   return `/*
  * ${app.title} — Cloudflare Worker (자동 생성본: build-cloudflare.mjs)
  * ──────────────────────────────────────────────
@@ -183,6 +186,7 @@ for (const app of APPS) {
     { name: `${folder}/1-읽어보세요.txt`, data: readme(app, kb) },
     { name: `${folder}/방법A-페이지스에-올리기/index.html`, data: html },
     { name: `${folder}/방법B-워커에-붙여넣기/${app.dir}-worker.js`, data: worker },
+    ...(app.extra || []).map((f) => ({ name: `${folder}/방법B-워커에-붙여넣기/${f}`, data: readFileSync(join(root, app.dir, f)) })),
   ]));
   console.log(`OK  ${app.dir.padEnd(12)} → cloudflare/${app.dir}-cloudflare.zip  (화면 ${kb} KB, zip ${Math.round(statSync(file).size / 1024)} KB)`);
 }

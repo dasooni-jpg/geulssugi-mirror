@@ -1,0 +1,18 @@
+# 솔바람 이야기 — 화면 + 함께하기 서버 배포 설정
+# 이 파일과 solbaram-worker.js 를 같은 폴더에 두고 아래 두 줄을 실행함.
+#     npx wrangler login
+#     npx wrangler deploy
+# 주소: https://solbaram.<계정>.workers.dev
+
+name = "solbaram"
+main = "solbaram-worker.js"
+compatibility_date = "2025-09-01"
+
+# 방 코드 하나 = Durable Object 하나
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "World"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["World"]
