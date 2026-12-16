@@ -93,29 +93,16 @@
 | `drink-merge/` | 다람쌤 음료 카페 (잔 합치기 퍼즐) | 정적 페이지 (`drink-merge/README.md`에 Cloudflare 업로드 방법) |
 | `pixel-flow/` | 픽셀 플로우 (색깔 가방 도트 퍼즐, 100단계) | 정적 페이지 |
 | `safety-edu/` | 안전교육 문구 복사기 | **git 연동 자동배포** (아래 참고) |
-| `bank-app/` | 학급은행 (적금·대출·기부·주식) | `bank-worker.js`를 Worker 편집기에 붙여넣기 |
+| (옮김) 학급은행 | 학급은행 — 원본은 `dasooni-jpg/daramnote-apps` 저장소 `apps/bank` | 아래 안내 참고 |
 
-### `bank-app/` 학급은행
-학생이 출근·직업·주식으로 밥알(학급화폐)을 벌고, **은행 탭에서 적금·대출·기부**를 하는 앱입니다.
+### 학급은행 (옮김)
+학급은행의 원본은 이제 **`dasooni-jpg/daramnote-apps` 저장소의 `apps/bank` 폴더** 한 곳에만 있습니다.
+이 저장소에 있던 옛 `bank-app/`·`bank-worker.js`·`bank-worker.template.js`·`build-bank-worker.ps1` 은
+실제 서버(class-bank)보다 한참 오래된 판이라 헷갈림을 막으려고 지웠습니다. (필요하면 git 기록에서 되살릴 수 있습니다)
 
-| 기능 | 규칙 (교사 화면 [🏦 은행]에서 모두 조정 가능) |
-|------|------|
-| 🐷 적금 | 1인 최대 **250**까지, **7일마다 5% 복리**. 넣고 **10일** 동안은 해약 불가이며, 부득이하게 해약하면 **이자 없이 원금만** 돌려받습니다. |
-| 🏦 대출 | **대출이 있으면 다시 받을 수 없음**. 금리 **일주일에 5%**, 한도는 **자신의 주급(직업 수당)의 2배**. 이자는 일주일이 지날 때마다 **자동으로 잔액에서 차감**됩니다. |
-| 💝 기부 | 원하는 학생이 밥알을 기부하고, 모인 금액이 **150 이상**이 되면 **남은 재산이 가장 적은 학생**에게 전액 전달합니다. 남은 재산 = **현금 + 적금 현재 평가액 + 주식 현재 평가액**. |
-
-밥알은 **소수점 둘째 자리까지** 계산·표시합니다(주가 3.66짜리 1주는 3.66만 결제).
-정수로 반올림하던 예전 방식에서는 **여러 주를 한꺼번에 사서 한 주씩 되파는 것만으로 돈이 불어나는 문제**가 있었습니다(예: 3.66짜리 2주 = 7 결제 → 1주씩 두 번 팔면 8 회수).
-
-**연타 방지**: 인터넷이 느려 [사기]를 여러 번 누르면 같은 주문이 여러 건 체결되던 문제를 막았습니다.
-① 앞의 요청이 끝나기 전에는 다음 요청을 보내지 않고, ② 마지막 거래로부터 **3초**(교사 [설정]에서 변경, 0이면 해제)가 지나야 다시 거래됩니다.
-
-**고치고 배포하는 법**
-1. 화면은 `bank-app/index.html`(학생) · `bank-app/teacher.html`(교사)만 고칩니다.
-2. `powershell -ExecutionPolicy Bypass -File build-bank-worker.ps1` 실행 → `bank-worker.js` 재생성
-3. `node bank-app/_test.mjs` 로 은행 규칙 자동 점검 (36개 항목 전부 통과해야 함)
-4. `bank-worker.js` 전체를 Cloudflare Worker 편집기에 붙여넣고 Deploy
-   (Worker → Settings → Bindings 에 D1 Database가 `DB` 이름으로 연결되어 있어야 합니다)
+- 고칠 곳: `apps/bank/bank-app/index.html`(학생) · `teacher.html`(교사) · `battle.js`(던전 규칙) · `bank-worker.template.js`(서버)
+- 빌드: `apps/bank` 폴더에서 `node build-bank-worker.mjs` (또는 `build-bank-worker-v2.ps1`)
+- 배포: Cloudflare Worker `class-bank` (D1 `DB` 연결 · 비밀값 `SESSION_SECRET` 유지)
 
 ## ☁️ 클라우드플레어에 올리기 (모든 앱 공통)
 `cloudflare/` 폴더에 앱마다 `<폴더>-cloudflare.zip` 이 있습니다. 압축을 풀고 안의 `1-읽어보세요.txt` 순서대로 하면 됩니다.

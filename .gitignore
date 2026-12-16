@@ -74,10 +74,6 @@
 /hub/node_modules/
 
 # ↓ 학급은행 (적금·대출·기부·주식, Cloudflare Worker + D1)
-!/bank-app/
-!/bank-worker.template.js
-!/bank-worker.js
-!/build-bank-worker.ps1
 # ↓ 다람 탐험대 (에너지 탐험 게임, Canva 생성 그림)
 !/explore/
 # ↓ 매일 영단어 30 (engvoca10, Cloudflare Worker + D1 + Gemini)
