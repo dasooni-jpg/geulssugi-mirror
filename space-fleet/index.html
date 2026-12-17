@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>별빛 함대 개척전</title>
+<style>
+:root{
+  --bg:#070b1d; --panel:#111a36; --panel2:#18234a; --line:#2a3a6e; --text:#e8eeff; --muted:#93a0c8;
+  --A:#4f8cff; --B:#ff6b5d; --good:#3ddc97; --bad:#ff5d73; --gold:#ffc940;
+  --m:#b8c4d8; --e:#ffd44f; --p:#7ee0ff; --c:#d58bff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1200px 600px at 70% -10%,#1d2a66 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#2a1450 0%,transparent 60%),var(--bg);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#cfe,transparent),radial-gradient(1.5px 1.5px at 200px 150px,#fff,transparent),radial-gradient(1px 1px at 300px 40px,#fdf,transparent),radial-gradient(1px 1px at 380px 190px,#fff,transparent);
+  background-size:420px 220px}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:14px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:10px}
+.grow{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.big{font-size:22px;font-weight:800}
+.huge{font-size:42px;font-weight:900;letter-spacing:2px}
+h1,h2,h3{margin:0}
+.btn{background:#24336b;border:1px solid #3a4f99;border-radius:12px;padding:10px 16px;font-weight:700;transition:transform .08s,filter .15s}
+.btn:hover{filter:brightness(1.15)} .btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(180deg,#5b8cff,#3d63e0);border-color:#7aa2ff}
+.btn.gold{background:linear-gradient(180deg,#ffd45c,#f0a21a);border-color:#ffe08a;color:#2a1800}
+.btn.red{background:linear-gradient(180deg,#ff7b6e,#e0483d);border-color:#ff9c92}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+button[disabled]{opacity:.38;cursor:not-allowed;filter:grayscale(.6)}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#0c1430;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px;white-space:nowrap}
+.chip.A{border-color:var(--A);color:#cfe0ff} .chip.B{border-color:var(--B);color:#ffd7d2}
+.res{display:inline-flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#0c1430;border:1px solid var(--line)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#556}
+.dot.on{background:var(--good);box-shadow:0 0 6px var(--good)}
+.title{font-size:34px;font-weight:900;background:linear-gradient(90deg,#9fc1ff,#ffffff,#ffc6f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid{display:grid;gap:12px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c1430ee;border:1px solid #4a63b8;border-radius:12px;padding:12px 18px;font-weight:700;z-index:50;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.show{opacity:1}
+.banner{background:#3a1420;border:1px solid #ff5d73;border-radius:10px;padding:8px 12px;font-weight:700}
+input,select,textarea{font:inherit;color:var(--text);background:#0a1230;border:1px solid var(--line);border-radius:10px;padding:10px}
+input.code{font-size:30px;letter-spacing:6px;text-align:center;width:220px;font-weight:900}
+.tabs{display:flex;gap:6px}
+.tab{flex:1;padding:12px;border-radius:12px;background:#121c40;border:1px solid var(--line);font-weight:800;font-size:16px}
+.tab.on{background:linear-gradient(180deg,#3557c9,#253f99);border-color:#7aa2ff}
+.subj{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.subjcard{border-radius:14px;padding:12px;border:1px solid var(--line);background:#0e1735}
+.subjcard h3{font-size:19px;margin-bottom:8px}
+.diff{display:flex;flex-direction:column;gap:6px}
+.diff .btn{text-align:left;display:flex;justify-content:space-between}
+.qbox{font-size:24px;font-weight:800;line-height:1.45;padding:18px;border-radius:14px;background:#0b1433;border:1px solid #3a4f99}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{font-size:20px;padding:18px 12px;border-radius:14px;background:#1a2758;border:2px solid #3a4f99;font-weight:800;text-align:center}
+.choice:hover{border-color:#8fb0ff}
+.fb{padding:12px;border-radius:12px;font-weight:800;font-size:18px}
+.fb.ok{background:#0f3a2a;border:1px solid var(--good)} .fb.no{background:#3a1420;border:1px solid var(--bad)}
+.slotbar{display:flex;gap:8px;flex-wrap:wrap}
+.slot{min-width:92px;padding:8px;border-radius:12px;border:2px dashed #3a4f99;background:#0c1430;text-align:center;font-weight:700;font-size:13px}
+.slot.sel{border-style:solid;border-color:var(--gold);box-shadow:0 0 10px #ffc94055}
+.slot svg{width:44px;height:30px;display:block;margin:0 auto 2px}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.part{padding:8px;border-radius:12px;background:#121c40;border:1px solid var(--line);text-align:left}
+.part svg{width:40px;height:28px;float:left;margin-right:6px}
+.part b{display:block;font-size:14px}
+.part .cost{font-size:12px;color:#cdd7ff}
+.part .tip{clear:both;display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
+.hulls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hull{padding:10px;border-radius:12px;background:#121c40;border:2px solid var(--line);text-align:center}
+.hull.on{border-color:var(--gold)}
+.hull svg{width:100%;height:56px}
+.preview{background:radial-gradient(circle at 50% 50%,#1d2b66,#0b1230);border-radius:16px;border:1px solid var(--line);padding:6px}
+.preview svg{width:100%;height:auto;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.stat{background:#0c1430;border-radius:10px;padding:6px;border:1px solid var(--line)}
+.stat b{display:block;font-size:22px}
+.swatch{width:30px;height:30px;border-radius:50%;border:3px solid transparent}
+.swatch.on{border-color:#fff}
+.emb{width:38px;height:38px;border-radius:10px;background:#121c40;border:2px solid var(--line);font-size:20px}
+.emb.on{border-color:var(--gold)}
+.seg{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.seg button{flex:1;padding:10px;background:#121c40;font-weight:800}
+.seg button.on{background:#3557c9}
+.cards4{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opcard{padding:10px;border-radius:12px;background:#121c40;border:2px solid var(--line);text-align:left}
+.opcard.on{border-color:var(--gold)}
+.opcard small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.gcard{background:#0e1735;border:1px solid var(--line);border-radius:14px;padding:10px}
+.gcard .shipbox{height:88px;background:#0a1230;border-radius:10px;margin:6px 0}
+.gcard .shipbox svg{width:100%;height:100%}
+.layer{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:#0c1430;border:1px solid var(--line)}
+.layer .n{font-size:22px;font-weight:900;min-width:34px;text-align:center}
+.layer .lbl{flex:1}
+.layer .lbl b{display:block}
+.layer .lbl small{color:var(--muted)}
+.timer{font-variant-numeric:tabular-nums;font-weight:900}
+.phase{font-weight:800;padding:4px 12px;border-radius:999px;background:#2a1450;border:1px solid #7a4fd8}
+.bv{width:100%;background:radial-gradient(ellipse at center,#121d4a 0%,#070b1d 75%);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.bv svg{display:block;width:100%;height:auto;max-height:58vh}
+.unit{transition:transform 2.2s cubic-bezier(.3,.7,.3,1)}
+.unit.dead{opacity:.22;filter:grayscale(1)}
+.hpbar{transition:width .6s}
+.log{font-size:14px;max-height:260px;overflow:auto;line-height:1.6}
+.log .A{color:#a9c6ff} .log .B{color:#ffb3aa}
+.emgchoices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.corebar{height:16px;border-radius:999px;background:#0a1230;border:1px solid var(--line);overflow:hidden}
+.corebar i{display:block;height:100%;transition:width .6s}
+.win{font-size:44px;font-weight:900;text-align:center;padding:10px;text-shadow:0 0 22px #ffc94099}
+.practice{position:sticky;top:0;z-index:20;background:#2a1450f2;border-bottom:1px solid #7a4fd8;padding:8px 14px}
+.modal{position:fixed;inset:0;background:#000b;z-index:40;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px}
+.modal.show{display:flex}
+.modal .card{max-width:920px;width:100%}
+.cfggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.cfggrid label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13.5px;background:#0c1430;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.cfggrid input{width:72px;padding:6px}
+textarea{width:100%;min-height:220px;font-size:13px;font-family:ui-monospace,Consolas,monospace}
+@media (max-width:760px){.subj{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.hulls{grid-template-columns:repeat(3,1fr)}.title{font-size:26px}.qbox{font-size:20px}}
+</style>
+</head>
+<body>
+<div id="pbar"></div>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal"></div>
+
+<script src="game.js"></script>
+<script>
+'use strict';
+/* ══════════════════════════════════════════════════════════════
+   별빛 함대 개척전 — 화면
+   규칙은 game.js 에 있음. 이 파일은 보여 주기와 버튼 처리만 함.
+   ══════════════════════════════════════════════════════════════ */
+const SF = window.SpaceFleet;
+const DEFAULT_SERVER = 'https://space-fleet.dasooni.workers.dev';   // 다람쌤 교실 방 서버
+const COLORS = ['#4f8cff', '#ff5d73', '#3ddc97', '#ffb020', '#b36bff', '#2fd3e0', '#ff7ac6', '#c9d1d9'];
+const EMBLEMS = ['⭐', '🌙', '☄️', '🔥', '⚡', '🌊', '🍀', '🦅', '🐉', '🐿️'];
+const RES = SF.RES, ICON = SF.RES_ICON, RNAME = SF.RES_NAME;
+const SUBJ = [['수학', 'm', '#8fb0ff'], ['과학', 'e', '#ffd44f'], ['사회', 'p', '#7ee0ff']];
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const costTxt = (c) => RES.filter((k) => c && c[k]).map((k) => ICON[k] + c[k]).join(' ') || '무료';
+const resChips = (r) => `<span class="res">${RES.map((k) => `<span class="chip" title="${RNAME[k]}">${ICON[k]} ${r ? r[k] : 0}</span>`).join('')}</span>`;
+
+let S = null;            // 서버에서 받은 최신 상태
+let conn = null;         // 연결 (서버 또는 혼자 체험)
+let offset = 0;          // 서버 시계 - 내 시계
+let practice = null;     // 혼자 체험 허브
+const ui = { tab: 'mine', slot: 0, layout: '', homeMode: '' };
+const srvNow = () => Date.now() + offset;
+
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function token() {
+  let t = sessionStorage.getItem('sf_token');
+  if (!t) { t = 't' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36); sessionStorage.setItem('sf_token', t); }
+  return t;
+}
+function serverBase() {
+  const saved = localStorage.getItem('sf_server');
+  if (saved) return saved.replace(/\/+$/, '');
+  if (/^https?:$/.test(location.protocol) && /workers\.dev$/.test(location.hostname)) return location.origin;
+  return DEFAULT_SERVER;
+}
+function send(m) { if (conn) conn.send(m); }
+
+/* ══════════════════════════════════════════════════════════════
+   우주선 그림 (선체 + 부품 위치에 따라 생김새가 달라짐)
+   ══════════════════════════════════════════════════════════════ */
+const SLOTPOS = {
+  scout: [[66, 24], [66, 56]],
+  cruiser: [[56, 13], [56, 67], [97, 40], [33, 40]],
+  battleship: [[40, 11], [40, 69], [72, 15], [72, 65], [104, 40], [22, 40]],
+};
+const SLOTNAME = {
+  scout: ['위 날개', '아래 날개'],
+  cruiser: ['위 날개', '아래 날개', '뱃머리', '꼬리'],
+  battleship: ['위 앞날개', '아래 앞날개', '위 뒷날개', '아래 뒷날개', '뱃머리', '꼬리'],
+};
+function partGlyph(k) {
+  switch (k) {
+    case 'laser': return '<rect x="-3" y="-2.2" width="22" height="4.4" rx="1.5" fill="#d9e2f2"/><rect x="-5" y="-4" width="8" height="8" rx="2" fill="#7c8aa8"/><circle cx="20" cy="0" r="3.2" fill="#ff4d4d"/>';
+    case 'missile': return '<rect x="-9" y="-7" width="18" height="14" rx="3" fill="#5a6584"/><path d="M-5 -4 l9 4 l-9 4z" fill="#ffb020"/><circle cx="7" cy="-3.5" r="1.6" fill="#ffb020"/><circle cx="7" cy="3.5" r="1.6" fill="#ffb020"/>';
+    case 'ion': return '<circle r="9.5" fill="none" stroke="#2fd3e0" stroke-width="1.6" opacity=".6"/><circle r="6" fill="#2fd3e0"/><circle r="2.5" fill="#e8ffff"/>';
+    case 'torpedo': return '<ellipse rx="12" ry="5.5" fill="#b36bff"/><path d="M-11 0 l-6 -6 v12z" fill="#7a3fd1"/><circle cx="7" cy="0" r="2" fill="#f3dcff"/>';
+    case 'armor': return '<path d="M-9 -7 h18 l4 7 l-4 7 h-18 l-4 -7z" fill="#8b95a5" stroke="#4a5266" stroke-width="1.5"/><path d="M-4 -7 v14 M4 -7 v14" stroke="#4a5266" stroke-width="1.2"/>';
+    case 'shield': return '<circle r="5" fill="#7fd8ff"/><circle r="8.5" fill="none" stroke="#7fd8ff" stroke-width="1.4" stroke-dasharray="3 2"/>';
+    case 'thruster': return '<rect x="-4" y="-5" width="8" height="10" rx="2" fill="#6b7590"/><path d="M-4 -4.5 L-20 0 L-4 4.5z" fill="#ff9a3c"/><path d="M-4 -2.5 L-13 0 L-4 2.5z" fill="#ffe08a"/>';
+    case 'drone': return '<line x1="0" y1="0" x2="0" y2="-8" stroke="#aab" stroke-width="1"/><g transform="translate(0,-11)"><rect x="-3.5" y="-3.5" width="7" height="7" rx="1.5" fill="#e6e9f2"/><rect x="-12" y="-2" width="7" height="4" fill="#3ddc97"/><rect x="5" y="-2" width="7" height="4" fill="#3ddc97"/></g>';
+    case 'radar': return '<path d="M-8 -3 A8 8 0 0 0 8 -3" fill="#123" stroke="#9fe3a1" stroke-width="2.4"/><line x1="0" y1="-1" x2="0" y2="7" stroke="#9fe3a1" stroke-width="2.4"/><circle cx="0" cy="-8" r="1.8" fill="#9fe3a1"/>';
+    case 'stealth': return '<path d="M0 -7 L7 0 L0 7 L-7 0z" fill="#6b4fd8" stroke="#b9a6ff" stroke-width="1.2"/>';
+    case 'crew': return '<rect x="-10" y="-4.5" width="20" height="9" rx="4.5" fill="#2c3554"/><circle cx="-5" r="2" fill="#ffe066"/><circle r="2" fill="#ffe066"/><circle cx="5" r="2" fill="#ffe066"/>';
+  }
+  return '';
+}
+function hullPath(h) {
+  if (h === 'scout') return { body: 'M110 40 L72 24 L40 20 L28 30 L34 40 L28 50 L40 60 L72 56 Z', wing: 'M70 26 L56 8 L46 9 L52 26Z M70 54 L56 72 L46 71 L52 54Z', cx: 64 };
+  if (h === 'battleship') return { body: 'M115 40 L97 22 L52 13 L16 20 L7 40 L16 60 L52 67 L97 58 Z', wing: 'M60 16 L44 2 L28 3 L36 18Z M60 64 L44 78 L28 77 L36 62Z M86 20 L76 7 L66 8 L70 20Z M86 60 L76 73 L66 72 L70 60Z', cx: 62 };
+  return { body: 'M113 40 L86 26 L48 19 L25 27 L18 40 L25 53 L48 61 L86 54 Z', wing: 'M62 22 L50 3 L38 5 L44 23Z M62 58 L50 77 L38 75 L44 57Z', cx: 64 };
+}
+/* d: {hull, parts, color, emblem}. o.flip: 왼쪽을 바라봄. o.slots: 조립 화면용 빈칸 표시 */
+function shipInner(d, o = {}) {
+  if (!d || !d.hull) {
+    return `<g opacity=".5"><path d="${hullPath('cruiser').body}" fill="none" stroke="#7a8ac0" stroke-width="2" stroke-dasharray="5 4"/><text x="64" y="47" text-anchor="middle" font-size="20" fill="#9aa9d6">?</text></g>`;
+  }
+  const col = COLORS[d.color || 0], hp = hullPath(d.hull), pos = SLOTPOS[d.hull] || [];
+  const parts = d.parts || [];
+  const has = (k) => parts.includes(k);
+  let s = '';
+  if (has('shield')) s += `<ellipse cx="62" cy="40" rx="62" ry="40" fill="#7fd8ff14" stroke="#7fd8ff" stroke-width="1.5" stroke-dasharray="6 4" opacity=".8"/>`;
+  s += `<path d="${hp.wing}" fill="${col}" opacity=".75" stroke="#0008" stroke-width="1.2"/>`;
+  s += `<path d="${hp.body}" fill="${col}" stroke="#fff6" stroke-width="1.6"/>`;
+  s += `<path d="${hp.body}" fill="url(#shade)" opacity=".55"/>`;
+  s += `<ellipse cx="${hp.cx + 26}" cy="40" rx="11" ry="6" fill="#bfe8ff" opacity=".9"/>`;
+  pos.forEach((p, i) => {
+    const k = parts[i];
+    if (k) s += `<g transform="translate(${p[0]},${p[1]})">${partGlyph(k)}</g>`;
+    if (o.slots) {
+      const sel = o.sel === i;
+      s += `<g data-act="slot" data-i="${i}" style="cursor:pointer"><circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${k ? 'transparent' : '#0006'}" stroke="${sel ? '#ffc940' : '#9fb4ff'}" stroke-width="${sel ? 2.6 : 1.3}" stroke-dasharray="${k ? '0' : '3 2'}"/>${k ? '' : `<text x="${p[0]}" y="${p[1] + 4}" text-anchor="middle" font-size="10" fill="#cfe">${i + 1}</text>`}</g>`;
+    }
+  });
+  const flipT = o.flip ? 'transform="translate(120,0) scale(-1,1)"' : '';
+  let body = `<g ${flipT} ${has('stealth') ? 'opacity=".72"' : ''}>${s}</g>`;
+  const ex = o.flip ? 120 - hp.cx : hp.cx;
+  body += `<text x="${ex}" y="46" text-anchor="middle" font-size="16">${EMBLEMS[d.emblem || 0]}</text>`;
+  return body;
+}
+const SHADE = '<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs>';
+function shipSVG(d, o = {}) { return `<svg viewBox="-6 -4 132 88" xmlns="http://www.w3.org/2000/svg">${SHADE}${shipInner(d, o)}</svg>`; }
+function glyphSVG(k) { return `<svg viewBox="-22 -15 44 30">${partGlyph(k)}</svg>`; }
+
+/* ══════════════════════════════════════════════════════════════
+   연결 — 서버(WebSocket)
+   ══════════════════════════════════════════════════════════════ */
+class NetConn {
+  constructor(room, create) {
+    this.room = room; this.create = create; this.closed = false; this.tries = 0; this.queue = [];
+    this.open();
+    this.ping = setInterval(() => this.raw({ t: 'ping' }), 25000);
+  }
+  open() {
+    const base = serverBase().replace(/^http/, 'ws');
+    const url = `${base}/api/ws?room=${this.room}&token=${encodeURIComponent(token())}${this.create ? '&create=1' : ''}`;
+    let ws;
+    try { ws = new WebSocket(url); } catch (e) { this.fail('서버 주소가 올바르지 않아요.'); return; }
+    this.ws = ws;
+    ws.onopen = () => { this.tries = 0; setOffline(false); const q = this.queue; this.queue = []; q.forEach((m) => this.raw(m)); };
+    ws.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.t === 'state') { this.create = false; onState(m); }
+      else if (m.t === 'note') toast(m.text);
+      else if (m.t === 'error') { this.closed = true; this.fail(m.text || '연결할 수 없어요.'); }
+    };
+    ws.onclose = () => {
+      if (this.closed) return;
+      setOffline(true);
+      this.tries++;
+      if (this.tries > 40) { this.fail('서버에 다시 연결하지 못했어요.'); return; }
+      setTimeout(() => !this.closed && this.open(), Math.min(8000, 600 * this.tries));
+    };
+  }
+  raw(m) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); else if (m.t !== 'ping') this.queue.push(m); }
+  send(m) { this.raw(m); }
+  fail(text) { this.close(); S = null; conn = null; render(); toast(text); }
+  close() { this.closed = true; clearInterval(this.ping); try { this.ws && this.ws.close(); } catch (e) {} }
+}
+function setOffline(off) {
+  let el = $('#offline');
+  if (off && !el) { el = document.createElement('div'); el.id = 'offline'; el.className = 'banner'; el.style.cssText = 'position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60'; el.textContent = '연결이 끊겼어요. 다시 연결하는 중…'; document.body.appendChild(el); }
+  if (!off && el) el.remove();
+}
+/* 누르는 도중에 화면을 다시 그리면 클릭이 사라지므로, 손을 뗄 때까지 미룸 */
+let pdown = false, pendingRender = false, lastSig = '';
+document.addEventListener('pointerdown', () => { pdown = true; }, true);
+const pup = () => { if (!pdown) return; pdown = false; if (pendingRender) { pendingRender = false; setTimeout(render, 80); } };
+document.addEventListener('pointerup', pup, true);
+document.addEventListener('pointercancel', pup, true);
+function requestRender() { if (pdown) { pendingRender = true; return; } render(); }
+function onState(v) {
+  offset = v.now - Date.now();
+  const prevPhase = S && S.phase;
+  const sig = JSON.stringify({ ...v, now: 0 });
+  if (sig === lastSig && S) return;   // 바뀐 것이 없으면 다시 그리지 않음
+  lastSig = sig;
+  S = v;
+  if (S.me.role === 'group' && S.phase === 'prep' && prevPhase === 'lobby') ui.tab = 'mine';
+  if (!practice) localStorage.setItem('sf_last', JSON.stringify({ room: v.code, token: token(), at: Date.now() }));
+  requestRender();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   혼자 체험 — 서버 없이 이 브라우저 안에서 두 반 대결을 돌려 봄
+   ══════════════════════════════════════════════════════════════ */
+const BOT_PLANS = [
+  ['cruiser', ['missile', 'missile', 'armor', 'thruster'], 'atk', 'focus', '번개 송곳'],
+  ['cruiser', ['ion', 'ion', 'shield', 'drone'], 'atk', 'none', '푸른 방패'],
+  ['cruiser', ['laser', 'laser', 'armor', 'shield'], 'def', 'guard', '은하 고래'],
+  ['scout', ['ion', 'thruster'], 'atk', 'flank', '그림자 새'],
+  ['battleship', ['missile', 'ion', 'laser', 'armor', 'crew', 'drone'], 'atk', 'none', '별똥 요새'],
+  ['cruiser', ['missile', 'ion', 'armor', 'radar'], 'atk', 'repair', '달빛 탐험호'],
+];
+class Practice {
+  constructor() {
+    const now = Date.now();
+    this.game = new SF.FleetGame();
+    this.game.setup({ code: '체험', hostToken: 'TA', now, cfg: { prepMinutes: 4, emgSeconds: 12 } });
+    this.views = [['tA', 'A반 화면 (선생님)'], ['gA1', 'A반 1모둠 (학생 기기)'], ['tB', 'B반 화면']];
+    this.cur = 'tA';
+    const g = this.game;
+    g.connect('tA', 'TA', now); g.message('tA', { t: 'claim', role: 'class', side: 'A', name: '우리 반' }, now);
+    g.connect('tB', 'TB', now); g.message('tB', { t: 'claim', role: 'class', side: 'B', name: '옆 반(컴퓨터)' }, now);
+    g.connect('gA1', 'GA1', now); g.message('gA1', { t: 'claim', role: 'group', side: 'A', no: 1 }, now);
+    this.bots = [];
+    [['A', 2], ['A', 3], ['B', 1], ['B', 2], ['B', 3]].forEach(([s, n], i) => {
+      const cid = 'bot' + s + n; g.connect(cid, 'BOT' + s + n, now); g.message(cid, { t: 'claim', role: 'group', side: s, no: n }, now);
+      const plan = BOT_PLANS[(i * 2 + (s === 'B' ? 1 : 0)) % BOT_PLANS.length];
+      g.message(cid, { t: 'build', op: 'look', name: plan[4] }, now);
+      this.bots.push({ cid, key: s + n, plan, next: now + 1500 + Math.random() * 2000, acc: s === 'A' ? 0.7 : 0.66 });
+    });
+    this.timer = setInterval(() => this.step(), 250);
+  }
+  send(m) { const now = Date.now(); const note = this.game.message(this.cur, m, now); this.game.tick(now); if (note) toast(note); this.push(); }
+  push() { onState(this.game.view(this.cur, Date.now())); }
+  setView(cid) { this.cur = cid; ui.layout = ''; lastSig = ''; this.push(); renderPracticeBar(); }
+  close() { clearInterval(this.timer); }
+  step() {
+    const g = this.game, now = Date.now();
+    let changed = g.tick(now);
+    for (const b of this.bots) { if (now >= b.next) { this.botAct(b, now); changed = true; } }
+    if (g.phase === 'prep' && now % 3000 < 260) { this.botDefense('B', now); changed = true; }
+    if (changed || g.phase === 'prep' || g.phase === 'battle') this.push();
+  }
+  botAct(b, now) {
+    const g = this.game, G = g.groups[b.key]; if (!G) return;
+    b.next = now + 1800 + Math.random() * 2600;
+    if (g.phase === 'prep') {
+      const left = g.deadline - now;
+      if (G.q) { const ok = Math.random() < b.acc; g.message(b.cid, { t: 'answer', i: ok ? G.qAns : (G.qAns + 1) % G.q.choices.length }, now); return; }
+      this.botBuild(b, G, now);
+      if (left < 40000) { for (const r of ['m', 'e', 'p']) if (G.res[r] > 0) g.message(b.cid, { t: 'donate', res: r, n: G.res[r] }, now); }
+      if (now < G.cooldownUntil) return;
+      const need = this.botNeed(b, G);
+      g.message(b.cid, { t: 'pick', subj: need, diff: 1 + Math.floor(Math.random() * 3) }, now);
+    } else if (g.phase === 'battle' && g.battle.sub === 'emg' && g.battle.emg && !g.battle.emg.winner && G.emgTried !== g.battle.emg.id) {
+      if (Math.random() < 0.35) { const ok = Math.random() < 0.6; g.message(b.cid, { t: 'emg', i: ok ? g.battle.emg.ans : (g.battle.emg.ans + 1) % g.battle.emg.choices.length }, now); }
+      if (g.battle.emg.by === b.key && !g.battle.emg.choice) g.message(b.cid, { t: 'emg_choice', choice: Math.random() < 0.6 ? 'fire' : 'repair' }, now);
+    }
+  }
+  botNeed(b, G) {
+    const D = this.game.data, [hull, parts] = b.plan;
+    let cost = { ...D.hulls[hull].cost };
+    for (const p of parts) for (const k of RES) cost[k] = (cost[k] || 0) + (D.parts[p].cost[k] || 0);
+    const have = { ...G.res }; const spent = SF.shipCost(G.ship, D);
+    const lack = (k) => (cost[k] || 0) - (spent[k] || 0) - have[k];
+    const order = [['수학', 'm'], ['과학', 'e'], ['사회', 'p']].sort((x, y) => lack(y[1]) - lack(x[1]));
+    return lack(order[0][1]) > 0 ? order[0][0] : ['수학', '과학', '사회'][Math.floor(Math.random() * 3)];
+  }
+  botBuild(b, G, now) {
+    const g = this.game, [hull, parts, role, card] = b.plan;
+    if (G.ship.hull !== hull) { g.message(b.cid, { t: 'build', op: 'hull', hull }, now); }
+    if (G.ship.hull === hull) {
+      parts.forEach((p, i) => { if (G.ship.parts[i] !== p) g.message(b.cid, { t: 'build', op: 'part', slot: i, part: p }, now); });
+      g.message(b.cid, { t: 'build', op: 'role', role }, now);
+      g.message(b.cid, { t: 'build', op: 'card', card }, now);
+    }
+  }
+  botDefense(side, now) {
+    const g = this.game, cid = side === 'A' ? 'tA' : 'tB';
+    for (const kind of ['dome', 'turret', 'mine', 'coreUp', 'turret', 'mine']) g.message(cid, { t: 'def', side, kind, dir: 1 }, now);
+    if (!g.sides[side].scouted) g.message(cid, { t: 'scout', side }, now);
+  }
+}
+function renderPracticeBar() {
+  const el = $('#pbar');
+  if (!practice) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="practice row"><b>🧪 혼자 체험</b><span class="small muted">화면을 바꿔 가며 해 보세요 →</span>
+    ${practice.views.map(([cid, name]) => `<button class="btn sm ${practice.cur === cid ? 'pri' : ''}" data-act="pview" data-cid="${cid}">${name}</button>`).join('')}
+    <span class="grow"></span><button class="btn sm ghost" data-act="pfast">⏩ 준비 시간 10초로</button><button class="btn sm red" data-act="home">끝내기</button></div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   화면 그리기
+   ══════════════════════════════════════════════════════════════ */
+function render() {
+  const app = $('#app');
+  if (!S) { ui.layout = ''; app.innerHTML = homeHTML(); return; }
+  const role = S.me.role;
+  if (S.phase === 'battle' || S.phase === 'result') { renderBattle(app); return; }
+  ui.layout = '';
+  if (role === 'none') app.innerHTML = pickerHTML();
+  else if (role === 'group') app.innerHTML = groupHTML();
+  else if (role === 'class') app.innerHTML = classHTML();
+  else app.innerHTML = watchHTML();
+  tickTimers();
+}
+
+function fmt(ms) { ms = Math.max(0, ms); const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function tickTimers() {
+  document.querySelectorAll('.js-timer').forEach((el) => { el.textContent = fmt(+el.dataset.until - srvNow()); });
+  document.querySelectorAll('.js-cool').forEach((el) => {
+    const left = +el.dataset.until - srvNow();
+    if (left <= 0 && el.dataset.done !== '1') { el.dataset.done = '1'; render(); } else if (left > 0) el.textContent = Math.ceil(left / 1000) + '초';
+  });
+}
+setInterval(tickTimers, 300);
+
+/* ── 처음 화면 ── */
+function homeHTML() {
+  const last = JSON.parse(localStorage.getItem('sf_last') || 'null');
+  const recent = last && Date.now() - last.at < 6 * 3600e3 && last.room !== '체험';
+  const qs = new URLSearchParams(location.search);
+  const preRoom = qs.get('room') || '';
+  return `<div class="wrap col" style="max-width:860px">
+    <div class="card col" style="text-align:center;padding:26px">
+      <div style="font-size:54px">🚀🪐🛰️</div>
+      <div class="title">별빛 함대 개척전</div>
+      <div class="muted">반 대항 문제풀이 우주 전략 게임 · 수학=🔩금속 · 과학=⚡에너지 · 사회=👩‍🚀승무원</div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
+      <div class="card col">
+        <h3>👩‍🏫 선생님: 방 만들기</h3>
+        <div class="small muted">방을 만들면 6자리 번호가 나옴. 옆 반 선생님과 모둠 기기는 이 번호로 들어옴.</div>
+        <input id="cname" placeholder="우리 반 이름 (예: 6학년 1반)" maxlength="12">
+        <button class="btn pri" data-act="create" data-as="class">우리 반 화면으로 방 만들기</button>
+        <button class="btn ghost sm" data-act="create" data-as="watch">진행만 하기 (두 반이 한 교실에 있을 때)</button>
+      </div>
+      <div class="card col">
+        <h3>🔑 방 번호로 들어가기</h3>
+        <div class="small muted">옆 반 선생님(반 화면) · 모둠 기기 모두 여기로 들어옴.</div>
+        <input id="rcode" class="code" inputmode="numeric" maxlength="6" placeholder="000000" value="${esc(preRoom)}">
+        <button class="btn pri" data-act="join">들어가기</button>
+        ${recent ? `<button class="btn ghost sm" data-act="rejoin">↩ 방금 있던 방(${esc(last.room)})으로 돌아가기</button>` : ''}
+      </div>
+      <div class="card col">
+        <h3>🧪 혼자 체험</h3>
+        <div class="small muted">서버 없이 이 컴퓨터에서 컴퓨터 모둠들과 한 판을 미리 해 봄. 수업 전 연습용.</div>
+        <button class="btn gold" data-act="practice">혼자 체험 시작</button>
+      </div>
+    </div>
+    <div class="card small muted">
+      <b>한 판 진행 순서</b> ① 두 반이 같은 시간에 방에 들어옴 → ② 준비(기본 15분): 모둠이 문제를 풀어 자원을 모으고 우주선을 조립, 반 화면에서 기지 방어를 지음 → ③ 전투: 자동으로 싸우고, 턴마다 긴급 문제를 먼저 맞힌 반이 추가 사격이나 수리를 함 → ④ 결과: 본부 코어를 먼저 부수거나, 남은 코어 비율이 높은 반이 이김.
+      <div style="margin-top:8px">서버: <code>${esc(serverBase())}</code> <button class="btn sm ghost" data-act="server">바꾸기</button></div>
+      <div style="margin-top:4px">개인정보: 반 이름·모둠 번호·우주선 이름만 씀. 실명은 쓰지 마세요.</div>
+    </div>
+  </div>`;
+}
+
+/* ── 방에 들어온 뒤 역할 고르기 ── */
+function pickerHTML() {
+  const A = S.sides.A, B = S.sides.B;
+  const nos = (s) => {
+    const taken = {}; S.sides[s].groups.forEach((g) => (taken[g.no] = g));
+    let h = '';
+    for (let n = 1; n <= S.cfg.maxGroups; n++) {
+      const g = taken[n];
+      h += `<button class="btn ${g ? (g.online ? 'ghost' : '') : 'pri'}" style="min-width:74px" data-act="claimg" data-side="${s}" data-no="${n}">${n}모둠${g ? (g.online ? '<br><small>사용 중</small>' : '<br><small>다시 들어가기</small>') : ''}</button>`;
+    }
+    return h;
+  };
+  return `<div class="wrap col" style="max-width:900px">
+    <div class="card row"><span class="big">방 번호 ${esc(S.code)}</span><span class="grow"></span><button class="btn sm ghost" data-act="home">나가기</button></div>
+    ${['A', 'B'].map((s) => `<div class="card col">
+      <div class="row"><span class="chip ${s}">${s === 'A' ? '🔵' : '🔴'} ${esc(S.sides[s].name)}</span><span class="muted small">반 화면 ${S.sides[s].screens}개 연결</span></div>
+      <div class="small muted">모둠 기기라면 번호를 누르세요</div>
+      <div class="row">${nos(s)}</div>
+      <div class="row"><button class="btn sm ghost" data-act="claimc" data-side="${s}">👩‍🏫 이 반의 "반 화면"(TV)으로 들어가기</button></div>
+    </div>`).join('')}
+    <div class="card row"><button class="btn sm ghost" data-act="claimw">📺 관전 화면(강당 화면)으로 보기</button></div>
+  </div>`;
+}
+
+/* ── 공통 머리글 ── */
+function phaseName(p) { return { lobby: '대기실', prep: '준비 단계', battle: '전투', result: '결과' }[p] || p; }
+function headHTML(extra = '') {
+  const timer = S.phase === 'prep' ? `<span class="chip">⏱ <span class="timer js-timer" data-until="${S.deadline}"></span></span>` : '';
+  return `<div class="card row">
+    <span class="phase">${phaseName(S.phase)}</span>${timer}
+    <span class="chip">방 번호 <b style="font-size:18px;letter-spacing:2px">${esc(S.code)}</b></span>
+    ${extra}<span class="grow"></span>
+    ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}
+  </div>`;
+}
+function hostBar() {
+  if (!S.me.host) return '';
+  const p = S.phase;
+  return `<div class="card row" style="border-color:#7a4fd8">
+    <b>🎛 진행</b>
+    ${p === 'lobby' ? `<button class="btn" data-act="settings">⚙ 설정·문제 은행</button><button class="btn gold" data-act="start_prep">▶ 준비 시작 (${S.cfg.prepMinutes}분)</button>` : ''}
+    ${p === 'prep' ? `<button class="btn" data-act="add_time">+1분</button><button class="btn red" data-act="start_battle">⚔ 지금 전투 시작</button>` : ''}
+    <span class="small muted">문제 ${S.bankSize}개 (수학 ${S.bankCount[0]} · 과학 ${S.bankCount[1]} · 사회 ${S.bankCount[2]})</span>
+    <span class="grow"></span><button class="btn sm ghost" data-act="reset">↺ 처음으로</button>
+  </div>`;
+}
+function joinInfo() {
+  const addr = practice ? '(혼자 체험 중)' : serverBase().replace(/^https?:\/\//, '') + '/?room=' + S.code;
+  return `<div class="card col" style="border-color:#3ddc97">
+    <div class="big">📱 모둠 기기 접속: <span style="color:#9ff">${esc(addr)}</span></div>
+    <div class="muted">주소로 들어가 → 방 번호 <b class="huge" style="font-size:30px">${esc(S.code)}</b> → 반과 모둠 번호를 누름</div>
+  </div>`;
+}
+
+/* ── 기지 방어 (반 화면) ── */
+const LAYERS = [
+  ['mine', '1층 · 기뢰', '들어오는 우주선에 자동 피해', '💣'],
+  ['turret', '2층 · 궤도 포탑', '매 턴 사격. 다 부숴야 안쪽 공격 가능', '🗼'],
+  ['dome', '3층 · 실드 돔', '피해를 흡수하고 매 턴 재충전', '🫧'],
+  ['coreUp', '4층 · 코어 보강', '본부 코어 내구도 증가', '🛡️'],
+];
+function baseHTML(side, editable) {
+  const Sd = S.sides[side], C = S.cfg, def = Sd.def;
+  if (!def) return `<div class="muted small">상대 기지는 정찰해야 보여요.</div>`;
+  return LAYERS.map(([k, name, tip, ic]) => {
+    const cost = SF.defCost(C, k), max = SF.defMax(C, k);
+    return `<div class="layer"><span style="font-size:24px">${ic}</span><span class="n">${def[k]}</span>
+      <span class="lbl"><b>${name}</b><small>${tip} · ${costTxt(cost)} · 최대 ${max}</small></span>
+      ${editable ? `<button class="btn sm" data-act="def" data-side="${side}" data-kind="${k}" data-dir="-1">−</button><button class="btn sm pri" data-act="def" data-side="${side}" data-kind="${k}" data-dir="1" ${def[k] >= max || !SF.canPay(Sd.vault, cost) ? 'disabled' : ''}>＋</button>` : ''}
+    </div>`;
+  }).join('') + `<div class="small muted">본부 코어: ${C.coreHp + def.coreUp * C.coreUpHp}</div>`;
+}
+function groupCard(g, side, ctl) {
+  const shipBox = g.ship ? shipSVG(g.ship) : `<div class="muted small" style="display:flex;height:100%;align-items:center;justify-content:center">${g.hasShip ? '🚀 우주선 있음 (비공개)' : '설계 중…'}</div>`;
+  const st = g.ship && SF.shipStats(g.ship, S.data);
+  return `<div class="gcard">
+    <div class="row"><span class="dot ${g.online ? 'on' : ''}"></span><b>${g.no}모둠</b><span class="grow small" style="text-align:right">${esc(g.name)}</span></div>
+    <div class="shipbox">${shipBox}</div>
+    ${st ? `<div class="row small"><span class="tag">❤ ${st.hp}</span><span class="tag">⚔ ${st.atk}</span><span class="tag">💨 ${st.spd}</span><span class="tag">${g.ship.role === 'def' ? '🛡 방위대' : '🚀 공격대'}</span></div>` : ''}
+    ${g.res ? `<div style="margin-top:6px">${resChips(g.res)}</div>` : ''}
+    <div class="row small" style="margin-top:6px"><span class="muted">맞힌 문제 ${g.solved}</span><span class="grow"></span>
+      ${ctl ? `<button class="btn sm gold" data-act="bonus" data-key="${g.key}" title="풀이를 잘 설명하면 크리스탈 1개">💎 설명 보너스</button><button class="btn sm ghost" data-act="rmg" data-key="${g.key}" title="모둠 빼기">✕</button>` : ''}</div>
+  </div>`;
+}
+
+/* ── 반 화면 (TV) ── */
+function classHTML() {
+  const me = S.me.side, en = me === 'A' ? 'B' : 'A', Sd = S.sides[me], E = S.sides[en];
+  const lobby = S.phase === 'lobby';
+  return `<div class="wrap col">
+    ${headHTML(`<span class="chip ${me}" style="font-size:18px">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)} 반 화면</span><button class="btn sm ghost" data-act="rename">이름 바꾸기</button><span class="chip ${en}">상대: ${esc(E.name)} · 모둠 ${E.groups.length}</span>`)}
+    ${hostBar()}
+    ${S.notice ? `<div class="card big" style="text-align:center">${esc(S.notice)}</div>` : ''}
+    ${lobby ? joinInfo() : ''}
+    <div class="grid" style="grid-template-columns:minmax(300px,380px) 1fr;align-items:start">
+      <div class="col">
+        <div class="card col">
+          <div class="row"><h3>🏠 우리 기지</h3><span class="grow"></span></div>
+          <div><span class="small muted">기지 금고 (모둠이 기부한 자원)</span><br>${resChips(Sd.vault)}</div>
+          ${baseHTML(me, S.phase === 'prep')}
+          ${S.phase === 'prep' ? exchangeHTML(Sd.vault.c, me) : ''}
+          ${lobby ? '<div class="small muted">준비 단계가 되면 지을 수 있어요.</div>' : ''}
+        </div>
+        <div class="card col">
+          <h3>🔭 상대 기지 정찰</h3>
+          ${Sd.scouted ? baseHTML(en, false) : `<div class="small muted">금고에서 ${costTxt({ p: S.cfg.scoutCostP, e: S.cfg.scoutCostE })}를 쓰면 상대 기지 방어가 공개됨. 우주선 설계에 참고!</div>
+          <button class="btn" data-act="scout" data-side="${me}" ${S.phase !== 'prep' ? 'disabled' : ''}>정찰선 보내기</button>`}
+        </div>
+      </div>
+      <div class="card col">
+        <div class="row"><h3>👩‍🚀 우리 반 함대</h3><span class="muted small">모둠 ${Sd.groups.length}개</span></div>
+        ${Sd.groups.length ? `<div class="groups">${Sd.groups.map((g) => groupCard(g, me, true)).join('')}</div>` : '<div class="muted">아직 들어온 모둠이 없어요.</div>'}
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── 관전·진행 화면 ── */
+function watchHTML() {
+  return `<div class="wrap col">
+    ${headHTML('<span class="chip">📺 관전·진행 화면</span>')}
+    ${hostBar()}
+    ${S.notice ? `<div class="card big" style="text-align:center">${esc(S.notice)}</div>` : ''}
+    ${S.phase === 'lobby' ? joinInfo() : ''}
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      ${['A', 'B'].map((s) => `<div class="card col"><div class="row"><span class="chip ${s}" style="font-size:18px">${s === 'A' ? '🔵' : '🔴'} ${esc(S.sides[s].name)}</span>
+        ${S.me.host ? `<button class="btn sm ghost" data-act="rename" data-side="${s}">이름</button>` : ''}<span class="muted small">반 화면 ${S.sides[s].screens}개</span></div>
+        <div class="groups">${S.sides[s].groups.map((g) => groupCard(g, s, S.me.host)).join('') || '<span class="muted">모둠 없음</span>'}</div>
+        ${S.sides[s].def ? `<div class="card col"><b>🏠 기지</b><div class="small">금고 ${resChips(S.sides[s].vault)}</div>${baseHTML(s, S.me.host && S.phase === 'prep')}
+          ${S.me.host && S.phase === 'prep' && !S.sides[s].scouted ? `<button class="btn sm" data-act="scout" data-side="${s}">🔭 정찰 (${costTxt({ p: S.cfg.scoutCostP, e: S.cfg.scoutCostE })})</button>` : ''}</div>` : ''}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ── 모둠 기기 ── */
+function groupHTML() {
+  const G = S.group;
+  if (!G) return '';
+  const me = G.side, Sd = S.sides[me];
+  const nm = (G.ship.name || G.no + '모둠');
+  const tabs = [['mine', '⛏ 자원 캐기'], ['build', '🔧 우주선 조립'], ['base', '🏠 기지 지원']];
+  let body = '';
+  if (S.phase === 'lobby') body = `<div class="card col" style="text-align:center;padding:30px"><div style="font-size:48px">🛰️</div><div class="big">곧 시작해요!</div><div class="muted">선생님이 준비를 시작하면 문제가 열려요. 그동안 우주선 이름과 모양을 정해 보세요.</div>
+      <div class="row" style="justify-content:center"><button class="btn pri" data-act="shipname">✏ 우주선 이름 정하기</button></div>${lookHTML(G)}</div>`;
+  else if (ui.tab === 'mine') body = mineHTML(G);
+  else if (ui.tab === 'build') body = buildHTML(G);
+  else body = supportHTML(G);
+  return `<div class="wrap col" style="max-width:1000px">
+    <div class="card row">
+      <span class="chip ${me}">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)}</span><b style="font-size:18px">${G.no}모둠 「${esc(nm)}」</b>
+      ${S.phase === 'prep' ? `<span class="chip">⏱ <span class="timer js-timer" data-until="${S.deadline}"></span></span>` : ''}
+      <span class="grow"></span>${resChips(G.res)}
+      ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}
+    </div>
+    ${S.phase === 'prep' ? `<div class="tabs">${tabs.map(([k, n]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${n}</button>`).join('')}</div>` : ''}
+    ${body}
+  </div>`;
+}
+function mineHTML(G) {
+  const C = S.cfg;
+  const last = G.last && srvNow() - G.last.at < 5000 ? `<div class="fb ${G.last.ok ? 'ok' : 'no'}">${G.last.ok ? '✅' : '❌'} ${esc(G.last.text)} ${G.last.gain ? RES.filter((k) => G.last.gain[k]).map((k) => ICON[k] + '+' + G.last.gain[k]).join(' ') : ''}</div>` : '';
+  if (G.q) {
+    const q = G.q, sj = SUBJ.find((x) => x[0] === q.subj);
+    return `<div class="card col">
+      <div class="row"><span class="chip">${ICON[sj[1]]} ${q.subj}</span><span class="tag">${['', '기본', '심화', '도전'][q.diff]}</span><span class="grow"></span><button class="btn sm ghost" data-act="skip">건너뛰기</button></div>
+      <div class="qbox">${esc(q.text)}</div>
+      <div class="choices">${q.choices.map((c, i) => `<button class="choice" data-act="answer" data-i="${i}">${['①', '②', '③', '④'][i]} ${esc(c)}</button>`).join('')}</div>
+      <div class="small muted">모둠 친구들과 의논해서 답을 고르세요. 틀리면 ${C.wrongCooldown}초 기다려야 해요.</div>
+    </div>`;
+  }
+  const cool = G.cooldownUntil > srvNow();
+  return `<div class="col">${last}
+    ${cool ? `<div class="card" style="text-align:center"><div class="big">⏳ 다시 풀 수 있을 때까지 <span class="js-cool" data-until="${G.cooldownUntil}"></span></div><div class="muted small">틀린 문제의 풀이를 모둠끼리 확인해 보세요. 선생님께 풀이를 설명하면 💎 보너스!</div></div>` : ''}
+    <div class="card col">
+      <div class="small muted">필요한 자원의 과목을 골라 문제를 푸세요. 어려운 문제일수록 많이 받아요.</div>
+      <div class="subj">${SUBJ.map(([s, r, col]) => `<div class="subjcard" style="border-color:${col}55">
+        <h3 style="color:${col}">${s} → ${ICON[r]} ${RNAME[r]}</h3>
+        <div class="diff">
+          <button class="btn" data-act="pick" data-subj="${s}" data-diff="1" ${cool ? 'disabled' : ''}><span>기본</span><span>${ICON[r]}+${C.reward1}</span></button>
+          <button class="btn" data-act="pick" data-subj="${s}" data-diff="2" ${cool ? 'disabled' : ''}><span>심화</span><span>${ICON[r]}+${C.reward2}</span></button>
+          <button class="btn gold" data-act="pick" data-subj="${s}" data-diff="3" ${cool ? 'disabled' : ''}><span>도전</span><span>${ICON[r]}+${C.reward3} 💎+${C.crystal3}</span></button>
+        </div></div>`).join('')}</div>
+    </div>
+    <div class="card small muted">맞힌 문제 ${G.solved}개 · 모은 자원으로 「🔧 우주선 조립」에서 우주선을 만들고, 남은 자원은 「🏠 기지 지원」에서 우리 반 기지에 기부할 수 있어요.</div>
+  </div>`;
+}
+function lookHTML(G) {
+  return `<div class="col" style="gap:8px">
+    <div class="row"><span class="small muted" style="width:56px">색</span>${COLORS.map((c, i) => `<button class="swatch ${G.ship.color === i ? 'on' : ''}" style="background:${c}" data-act="color" data-i="${i}"></button>`).join('')}</div>
+    <div class="row"><span class="small muted" style="width:56px">엠블럼</span>${EMBLEMS.map((e, i) => `<button class="emb ${G.ship.emblem === i ? 'on' : ''}" data-act="emblem" data-i="${i}">${e}</button>`).join('')}</div>
+  </div>`;
+}
+function buildHTML(G) {
+  const D = S.data, sh = G.ship, st = SF.shipStats(sh, D), cost = SF.shipCost(sh, D);
+  const hull = D.hulls[sh.hull];
+  if (hull && ui.slot >= hull.slots) ui.slot = 0;
+  const refund = (k) => { const r = { ...G.res }; const old = sh.parts[ui.slot]; if (old) for (const x of RES) r[x] += D.parts[old].cost[x] || 0; return r; };
+  const canPart = (k) => hull && SF.canPay(refund(k), D.parts[k].cost);
+  const hullCan = (k) => { const r = { ...G.res }; for (const x of RES) r[x] += cost[x] || 0; return SF.canPay(r, D.hulls[k].cost); };
+  const groups = ['무기', '방어', '특수'];
+  return `<div class="grid" style="grid-template-columns:minmax(280px,1fr) minmax(300px,1.25fr);align-items:start">
+    <div class="col">
+      <div class="preview">${shipSVG(sh, { slots: !!hull, sel: ui.slot })}</div>
+      ${st ? `<div class="stats"><div class="stat">❤ 내구도<b>${st.hp}</b></div><div class="stat">⚔ 공격<b>${st.atk}</b></div><div class="stat">💨 속도<b>${st.spd}</b></div><div class="stat">🛡 막기<b>${st.guard}</b></div></div>` : '<div class="card muted">먼저 아래에서 선체를 고르세요.</div>'}
+      <div class="card col">
+        <div class="row"><b>「${esc(sh.name || G.no + '모둠')}」</b><span class="grow"></span><button class="btn sm" data-act="shipname">✏ 이름</button></div>
+        ${lookHTML(G)}
+      </div>
+      <div class="card col">
+        <b>임무</b>
+        <div class="seg"><button class="${sh.role === 'atk' ? 'on' : ''}" data-act="role" data-role="atk">🚀 공격대<br><small>상대 기지로 출격</small></button><button class="${sh.role === 'def' ? 'on' : ''}" data-act="role" data-role="def">🛡 방위대<br><small>우리 기지 2층을 지킴</small></button></div>
+        <b>작전 카드</b>
+        <div class="cards4">${Object.entries(D.cards).map(([k, c]) => `<button class="opcard ${sh.card === k ? 'on' : ''}" data-act="card" data-card="${k}"><b>${c.name}</b><small>${c.tip}</small></button>`).join('')}</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card col">
+        <b>① 선체 고르기 <span class="small muted">(바꾸면 붙인 부품은 모두 되돌려 받음)</span></b>
+        <div class="hulls">${Object.entries(D.hulls).map(([k, h]) => `<button class="hull ${sh.hull === k ? 'on' : ''}" data-act="hull" data-hull="${k}" ${sh.hull !== k && !hullCan(k) ? 'disabled' : ''}>
+          ${shipSVG({ hull: k, parts: [], color: sh.color, emblem: sh.emblem })}<b>${h.name}</b><div class="small">${costTxt(h.cost)}</div><div class="small muted">칸 ${h.slots} · ❤${h.hp} · 💨${h.spd}</div></button>`).join('')}</div>
+      </div>
+      ${hull ? `<div class="card col">
+        <b>② 부품 칸 고르기 <span class="small muted">(그림의 동그라미를 눌러도 됨)</span></b>
+        <div class="slotbar">${sh.parts.map((p, i) => `<button class="slot ${ui.slot === i ? 'sel' : ''}" data-act="slot" data-i="${i}">${p ? glyphSVG(p) : '<div style="height:32px;line-height:32px">빈칸</div>'}${i + 1}. ${(SLOTNAME[sh.hull] || [])[i] || ''}<br><span class="muted">${p ? D.parts[p].name : ''}</span></button>`).join('')}</div>
+        ${sh.parts[ui.slot] ? `<button class="btn sm red" data-act="unpart">${ui.slot + 1}번 칸 부품 떼기 (자원 돌려받음)</button>` : ''}
+      </div>
+      <div class="card col">
+        <b>③ ${ui.slot + 1}번 칸에 붙일 부품</b>
+        ${groups.map((gname) => `<div class="small muted">${gname}</div><div class="parts">${Object.entries(D.parts).filter(([, p]) => p.group === gname).map(([k, p]) => `<button class="part" data-act="part" data-part="${k}" ${canPart(k) ? '' : 'disabled'}>${glyphSVG(k)}<b>${p.name}</b><span class="cost">${costTxt(p.cost)}</span><span class="tip">${p.atk ? '공격 ' + p.atk + ' · ' : ''}${p.tip}</span></button>`).join('')}</div>`).join('')}
+      </div>` : ''}
+      <div class="card small muted">상성: 🔴레이저 → 우주선 2배 · 🟠미사일 → 포탑 2배 · 🔵이온포 → 실드 돔 3배. 상대 기지를 정찰해 맞춤 설계를 하세요!</div>
+    </div>
+  </div>`;
+}
+function exchangeHTML(c, side) {
+  const r = S.cfg.exchangeRate;
+  return `<div class="col" style="gap:6px;border-top:1px solid var(--line);padding-top:8px"><b>💎 크리스탈 바꾸기</b><span class="small muted">크리스탈 1개 → 원하는 자원 ${r}개 (지금 💎 ${c}개)</span>
+    <div class="row">${['m', 'e', 'p'].map((k) => `<button class="btn sm" data-act="exchange" data-to="${k}" data-side="${side}" ${c < 1 ? 'disabled' : ''}>💎1 → ${ICON[k]}${r}</button>`).join('')}</div></div>`;
+}
+function supportHTML(G) {
+  const Sd = S.sides[G.side];
+  return `<div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">
+    <div class="card col">
+      <b>🏦 기지 금고에 기부하기</b>
+      <div class="small muted">우리 반 선생님 화면에서 기뢰·포탑·실드 돔을 지을 때 이 금고의 자원을 씀.</div>
+      ${RES.map((k) => `<div class="row"><span class="chip" style="min-width:110px">${ICON[k]} ${RNAME[k]} ${G.res[k]}</span>
+        <button class="btn sm" data-act="donate" data-res="${k}" data-n="1" ${G.res[k] < 1 ? 'disabled' : ''}>1개</button>
+        <button class="btn sm" data-act="donate" data-res="${k}" data-n="3" ${G.res[k] < 3 ? 'disabled' : ''}>3개</button>
+        <button class="btn sm" data-act="donate" data-res="${k}" data-n="${G.res[k]}" ${G.res[k] < 1 ? 'disabled' : ''}>모두</button></div>`).join('')}
+      <div>금고: ${resChips(Sd.vault)}</div>
+      ${exchangeHTML(G.res.c, '')}
+    </div>
+    <div class="card col"><b>🏠 우리 기지 방어</b>${baseHTML(G.side, false)}
+      ${Sd.scouted ? `<b>🔭 정찰한 상대 기지</b>${baseHTML(G.side === 'A' ? 'B' : 'A', false)}` : '<div class="small muted">반 화면에서 정찰하면 상대 기지가 여기에도 보여요.</div>'}
+    </div>
+  </div>`;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   전투 화면 (애니메이션이 끊기지 않도록 그림판은 한 번만 만듦)
+   ══════════════════════════════════════════════════════════════ */
+const PART_NAME = (k) => (S && S.data.parts[k] && S.data.parts[k].name) || { turret: '포탑 사격', mine: '기뢰', dodge: '기뢰 피함', heal: '수리', regen: '재충전', emg: '긴급 포격' }[k] || k;
+const SHOT = { laser: '#ff5a5a', missile: '#ffb020', ion: '#2fd3e0', torpedo: '#c08bff', turret: '#ff8f6b', mine: '#ff9a3c', emg: '#ffd84a', heal: '#3ddc97', regen: '#7fd8ff' };
+class BattleView {
+  constructor() { this.el = document.createElement('div'); this.el.className = 'bv'; this.seq = 0; this.key = ''; this.pos = {}; this.waitUntil = 0; this.pending = null; }
+  layout(b) {
+    const P = {}, W = 1200, cy = 300;
+    const colY = (n, i) => cy + (i - (n - 1) / 2) * Math.min(86, 470 / Math.max(1, n));
+    const X = { A: { core: 80, tur: 178, mine: 238, def: 310, enemyAtk: 438 }, B: { core: W - 80, tur: W - 178, mine: W - 238, def: W - 310, enemyAtk: W - 438 } };
+    for (const s of ['A', 'B']) {
+      P[s + '_core'] = [X[s].core, cy];
+      b.domes.filter((d) => d.side === s).forEach((d, i) => (P[d.id] = [X[s].core, cy - 90 - i * 20]));
+      const ts = b.turrets.filter((t) => t.side === s); ts.forEach((t, i) => (P[t.id] = [X[s].tur, colY(ts.length, i)]));
+      P[s + '_mine'] = [X[s].mine, cy];
+      P[s + '_emg'] = [W / 2, -20];
+      const def = Object.values(b.ships).filter((x) => x.side === s && x.role === 'def');
+      def.forEach((x, i) => (P[x.id] = [X[s].def, colY(def.length, i)]));
+      const o = s === 'A' ? 'B' : 'A';
+      const atk = Object.values(b.ships).filter((x) => x.side === o && x.role === 'atk');
+      atk.forEach((x, i) => (P[x.id] = [X[s].enemyAtk, colY(atk.length, i)]));
+    }
+    return P;
+  }
+  build(b, sides) {
+    this.pos = this.layout(b);
+    const P = this.pos, intro = b.sub === 'intro';
+    let s = `<svg viewBox="0 0 1200 620" xmlns="http://www.w3.org/2000/svg">${SHADE}
+      <defs><radialGradient id="coreA"><stop offset="0" stop-color="#cfe0ff"/><stop offset="1" stop-color="#2a55d6"/></radialGradient><radialGradient id="coreB"><stop offset="0" stop-color="#ffe0dc"/><stop offset="1" stop-color="#d63a2a"/></radialGradient></defs>
+      <rect x="0" y="0" width="600" height="620" fill="#4f8cff" opacity=".05"/><rect x="600" y="0" width="600" height="620" fill="#ff6b5d" opacity=".05"/>
+      <text x="20" y="30" font-size="22" font-weight="800" fill="#a9c6ff">🔵 ${esc(sides.A.name)}</text>
+      <text x="1180" y="30" font-size="22" font-weight="800" fill="#ffb3aa" text-anchor="end">${esc(sides.B.name)} 🔴</text>`;
+    for (const sd of ['A', 'B']) {
+      const [x, y] = P[sd + '_core'];
+      b.domes.filter((d) => d.side === sd).forEach((d, i) => { s += `<circle id="u-${d.id}" cx="${x}" cy="${y}" r="${66 + i * 16}" fill="none" stroke="#7fd8ff" stroke-width="6" opacity=".8"/>`; });
+      s += `<g id="u-${sd}_core"><circle cx="${x}" cy="${y}" r="46" fill="url(#core${sd})" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 8}" text-anchor="middle" font-size="26">🏛️</text>
+        <rect x="${x - 50}" y="${y + 104}" width="100" height="10" rx="5" fill="#0008"/><rect class="hpbar" data-w="100" x="${x - 50}" y="${y + 104}" width="100" height="10" rx="5" fill="${sd === 'A' ? '#4f8cff' : '#ff6b5d'}"/>
+        <text class="hptxt" x="${x}" y="${y + 132}" text-anchor="middle" font-size="16" font-weight="800" fill="#fff"></text></g>`;
+      const [mx, my] = P[sd + '_mine'];
+      s += `<g id="u-${sd}_mine"><text x="${mx}" y="${my - 150}" text-anchor="middle" font-size="18">💣</text><text class="mines" x="${mx}" y="${my - 128}" text-anchor="middle" font-size="15" fill="#ffb37a" font-weight="800"></text></g>`;
+    }
+    for (const t of b.turrets) {
+      const [x, y] = P[t.id];
+      s += `<g class="unit" id="u-${t.id}" style="transform:translate(${x}px,${y}px)"><rect x="-16" y="-16" width="32" height="32" rx="6" fill="#3a4466" stroke="${t.side === 'A' ? '#4f8cff' : '#ff6b5d'}" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="18">🗼</text>
+        <rect x="-20" y="22" width="40" height="5" rx="2" fill="#0008"/><rect class="hpbar" data-w="40" x="-20" y="22" width="40" height="5" rx="2" fill="#ffb020"/></g>`;
+    }
+    for (const sh of Object.values(b.ships)) {
+      const [x, y] = P[sh.id];
+      // A반 우주선은 오른쪽(B반 쪽)을, B반 우주선은 왼쪽을 봄
+      const faceLeft = sh.side === 'B';
+      const startX = intro && sh.role === 'atk' ? (sh.side === 'A' ? 520 : 680) : x;
+      const sc = sh.side === 'A' ? '#4f8cff' : '#ff6b5d';
+      s += `<g class="unit" id="u-${sh.id}" data-x="${x}" data-y="${y}" style="transform:translate(${startX}px,${y}px)">
+        <ellipse cx="0" cy="2" rx="46" ry="26" fill="${sc}" opacity=".16" stroke="${sc}" stroke-width="2" stroke-opacity=".7"/>
+        <g transform="translate(-42,-28) scale(.66)">${shipInner(sh.design, { flip: faceLeft })}</g>
+        <rect x="-36" y="32" width="72" height="6" rx="3" fill="#0008"/><rect class="hpbar" data-w="72" x="-36" y="32" width="72" height="6" rx="3" fill="${sh.side === 'A' ? '#4f8cff' : '#ff6b5d'}"/>
+        <text x="0" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="${sh.side === 'A' ? '#cfe0ff' : '#ffd7d2'}">${esc(sh.name)}</text></g>`;
+    }
+    s += `<g id="fx"></g><text id="turnlbl" x="600" y="32" text-anchor="middle" font-size="24" font-weight="900" fill="#ffc940"></text></svg>`;
+    this.el.innerHTML = s;
+    this.svg = this.el.querySelector('svg');
+    if (intro) requestAnimationFrame(() => requestAnimationFrame(() => {
+      this.el.querySelectorAll('.unit[data-x]').forEach((g) => (g.style.transform = `translate(${g.dataset.x}px,${g.dataset.y}px)`));
+    }));
+    this.apply(b);
+  }
+  sync(b, sides, key) {
+    if (this.key !== key) { this.key = key; this.seq = b.seq; this.build(b, sides); return; }
+    if (b.seq !== this.seq) {
+      this.seq = b.seq;
+      const dur = this.animate(b.log || []);
+      this.pending = b; this.waitUntil = Date.now() + dur;
+      clearTimeout(this.ht); this.ht = setTimeout(() => this.pending && this.apply(this.pending), dur);
+    } else if (Date.now() >= this.waitUntil) this.apply(b);
+    else this.pending = b;
+  }
+  apply(b) {
+    this.pending = null;
+    const set = (id, frac) => { const g = this.svg.getElementById('u-' + id); if (!g) return; const bar = g.querySelector('.hpbar'); if (bar) bar.setAttribute('width', Math.max(0, frac) * (+bar.dataset.w)); g.classList.toggle('dead', frac <= 0); };
+    for (const sh of Object.values(b.ships)) set(sh.id, sh.hp / sh.max);
+    for (const t of b.turrets) set(t.id, t.hp / t.max);
+    for (const d of b.domes) { const c = this.svg.getElementById('u-' + d.id); if (c) { c.setAttribute('opacity', d.absorb > 0 ? 0.25 + 0.65 * d.absorb / d.max : 0.12); c.setAttribute('stroke-dasharray', d.absorb > 0 ? '0' : '6 8'); } }
+    for (const sd of ['A', 'B']) {
+      const c = b.core[sd]; set(sd + '_core', c.hp / c.max);
+      const g = this.svg.getElementById('u-' + sd + '_core');
+      g.querySelector('.hptxt').textContent = `${c.hp} / ${c.max}`;
+      const m = this.svg.getElementById('u-' + sd + '_mine'); m.querySelector('.mines').textContent = '기뢰 ' + b.mines[sd];
+    }
+    const lbl = this.svg.getElementById('turnlbl');
+    lbl.textContent = b.sub === 'intro' ? '출격!' : b.sub === 'end' ? '전투 끝' : `${b.turn}턴`;
+  }
+  animate(log) {
+    const fx = this.svg.getElementById('fx'), P = this.pos, NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); fx.appendChild(e); return e; };
+    const step = Math.max(90, Math.min(240, 2600 / Math.max(1, log.length)));
+    log.forEach((e, i) => setTimeout(() => {
+      const a = P[e.a] || [600, 0], t = P[e.t] || [600, 300], col = SHOT[e.k] || '#fff';
+      if (e.k === 'heal' || e.k === 'regen') {
+        const tx = mk('text', { x: t[0], y: t[1] - 20, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: col }); tx.textContent = '+' + e.d;
+        tx.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-30px)', opacity: 0 }], { duration: 900 }).onfinish = () => tx.remove();
+        return;
+      }
+      if (e.k === 'dodge') {
+        const tx = mk('text', { x: t[0], y: t[1] - 26, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 800, fill: '#9fe3a1' }); tx.textContent = '레이더로 회피!';
+        tx.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1100 }).onfinish = () => tx.remove();
+        return;
+      }
+      if (e.k === 'mine') {
+        const c = mk('circle', { cx: t[0], cy: t[1], r: 8, fill: col, opacity: .9 });
+        c.animate([{ r: 8, opacity: .9 }, { r: 40, opacity: 0 }], { duration: 600 }).onfinish = () => c.remove();
+      } else {
+        const ln = mk('line', { x1: a[0], y1: a[1], x2: t[0], y2: t[1], stroke: col, 'stroke-width': e.k === 'torpedo' || e.k === 'emg' ? 7 : 4, 'stroke-linecap': 'round' });
+        ln.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 }).onfinish = () => ln.remove();
+        const c = mk('circle', { cx: t[0], cy: t[1], r: 6, fill: col });
+        c.animate([{ r: 6, opacity: 1 }, { r: e.kill ? 46 : 20, opacity: 0 }], { duration: e.kill ? 800 : 450 }).onfinish = () => c.remove();
+      }
+      const tx = mk('text', { x: t[0] + (Math.random() * 30 - 15), y: t[1] - 24, 'text-anchor': 'middle', 'font-size': e.x ? 26 : 20, 'font-weight': 900, fill: e.x ? '#ffc940' : '#fff', stroke: '#000', 'stroke-width': 3, 'paint-order': 'stroke' });
+      tx.textContent = '-' + e.d + (e.x ? ' ×' + e.x : '') + (e.kill ? ' 💥' : '');
+      tx.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-34px)', opacity: 0 }], { duration: 1100 }).onfinish = () => tx.remove();
+      const g = this.svg.getElementById('u-' + e.t);
+      if (g && g.animate) g.animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 260 });
+    }, i * step));
+    return log.length * step + 500;
+  }
+}
+const bview = new BattleView();
+
+function unitName(id, b) {
+  if (b.ships[id]) return '「' + b.ships[id].name + '」';
+  const sd = id[0], nm = S.sides[sd] ? S.sides[sd].name : sd;
+  if (/_t\d/.test(id)) return nm + ' 포탑';
+  if (/_d\d/.test(id)) return nm + ' 실드 돔';
+  if (/_core/.test(id)) return nm + ' 본부 코어';
+  if (/_mine/.test(id)) return nm + ' 기뢰';
+  if (/_emg/.test(id)) return nm + ' 긴급 지원';
+  return id;
+}
+function logHTML(b) {
+  const lines = (b.log || []).map((e) => {
+    const side = e.a[0];
+    if (e.k === 'heal') return `<div class="${side}">🔧 ${esc(unitName(e.a, b))} → ${esc(unitName(e.t, b))} +${e.d} 수리</div>`;
+    if (e.k === 'regen') return `<div class="${side}">🫧 ${esc(unitName(e.t, b))} +${e.d} 재충전</div>`;
+    if (e.k === 'dodge') return `<div class="${e.t[0]}">📡 ${esc(unitName(e.t, b))} 기뢰를 피함</div>`;
+    return `<div class="${side}">${e.k === 'mine' ? '💣' : e.k === 'emg' ? '🌟' : '⚔'} ${esc(unitName(e.a, b))} ${PART_NAME(e.k)} → ${esc(unitName(e.t, b))} <b>${e.d}</b>${e.x ? ` <b style="color:#ffc940">(상성 ×${e.x})</b>` : ''}${e.kill ? ' 💥파괴' : ''}</div>`;
+  });
+  return lines.join('') || '<div class="muted">곧 전투가 시작돼요…</div>';
+}
+function coreBars(b) {
+  return ['A', 'B'].map((s) => { const c = b.core[s], f = c.hp / c.max; return `<div class="grow"><div class="row small"><b>${s === 'A' ? '🔵' : '🔴'} ${esc(S.sides[s].name)}</b><span class="grow"></span>코어 ${c.hp}/${c.max} (${Math.round(f * 100)}%)</div><div class="corebar"><i style="width:${f * 100}%;background:${s === 'A' ? 'var(--A)' : 'var(--B)'}"></i></div></div>`; }).join('');
+}
+function emgHTML(b, asGroup) {
+  const e = b.emg;
+  if (b.sub === 'intro') return `<div class="card big" style="text-align:center">🚀 함대 출격! 기뢰밭을 지나 상대 기지로…</div>`;
+  if (!e || b.sub !== 'emg') {
+    return `<div class="card col"><b>${b.turn}턴 전투 중…</b><div class="small muted">턴이 끝나면 긴급 문제가 나와요. 먼저 맞힌 반이 추가 사격이나 긴급 수리를 해요.</div>${e && e.answer ? `<div class="small">지난 긴급 문제 정답: <b>${esc(e.answer)}</b></div>` : ''}</div>`;
+  }
+  const meKey = S.group && S.group.key, tried = S.group && S.group.emgTried === e.id;
+  let st = '';
+  if (e.winner) {
+    st = `<div class="fb ok">🌟 ${esc(S.sides[e.winner].name)} 「${esc(e.byName)}」 정답! ${e.choice ? (e.choice === 'fire' ? '→ 🎯 추가 사격!' : '→ 🔧 긴급 수리!') : '→ 보상을 고르는 중…'}</div>`;
+    if (e.answer) st += `<div class="small">정답: <b>${esc(e.answer)}</b></div>`;
+  }
+  let choose = '';
+  if (asGroup && e.by === meKey && !e.choice) {
+    choose = `<div class="emgchoices"><button class="btn gold" style="padding:18px;font-size:18px" data-act="emgc" data-c="fire">🎯 추가 사격<br><small>상대 기지 바깥 층 −${S.cfg.emgFire}</small></button><button class="btn pri" style="padding:18px;font-size:18px" data-act="emgc" data-c="repair">🔧 긴급 수리<br><small>우리 우주선 +${S.cfg.emgRepair}</small></button></div>`;
+  }
+  const btns = e.choices.map((c, i) => asGroup
+    ? `<button class="choice" data-act="emg" data-i="${i}" ${tried || e.winner ? 'disabled' : ''}>${['①', '②', '③', '④'][i]} ${esc(c)}</button>`
+    : `<div class="choice">${['①', '②', '③', '④'][i]} ${esc(c)}</div>`).join('');
+  return `<div class="card col" style="border-color:#ffc940">
+    <div class="row"><b style="color:#ffc940;font-size:20px">⚡ 긴급 문제</b><span class="chip">${esc(e.subj)}</span><span class="grow"></span><span class="chip">⏱ <span class="timer js-timer" data-until="${b.until}"></span></span></div>
+    <div class="qbox" style="font-size:${asGroup ? 22 : 28}px">${esc(e.text)}</div>
+    ${st}${choose}
+    <div class="choices">${btns}</div>
+    ${asGroup && tried && !e.winner ? '<div class="small muted">한 번만 답할 수 있어요. 결과를 기다려요!</div>' : ''}
+  </div>`;
+}
+function resultHTML() {
+  const r = S.result; if (!r) return '';
+  const wn = r.winner ? S.sides[r.winner].name : null;
+  const reason = { core: '상대 본부 코어를 부쉈어요!', ratio: '남은 코어 비율이 더 높아요', damage: '코어 비율이 같아 준 피해가 많은 반이 이김', both: '두 코어가 함께 부서져 준 피해로 판정', draw: '무승부' }[r.reason];
+  const pct = (s) => `${r.core[s].hp} ÷ ${r.core[s].max} = ${(r.ratio[s] * 100).toFixed(1)}%`;
+  const mvp = (s) => r.mvp[s] ? `「${esc(r.mvp[s].name)}」 피해 ${r.mvp[s].dmg} · 파괴 ${r.mvp[s].kills}` : '없음';
+  const hist = S.battle ? S.battle.history : [];
+  const mx = Math.max(1, ...hist.map((h) => Math.max(h.A, h.B)));
+  return `<div class="card col">
+    <div class="win">${wn ? `🏆 ${esc(wn)} 승리!` : '🤝 무승부'}</div>
+    <div style="text-align:center" class="big">${reason}</div>
+    <div class="grid" style="grid-template-columns:1fr 1fr">
+      ${['A', 'B'].map((s) => `<div class="card col"><span class="chip ${s}" style="font-size:18px">${s === 'A' ? '🔵' : '🔴'} ${esc(S.sides[s].name)}</span>
+        <div>남은 코어 비율: <b>${pct(s)}</b></div><div>준 피해 합계: <b>${r.dmg[s]}</b></div><div>⭐ MVP 우주선: ${mvp(s)}</div></div>`).join('')}
+    </div>
+    <div class="card col"><b>턴별 준 피해</b>
+      <svg viewBox="0 0 ${Math.max(1, hist.length) * 60} 130" style="width:100%;height:140px">${hist.map((h, i) => `<rect x="${i * 60 + 8}" y="${110 - (h.A / mx) * 100}" width="20" height="${(h.A / mx) * 100}" fill="#4f8cff"/><rect x="${i * 60 + 30}" y="${110 - (h.B / mx) * 100}" width="20" height="${(h.B / mx) * 100}" fill="#ff6b5d"/><text x="${i * 60 + 29}" y="126" text-anchor="middle" font-size="11" fill="#9ab">${h.turn}턴</text>`).join('')}</svg>
+    </div>
+    <div class="small muted">돌아보기: 어떤 부품 조합이 잘 통했나요? 상대 기지의 어떤 층이 가장 뚫기 어려웠나요? 다음 판에는 무엇을 바꿀까요?</div>
+    ${S.me.host ? '<div class="row"><button class="btn gold" data-act="reset">↺ 같은 모둠으로 새 판 (대기실로)</button></div>' : ''}
+  </div>`;
+}
+function renderBattle(app) {
+  const b = S.battle, role = S.me.role, asGroup = role === 'group';
+  const key = role + '|' + S.phase + '|' + (practice ? practice.cur : '');
+  if (ui.layout !== key) {
+    ui.layout = key;
+    // 모둠 기기는 긴급 문제가 먼저 보이도록 문제 칸을 위에 둠
+    app.innerHTML = asGroup && S.phase === 'battle'
+      ? `<div class="wrap col"><div id="b-head"></div><div id="b-side"></div><div id="b-view"></div></div>`
+      : `<div class="wrap col"><div id="b-head"></div><div id="b-view"></div><div id="b-side"></div></div>`;
+    $('#b-view').appendChild(bview.el);
+  }
+  $('#b-head').innerHTML = `<div class="card row">
+    <span class="phase">${S.phase === 'result' ? '결과' : '전투'}</span><span class="chip">턴 ${b.turn} / ${S.cfg.turns}</span>
+    ${asGroup ? `<span class="chip ${S.group.side}">${esc(S.sides[S.group.side].name)} ${S.group.no}모둠</span>` : ''}
+    ${coreBars(b)}
+    ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}
+  </div>`;
+  bview.sync(b, S.sides, S.code + '|' + b.id);
+  if (S.phase === 'result') { $('#b-side').innerHTML = resultHTML(); tickTimers(); return; }
+  $('#b-side').innerHTML = asGroup
+    ? emgHTML(b, true)
+    : `<div class="grid" style="grid-template-columns:1.3fr 1fr;align-items:start">${emgHTML(b, false)}<div class="card col"><b>전투 기록</b><div class="log">${logHTML(b)}</div></div></div>`;
+  tickTimers();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   설정·문제 은행 (방장, 대기실)
+   ══════════════════════════════════════════════════════════════ */
+const CFG_FIELDS = [
+  ['진행', [['prepMinutes', '준비 시간(분)'], ['turns', '전투 최대 턴'], ['emgSeconds', '긴급 문제 시간(초)'], ['wrongCooldown', '오답 대기(초)'], ['classCap', '반 자원 상한(0=없음)']]],
+  ['보상', [['reward1', '기본 문제 보상'], ['reward2', '심화 문제 보상'], ['reward3', '도전 문제 보상'], ['crystal3', '도전 문제 💎'], ['startM', '시작 🔩'], ['startE', '시작 ⚡'], ['startP', '시작 👩‍🚀'], ['startC', '시작 💎']]],
+  ['기지', [['coreHp', '본부 코어 내구도'], ['mineCostM', '기뢰 값 🔩'], ['mineDmg', '기뢰 피해'], ['mineMax', '기뢰 최대'], ['turretCostM', '포탑 값 🔩'], ['turretCostE', '포탑 값 ⚡'], ['turretHp', '포탑 내구도'], ['turretAtk', '포탑 공격'], ['turretMax', '포탑 최대'], ['domeCostE', '실드 돔 값 ⚡'], ['domeAbsorb', '실드 돔 흡수량'], ['domeRegen', '실드 돔 재충전'], ['domeMax', '실드 돔 최대'], ['coreUpCostM', '코어 보강 값 🔩'], ['coreUpCostP', '코어 보강 값 👩‍🚀'], ['coreUpHp', '코어 보강 +내구도'], ['coreUpMax', '코어 보강 최대'], ['scoutCostP', '정찰 값 👩‍🚀'], ['scoutCostE', '정찰 값 ⚡']]],
+  ['전투', [['emgFire', '긴급 추가 사격 피해'], ['emgRepair', '긴급 수리량'], ['flankSpd', '기습 우회 최소 속도'], ['exchangeRate', '💎1개 → 자원 몇 개']]],
+];
+function savedSettings() { try { return JSON.parse(localStorage.getItem('sf_settings') || 'null'); } catch (e) { return null; } }
+function bankToText(bank) { return bank.map((r) => r.join(' | ')).join('\n'); }
+function textToBank(t) { return t.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => l.split('|').map((x) => x.trim())); }
+function openSettings() {
+  const sv = savedSettings();
+  const bankText = (sv && sv.bankText) || bankToText(SF.DEFAULT_BANK);
+  const dataJson = JSON.stringify({ hulls: S.data.hulls, parts: S.data.parts }, null, 1);
+  const m = $('#modal');
+  m.innerHTML = `<div class="card col">
+    <div class="row"><h2>⚙ 설정 · 문제 은행</h2><span class="grow"></span><button class="btn sm ghost" data-act="mclose">닫기</button></div>
+    ${CFG_FIELDS.map(([t, fs]) => `<b>${t}</b><div class="cfggrid">${fs.map(([k, n]) => `<label>${n}<input type="number" step="${k === 'prepMinutes' ? 0.5 : 1}" data-cfg="${k}" value="${S.cfg[k]}"></label>`).join('')}</div>`).join('')}
+    <b>문제 은행 <span class="small muted">한 줄에 한 문제: 과목 | 난이도(1 기본·2 심화·3 도전) | 문제 | 정답 | 오답1 | 오답2 | 오답3 · 과목은 수학/과학/사회 · #으로 시작하면 무시</span></b>
+    <textarea id="banktext">${esc(bankText)}</textarea>
+    <div class="row"><button class="btn sm ghost" data-act="bankdefault">예시 문제로 되돌리기</button><span class="small muted">예시 문제는 수업 전에 내용을 꼭 확인하세요.</span></div>
+    <details><summary class="small">고급: 선체·부품 수치(JSON) — 숫자만 바꾸세요</summary><textarea id="datajson" style="min-height:260px">${esc(dataJson)}</textarea></details>
+    <div class="row"><span class="grow"></span><button class="btn gold" data-act="msave">저장하고 방에 적용</button></div>
+  </div>`;
+  m.classList.add('show');
+}
+function saveSettings() {
+  const cfg = {};
+  document.querySelectorAll('[data-cfg]').forEach((i) => { const v = parseFloat(i.value); if (isFinite(v)) cfg[i.dataset.cfg] = v; });
+  const bankText = $('#banktext').value;
+  const bank = textToBank(bankText);
+  let data = null;
+  try { data = JSON.parse($('#datajson').value); } catch (e) { toast('부품 수치(JSON) 형식이 잘못돼서 그 부분은 저장하지 않았어요.'); }
+  const bad = bank.filter((r) => r.length < 5 || !SF.SUBJECT_RES[r[0]]).length;
+  localStorage.setItem('sf_settings', JSON.stringify({ cfg, bankText, data }));
+  send({ t: 'cfg', cfg, bank, data });
+  $('#modal').classList.remove('show');
+  if (bad) toast(`형식이 맞지 않는 ${bad}줄은 빼고 저장했어요.`);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   버튼 처리
+   ══════════════════════════════════════════════════════════════ */
+async function createRoom(as) {
+  const name = ($('#cname') && $('#cname').value.trim()) || '우리 반';
+  let room;
+  try {
+    const r = await fetch(serverBase() + '/api/new');
+    const j = await r.json();
+    room = j.room;
+    if (!room) throw new Error(j.reason || '');
+  } catch (e) { toast('방 서버에 연결하지 못했어요. 인터넷과 서버 주소를 확인하거나 「혼자 체험」을 써 보세요.'); return; }
+  goRoom(room, true, () => {
+    if (as === 'class') send({ t: 'claim', role: 'class', side: 'A', name });
+    else send({ t: 'claim', role: 'watch' });
+    const sv = savedSettings();
+    if (sv) send({ t: 'cfg', cfg: sv.cfg, bank: textToBank(sv.bankText || ''), data: sv.data });
+  });
+}
+function goRoom(room, create, after) {
+  if (conn) conn.close();
+  if (practice) { practice.close(); practice = null; renderPracticeBar(); }
+  conn = new NetConn(room, create);
+  if (after) after();
+  history.replaceState(null, '', '?room=' + room);
+}
+function goHome() {
+  if (conn) { if (S && S.me.role !== 'none') conn.send({ t: 'leave' }); setTimeout(() => conn && conn.close && conn.close(), 50); }
+  const c = conn; conn = null; setTimeout(() => c && c.close(), 60);
+  if (practice) { practice.close(); practice = null; }
+  S = null; ui.layout = ''; bview.key = ''; lastSig = '';
+  renderPracticeBar(); render();
+  history.replaceState(null, '', location.pathname);
+}
+
+function startPractice() {
+  if (conn) conn.close();
+  conn = null; S = null; lastSig = '';
+  practice = new Practice(); conn = practice;
+  renderPracticeBar(); practice.push();
+  toast('A반 화면에서 「▶ 준비 시작」을 눌러 보세요.');
+}
+
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const a = el.dataset.act, d = el.dataset;
+  switch (a) {
+    case 'create': createRoom(d.as); break;
+    case 'join': { const r = ($('#rcode').value || '').replace(/\D/g, ''); if (r.length !== 6) { toast('방 번호 6자리를 넣어 주세요.'); return; } goRoom(r, false); break; }
+    case 'rejoin': { const l = JSON.parse(localStorage.getItem('sf_last') || 'null'); if (l) { sessionStorage.setItem('sf_token', l.token); goRoom(l.room, false); } break; }
+    case 'practice': startPractice(); break;
+    case 'pview': practice.setView(d.cid); break;
+    case 'pfast': { const g = practice.game; if (g.phase === 'prep') { g.deadline = Date.now() + 10000; practice.push(); } else toast('준비 단계에서 쓸 수 있어요.'); break; }
+    case 'server': { const v = prompt('방 서버 주소 (비우면 기본 주소)', localStorage.getItem('sf_server') || ''); if (v === null) return; if (v.trim()) localStorage.setItem('sf_server', v.trim()); else localStorage.removeItem('sf_server'); render(); break; }
+    case 'home': goHome(); break;
+    case 'claimg': send({ t: 'claim', role: 'group', side: d.side, no: +d.no }); break;
+    case 'claimc': send({ t: 'claim', role: 'class', side: d.side }); break;
+    case 'claimw': send({ t: 'claim', role: 'watch' }); break;
+    case 'settings': openSettings(); break;
+    case 'mclose': $('#modal').classList.remove('show'); break;
+    case 'msave': saveSettings(); break;
+    case 'bankdefault': $('#banktext').value = bankToText(SF.DEFAULT_BANK); break;
+    case 'start_prep': case 'add_time': send({ t: a }); break;
+    case 'start_battle': if (confirm('준비를 끝내고 바로 전투를 시작할까요?')) send({ t: 'start_battle' }); break;
+    case 'reset': if (confirm('대기실로 돌아가 새 판을 준비할까요? (자원·우주선·기지가 처음으로 돌아감)')) send({ t: 'reset' }); break;
+    case 'rename': { const s = d.side || S.me.side; const v = prompt('반 이름 (최대 12자, 실명 금지)', S.sides[s].name); if (v) send({ t: 'class_name', side: s, name: v }); break; }
+    case 'def': send({ t: 'def', side: d.side, kind: d.kind, dir: +d.dir }); break;
+    case 'scout': send({ t: 'scout', side: d.side }); break;
+    case 'bonus': send({ t: 'bonus', key: d.key }); toast('💎 크리스탈 1개를 줬어요.'); break;
+    case 'rmg': if (confirm('이 모둠을 뺄까요?')) send({ t: 'remove_group', key: d.key }); break;
+    case 'tab': ui.tab = d.tab; render(); break;
+    case 'pick': send({ t: 'pick', subj: d.subj, diff: +d.diff }); break;
+    case 'answer': send({ t: 'answer', i: +d.i }); break;
+    case 'skip': send({ t: 'skip' }); break;
+    case 'hull': ui.slot = 0; send({ t: 'build', op: 'hull', hull: d.hull }); break;
+    case 'slot': ui.slot = +d.i; render(); break;
+    case 'part': {
+      send({ t: 'build', op: 'part', slot: ui.slot, part: d.part });
+      const h = S.data.hulls[S.group.ship.hull]; // 다음 빈칸으로 자동 이동
+      if (h) { const parts = S.group.ship.parts.slice(); parts[ui.slot] = d.part; const nx = parts.findIndex((p, i) => !p && i !== ui.slot); if (nx >= 0) ui.slot = nx; }
+      break;
+    }
+    case 'unpart': send({ t: 'build', op: 'part', slot: ui.slot, part: null }); break;
+    case 'color': send({ t: 'build', op: 'look', color: +d.i }); break;
+    case 'emblem': send({ t: 'build', op: 'look', emblem: +d.i }); break;
+    case 'shipname': { const v = prompt('우주선 이름 (최대 10자, 친구 실명은 쓰지 않기)', S.group.ship.name || ''); if (v !== null) send({ t: 'build', op: 'look', name: v }); break; }
+    case 'role': send({ t: 'build', op: 'role', role: d.role }); break;
+    case 'card': send({ t: 'build', op: 'card', card: d.card }); break;
+    case 'donate': send({ t: 'donate', res: d.res, n: +d.n }); break;
+    case 'exchange': send({ t: 'exchange', to: d.to, side: d.side || undefined }); break;
+    case 'emg': send({ t: 'emg', i: +d.i }); break;
+    case 'emgc': send({ t: 'emg_choice', choice: d.c }); break;
+  }
+});
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.id === 'rcode') $('[data-act="join"]').click(); });
+
+/* 시작: 주소에 ?room= 이 있으면 바로 그 방으로 */
+(function boot() {
+  const qs = new URLSearchParams(location.search);
+  render();
+  if (qs.has('practice')) startPractice();
+  else if (/^\d{6}$/.test(qs.get('room') || '')) goRoom(qs.get('room'), false);
+})();
+</script>
+</body>
+</html>

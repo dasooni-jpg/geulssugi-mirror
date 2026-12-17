@@ -139,3 +139,9 @@ data/
 !/.claude/
 # ↓ hwpx 스킬 사용 예시 (○○ 사업 추진계획 공문)
 !/hwpx-예시/
+
+# ↓ 별빛 함대 개척전 — 반 대항 실시간 문제풀이 우주 전략 게임 (화면 + 방 서버)
+!/space-fleet/
+!/space-fleet-server/
+/space-fleet-server/.wrangler/
+/space-fleet-server/node_modules/

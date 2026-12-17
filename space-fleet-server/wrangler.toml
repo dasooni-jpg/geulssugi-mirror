@@ -1,0 +1,28 @@
+# ══════════════════════════════════════════════════════════════════════
+#  별빛 함대 개척전 — 방 서버 + 게임 화면 배포 설정
+#  ────────────────────────────────────────────────────────────────────
+#  이 파일을 space-fleet-worker.js 와 같은 폴더에 두고, 그 폴더에서
+#
+#      npx wrangler login
+#      npx wrangler deploy
+#
+#  를 실행하면 방(Durable Object) 만들기 · 연결 · 배포가 한 번에 끝남.
+#  (대시보드에서는 새 Durable Object 클래스를 만들 수 없어 wrangler 가 필요함)
+#
+#  주소: https://space-fleet.<계정>.workers.dev
+# ══════════════════════════════════════════════════════════════════════
+
+name = "space-fleet"
+main = "space-fleet-worker.js"
+compatibility_date = "2026-07-21"
+workers_dev = true
+
+# 방 하나 = Durable Object 하나
+[[durable_objects.bindings]]
+name = "FLEET_ROOM"
+class_name = "FleetRoom"
+
+# 무료 요금제에서는 SQLite 방식 Durable Object만 됨
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["FleetRoom"]
