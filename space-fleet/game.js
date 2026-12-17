@@ -6,7 +6,10 @@
  *
  * 흐름: 대기실(lobby) → 준비(prep: 문제풀이·우주선 조립·기지 방어) → 전투(battle) → 결과(result)
  *
- * 개인정보: 반 이름·우주선 이름(별명)·모둠 번호만 다룸. 실명·사진·연락처는 받지 않음.
+ * 참가 단위: 학생 한 명 = 기기 한 대 = 우주선 한 척 (반마다 최대 maxGroups명, 기본 25명).
+ *   코드 안의 'group' 은 학생 한 명(조종사)을 뜻함.
+ *
+ * 개인정보: 반 이름·출석번호·우주선 이름(별명)만 다룸. 실명·사진·연락처는 받지 않음.
  */
 (function (root) {
   'use strict';
@@ -51,23 +54,24 @@
   const DEFAULT_CFG = {
     prepMinutes: 15,     // 준비 단계 시간(분)
     turns: 8,            // 전투 최대 턴 수
-    coreHp: 150,         // 본부 코어 내구도
+    coreHp: 60,          // 본부 코어 기본 내구도
+    corePerShip: 25,     // 우주선 한 척마다 늘어나는 코어 내구도 (두 반 평균 척수 기준, 인원이 달라도 공평)
     wrongCooldown: 8,    // 오답 뒤 다시 풀기까지 기다리는 초
     emgSeconds: 20,      // 긴급 문제 제한 시간(초)
     classCap: 0,         // 반 전체 자원 획득 상한 (0 = 제한 없음)
     reward1: 1, reward2: 2, reward3: 2, crystal3: 1, // 기본·심화·도전 보상, 도전 문제 크리스탈
-    startM: 0, startE: 0, startP: 0, startC: 0,      // 모둠 시작 자원
-    mineCostM: 1, mineDmg: 12, mineMax: 5,
-    turretCostM: 2, turretCostE: 1, turretHp: 30, turretAtk: 10, turretMax: 4,
-    domeCostE: 3, domeAbsorb: 40, domeRegen: 10, domeMax: 2,
-    coreUpCostM: 1, coreUpCostP: 1, coreUpHp: 15, coreUpMax: 4,
+    startM: 0, startE: 0, startP: 0, startC: 0,      // 학생 한 명의 시작 자원
+    mineCostM: 1, mineDmg: 12, mineMax: 12,
+    turretCostM: 2, turretCostE: 1, turretHp: 30, turretAtk: 10, turretMax: 8,
+    domeCostE: 3, domeAbsorb: 40, domeRegen: 10, domeMax: 3,
+    coreUpCostM: 1, coreUpCostP: 1, coreUpHp: 15, coreUpMax: 10,
     scoutCostP: 2, scoutCostE: 1,
-    emgFire: 15, emgRepair: 20,
+    emgFire: 15, emgRepair: 20,  // 긴급 보상 (우주선이 많으면 척수에 맞춰 자동으로 커짐)
     flankSpd: 3,
     exchangeRate: 2,     // 크리스탈 1개 → 원하는 기본 자원 몇 개
-    maxGroups: 8,
+    maxGroups: 25,       // 반마다 들어올 수 있는 학생 수(번호 1~25)
   };
-  const CFG_LIMIT = { prepMinutes: [1, 90], turns: [3, 15], coreHp: [50, 2000], wrongCooldown: [0, 60], emgSeconds: [8, 90], classCap: [0, 9999] };
+  const CFG_LIMIT = { prepMinutes: [1, 90], turns: [3, 15], coreHp: [50, 2000], wrongCooldown: [0, 60], emgSeconds: [8, 90], classCap: [0, 9999], maxGroups: [1, 30] };
 
   /* ── 예시 문제 은행 (6학년). [과목, 난이도(1 기본·2 심화·3 도전), 문제, 정답, 오답, 오답, 오답] ──
      수업 전에 교사가 내용을 확인하고, 교사 화면 '문제 은행'에서 바꿔 쓸 것. */
@@ -290,7 +294,7 @@
     _newGroup(side, no, token, now) {
       const key = side + no;
       const g = {
-        key, side, no, token, name: no + '모둠', res: emptyRes(), solved: 0, wrong: 0,
+        key, side, no, token, name: no + '번', res: emptyRes(), solved: 0, wrong: 0,
         q: null, qAns: -1, used: [], cooldownUntil: 0, last: null,
         ship: { hull: null, parts: [], color: (no - 1) % 8, emblem: (no - 1) % 10, role: 'atk', card: 'none', name: '' },
         emgTried: -1,
@@ -328,9 +332,9 @@
           }
           if (m.role === 'group') {
             const s = sideOf(m.side), no = parseInt(m.no, 10);
-            if (!s || !(no >= 1 && no <= C.maxGroups)) return '반과 모둠 번호를 골라 주세요.';
+            if (!s || !(no >= 1 && no <= C.maxGroups)) return '반과 번호를 골라 주세요.';
             if (this.phase === 'battle' || this.phase === 'result') {
-              if (!this.groups[s + no]) return '전투 중에는 새 모둠이 들어올 수 없어요.';
+              if (!this.groups[s + no]) return '전투 중에는 새로 들어올 수 없어요.';
             }
             let g = this.groups[s + no];
             if (!g) g = this._newGroup(s, no, c.token, now);
@@ -377,7 +381,7 @@
           this._startBattle(now);
           return null;
         }
-        case 'reset': { // 같은 모둠 그대로 새 판
+        case 'reset': { // 같은 학생 그대로 새 판
           if (!host) return null;
           this.phase = 'lobby'; this.battle = null; this.result = null; this.deadline = 0;
           for (const g of Object.values(this.groups)) { g.res = emptyRes(); g.ship = { ...g.ship, hull: null, parts: [] }; g.q = null; g.last = null; g.solved = 0; g.wrong = 0; }
@@ -405,7 +409,7 @@
           const S = this.sides[s], cost = defCost(C, m.kind); if (!cost) return null;
           if (m.dir > 0) {
             if (S.def[m.kind] >= defMax(C, m.kind)) return '더 지을 수 없어요 (최대 ' + defMax(C, m.kind) + '개).';
-            if (!canPay(S.vault, cost)) return '기지 금고의 자원이 모자라요. 모둠에게 기부를 부탁하세요.';
+            if (!canPay(S.vault, cost)) return '기지 금고의 자원이 모자라요. 친구들에게 기부를 부탁하세요.';
             pay(S.vault, cost); S.def[m.kind]++;
           } else if (S.def[m.kind] > 0) { pay(S.vault, cost, -1); S.def[m.kind]--; }
           return null;
@@ -428,7 +432,7 @@
           return null;
         }
 
-        /* ── 모둠 ── */
+        /* ── 학생 기기 ── */
         case 'pick': {
           const g = c.role === 'group' && this.groups[c.key]; if (!g) return null;
           if (this.phase !== 'prep') return '아직 준비 단계가 아니에요.';
@@ -585,9 +589,14 @@
         id: (this.battleNo = (this.battleNo || 0) + 1), turn: 0, sub: 'intro', until: now + 6000, seq: 1, log: [], history: [],
         ships: {}, turrets: [], domes: [], core: {}, mines: {}, dmg: { A: 0, B: 0 }, stats: {}, emg: null, emgCount: 0,
       };
+      // 우주선 수에 맞춰 코어 크기를 정함 (두 반 평균이라 인원 차이가 있어도 공평)
+      const cnt = { A: 0, B: 0 };
+      for (const g of Object.values(this.groups)) if (D.hulls[g.ship.hull]) cnt[g.side]++;
+      const avg = Math.max(1, (cnt.A + cnt.B) / 2);
+      b.scale = Math.max(1, avg / 4);
       for (const s of SIDES) {
         const S = this.sides[s];
-        const coreMax = C.coreHp + S.def.coreUp * C.coreUpHp;
+        const coreMax = C.coreHp + Math.round(C.corePerShip * avg) + S.def.coreUp * C.coreUpHp;
         b.core[s] = { id: s + '_core', kind: 'core', side: s, hp: coreMax, max: coreMax };
         b.mines[s] = S.def.mine;
         for (let i = 0; i < S.def.turret; i++) b.turrets.push({ id: s + '_t' + i, kind: 'turret', side: s, hp: C.turretHp, max: C.turretHp, atk: C.turretAtk, spd: 2 });
@@ -736,11 +745,11 @@
       e.choice = choice;
       const S = e.winner, ev = [];
       if (choice === 'fire') {
-        this._damage({ id: S + '_emg', side: S, kind: 'emg' }, this._front(other(S)), { k: 'emg', atk: C.emgFire, vs: {} }, ev);
+        this._damage({ id: S + '_emg', side: S, kind: 'emg' }, this._front(other(S)), { k: 'emg', atk: Math.round(C.emgFire * (b.scale || 1)), vs: {} }, ev);
       } else {
         const mine = Object.values(b.ships).filter((s) => s.side === S && s.hp > 0 && s.hp < s.max).sort((x, y) => (y.max - y.hp) - (x.max - x.hp));
         const t = mine[0] || b.core[S];
-        const h = Math.min(C.emgRepair, t.max - t.hp);
+        const h = Math.min(Math.round(C.emgRepair * (b.scale || 1)), t.max - t.hp);
         t.hp += h;
         ev.push({ a: S + '_emg', t: t.id, k: 'heal', d: h });
       }
@@ -765,7 +774,12 @@
         for (const sh of Object.values(b.ships)) if (sh.side === s && (!best || b.stats[sh.id].dmg > b.stats[best.id].dmg)) best = sh;
         mvp[s] = best ? { id: best.id, name: best.name, dmg: b.stats[best.id].dmg, kills: b.stats[best.id].kills } : null;
       }
-      this.result = { winner, reason, ratio, core: { A: { hp: b.core.A.hp, max: b.core.A.max }, B: { hp: b.core.B.hp, max: b.core.B.max } }, dmg: { ...b.dmg }, mvp, turns: b.turn };
+      const top = {};
+      for (const s of SIDES) {
+        top[s] = Object.values(b.ships).filter((sh) => sh.side === s).sort((x, y) => b.stats[y.id].dmg - b.stats[x.id].dmg).slice(0, 5)
+          .map((sh) => ({ id: sh.id, name: sh.name, dmg: b.stats[sh.id].dmg, kills: b.stats[sh.id].kills }));
+      }
+      this.result = { top, winner, reason, ratio, core: { A: { hp: b.core.A.hp, max: b.core.A.max }, B: { hp: b.core.B.hp, max: b.core.B.max } }, dmg: { ...b.dmg }, mvp, turns: b.turn };
       b.sub = 'end';
       this.phase = 'result';
       this.notice = '';
@@ -785,7 +799,7 @@
           if (b.sub === 'emg' && b.emg) b.emg.answer = b.emg.choices[b.emg.ans];
           const n = this._resolveTurn();
           b.sub = 'resolve';
-          b.until = now + Math.min(12000, 2200 + n * 260);
+          b.until = now + 2200 + Math.min(n, 30) * 200;
           continue;
         }
         if (b.sub === 'resolve') {
@@ -814,6 +828,7 @@
       for (const s of SIDES) {
         const S = this.sides[s];
         const own = s === mySide || (c.role === 'watch' && host); // 진행만 하는 방장 화면은 두 반을 모두 봄
+        const slim = c.role === 'group' || c.role === 'none';      // 학생 기기·역할 고르기 화면은 목록만 (40명이 들어와도 가볍게)
         const enemyScout = mySide && s !== mySide && this.sides[mySide].scouted;
         sides[s] = {
           name: S.name, scouted: S.scouted, screens: S.screens.length,
@@ -822,8 +837,8 @@
           groups: Object.values(this.groups).filter((g) => g.side === s).sort((x, y) => x.no - y.no).map((g) => ({
             key: g.key, no: g.no, name: this._shipName(g), online: this._online(g.key), solved: g.solved,
             hasShip: !!g.ship.hull,
-            ship: own || reveal ? g.ship : null,
-            res: own ? g.res : null,
+            ship: !slim && (own || reveal) ? g.ship : null,
+            res: !slim && own ? g.res : null,
           })),
         };
       }

@@ -93,7 +93,18 @@ input.code{font-size:30px;letter-spacing:6px;text-align:center;width:220px;font-
 .opcard{padding:10px;border-radius:12px;background:#121c40;border:2px solid var(--line);text-align:left}
 .opcard.on{border-color:var(--gold)}
 .opcard small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
-.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:6px}
+.scard{background:#0e1735;border:1px solid var(--line);border-radius:10px;padding:5px 6px;display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.scard .row{flex-wrap:nowrap}
+.scard .nm{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.scard .shipbox{height:46px;display:flex;align-items:center;justify-content:center;background:#0a1230;border-radius:8px}
+.scard .shipbox svg{width:100%;height:100%}
+.scard .btn.sm{padding:3px 7px;font-size:12px}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.numbtn{padding:10px 4px;display:flex;flex-direction:column;align-items:center;font-size:17px}
+.numbtn small{font-size:10.5px;font-weight:600}
+.winart{width:100%;max-height:300px;object-fit:cover;border-radius:14px;display:block}
+.top5{display:flex;flex-direction:column;gap:3px;font-size:14px}
 .gcard{background:#0e1735;border:1px solid var(--line);border-radius:14px;padding:10px}
 .gcard .shipbox{height:88px;background:#0a1230;border-radius:10px;margin:6px 0}
 .gcard .shipbox svg{width:100%;height:100%}
@@ -189,7 +200,9 @@ const SLOTNAME = {
   battleship: ['위 앞날개', '아래 앞날개', '위 뒷날개', '아래 뒷날개', '뱃머리', '꼬리'],
 };
 /* ── Canva로 그린 그림 (art/ 폴더). 그림이 없으면 아래 도형 그림으로 대신 그림 ── */
-const ART_FILES = { scout: 'scout.png', cruiser: 'cruiser.png', battleship: 'battleship.png', core: 'core.png', turret: 'turret.png', bg: 'bg.jpg' };
+const ART_FILES = { scout: 'scout.png', cruiser: 'cruiser.png', battleship: 'battleship.png', core: 'core.png', turret: 'turret.png', bg: 'bg.jpg', win: 'win.jpg', lose: 'lose.jpg' };
+const PART_KEYS = ['laser', 'missile', 'ion', 'torpedo', 'armor', 'shield', 'thruster', 'drone', 'radar', 'stealth', 'crew'];
+for (const k of PART_KEYS) ART_FILES['p_' + k] = 'part-' + k + '.png';
 const ART = {};   // 불러오기에 성공한 그림 주소만 들어감
 const artUrl = (f) => (window.FLEET_ART || {})['art/' + f] || 'art/' + f;
 for (const [k, f] of Object.entries(ART_FILES)) {
@@ -204,9 +217,10 @@ const ART_SLOTPOS = {
   battleship: [[60, 28], [86, 34], [40, 48], [70, 64], [108, 52], [24, 40]],
 };
 const ART_CX = { scout: 52, cruiser: 62, battleship: 66 };
-// 흰 우주선은 곱하기, 어두운 전함은 색조 입히기로 모둠 색을 냄
+// 흰 우주선은 곱하기, 어두운 전함은 색조 입히기로 학생이 고른 색을 냄
 const ART_TINT = { scout: ['multiply', .85], cruiser: ['multiply', .85], battleship: ['color', .8] };
 function partGlyph(k) {
+  if (ART['p_' + k]) return `<image href="${ART['p_' + k]}" x="-12" y="-12" width="24" height="24"/>`;
   switch (k) {
     case 'laser': return '<rect x="-3" y="-2.2" width="22" height="4.4" rx="1.5" fill="#d9e2f2"/><rect x="-5" y="-4" width="8" height="8" rx="2" fill="#7c8aa8"/><circle cx="20" cy="0" r="3.2" fill="#ff4d4d"/>';
     case 'missile': return '<rect x="-9" y="-7" width="18" height="14" rx="3" fill="#5a6584"/><path d="M-5 -4 l9 4 l-9 4z" fill="#ffb020"/><circle cx="7" cy="-3.5" r="1.6" fill="#ffb020"/><circle cx="7" cy="3.5" r="1.6" fill="#ffb020"/>';
@@ -240,7 +254,7 @@ function shipInner(d, o = {}) {
   let s = '';
   if (has('shield')) s += `<ellipse cx="62" cy="40" rx="62" ry="40" fill="#7fd8ff14" stroke="#7fd8ff" stroke-width="1.5" stroke-dasharray="6 4" opacity=".8"/>`;
   if (art) {
-    // 흰 우주선 그림 위에 모둠 색을 곱하기로 입힘 (검은 테두리는 그대로 남음)
+    // 흰 우주선 그림 위에 고른 색을 곱하기로 입힘 (검은 테두리는 그대로 남음)
     const mid = 'm' + Math.random().toString(36).slice(2, 9);
     s += `<defs><mask id="${mid}" style="mask-type:alpha"><image href="${art}" x="0" y="0" width="120" height="80"/></mask></defs>`;
     s += `<image href="${art}" x="0" y="0" width="120" height="80"/>`;
@@ -267,7 +281,10 @@ function shipInner(d, o = {}) {
 }
 const SHADE = '<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient></defs>';
 function shipSVG(d, o = {}) { return `<svg viewBox="-6 -4 132 88" xmlns="http://www.w3.org/2000/svg">${SHADE}${shipInner(d, o)}</svg>`; }
-function glyphSVG(k) { return `<svg viewBox="-22 -15 44 30">${partGlyph(k)}</svg>`; }
+function glyphSVG(k) {
+  if (ART['p_' + k]) return `<svg viewBox="-15 -15 30 30"><image href="${ART['p_' + k]}" x="-15" y="-15" width="30" height="30"/></svg>`;
+  return `<svg viewBox="-22 -15 44 30">${partGlyph(k)}</svg>`;
+}
 
 /* ══════════════════════════════════════════════════════════════
    연결 — 서버(WebSocket)
@@ -339,22 +356,27 @@ const BOT_PLANS = [
   ['battleship', ['missile', 'ion', 'laser', 'armor', 'crew', 'drone'], 'atk', 'none', '별똥 요새'],
   ['cruiser', ['missile', 'ion', 'armor', 'radar'], 'atk', 'repair', '달빛 탐험호'],
 ];
+const PRACTICE_N = 20;
 class Practice {
   constructor() {
     const now = Date.now();
     this.game = new SF.FleetGame();
     this.game.setup({ code: '체험', hostToken: 'TA', now, cfg: { prepMinutes: 4, emgSeconds: 12 } });
-    this.views = [['tA', 'A반 화면 (선생님)'], ['gA1', 'A반 1모둠 (학생 기기)'], ['tB', 'B반 화면']];
+    this.views = [['tA', 'A반 화면 (선생님)'], ['gA1', 'A반 1번 학생 기기'], ['tB', 'B반 화면']];
     this.cur = 'tA';
     const g = this.game;
     g.connect('tA', 'TA', now); g.message('tA', { t: 'claim', role: 'class', side: 'A', name: '우리 반' }, now);
     g.connect('tB', 'TB', now); g.message('tB', { t: 'claim', role: 'class', side: 'B', name: '옆 반(컴퓨터)' }, now);
     g.connect('gA1', 'GA1', now); g.message('gA1', { t: 'claim', role: 'group', side: 'A', no: 1 }, now);
     this.bots = [];
-    [['A', 2], ['A', 3], ['B', 1], ['B', 2], ['B', 3]].forEach(([s, n], i) => {
+    // 반마다 학생 20명 (A반 1번은 내가, 나머지 39명은 컴퓨터)
+    const seats = [];
+    for (let n = 2; n <= PRACTICE_N; n++) seats.push(['A', n]);
+    for (let n = 1; n <= PRACTICE_N; n++) seats.push(['B', n]);
+    seats.forEach(([s, n], i) => {
       const cid = 'bot' + s + n; g.connect(cid, 'BOT' + s + n, now); g.message(cid, { t: 'claim', role: 'group', side: s, no: n }, now);
       const plan = BOT_PLANS[(i * 2 + (s === 'B' ? 1 : 0)) % BOT_PLANS.length];
-      g.message(cid, { t: 'build', op: 'look', name: plan[4] }, now);
+      g.message(cid, { t: 'build', op: 'look', name: plan[4] + ' ' + n, color: (n - 1) % 8, emblem: (n - 1) % 10 }, now);
       this.bots.push({ cid, key: s + n, plan, next: now + 1500 + Math.random() * 2000, acc: s === 'A' ? 0.7 : 0.66 });
     });
     this.timer = setInterval(() => this.step(), 250);
@@ -372,7 +394,7 @@ class Practice {
   }
   botAct(b, now) {
     const g = this.game, G = g.groups[b.key]; if (!G) return;
-    b.next = now + 1800 + Math.random() * 2600;
+    b.next = now + 2500 + Math.random() * 4000;
     if (g.phase === 'prep') {
       const left = g.deadline - now;
       if (G.q) { const ok = Math.random() < b.acc; g.message(b.cid, { t: 'answer', i: ok ? G.qAns : (G.qAns + 1) % G.q.choices.length }, now); return; }
@@ -382,7 +404,7 @@ class Practice {
       const need = this.botNeed(b, G);
       g.message(b.cid, { t: 'pick', subj: need, diff: 1 + Math.floor(Math.random() * 3) }, now);
     } else if (g.phase === 'battle' && g.battle.sub === 'emg' && g.battle.emg && !g.battle.emg.winner && G.emgTried !== g.battle.emg.id) {
-      if (Math.random() < 0.35) { const ok = Math.random() < 0.6; g.message(b.cid, { t: 'emg', i: ok ? g.battle.emg.ans : (g.battle.emg.ans + 1) % g.battle.emg.choices.length }, now); }
+      if (Math.random() < 0.12) { const ok = Math.random() < 0.6; g.message(b.cid, { t: 'emg', i: ok ? g.battle.emg.ans : (g.battle.emg.ans + 1) % g.battle.emg.choices.length }, now); }
       if (g.battle.emg.by === b.key && !g.battle.emg.choice) g.message(b.cid, { t: 'emg_choice', choice: Math.random() < 0.6 ? 'fire' : 'repair' }, now);
     }
   }
@@ -459,28 +481,28 @@ function homeHTML() {
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
       <div class="card col">
         <h3>👩‍🏫 선생님: 방 만들기</h3>
-        <div class="small muted">방을 만들면 6자리 번호가 나옴. 옆 반 선생님과 모둠 기기는 이 번호로 들어옴.</div>
+        <div class="small muted">방을 만들면 6자리 번호가 나옴. 옆 반 선생님과 학생 기기는 이 번호로 들어옴.</div>
         <input id="cname" placeholder="우리 반 이름 (예: 6학년 1반)" maxlength="12">
         <button class="btn pri" data-act="create" data-as="class">우리 반 화면으로 방 만들기</button>
         <button class="btn ghost sm" data-act="create" data-as="watch">진행만 하기 (두 반이 한 교실에 있을 때)</button>
       </div>
       <div class="card col">
         <h3>🔑 방 번호로 들어가기</h3>
-        <div class="small muted">옆 반 선생님(반 화면) · 모둠 기기 모두 여기로 들어옴.</div>
+        <div class="small muted">옆 반 선생님(반 화면) · 학생 기기 모두 여기로 들어옴.</div>
         <input id="rcode" class="code" inputmode="numeric" maxlength="6" placeholder="000000" value="${esc(preRoom)}">
         <button class="btn pri" data-act="join">들어가기</button>
         ${recent ? `<button class="btn ghost sm" data-act="rejoin">↩ 방금 있던 방(${esc(last.room)})으로 돌아가기</button>` : ''}
       </div>
       <div class="card col">
         <h3>🧪 혼자 체험</h3>
-        <div class="small muted">서버 없이 이 컴퓨터에서 컴퓨터 모둠들과 한 판을 미리 해 봄. 수업 전 연습용.</div>
+        <div class="small muted">서버 없이 이 컴퓨터에서 컴퓨터 학생 39명과 한 판을 미리 해 봄. 수업 전 연습용.</div>
         <button class="btn gold" data-act="practice">혼자 체험 시작</button>
       </div>
     </div>
     <div class="card small muted">
-      <b>한 판 진행 순서</b> ① 두 반이 같은 시간에 방에 들어옴 → ② 준비(기본 15분): 모둠이 문제를 풀어 자원을 모으고 우주선을 조립, 반 화면에서 기지 방어를 지음 → ③ 전투: 자동으로 싸우고, 턴마다 긴급 문제를 먼저 맞힌 반이 추가 사격이나 수리를 함 → ④ 결과: 본부 코어를 먼저 부수거나, 남은 코어 비율이 높은 반이 이김.
+      <b>한 판 진행 순서</b> ① 두 반이 같은 시간에 방에 들어옴 → ② 준비(기본 15분): 학생 한 명 한 명이 문제를 풀어 자원을 모으고 자기 우주선을 조립, 반 화면에서 기지 방어를 지음 → ③ 전투: 자동으로 싸우고, 턴마다 긴급 문제를 먼저 맞힌 반이 추가 사격이나 수리를 함 → ④ 결과: 본부 코어를 먼저 부수거나, 남은 코어 비율이 높은 반이 이김.
       <div style="margin-top:8px">서버: <code>${esc(serverBase())}</code> <button class="btn sm ghost" data-act="server">바꾸기</button></div>
-      <div style="margin-top:4px">개인정보: 반 이름·모둠 번호·우주선 이름만 씀. 실명은 쓰지 마세요.</div>
+      <div style="margin-top:4px">개인정보: 반 이름·출석번호·우주선 이름만 씀. 실명은 쓰지 마세요.</div>
     </div>
   </div>`;
 }
@@ -493,7 +515,7 @@ function pickerHTML() {
     let h = '';
     for (let n = 1; n <= S.cfg.maxGroups; n++) {
       const g = taken[n];
-      h += `<button class="btn ${g ? (g.online ? 'ghost' : '') : 'pri'}" style="min-width:74px" data-act="claimg" data-side="${s}" data-no="${n}">${n}모둠${g ? (g.online ? '<br><small>사용 중</small>' : '<br><small>다시 들어가기</small>') : ''}</button>`;
+      h += `<button class="btn numbtn ${g ? (g.online ? 'ghost' : '') : 'pri'}" data-act="claimg" data-side="${s}" data-no="${n}" data-used="${g && g.online ? 1 : 0}">${n}번${g ? (g.online ? '<small>사용 중</small>' : '<small>다시 들어가기</small>') : ''}</button>`;
     }
     return h;
   };
@@ -501,8 +523,8 @@ function pickerHTML() {
     <div class="card row"><span class="big">방 번호 ${esc(S.code)}</span><span class="grow"></span><button class="btn sm ghost" data-act="home">나가기</button></div>
     ${['A', 'B'].map((s) => `<div class="card col">
       <div class="row"><span class="chip ${s}">${s === 'A' ? '🔵' : '🔴'} ${esc(S.sides[s].name)}</span><span class="muted small">반 화면 ${S.sides[s].screens}개 연결</span></div>
-      <div class="small muted">모둠 기기라면 번호를 누르세요</div>
-      <div class="row">${nos(s)}</div>
+      <div class="small muted">학생이라면 내 출석번호를 누르세요</div>
+      <div class="numgrid">${nos(s)}</div>
       <div class="row"><button class="btn sm ghost" data-act="claimc" data-side="${s}">👩‍🏫 이 반의 "반 화면"(TV)으로 들어가기</button></div>
     </div>`).join('')}
     <div class="card row"><button class="btn sm ghost" data-act="claimw">📺 관전 화면(강당 화면)으로 보기</button></div>
@@ -534,8 +556,8 @@ function hostBar() {
 function joinInfo() {
   const addr = practice ? '(혼자 체험 중)' : serverBase().replace(/^https?:\/\//, '') + '/?room=' + S.code;
   return `<div class="card col" style="border-color:#3ddc97">
-    <div class="big">📱 모둠 기기 접속: <span style="color:#9ff">${esc(addr)}</span></div>
-    <div class="muted">주소로 들어가 → 방 번호 <b class="huge" style="font-size:30px">${esc(S.code)}</b> → 반과 모둠 번호를 누름</div>
+    <div class="big">📱 학생 기기 접속: <span style="color:#9ff">${esc(addr)}</span></div>
+    <div class="muted">주소로 들어가 → 방 번호 <b class="huge" style="font-size:30px">${esc(S.code)}</b> → 우리 반에서 내 출석번호를 누름</div>
   </div>`;
 }
 
@@ -555,18 +577,30 @@ function baseHTML(side, editable) {
       <span class="lbl"><b>${name}</b><small>${tip} · ${costTxt(cost)} · 최대 ${max}</small></span>
       ${editable ? `<button class="btn sm" data-act="def" data-side="${side}" data-kind="${k}" data-dir="-1">−</button><button class="btn sm pri" data-act="def" data-side="${side}" data-kind="${k}" data-dir="1" ${def[k] >= max || !SF.canPay(Sd.vault, cost) ? 'disabled' : ''}>＋</button>` : ''}
     </div>`;
-  }).join('') + `<div class="small muted">본부 코어: ${C.coreHp + def.coreUp * C.coreUpHp}</div>`;
+  }).join('') + `<div class="small muted">본부 코어: 기본 ${C.coreHp} + 우주선 1척마다 ${C.corePerShip} + 보강 ${def.coreUp * C.coreUpHp} (전투 시작 때 확정)</div>`;
 }
+/* 학생이 많아도 한 화면에 들어오도록 작은 카드로 보여 줌 */
 function groupCard(g, side, ctl) {
+  const st = g.ship && SF.shipStats(g.ship, S.data);
+  const shipBox = g.ship && g.ship.hull ? shipSVG(g.ship) : `<span class="muted small">${g.hasShip ? '🚀 (비공개)' : '설계 중…'}</span>`;
+  return `<div class="scard">
+    <div class="row" style="gap:4px"><span class="dot ${g.online ? 'on' : ''}"></span><b>${g.no}번</b><span class="grow small nm">${esc(g.name)}</span></div>
+    <div class="shipbox">${shipBox}</div>
+    <div class="row small" style="gap:4px">${st ? `<span title="내구도">❤${st.hp}</span><span title="공격">⚔${st.atk}</span><span>${g.ship.role === 'def' ? '🛡' : '🚀'}</span>` : ''}<span class="grow"></span><span class="muted" title="맞힌 문제">✔${g.solved}</span></div>
+    ${g.res ? `<div class="muted" style="font-size:11.5px;white-space:nowrap">${RES.map((k) => ICON[k] + g.res[k]).join(' ')}</div>` : ''}
+    ${ctl ? `<div class="row" style="gap:4px"><button class="btn sm gold" data-act="bonus" data-key="${g.key}" title="풀이를 잘 설명하면 크리스탈 1개">💎 설명</button><span class="grow"></span><button class="btn sm ghost" data-act="rmg" data-key="${g.key}" title="이 학생 빼기">✕</button></div>` : ''}
+  </div>`;
+}
+function groupCardBig(g, side, ctl) {
   const shipBox = g.ship ? shipSVG(g.ship) : `<div class="muted small" style="display:flex;height:100%;align-items:center;justify-content:center">${g.hasShip ? '🚀 우주선 있음 (비공개)' : '설계 중…'}</div>`;
   const st = g.ship && SF.shipStats(g.ship, S.data);
   return `<div class="gcard">
-    <div class="row"><span class="dot ${g.online ? 'on' : ''}"></span><b>${g.no}모둠</b><span class="grow small" style="text-align:right">${esc(g.name)}</span></div>
+    <div class="row"><span class="dot ${g.online ? 'on' : ''}"></span><b>${g.no}번</b><span class="grow small" style="text-align:right">${esc(g.name)}</span></div>
     <div class="shipbox">${shipBox}</div>
     ${st ? `<div class="row small"><span class="tag">❤ ${st.hp}</span><span class="tag">⚔ ${st.atk}</span><span class="tag">💨 ${st.spd}</span><span class="tag">${g.ship.role === 'def' ? '🛡 방위대' : '🚀 공격대'}</span></div>` : ''}
     ${g.res ? `<div style="margin-top:6px">${resChips(g.res)}</div>` : ''}
     <div class="row small" style="margin-top:6px"><span class="muted">맞힌 문제 ${g.solved}</span><span class="grow"></span>
-      ${ctl ? `<button class="btn sm gold" data-act="bonus" data-key="${g.key}" title="풀이를 잘 설명하면 크리스탈 1개">💎 설명 보너스</button><button class="btn sm ghost" data-act="rmg" data-key="${g.key}" title="모둠 빼기">✕</button>` : ''}</div>
+      ${ctl ? `<button class="btn sm gold" data-act="bonus" data-key="${g.key}" title="풀이를 잘 설명하면 크리스탈 1개">💎 설명 보너스</button><button class="btn sm ghost" data-act="rmg" data-key="${g.key}" title="빼기">✕</button>` : ''}</div>
   </div>`;
 }
 
@@ -575,7 +609,7 @@ function classHTML() {
   const me = S.me.side, en = me === 'A' ? 'B' : 'A', Sd = S.sides[me], E = S.sides[en];
   const lobby = S.phase === 'lobby';
   return `<div class="wrap col">
-    ${headHTML(`<span class="chip ${me}" style="font-size:18px">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)} 반 화면</span><button class="btn sm ghost" data-act="rename">이름 바꾸기</button><span class="chip ${en}">상대: ${esc(E.name)} · 모둠 ${E.groups.length}</span>`)}
+    ${headHTML(`<span class="chip ${me}" style="font-size:18px">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)} 반 화면</span><button class="btn sm ghost" data-act="rename">이름 바꾸기</button><span class="chip ${en}">상대: ${esc(E.name)} · ${E.groups.length}명</span>`)}
     ${hostBar()}
     ${S.notice ? `<div class="card big" style="text-align:center">${esc(S.notice)}</div>` : ''}
     ${lobby ? joinInfo() : ''}
@@ -583,7 +617,7 @@ function classHTML() {
       <div class="col">
         <div class="card col">
           <div class="row"><h3>🏠 우리 기지</h3><span class="grow"></span></div>
-          <div><span class="small muted">기지 금고 (모둠이 기부한 자원)</span><br>${resChips(Sd.vault)}</div>
+          <div><span class="small muted">기지 금고 (학생들이 기부한 자원)</span><br>${resChips(Sd.vault)}</div>
           ${baseHTML(me, S.phase === 'prep')}
           ${S.phase === 'prep' ? exchangeHTML(Sd.vault.c, me) : ''}
           ${lobby ? '<div class="small muted">준비 단계가 되면 지을 수 있어요.</div>' : ''}
@@ -595,8 +629,8 @@ function classHTML() {
         </div>
       </div>
       <div class="card col">
-        <div class="row"><h3>👩‍🚀 우리 반 함대</h3><span class="muted small">모둠 ${Sd.groups.length}개</span></div>
-        ${Sd.groups.length ? `<div class="groups">${Sd.groups.map((g) => groupCard(g, me, true)).join('')}</div>` : '<div class="muted">아직 들어온 모둠이 없어요.</div>'}
+        <div class="row"><h3>👩‍🚀 우리 반 함대</h3><span class="muted small">${Sd.groups.length}명 · 접속 ${Sd.groups.filter((g) => g.online).length}명 · 우주선 ${Sd.groups.filter((g) => g.hasShip).length}척</span></div>
+        ${Sd.groups.length ? `<div class="groups">${Sd.groups.map((g) => groupCard(g, me, true)).join('')}</div>` : '<div class="muted">아직 들어온 학생이 없어요.</div>'}
       </div>
     </div>
   </div>`;
@@ -611,8 +645,8 @@ function watchHTML() {
     ${S.phase === 'lobby' ? joinInfo() : ''}
     <div class="grid" style="grid-template-columns:1fr 1fr">
       ${['A', 'B'].map((s) => `<div class="card col"><div class="row"><span class="chip ${s}" style="font-size:18px">${s === 'A' ? '🔵' : '🔴'} ${esc(S.sides[s].name)}</span>
-        ${S.me.host ? `<button class="btn sm ghost" data-act="rename" data-side="${s}">이름</button>` : ''}<span class="muted small">반 화면 ${S.sides[s].screens}개</span></div>
-        <div class="groups">${S.sides[s].groups.map((g) => groupCard(g, s, S.me.host)).join('') || '<span class="muted">모둠 없음</span>'}</div>
+        ${S.me.host ? `<button class="btn sm ghost" data-act="rename" data-side="${s}">이름</button>` : ''}<span class="muted small">반 화면 ${S.sides[s].screens}개 · 학생 ${S.sides[s].groups.length}명</span></div>
+        <div class="groups">${S.sides[s].groups.map((g) => groupCard(g, s, S.me.host)).join('') || '<span class="muted">아직 없음</span>'}</div>
         ${S.sides[s].def ? `<div class="card col"><b>🏠 기지</b><div class="small">금고 ${resChips(S.sides[s].vault)}</div>${baseHTML(s, S.me.host && S.phase === 'prep')}
           ${S.me.host && S.phase === 'prep' && !S.sides[s].scouted ? `<button class="btn sm" data-act="scout" data-side="${s}">🔭 정찰 (${costTxt({ p: S.cfg.scoutCostP, e: S.cfg.scoutCostE })})</button>` : ''}</div>` : ''}
       </div>`).join('')}
@@ -620,12 +654,12 @@ function watchHTML() {
   </div>`;
 }
 
-/* ── 모둠 기기 ── */
+/* ── 학생 기기 (한 명 = 우주선 한 척) ── */
 function groupHTML() {
   const G = S.group;
   if (!G) return '';
   const me = G.side, Sd = S.sides[me];
-  const nm = (G.ship.name || G.no + '모둠');
+  const nm = (G.ship.name || G.no + '번');
   const tabs = [['mine', '⛏ 자원 캐기'], ['build', '🔧 우주선 조립'], ['base', '🏠 기지 지원']];
   let body = '';
   if (S.phase === 'lobby') body = `<div class="card col" style="text-align:center;padding:30px"><div style="font-size:48px">🛰️</div><div class="big">곧 시작해요!</div><div class="muted">선생님이 준비를 시작하면 문제가 열려요. 그동안 우주선 이름과 모양을 정해 보세요.</div>
@@ -635,7 +669,7 @@ function groupHTML() {
   else body = supportHTML(G);
   return `<div class="wrap col" style="max-width:1000px">
     <div class="card row">
-      <span class="chip ${me}">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)}</span><b style="font-size:18px">${G.no}모둠 「${esc(nm)}」</b>
+      <span class="chip ${me}">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)}</span><b style="font-size:18px">${G.no}번 「${esc(nm)}」</b>
       ${S.phase === 'prep' ? `<span class="chip">⏱ <span class="timer js-timer" data-until="${S.deadline}"></span></span>` : ''}
       <span class="grow"></span>${resChips(G.res)}
       ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}
@@ -653,12 +687,12 @@ function mineHTML(G) {
       <div class="row"><span class="chip">${ICON[sj[1]]} ${q.subj}</span><span class="tag">${['', '기본', '심화', '도전'][q.diff]}</span><span class="grow"></span><button class="btn sm ghost" data-act="skip">건너뛰기</button></div>
       <div class="qbox">${esc(q.text)}</div>
       <div class="choices">${q.choices.map((c, i) => `<button class="choice" data-act="answer" data-i="${i}">${['①', '②', '③', '④'][i]} ${esc(c)}</button>`).join('')}</div>
-      <div class="small muted">모둠 친구들과 의논해서 답을 고르세요. 틀리면 ${C.wrongCooldown}초 기다려야 해요.</div>
+      <div class="small muted">스스로 풀어 답을 고르세요. 틀리면 ${C.wrongCooldown}초 기다려야 해요.</div>
     </div>`;
   }
   const cool = G.cooldownUntil > srvNow();
   return `<div class="col">${last}
-    ${cool ? `<div class="card" style="text-align:center"><div class="big">⏳ 다시 풀 수 있을 때까지 <span class="js-cool" data-until="${G.cooldownUntil}"></span></div><div class="muted small">틀린 문제의 풀이를 모둠끼리 확인해 보세요. 선생님께 풀이를 설명하면 💎 보너스!</div></div>` : ''}
+    ${cool ? `<div class="card" style="text-align:center"><div class="big">⏳ 다시 풀 수 있을 때까지 <span class="js-cool" data-until="${G.cooldownUntil}"></span></div><div class="muted small">틀린 문제의 풀이를 다시 생각해 보세요. 선생님께 풀이를 설명하면 💎 보너스!</div></div>` : ''}
     <div class="card col">
       <div class="small muted">필요한 자원의 과목을 골라 문제를 푸세요. 어려운 문제일수록 많이 받아요.</div>
       <div class="subj">${SUBJ.map(([s, r, col]) => `<div class="subjcard" style="border-color:${col}55">
@@ -691,7 +725,7 @@ function buildHTML(G) {
       <div class="preview">${shipSVG(sh, { slots: !!hull, sel: ui.slot })}</div>
       ${st ? `<div class="stats"><div class="stat">❤ 내구도<b>${st.hp}</b></div><div class="stat">⚔ 공격<b>${st.atk}</b></div><div class="stat">💨 속도<b>${st.spd}</b></div><div class="stat">🛡 막기<b>${st.guard}</b></div></div>` : '<div class="card muted">먼저 아래에서 선체를 고르세요.</div>'}
       <div class="card col">
-        <div class="row"><b>「${esc(sh.name || G.no + '모둠')}」</b><span class="grow"></span><button class="btn sm" data-act="shipname">✏ 이름</button></div>
+        <div class="row"><b>「${esc(sh.name || G.no + '번')}」</b><span class="grow"></span><button class="btn sm" data-act="shipname">✏ 이름</button></div>
         ${lookHTML(G)}
       </div>
       <div class="card col">
@@ -753,7 +787,19 @@ class BattleView {
   constructor() { this.el = document.createElement('div'); this.el.className = 'bv'; this.seq = 0; this.key = ''; this.pos = {}; this.waitUntil = 0; this.pending = null; }
   layout(b) {
     const P = {}, W = 1200, cy = 300;
+    this.scale = {};
     const colY = (n, i) => cy + (i - (n - 1) / 2) * Math.min(86, 470 / Math.max(1, n));
+    // 우주선이 많으면 여러 줄로 나눠 세우고 작게 그림 (x0: 첫 줄, dir: 줄이 늘어나는 방향)
+    const place = (list, x0, dir) => {
+      const n = list.length; if (!n) return;
+      const cols = Math.ceil(n / 8), rows = Math.ceil(n / cols);
+      const dy = Math.min(86, 480 / rows), k = cols > 1 ? 0.6 : Math.min(1, dy / 80);
+      list.forEach((x, i) => {
+        const c = Math.floor(i / rows), r = i % rows, inCol = Math.min(rows, n - c * rows);
+        P[x.id] = [x0 + dir * c * 64 + (r % 2 ? dir * 10 : 0) * (cols > 1 ? 1 : 0), cy + (r - (inCol - 1) / 2) * dy];
+        this.scale[x.id] = k;
+      });
+    };
     const X = { A: { core: 80, tur: 178, mine: 238, def: 310, enemyAtk: 438 }, B: { core: W - 80, tur: W - 178, mine: W - 238, def: W - 310, enemyAtk: W - 438 } };
     for (const s of ['A', 'B']) {
       P[s + '_core'] = [X[s].core, cy];
@@ -762,10 +808,10 @@ class BattleView {
       P[s + '_mine'] = [X[s].mine, cy];
       P[s + '_emg'] = [W / 2, -20];
       const def = Object.values(b.ships).filter((x) => x.side === s && x.role === 'def');
-      def.forEach((x, i) => (P[x.id] = [X[s].def, colY(def.length, i)]));
+      place(def, X[s].def, s === 'A' ? -1 : 1);
       const o = s === 'A' ? 'B' : 'A';
       const atk = Object.values(b.ships).filter((x) => x.side === o && x.role === 'atk');
-      atk.forEach((x, i) => (P[x.id] = [X[s].enemyAtk, colY(atk.length, i)]));
+      place(atk, X[s].enemyAtk, s === 'A' ? 1 : -1);
     }
     return P;
   }
@@ -805,11 +851,12 @@ class BattleView {
       const faceLeft = sh.side === 'B';
       const startX = intro && sh.role === 'atk' ? (sh.side === 'A' ? 520 : 680) : x;
       const sc = sh.side === 'A' ? '#4f8cff' : '#ff6b5d';
-      s += `<g class="unit" id="u-${sh.id}" data-x="${x}" data-y="${y}" style="transform:translate(${startX}px,${y}px)">
+      const k = this.scale[sh.id] || 1;
+      s += `<g class="unit" id="u-${sh.id}" data-x="${x}" data-y="${y}" style="transform:translate(${startX}px,${y}px)"><title>${esc(sh.name)}</title><g transform="scale(${k})">
         <ellipse cx="0" cy="2" rx="46" ry="26" fill="${sc}" opacity=".16" stroke="${sc}" stroke-width="2" stroke-opacity=".7"/>
         <g transform="translate(-42,-28) scale(.66)">${shipInner(sh.design, { flip: faceLeft })}</g>
         <rect x="-36" y="32" width="72" height="6" rx="3" fill="#0008"/><rect class="hpbar" data-w="72" x="-36" y="32" width="72" height="6" rx="3" fill="${sh.side === 'A' ? '#4f8cff' : '#ff6b5d'}"/>
-        <text x="0" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="${sh.side === 'A' ? '#cfe0ff' : '#ffd7d2'}">${esc(sh.name)}</text></g>`;
+        ${k >= 0.9 ? `<text x="0" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="${sh.side === 'A' ? '#cfe0ff' : '#ffd7d2'}">${esc(sh.name)}</text>` : ''}</g></g>`;
     }
     s += `<g id="fx"></g><text id="turnlbl" x="600" y="32" text-anchor="middle" font-size="24" font-weight="900" fill="#ffc940"></text></svg>`;
     this.el.innerHTML = s;
@@ -823,6 +870,7 @@ class BattleView {
     if (this.key !== key) { this.key = key; this.seq = b.seq; this.build(b, sides); return; }
     if (b.seq !== this.seq) {
       this.seq = b.seq;
+      if (this.pending) this.apply(this.pending);   // 앞 턴 결과를 먼저 반영 (화면을 늦게 열어도 숫자가 맞음)
       const dur = this.animate(b.log || []);
       this.pending = b; this.waitUntil = Date.now() + dur;
       clearTimeout(this.ht); this.ht = setTimeout(() => this.pending && this.apply(this.pending), dur);
@@ -847,7 +895,7 @@ class BattleView {
   animate(log) {
     const fx = this.svg.getElementById('fx'), P = this.pos, NS = 'http://www.w3.org/2000/svg';
     const mk = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); fx.appendChild(e); return e; };
-    const step = Math.max(90, Math.min(240, 2600 / Math.max(1, log.length)));
+    const step = Math.max(35, Math.min(240, 4200 / Math.max(1, log.length)));
     log.forEach((e, i) => setTimeout(() => {
       const a = P[e.a] || [600, 0], t = P[e.t] || [600, 300], col = SHOT[e.k] || '#fff';
       if (e.k === 'heal' || e.k === 'regen') {
@@ -938,18 +986,24 @@ function resultHTML() {
   const mvp = (s) => r.mvp[s] ? `「${esc(r.mvp[s].name)}」 피해 ${r.mvp[s].dmg} · 파괴 ${r.mvp[s].kills}` : '없음';
   const hist = S.battle ? S.battle.history : [];
   const mx = Math.max(1, ...hist.map((h) => Math.max(h.A, h.B)));
+  // 우리 반이 졌으면 응원 그림, 이겼거나 관전 화면이면 승리 그림
+  const mine = S.me.side, lost = mine && r.winner && r.winner !== mine;
+  const art = lost ? ART.lose : ART.win;
+  const top = (s) => (r.top && r.top[s] || []).map((t, i) => `<div>${['🥇', '🥈', '🥉', '4.', '5.'][i]} 「${esc(t.name)}」 피해 ${t.dmg}${t.kills ? ' · 파괴 ' + t.kills : ''}</div>`).join('') || '<div class="muted">없음</div>';
   return `<div class="card col">
-    <div class="win">${wn ? `🏆 ${esc(wn)} 승리!` : '🤝 무승부'}</div>
+    ${art ? `<img class="winart" src="${art}" alt="">` : ''}
+    <div class="win">${wn ? (lost ? `💪 잘 싸웠어요! ${esc(wn)} 승리` : `🏆 ${esc(wn)} 승리!`) : '🤝 무승부'}</div>
     <div style="text-align:center" class="big">${reason}</div>
     <div class="grid" style="grid-template-columns:1fr 1fr">
       ${['A', 'B'].map((s) => `<div class="card col"><span class="chip ${s}" style="font-size:18px">${s === 'A' ? '🔵' : '🔴'} ${esc(S.sides[s].name)}</span>
-        <div>남은 코어 비율: <b>${pct(s)}</b></div><div>준 피해 합계: <b>${r.dmg[s]}</b></div><div>⭐ MVP 우주선: ${mvp(s)}</div></div>`).join('')}
+        <div>남은 코어 비율: <b>${pct(s)}</b></div><div>준 피해 합계: <b>${r.dmg[s]}</b></div><div>⭐ MVP 우주선: ${mvp(s)}</div>
+        <b class="small">활약 TOP 5</b><div class="top5">${top(s)}</div></div>`).join('')}
     </div>
     <div class="card col"><b>턴별 준 피해</b>
       <svg viewBox="0 0 ${Math.max(1, hist.length) * 60} 130" style="width:100%;height:140px">${hist.map((h, i) => `<rect x="${i * 60 + 8}" y="${110 - (h.A / mx) * 100}" width="20" height="${(h.A / mx) * 100}" fill="#4f8cff"/><rect x="${i * 60 + 30}" y="${110 - (h.B / mx) * 100}" width="20" height="${(h.B / mx) * 100}" fill="#ff6b5d"/><text x="${i * 60 + 29}" y="126" text-anchor="middle" font-size="11" fill="#9ab">${h.turn}턴</text>`).join('')}</svg>
     </div>
     <div class="small muted">돌아보기: 어떤 부품 조합이 잘 통했나요? 상대 기지의 어떤 층이 가장 뚫기 어려웠나요? 다음 판에는 무엇을 바꿀까요?</div>
-    ${S.me.host ? '<div class="row"><button class="btn gold" data-act="reset">↺ 같은 모둠으로 새 판 (대기실로)</button></div>' : ''}
+    ${S.me.host ? '<div class="row"><button class="btn gold" data-act="reset">↺ 같은 학생들로 새 판 (대기실로)</button></div>' : ''}
   </div>`;
 }
 function renderBattle(app) {
@@ -957,7 +1011,7 @@ function renderBattle(app) {
   const key = role + '|' + S.phase + '|' + (practice ? practice.cur : '');
   if (ui.layout !== key) {
     ui.layout = key;
-    // 모둠 기기는 긴급 문제가 먼저 보이도록 문제 칸을 위에 둠
+    // 학생 기기는 긴급 문제가 먼저 보이도록 문제 칸을 위에 둠
     app.innerHTML = asGroup && S.phase === 'battle'
       ? `<div class="wrap col"><div id="b-head"></div><div id="b-side"></div><div id="b-view"></div></div>`
       : `<div class="wrap col"><div id="b-head"></div><div id="b-view"></div><div id="b-side"></div></div>`;
@@ -965,7 +1019,7 @@ function renderBattle(app) {
   }
   $('#b-head').innerHTML = `<div class="card row">
     <span class="phase">${S.phase === 'result' ? '결과' : '전투'}</span><span class="chip">턴 ${b.turn} / ${S.cfg.turns}</span>
-    ${asGroup ? `<span class="chip ${S.group.side}">${esc(S.sides[S.group.side].name)} ${S.group.no}모둠</span>` : ''}
+    ${asGroup ? `<span class="chip ${S.group.side}">${esc(S.sides[S.group.side].name)} ${S.group.no}번</span>` : ''}
     ${coreBars(b)}
     ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}
   </div>`;
@@ -981,9 +1035,9 @@ function renderBattle(app) {
    설정·문제 은행 (방장, 대기실)
    ══════════════════════════════════════════════════════════════ */
 const CFG_FIELDS = [
-  ['진행', [['prepMinutes', '준비 시간(분)'], ['turns', '전투 최대 턴'], ['emgSeconds', '긴급 문제 시간(초)'], ['wrongCooldown', '오답 대기(초)'], ['classCap', '반 자원 상한(0=없음)']]],
+  ['진행', [['maxGroups', '반마다 학생 수(번호 끝)'], ['prepMinutes', '준비 시간(분)'], ['turns', '전투 최대 턴'], ['emgSeconds', '긴급 문제 시간(초)'], ['wrongCooldown', '오답 대기(초)'], ['classCap', '반 자원 상한(0=없음)']]],
   ['보상', [['reward1', '기본 문제 보상'], ['reward2', '심화 문제 보상'], ['reward3', '도전 문제 보상'], ['crystal3', '도전 문제 💎'], ['startM', '시작 🔩'], ['startE', '시작 ⚡'], ['startP', '시작 👩‍🚀'], ['startC', '시작 💎']]],
-  ['기지', [['coreHp', '본부 코어 내구도'], ['mineCostM', '기뢰 값 🔩'], ['mineDmg', '기뢰 피해'], ['mineMax', '기뢰 최대'], ['turretCostM', '포탑 값 🔩'], ['turretCostE', '포탑 값 ⚡'], ['turretHp', '포탑 내구도'], ['turretAtk', '포탑 공격'], ['turretMax', '포탑 최대'], ['domeCostE', '실드 돔 값 ⚡'], ['domeAbsorb', '실드 돔 흡수량'], ['domeRegen', '실드 돔 재충전'], ['domeMax', '실드 돔 최대'], ['coreUpCostM', '코어 보강 값 🔩'], ['coreUpCostP', '코어 보강 값 👩‍🚀'], ['coreUpHp', '코어 보강 +내구도'], ['coreUpMax', '코어 보강 최대'], ['scoutCostP', '정찰 값 👩‍🚀'], ['scoutCostE', '정찰 값 ⚡']]],
+  ['기지', [['coreHp', '코어 기본 내구도'], ['corePerShip', '우주선 1척당 코어 +'], ['mineCostM', '기뢰 값 🔩'], ['mineDmg', '기뢰 피해'], ['mineMax', '기뢰 최대'], ['turretCostM', '포탑 값 🔩'], ['turretCostE', '포탑 값 ⚡'], ['turretHp', '포탑 내구도'], ['turretAtk', '포탑 공격'], ['turretMax', '포탑 최대'], ['domeCostE', '실드 돔 값 ⚡'], ['domeAbsorb', '실드 돔 흡수량'], ['domeRegen', '실드 돔 재충전'], ['domeMax', '실드 돔 최대'], ['coreUpCostM', '코어 보강 값 🔩'], ['coreUpCostP', '코어 보강 값 👩‍🚀'], ['coreUpHp', '코어 보강 +내구도'], ['coreUpMax', '코어 보강 최대'], ['scoutCostP', '정찰 값 👩‍🚀'], ['scoutCostE', '정찰 값 ⚡']]],
   ['전투', [['emgFire', '긴급 추가 사격 피해'], ['emgRepair', '긴급 수리량'], ['flankSpd', '기습 우회 최소 속도'], ['exchangeRate', '💎1개 → 자원 몇 개']]],
 ];
 function savedSettings() { try { return JSON.parse(localStorage.getItem('sf_settings') || 'null'); } catch (e) { return null; } }
@@ -1075,7 +1129,7 @@ document.addEventListener('click', (ev) => {
     case 'pfast': { const g = practice.game; if (g.phase === 'prep') { g.deadline = Date.now() + 10000; practice.push(); } else toast('준비 단계에서 쓸 수 있어요.'); break; }
     case 'server': { const v = prompt('방 서버 주소 (비우면 기본 주소)', localStorage.getItem('sf_server') || ''); if (v === null) return; if (v.trim()) localStorage.setItem('sf_server', v.trim()); else localStorage.removeItem('sf_server'); render(); break; }
     case 'home': goHome(); break;
-    case 'claimg': send({ t: 'claim', role: 'group', side: d.side, no: +d.no }); break;
+    case 'claimg': if (d.used === '1' && !confirm(d.no + '번은 다른 기기가 쓰는 중이에요. 내 번호가 맞으면 이 기기로 옮길까요?')) break; send({ t: 'claim', role: 'group', side: d.side, no: +d.no }); break;
     case 'claimc': send({ t: 'claim', role: 'class', side: d.side }); break;
     case 'claimw': send({ t: 'claim', role: 'watch' }); break;
     case 'settings': openSettings(); break;
@@ -1089,7 +1143,7 @@ document.addEventListener('click', (ev) => {
     case 'def': send({ t: 'def', side: d.side, kind: d.kind, dir: +d.dir }); break;
     case 'scout': send({ t: 'scout', side: d.side }); break;
     case 'bonus': send({ t: 'bonus', key: d.key }); toast('💎 크리스탈 1개를 줬어요.'); break;
-    case 'rmg': if (confirm('이 모둠을 뺄까요?')) send({ t: 'remove_group', key: d.key }); break;
+    case 'rmg': if (confirm('이 학생을 뺄까요? (우주선과 자원이 사라짐)')) send({ t: 'remove_group', key: d.key }); break;
     case 'tab': ui.tab = d.tab; render(); break;
     case 'pick': send({ t: 'pick', subj: d.subj, diff: +d.diff }); break;
     case 'answer': send({ t: 'answer', i: +d.i }); break;

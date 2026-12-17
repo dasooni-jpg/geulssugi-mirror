@@ -57,14 +57,30 @@ export class FleetRoom {
     await this.state.storage.setAlarm(t);
   }
 
+  /* 학생 40명이 동시에 누르면 메시지가 몰리므로, 0.12초 안의 변화는 한 번에 모아 보냄.
+     화면마다 바뀐 내용이 없으면 보내지 않음. */
   broadcast() {
+    if (this.bTimer) return;
+    this.bTimer = setTimeout(() => { this.bTimer = null; this.flush(); }, 120);
+  }
+  flush() {
     if (!this.game) return;
     const now = Date.now();
+    this.lastSent = this.lastSent || new Map();
     for (const [cid, ws] of this.sockets) {
       const v = this.game.view(cid, now);
       if (!v) continue;
+      const body = JSON.stringify({ ...v, now: 0 });
+      if (this.lastSent.get(cid) === body) continue;
+      this.lastSent.set(cid, body);
+      v.now = now;
       try { ws.send(JSON.stringify(v)); } catch (e) { /* 끊긴 연결은 close 에서 정리 */ }
     }
+  }
+  /* 저장도 1초에 한 번으로 모음 */
+  saveSoon() {
+    if (this.sTimer) return;
+    this.sTimer = setTimeout(async () => { this.sTimer = null; try { await this.save(); } catch (e) {} }, 1000);
   }
 
   async alarm() {
@@ -103,7 +119,7 @@ export class FleetRoom {
       this.game = new SpaceFleet.FleetGame();
       this.game.setup({ code: room, hostToken: token, now });
     }
-    if (this.sockets.size >= 80) {
+    if (this.sockets.size >= 100) {
       ws.send(JSON.stringify({ t: 'error', reason: 'full', text: '방에 사람이 너무 많아요.' }));
       try { ws.close(1000, 'full'); } catch (e) {}
       return new Response(null, { status: 101, webSocket: client });
@@ -128,12 +144,13 @@ export class FleetRoom {
       this.game.tick(t);
       if (note) { try { ws.send(JSON.stringify({ t: 'note', text: note })); } catch (e) {} }
       this.broadcast();
-      await this.save();
+      this.saveSoon();
     });
     const bye = async () => {
       if (!this.sockets.has(cid)) return;
       this.sockets.delete(cid);
-      if (this.game) { this.game.disconnect(cid); this.broadcast(); await this.save(); }
+      if (this.lastSent) this.lastSent.delete(cid);
+      if (this.game) { this.game.disconnect(cid); this.broadcast(); this.saveSoon(); }
     };
     ws.addEventListener('close', bye);
     ws.addEventListener('error', bye);
