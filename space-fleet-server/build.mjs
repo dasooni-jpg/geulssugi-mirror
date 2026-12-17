@@ -10,7 +10,7 @@
  * 규칙은 space-fleet/game.js, 화면은 space-fleet/index.html,
  * 서버 뼈대는 space-fleet-server/worker.template.js 를 고친 뒤 다시 실행할 것.
  */
-import { readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, statSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateRawSync } from 'node:zlib';
@@ -21,6 +21,14 @@ const game = readFileSync(join(root, 'space-fleet', 'game.js'), 'utf8');
 let html = readFileSync(join(root, 'space-fleet', 'index.html'), 'utf8');
 html = html.replace('<script src="game.js"></script>', () => `<script>\n${game.replace(/<\/script/gi, '<\\/script')}\n</script>`);
 if (html.includes('src="game.js"')) throw new Error('game.js 를 화면에 넣지 못함');
+// Canva 그림(art/)을 화면 안에 넣음 → window.FLEET_ART['art/파일'] 로 읽음
+const artDir = join(root, 'space-fleet', 'art'), MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
+const artMap = {};
+if (existsSync(artDir)) for (const n of readdirSync(artDir)) {
+  const ext = n.slice(n.lastIndexOf('.')).toLowerCase();
+  if (MIME[ext]) artMap['art/' + n] = `data:${MIME[ext]};base64,${readFileSync(join(artDir, n)).toString('base64')}`;
+}
+html = html.replace('<script>', () => `<script>window.FLEET_ART = ${JSON.stringify(artMap)};</script>\n<script>`);
 
 const esc = (s) => s.replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
 const tpl = readFileSync(join(here, 'worker.template.js'), 'utf8');

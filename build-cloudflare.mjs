@@ -28,7 +28,7 @@ const APPS = [
   { dir: 'chess',       title: '어린이 체스 교실',        worker: 'kids-chess',  note: '온라인 대국 서버(chess-online-worker.js)는 따로 배포해야 함' },
   { dir: 'kart',        title: '우리 반 카트 그랑프리',   worker: 'kart-game',   note: '친구들과 달리기 서버(kart-online-worker.js)는 따로 배포해야 함. 이 워커 이름을 kart 로 하면 서버와 겹치니 다른 이름을 쓸 것' },
   { dir: 'janggi',      title: '다람쌤 장기 한판',        worker: 'janggi' },
-  { dir: 'space-fleet', title: '별빛 함대 개척전',        worker: 'space-fleet-screen', note: '두 반 실시간 대결에는 방 서버가 필요함. cloudflare/space-fleet-server-deploy.zip 을 풀어 배포하면 서버와 화면이 함께 올라가므로 이 zip 은 필요 없음. 이 zip 의 화면만 올리면 「혼자 체험」과, 이미 배포된 방 서버 접속만 됨. 워커 이름을 space-fleet 로 하면 서버와 겹치니 다른 이름을 쓸 것' },
+  { dir: 'space-fleet', title: '별빛 함대 개척전',        worker: 'space-fleet-screen', inlineDir: 'art', inlineVar: 'FLEET_ART', note: '두 반 실시간 대결에는 방 서버가 필요함. cloudflare/space-fleet-server-deploy.zip 을 풀어 배포하면 서버와 화면이 함께 올라가므로 이 zip 은 필요 없음. 이 zip 의 화면만 올리면 「혼자 체험」과, 이미 배포된 방 서버 접속만 됨. 워커 이름을 space-fleet 로 하면 서버와 겹치니 다른 이름을 쓸 것' },
 ];
 
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',

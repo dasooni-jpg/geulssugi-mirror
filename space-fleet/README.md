@@ -48,11 +48,20 @@
 |---|---|
 | `space-fleet/game.js` | 게임 규칙 (서버와 혼자 체험이 함께 씀). 규칙을 고칠 때는 이 파일 |
 | `space-fleet/index.html` | 화면 |
+| `space-fleet/art/` | Canva로 제작한 그림 6장 (정찰정·순양함·전함·본부 코어·포탑·우주 배경). 빌드할 때 한 파일 안에 들어감 |
 | `space-fleet-server/worker.template.js` | 서버 뼈대 |
 | `space-fleet-server/build.mjs` | `node space-fleet-server/build.mjs` → 서버 완성본과 배포 꾸러미 제작 |
 | `space-fleet-server/space-fleet-worker.js` | 서버 완성본 (자동 생성) |
 | `cloudflare/space-fleet-server-deploy.zip` | 두 번 눌러 올리는 배포 꾸러미 (자동 생성) |
 | `cloudflare/space-fleet-cloudflare.zip` | 화면만 담은 꾸러미 (혼자 체험용, `build-cloudflare.mjs`) |
+
+## 그림 바꾸기
+
+- `space-fleet/art/` 의 파일을 같은 이름으로 바꾸면 그림이 바뀜. 파일이 없으면 예전 도형 그림으로 자동 대체됨.
+- 우주선(`scout.png`·`cruiser.png`·`battleship.png`): 360×240 투명 PNG, 오른쪽을 바라봄. 밝은 색 우주선일수록 모둠 색이 잘 입혀짐.
+- 부품 자리는 `index.html` 의 `ART_SLOTPOS` (그림 120×80 기준 좌표)에서 맞춤.
+- `core.png`·`turret.png`: 정사각 투명 PNG. `bg.jpg`: 1200×620.
+- 그림을 바꾼 뒤 `node build-cloudflare.mjs space-fleet` 와 `node space-fleet-server/build.mjs` 를 다시 실행함.
 
 ## 설정으로 바꿀 수 있는 값
 
