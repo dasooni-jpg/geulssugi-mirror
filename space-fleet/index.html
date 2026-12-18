@@ -4,137 +4,447 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>별빛 함대 개척전</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
 :root{
-  --bg:#070b1d; --panel:#111a36; --panel2:#18234a; --line:#2a3a6e; --text:#e8eeff; --muted:#93a0c8;
-  --A:#4f8cff; --B:#ff6b5d; --good:#3ddc97; --bad:#ff5d73; --gold:#ffc940;
-  --m:#b8c4d8; --e:#ffd44f; --p:#7ee0ff; --c:#d58bff;
+  --bg:#000000;
+  --card:#ffffff;
+  --subtle:#f1f5f9;
+  --line:#cbd5e1;
+  --line-strong:#94a3b8;
+  --text:#111827;
+  --muted:#475569;
+  --pri:#2563eb;
+  --pri-hover:#1d4ed8;
+  --A:#2563eb;
+  --B:#e11d48;
+  --good:#16a34a;
+  --bad:#dc2626;
+  --gold:#f59e0b;
+  --space:#0b1020;
+  --radius:14px;
+  --radius-sm:10px;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);
-  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(1200px 600px at 70% -10%,#1d2a66 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#2a1450 0%,transparent 60%),var(--bg);background-attachment:fixed}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;
-  background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#cfe,transparent),radial-gradient(1.5px 1.5px at 200px 150px,#fff,transparent),radial-gradient(1px 1px at 300px 40px,#fdf,transparent),radial-gradient(1px 1px at 380px 190px,#fff,transparent);
-  background-size:420px 220px}
-button{font:inherit;color:inherit;border:0;cursor:pointer}
-.wrap{max-width:1280px;margin:0 auto;padding:14px}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px}
+html,body{
+  margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+  line-height:1.5;
+}
+button,input,select,textarea{font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+a{color:inherit;text-decoration:none}
+code{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  background:#e2e8f0;border:1px solid #cbd5e1;
+  padding:2px 7px;border-radius:6px;font-size:.88em;color:#0f172a;
+}
+h1,h2,h3{margin:0;letter-spacing:-0.02em;color:var(--text)}
+h2{font-size:20px;font-weight:800}
+h3{font-size:16.5px;font-weight:800}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:#09090b}
+::-webkit-scrollbar-thumb{background:#475569;border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:#64748b}
+
+/* Layout — Widescreen Landscape */
+.wrap{width:100%;max-width:100%;margin:0 auto;padding:12px 18px 28px}
+.card{
+  background:var(--card);
+  border:1.5px solid #e2e8f0;
+  border-radius:var(--radius);
+  padding:16px 18px;
+  color:var(--text);
+}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.col{display:flex;flex-direction:column;gap:10px}
+.col{display:flex;flex-direction:column;gap:12px}
 .grow{flex:1}
 .muted{color:var(--muted)}
 .small{font-size:13px}
-.big{font-size:22px;font-weight:800}
-.huge{font-size:42px;font-weight:900;letter-spacing:2px}
-h1,h2,h3{margin:0}
-.btn{background:#24336b;border:1px solid #3a4f99;border-radius:12px;padding:10px 16px;font-weight:700;transition:transform .08s,filter .15s}
-.btn:hover{filter:brightness(1.15)} .btn:active{transform:scale(.97)}
-.btn.pri{background:linear-gradient(180deg,#5b8cff,#3d63e0);border-color:#7aa2ff}
-.btn.gold{background:linear-gradient(180deg,#ffd45c,#f0a21a);border-color:#ffe08a;color:#2a1800}
-.btn.red{background:linear-gradient(180deg,#ff7b6e,#e0483d);border-color:#ff9c92}
-.btn.ghost{background:transparent;border-color:var(--line)}
-.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
-button[disabled]{opacity:.38;cursor:not-allowed;filter:grayscale(.6)}
-.chip{display:inline-flex;align-items:center;gap:4px;background:#0c1430;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px;white-space:nowrap}
-.chip.A{border-color:var(--A);color:#cfe0ff} .chip.B{border-color:var(--B);color:#ffd7d2}
+.big{font-size:20px;font-weight:800;letter-spacing:-0.02em}
+.huge{font-size:34px;font-weight:900;letter-spacing:2px}
+.grid{display:grid;gap:14px}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:#e2e8f0;
+  border:1px solid #cbd5e1;
+  color:#0f172a;
+  border-radius:var(--radius-sm);
+  padding:9px 14px;font-weight:700;font-size:14px;
+  transition:background .12s ease, border-color .12s ease, transform .08s ease;
+}
+.btn:hover{background:#cbd5e1;border-color:#94a3b8}
+.btn:active{transform:scale(.98)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-hover);border-color:var(--pri-hover)}
+.btn.gold{background:#f59e0b;border-color:#d97706;color:#111827}
+.btn.gold:hover{background:#d97706;color:#fff}
+.btn.red{background:#e11d48;border-color:#e11d48;color:#fff}
+.btn.red:hover{background:#be123c;border-color:#be123c}
+.btn.daram{
+  background:#f3e8ff;border:1px solid #c084fc;color:#6b21a8;
+}
+.btn.daram:hover{background:#e9d5ff;border-color:#a855f7}
+.btn.ghost{background:#ffffff;border-color:#cbd5e1;color:#334155}
+.btn.ghost:hover{background:#f1f5f9;border-color:#94a3b8;color:#0f172a}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.on-toggle{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+button[disabled]{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* Chips, Tags, Dots */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:#f1f5f9;border:1px solid #cbd5e1;border-radius:999px;
+  padding:4px 11px;font-weight:700;font-size:13.5px;white-space:nowrap;color:#0f172a;
+}
+.chip.A{border-color:#93c5fd;background:#eff6ff;color:#1d4ed8}
+.chip.B{border-color:#fda4af;background:#fff1f2;color:#be123c}
 .res{display:inline-flex;gap:6px;flex-wrap:wrap}
-.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:#0c1430;border:1px solid var(--line)}
-.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#556}
-.dot.on{background:var(--good);box-shadow:0 0 6px var(--good)}
-.title{font-size:34px;font-weight:900;background:linear-gradient(90deg,#9fc1ff,#ffffff,#ffc6f0);-webkit-background-clip:text;background-clip:text;color:transparent}
-.grid{display:grid;gap:12px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c1430ee;border:1px solid #4a63b8;border-radius:12px;padding:12px 18px;font-weight:700;z-index:50;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none}
-.toast.show{opacity:1}
-.banner{background:#3a1420;border:1px solid #ff5d73;border-radius:10px;padding:8px 12px;font-weight:700}
-input,select,textarea{font:inherit;color:var(--text);background:#0a1230;border:1px solid var(--line);border-radius:10px;padding:10px}
-input.code{font-size:30px;letter-spacing:6px;text-align:center;width:220px;font-weight:900}
-.tabs{display:flex;gap:6px}
-.tab{flex:1;padding:12px;border-radius:12px;background:#121c40;border:1px solid var(--line);font-weight:800;font-size:16px}
-.tab.on{background:linear-gradient(180deg,#3557c9,#253f99);border-color:#7aa2ff}
-.subj{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.subjcard{border-radius:14px;padding:12px;border:1px solid var(--line);background:#0e1735}
-.subjcard h3{font-size:19px;margin-bottom:8px}
-.diff{display:flex;flex-direction:column;gap:6px}
-.diff .btn{text-align:left;display:flex;justify-content:space-between}
-.qbox{font-size:24px;font-weight:800;line-height:1.45;padding:18px;border-radius:14px;background:#0b1433;border:1px solid #3a4f99}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#e2e8f0;border:1px solid #cbd5e1;color:#1e293b}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#94a3b8;flex-shrink:0}
+.dot.on{background:var(--good)}
+
+/* Home Screen */
+.home-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:2px 0;
+}
+.home-topbar .btn.ghost{background:#18181b;border-color:#3f3f46;color:#f4f4f5}
+.home-topbar .btn.ghost:hover{background:#27272a;color:#fff}
+.brand-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:14px;font-weight:700;color:#e2e8f0;
+}
+.hero-card{padding:24px 28px}
+.hero-grid{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:6px;width:fit-content;
+  padding:4px 11px;border-radius:999px;
+  background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;
+  font-size:12.5px;font-weight:700;
+}
+.title{font-size:34px;font-weight:900;letter-spacing:-0.03em;line-height:1.2;color:#0f172a}
+.hero-sub{color:var(--muted);font-size:15px;line-height:1.6}
+.hero-res{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.mascot-stage{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mascot-frame{
+  width:136px;height:136px;border-radius:20px;
+  background:#ffffff;border:1.5px solid #e2e8f0;padding:6px;
+  display:flex;align-items:center;justify-content:center;
+}
+.mascot-frame img{width:100%;height:100%;object-fit:contain;display:block}
+.mascot-cap{font-size:12px;font-weight:700;color:#475569}
+
+/* Action Cards */
+.action-card{display:flex;flex-direction:column;gap:12px;height:100%}
+.action-icon{
+  width:40px;height:40px;border-radius:10px;flex-shrink:0;
+  display:inline-flex;align-items:center;justify-content:center;font-size:20px;
+  background:#eff6ff;border:1px solid #bfdbfe;
+}
+.action-icon.gold{border-color:#fcd34d;background:#fffbeb}
+.action-icon.violet{border-color:#d8b4fe;background:#faf5ff}
+.action-body{flex:1;display:flex;flex-direction:column;gap:10px}
+.action-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+
+/* Flow Stepper */
+.flow-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+.flow-step{
+  background:var(--subtle);border:1px solid var(--line);
+  border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;
+}
+.flow-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:999px;font-size:12px;font-weight:800;
+  background:#2563eb;color:#ffffff;
+}
+.flow-step b{font-size:13.5px;color:var(--text)}
+.flow-step span{font-size:12.5px;color:var(--muted);line-height:1.45}
+
+/* Inputs */
+input,select,textarea{
+  font:inherit;color:#0f172a;background:#ffffff;
+  border:1.5px solid #cbd5e1;border-radius:var(--radius-sm);
+  padding:10px 12px;outline:none;
+  transition:border-color .12s ease, box-shadow .12s ease;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--pri);box-shadow:0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+input::placeholder{color:#94a3b8}
+input.code{
+  font-size:26px;letter-spacing:6px;text-align:center;width:100%;
+  font-weight:900;font-variant-numeric:tabular-nums;padding:10px 12px;
+}
+
+/* Toast & Banner */
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(8px);
+  background:#111827;color:#ffffff;border:1px solid #475569;border-radius:12px;
+  padding:11px 18px;font-weight:800;font-size:14px;z-index:70;max-width:92vw;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+  opacity:0;transition:opacity .2s ease, transform .2s ease;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.banner{background:#fef2f2;border:1.5px solid #ef4444;color:#b91c1c;border-radius:12px;padding:10px 16px;font-weight:700}
+
+/* Tabs */
+.tabs{
+  display:flex;gap:6px;padding:5px;
+  background:#ffffff;border:1.5px solid #e2e8f0;border-radius:12px;
+}
+.tab{
+  flex:1;padding:10px 12px;border-radius:8px;
+  background:transparent;font-weight:800;font-size:15px;color:#475569;
+  transition:background .12s ease, color .12s ease;
+}
+.tab:hover{color:#0f172a;background:#f1f5f9}
+.tab.on{background:var(--pri);color:#ffffff}
+
+/* Progress bar */
+.prog-wrap{display:flex;flex-direction:column;gap:5px}
+.prog-bar{height:8px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:var(--good);border-radius:999px;transition:width .4s ease}
+
+/* Quiz */
+.subj{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.subjcard{
+  border-radius:14px;padding:15px;border:1.5px solid var(--line);background:var(--subtle);
+  display:flex;flex-direction:column;gap:10px;
+}
+.subjcard h3{font-size:17px;margin:0}
+.diff{display:flex;flex-direction:column;gap:7px}
+.diff .btn{justify-content:space-between;padding:10px 13px;background:#ffffff}
+.diff .btn:hover{background:#e2e8f0}
+.diff .btn.gold{background:#f59e0b;color:#111827}
+.diff .btn.gold:hover{background:#d97706;color:#fff}
+.qbox{
+  font-size:24px;font-weight:800;line-height:1.6;letter-spacing:-0.01em;
+  padding:22px 24px;border-radius:14px;
+  background:#f8fafc;border:2px solid #cbd5e1;color:#0f172a;
+}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.choice{font-size:20px;padding:18px 12px;border-radius:14px;background:#1a2758;border:2px solid #3a4f99;font-weight:800;text-align:center}
-.choice:hover{border-color:#8fb0ff}
-.fb{padding:12px;border-radius:12px;font-weight:800;font-size:18px}
-.fb.ok{background:#0f3a2a;border:1px solid var(--good)} .fb.no{background:#3a1420;border:1px solid var(--bad)}
+.choice{
+  font-size:19px;padding:16px 15px;border-radius:12px;
+  background:#ffffff;border:2px solid #cbd5e1;color:#0f172a;
+  font-weight:800;text-align:left;display:flex;align-items:center;gap:8px;
+  transition:border-color .12s ease, background .12s ease;
+}
+.choice:hover{border-color:var(--pri);background:#eff6ff}
+.choice:active{transform:scale(.99)}
+.frac{
+  display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+  line-height:1.05;margin:0 3px;font-size:.86em;font-variant-numeric:tabular-nums;
+}
+.frac .num{display:block;border-bottom:2px solid currentColor;padding:0 4px 2px;min-width:1.1em;text-align:center}
+.frac .den{display:block;padding:2px 4px 0;min-width:1.1em;text-align:center}
+.fb{padding:13px 16px;border-radius:12px;font-weight:800;font-size:16px}
+.fb.ok{background:#dcfce7;border:1.5px solid #22c55e;color:#166534}
+.fb.no{background:#fee2e2;border:1.5px solid #ef4444;color:#991b1b}
+
+/* Shipyard & Parts */
 .slotbar{display:flex;gap:8px;flex-wrap:wrap}
-.slot{min-width:92px;padding:8px;border-radius:12px;border:2px dashed #3a4f99;background:#0c1430;text-align:center;font-weight:700;font-size:13px}
-.slot.sel{border-style:solid;border-color:var(--gold);box-shadow:0 0 10px #ffc94055}
-.slot svg{width:44px;height:30px;display:block;margin:0 auto 2px}
-.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.part{padding:8px;border-radius:12px;background:#121c40;border:1px solid var(--line);text-align:left}
-.part svg{width:40px;height:28px;float:left;margin-right:6px}
-.part b{display:block;font-size:14px}
-.part .cost{font-size:12px;color:#cdd7ff}
-.part .tip{clear:both;display:block;font-size:11.5px;color:var(--muted);margin-top:4px}
-.hulls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.hull{padding:10px;border-radius:12px;background:#121c40;border:2px solid var(--line);text-align:center}
-.hull.on{border-color:var(--gold)}
-.hull svg{width:100%;height:56px}
-.preview{background:radial-gradient(circle at 50% 50%,#1d2b66,#0b1230);border-radius:16px;border:1px solid var(--line);padding:6px}
+.slot{
+  min-width:96px;padding:9px 8px;border-radius:12px;
+  border:1.5px dashed #94a3b8;background:var(--subtle);
+  text-align:center;font-weight:700;font-size:12.5px;color:var(--text);
+}
+.slot:hover{border-color:#475569}
+.slot.sel{border-style:solid;border-color:var(--pri);background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+.slot svg{width:46px;height:32px;display:block;margin:0 auto 4px;background:var(--space);border-radius:7px;padding:2px}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.part{
+  padding:10px;border-radius:12px;background:var(--subtle);border:1.5px solid var(--line);
+  text-align:left;display:grid;grid-template-columns:42px 1fr;gap:3px 9px;align-items:center;
+  transition:border-color .12s ease, background .12s ease;
+}
+.part:hover{border-color:var(--pri);background:#eff6ff}
+.part svg{width:42px;height:30px;grid-row:1 / span 2;background:var(--space);border-radius:7px;padding:2px}
+.part b{display:block;font-size:14px;line-height:1.25;color:#0f172a}
+.part .cost{font-size:12px;color:#334155;font-weight:700}
+.part .tip{grid-column:1 / -1;font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+.hulls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hull{
+  padding:10px;border-radius:12px;background:var(--subtle);border:1.5px solid var(--line);text-align:center;
+}
+.hull:hover{border-color:var(--line-strong)}
+.hull.on{border-color:var(--pri);background:#eff6ff;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.hull svg{width:100%;height:60px;background:var(--space);border-radius:8px;padding:3px;margin-bottom:6px;display:block}
+.preview{
+  background:var(--space);border-radius:14px;border:1.5px solid #334155;padding:10px;
+}
 .preview svg{width:100%;height:auto;display:block}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-.stat{background:#0c1430;border-radius:10px;padding:6px;border:1px solid var(--line)}
-.stat b{display:block;font-size:22px}
-.swatch{width:30px;height:30px;border-radius:50%;border:3px solid transparent}
-.swatch.on{border-color:#fff}
-.emb{width:38px;height:38px;border-radius:10px;background:#121c40;border:2px solid var(--line);font-size:20px}
-.emb.on{border-color:var(--gold)}
-.seg{display:flex;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-.seg button{flex:1;padding:10px;background:#121c40;font-weight:800}
-.seg button.on{background:#3557c9}
-.cards4{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.opcard{padding:10px;border-radius:12px;background:#121c40;border:2px solid var(--line);text-align:left}
-.opcard.on{border-color:var(--gold)}
-.opcard small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
-.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:6px}
-.scard{background:#0e1735;border:1px solid var(--line);border-radius:10px;padding:5px 6px;display:flex;flex-direction:column;gap:2px;font-size:12.5px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stat{
+  background:var(--subtle);border-radius:10px;
+  padding:9px 6px;border:1.5px solid var(--line);font-size:12px;color:var(--muted);font-weight:700;
+}
+.stat b{display:block;font-size:20px;color:var(--text);font-variant-numeric:tabular-nums;margin-top:2px}
+.swatch{width:28px;height:28px;border-radius:50%;border:2px solid rgba(15,23,42,.2);transition:transform .1s}
+.swatch:hover{transform:scale(1.08)}
+.swatch.on{border-color:#0f172a;box-shadow:0 0 0 2px #fff, 0 0 0 4px #0f172a}
+.emb{width:36px;height:36px;border-radius:9px;background:var(--subtle);border:1.5px solid var(--line);font-size:18px}
+.emb:hover{border-color:var(--line-strong)}
+.emb.on{border-color:var(--pri);background:#eff6ff}
+.seg{display:flex;gap:5px;padding:4px;border-radius:11px;background:#e2e8f0}
+.seg button{flex:1;padding:9px 8px;border-radius:8px;background:transparent;font-weight:800;color:#475569}
+.seg button.on{background:#ffffff;color:var(--pri);box-shadow:0 1px 3px rgba(15,23,42,.12)}
+.cards4{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.opcard{padding:10px;border-radius:11px;background:var(--subtle);border:1.5px solid var(--line);text-align:left}
+.opcard:hover{border-color:var(--line-strong)}
+.opcard.on{border-color:var(--pri);background:#eff6ff}
+.opcard small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.4}
+
+/* Fleet Grid & Picker */
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:9px}
+.scard{
+  background:var(--subtle);border:1.5px solid var(--line);
+  border-radius:11px;padding:9px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:#0f172a;
+}
 .scard .row{flex-wrap:nowrap}
-.scard .nm{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
-.scard .shipbox{height:46px;display:flex;align-items:center;justify-content:center;background:#0a1230;border-radius:8px}
+.scard .nm{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#475569;font-weight:600}
+.scard .shipbox{height:50px;display:flex;align-items:center;justify-content:center;background:var(--space);border:1px solid #334155;border-radius:8px;color:#e2e8f0}
+.scard .shipbox .muted{color:#cbd5e1}
 .scard .shipbox svg{width:100%;height:100%}
-.scard .btn.sm{padding:3px 7px;font-size:12px}
-.numgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
-.numbtn{padding:10px 4px;display:flex;flex-direction:column;align-items:center;font-size:17px}
-.numbtn small{font-size:10.5px;font-weight:600}
-.winart{width:100%;max-height:300px;object-fit:cover;border-radius:14px;display:block}
-.top5{display:flex;flex-direction:column;gap:3px;font-size:14px}
-.gcard{background:#0e1735;border:1px solid var(--line);border-radius:14px;padding:10px}
-.gcard .shipbox{height:88px;background:#0a1230;border-radius:10px;margin:6px 0}
+.scard .btn.sm{padding:4px 8px;font-size:11.5px;border-radius:7px}
+.numgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:7px}
+.numbtn{padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15.5px;border-radius:10px}
+.numbtn small{font-size:10.5px;font-weight:600;opacity:.85}
+.winart{width:100%;max-height:300px;object-fit:cover;border-radius:12px;display:block;border:1px solid var(--line)}
+.top5{display:flex;flex-direction:column;gap:5px;font-size:14px}
+.gcard{background:var(--subtle);border:1.5px solid var(--line);border-radius:12px;padding:12px}
+.gcard .shipbox{height:88px;background:var(--space);border-radius:8px;margin:6px 0}
 .gcard .shipbox svg{width:100%;height:100%}
-.layer{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:#0c1430;border:1px solid var(--line)}
-.layer .n{font-size:22px;font-weight:900;min-width:34px;text-align:center}
+
+/* Base Defense Layers */
+.layer{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:11px;background:var(--subtle);border:1.5px solid var(--line);
+}
+.layer .n{
+  font-size:19px;font-weight:900;min-width:34px;height:34px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:8px;background:#dbeafe;color:#1d4ed8;
+  font-variant-numeric:tabular-nums;
+}
 .layer .lbl{flex:1}
-.layer .lbl b{display:block}
-.layer .lbl small{color:var(--muted)}
+.layer .lbl b{display:block;font-size:14px;color:#0f172a}
+.layer .lbl small{color:#475569;font-size:12px}
+
+/* Battle & Practice Bar */
 .timer{font-variant-numeric:tabular-nums;font-weight:900}
-.phase{font-weight:800;padding:4px 12px;border-radius:999px;background:#2a1450;border:1px solid #7a4fd8}
-.bv{width:100%;background:radial-gradient(ellipse at center,#121d4a 0%,#070b1d 75%);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.phase{
+  font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;
+  background:#1e293b;border:1px solid #334155;color:#ffffff;
+}
+.bv{
+  width:100%;background:var(--space);
+  border-radius:14px;border:1.5px solid #334155;overflow:hidden;
+}
 .bv svg{display:block;width:100%;height:auto;max-height:58vh}
 .unit{transition:transform 2.2s cubic-bezier(.3,.7,.3,1)}
 .unit.dead{opacity:.22;filter:grayscale(1)}
 .hpbar{transition:width .6s}
-.log{font-size:14px;max-height:260px;overflow:auto;line-height:1.6}
-.log .A{color:#a9c6ff} .log .B{color:#ffb3aa}
-.emgchoices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.corebar{height:16px;border-radius:999px;background:#0a1230;border:1px solid var(--line);overflow:hidden}
-.corebar i{display:block;height:100%;transition:width .6s}
-.win{font-size:44px;font-weight:900;text-align:center;padding:10px;text-shadow:0 0 22px #ffc94099}
-.practice{position:sticky;top:0;z-index:20;background:#2a1450f2;border-bottom:1px solid #7a4fd8;padding:8px 14px}
-.modal{position:fixed;inset:0;background:#000b;z-index:40;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px}
+.log{font-size:13.5px;max-height:260px;overflow:auto;line-height:1.7;padding-right:4px}
+.log .A{color:#1d4ed8} .log .B{color:#be123c}
+.emgchoices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.corebar{height:11px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin-top:4px}
+.corebar i{display:block;height:100%;border-radius:999px;transition:width .6s ease}
+.win{font-size:36px;font-weight:900;text-align:center;padding:8px;letter-spacing:-0.02em;color:#0f172a}
+.practice{
+  position:sticky;top:0;z-index:20;width:100%;
+  background:#111318;color:#f8fafc;border-bottom:1.5px solid #27272a;padding:9px 18px;
+}
+.practice .muted{color:#cbd5e1}
+.practice .btn{background:#27272a;border-color:#3f3f46;color:#f8fafc}
+.practice .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.practice .btn.red{background:#e11d48;border-color:#e11d48;color:#fff}
+
+/* Modal, QR, Spotlight Tutorial, Ceremony */
+.modal{
+  position:fixed;inset:0;background:rgba(0, 0, 0, 0.78);
+  z-index:50;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:28px 16px;
+}
 .modal.show{display:flex}
-.modal .card{max-width:920px;width:100%}
-.cfggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-.cfggrid label{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13.5px;background:#0c1430;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
-.cfggrid input{width:72px;padding:6px}
-textarea{width:100%;min-height:220px;font-size:13px;font-family:ui-monospace,Consolas,monospace}
-@media (max-width:760px){.subj{grid-template-columns:1fr}.choices{grid-template-columns:1fr}.hulls{grid-template-columns:repeat(3,1fr)}.title{font-size:26px}.qbox{font-size:20px}}
+.modal .card{max-width:920px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.modal .tut-card{max-width:540px;width:100%;padding:24px}
+.modal .qr-card{max-width:460px;width:100%;padding:26px;text-align:center}
+.qr-box{
+  background:#ffffff;border:2px solid #e2e8f0;border-radius:16px;padding:16px;
+  display:inline-flex;align-items:center;justify-content:center;margin:6px auto;
+}
+.qr-box img{width:240px;height:240px;display:block}
+.tut-dots{display:flex;gap:6px;align-items:center}
+.tut-dot{width:8px;height:8px;border-radius:999px;background:#cbd5e1;transition:all .15s}
+.tut-dot.on{width:22px;background:var(--pri)}
+.tut-box{
+  background:var(--subtle);border:1.5px solid var(--line);border-radius:12px;
+  padding:18px;display:flex;flex-direction:column;gap:10px;
+}
+.tut-icon{font-size:32px;line-height:1}
+.tut-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;color:#1e293b}
+.tut-spot{
+  position:relative;z-index:55!important;
+  box-shadow:0 0 0 3px var(--gold), 0 0 0 8px rgba(245,158,11,.35)!important;
+}
+
+/* Ceremony Podium */
+.ceremony-card{max-width:680px;width:100%;padding:26px;text-align:center;position:relative;overflow:hidden}
+.podium{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:12px;align-items:end;margin:14px 0}
+.pod-slot{
+  background:var(--subtle);border:1.5px solid var(--line);border-radius:14px;
+  padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  min-height:140px;justify-content:center;transition:all .25s ease;
+}
+.pod-slot.p1{min-height:178px;border-color:#f59e0b;background:#fffbeb}
+.pod-slot.p2{min-height:152px;border-color:#94a3b8;background:#f8fafc}
+.pod-slot.p3{min-height:134px;border-color:#d97706;background:#fef3c7}
+.pod-slot.hidden{opacity:.25;filter:grayscale(1)}
+.awards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
+.award-box{background:var(--subtle);border:1.5px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:65;overflow:hidden}
+.conf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:confFall 2.4s linear forwards}
+@keyframes confFall{
+  0%{transform:translateY(0) rotate(0deg);opacity:1}
+  100%{transform:translateY(105vh) rotate(540deg);opacity:0}
+}
+
+.cfggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px}
+.cfggrid label{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-size:13px;background:var(--subtle);border:1px solid var(--line);
+  border-radius:10px;padding:7px 10px;
+}
+.cfggrid input{width:76px;padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:220px;font-size:13px;font-family:ui-monospace,Consolas,monospace;line-height:1.55}
+
+/* Responsive */
+@media (max-width:760px){
+  .wrap{padding:12px 12px 28px}
+  .hero-card{padding:20px 18px}
+  .hero-grid{grid-template-columns:1fr;text-align:center}
+  .hero-badge,.hero-res{margin-left:auto;margin-right:auto;justify-content:center}
+  .mascot-stage{order:-1}
+  .mascot-frame{width:118px;height:118px}
+  .flow-steps{grid-template-columns:1fr 1fr}
+  .subj{grid-template-columns:1fr}
+  .choices{grid-template-columns:1fr}
+  .hulls{grid-template-columns:repeat(3,1fr)}
+  .podium{grid-template-columns:1fr}
+  .awards-grid{grid-template-columns:1fr}
+  .title{font-size:27px}
+  .qbox{font-size:19px;padding:16px}
+}
+@media (max-width:480px){
+  .flow-steps{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -142,7 +452,6 @@ textarea{width:100%;min-height:220px;font-size:13px;font-family:ui-monospace,Con
 <div id="app"></div>
 <div id="toast" class="toast"></div>
 <div id="modal" class="modal"></div>
-
 <script src="game.js"></script>
 <script>
 'use strict';
@@ -155,10 +464,329 @@ const DEFAULT_SERVER = 'https://space-fleet.dasooni.workers.dev';   // 다람쌤
 const COLORS = ['#4f8cff', '#ff5d73', '#3ddc97', '#ffb020', '#b36bff', '#2fd3e0', '#ff7ac6', '#c9d1d9'];
 const EMBLEMS = ['⭐', '🌙', '☄️', '🔥', '⚡', '🌊', '🍀', '🦅', '🐉', '🐿️'];
 const RES = SF.RES, ICON = SF.RES_ICON, RNAME = SF.RES_NAME;
-const SUBJ = [['수학', 'm', '#8fb0ff'], ['과학', 'e', '#ffd44f'], ['사회', 'p', '#7ee0ff']];
+const SUBJ = [['수학', 'm', '#2563eb'], ['과학', 'e', '#d97706'], ['사회', 'p', '#0891b2']];
+
+/* ══════════════════════════════════════════════════════════════
+   우주 오케스트라 BGM & 효과음 (Web Audio API — 웅장한 신스 오케스트라)
+   ══════════════════════════════════════════════════════════════ */
+const SpaceAudio = (() => {
+  let ctx = null, master = null, bgmGain = null, sfxGain = null, reverbIn = null;
+  let bgmOn = localStorage.getItem('sf_bgm') !== '0';
+  let sfxOn = localStorage.getItem('sf_sfx') !== '0';
+  let mood = 'lobby', timer = null, step = 0, lastBattleSfx = 0;
+
+  // 음계 주파수 헬퍼 (MIDI 번호 → Hz)
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 4;
+      comp.connect(ctx.destination);
+
+      master = ctx.createGain(); master.gain.value = 0.9; master.connect(comp);
+      bgmGain = ctx.createGain(); bgmGain.gain.value = bgmOn ? 0.34 : 0; bgmGain.connect(master);
+      sfxGain = ctx.createGain(); sfxGain.gain.value = sfxOn ? 0.36 : 0; sfxGain.connect(master);
+
+      // 우주 홀 공간감(딜레이 리버브 버스)
+      reverbIn = ctx.createGain(); reverbIn.gain.value = 0.42;
+      const d1 = ctx.createDelay(1.0); d1.delayTime.value = 0.28;
+      const d2 = ctx.createDelay(1.0); d2.delayTime.value = 0.43;
+      const fb1 = ctx.createGain(); fb1.gain.value = 0.36;
+      const fb2 = ctx.createGain(); fb2.gain.value = 0.32;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2100;
+      reverbIn.connect(lp);
+      lp.connect(d1); d1.connect(fb1); fb1.connect(d2);
+      d2.connect(fb2); fb2.connect(d1);
+      d1.connect(bgmGain); d2.connect(bgmGain);
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  // 1) 웅장한 우주 스트링/오르간 패드 (화음 지속)
+  function playPad(midiList, dur, vol = 0.14) {
+    const c = ensure(); if (!c || !bgmGain) return;
+    const t = c.currentTime;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(520, t);
+    lp.frequency.linearRampToValueAtTime(1450, t + dur * 0.4);
+    lp.frequency.linearRampToValueAtTime(700, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + Math.min(0.45, dur * 0.3));
+    g.gain.setValueAtTime(vol * 0.85, t + dur * 0.72);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.25);
+    lp.connect(g); g.connect(bgmGain); g.connect(reverbIn);
+    midiList.forEach((m) => {
+      [-6, 6].forEach((det) => {
+        const o = c.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(hz(m), t);
+        o.detune.setValueAtTime(det, t);
+        o.connect(lp);
+        o.start(t); o.stop(t + dur + 0.3);
+      });
+    });
+  }
+
+  // 2) 영웅적인 우주 호른/브라스 리드 멜로디
+  function playHorn(midi, dur, vol = 0.22) {
+    const c = ensure(); if (!c || !bgmGain) return;
+    const t = c.currentTime;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(420, t);
+    lp.frequency.exponentialRampToValueAtTime(2400, t + Math.min(0.14, dur * 0.25));
+    lp.frequency.exponentialRampToValueAtTime(1100, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.055);
+    g.gain.setValueAtTime(vol * 0.82, t + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.08);
+    lp.connect(g); g.connect(bgmGain); g.connect(reverbIn);
+    [0, -7, 7].forEach((det, idx) => {
+      const o = c.createOscillator();
+      o.type = idx === 0 ? 'triangle' : 'sawtooth';
+      o.frequency.setValueAtTime(hz(midi), t);
+      o.detune.setValueAtTime(det, t);
+      o.connect(lp);
+      o.start(t); o.stop(t + dur + 0.12);
+    });
+  }
+
+  // 3) 깊은 서브 베이스 & 팀파니 타격
+  function playSub(midi, dur, vol = 0.26, punch = false) {
+    const c = ensure(); if (!c || !bgmGain) return;
+    const t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(punch ? hz(midi) * 1.45 : hz(midi), t);
+    if (punch) o.frequency.exponentialRampToValueAtTime(hz(midi), t + 0.08);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(bgmGain);
+    o.start(t); o.stop(t + dur + 0.03);
+  }
+
+  // 4) 반짝이는 별빛 벨/하프 아르페지오
+  function playBell(midi, dur = 0.55, vol = 0.11) {
+    const c = ensure(); if (!c || !bgmGain) return;
+    const t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(hz(midi), t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(bgmGain); g.connect(reverbIn);
+    o.start(t); o.stop(t + dur + 0.04);
+  }
+
+  // SFX용 단음 헬퍼
+  function note(freq, dur, type = 'sine', vol = 0.25, dest = sfxGain, delay = 0, slideTo = 0) {
+    const c = ensure(); if (!c || !dest) return;
+    const t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + Math.min(0.02, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  // ── 4단계 웅장한 우주 테마 악보 (16스텝 = 4마디 루프) ──
+  // C단조/Eb장조 영웅적 우주 서사시 진행 (Cm - Ab - Eb - Bb / G)
+  const SCORE = {
+    lobby: {
+      ms: 540, // 느리고 장엄한 우주 정거장 서곡
+      chords: [
+        [48, 55, 60, 63], // Cm
+        [44, 51, 56, 60], // Ab
+        [46, 53, 58, 62], // Bb
+        [43, 50, 55, 59], // G
+      ],
+      bass: [36, 0, 0, 0, 32, 0, 0, 0, 34, 0, 0, 0, 31, 0, 0, 0],
+      // 장엄하게 뻗어 오르는 우주 호른 멜로디 (C - G - F - Eb - D - G...)
+      mel:  [
+        [60, 2.2], 0, [67, 1.8], 0,
+        [68, 1.4], [67, 0.8], [63, 1.8], 0,
+        [65, 1.4], [67, 0.8], [70, 1.8], 0,
+        [67, 2.0], 0, [62, 1.8], 0,
+      ],
+      arp:  [72, 75, 79, 84, 72, 75, 80, 84, 74, 77, 82, 86, 71, 74, 79, 83],
+      punch: false,
+    },
+    prep: {
+      ms: 300, // 웅장하고 희망찬 함대 출격 준비 행진곡
+      chords: [
+        [48, 55, 60, 64], // C
+        [45, 52, 57, 60], // Am
+        [41, 48, 53, 57], // F
+        [43, 50, 55, 59], // G
+      ],
+      bass: [36, 0, 36, 43, 33, 0, 33, 40, 29, 0, 29, 36, 31, 0, 38, 31],
+      // 우주 탐사 영웅 멜로디 (도-솔-라-솔-미-도-레-솔...)
+      mel:  [
+        [60, 0.9], [67, 0.9], [72, 1.4], [71, 0.5],
+        [69, 1.1], [67, 0.7], [64, 1.6], 0,
+        [65, 0.9], [69, 0.9], [72, 1.1], [74, 0.7],
+        [71, 1.4], [67, 0.8], [67, 1.2], 0,
+      ],
+      arp:  [72, 76, 79, 84, 69, 72, 76, 81, 69, 72, 77, 81, 71, 74, 79, 83],
+      punch: true,
+    },
+    battle: {
+      ms: 215, // 긴박하고 웅장한 성간 함대 대결전 (팀파니 + 브라스)
+      chords: [
+        [48, 55, 60, 63], // Cm
+        [44, 51, 56, 60], // Ab
+        [41, 48, 53, 56], // Fm
+        [43, 50, 55, 59], // G7
+      ],
+      bass: [36, 36, 43, 36, 32, 32, 39, 32, 29, 29, 36, 29, 31, 31, 38, 31],
+      mel:  [
+        [60, 0.7], [60, 0.4], [67, 1.0], [63, 0.7],
+        [68, 0.9], [67, 0.6], [63, 0.6], [60, 0.7],
+        [65, 0.7], [65, 0.4], [72, 1.0], [68, 0.7],
+        [67, 1.0], [71, 0.7], [74, 1.2], 0,
+      ],
+      arp:  [72, 75, 79, 75, 72, 75, 80, 75, 72, 77, 80, 77, 74, 79, 83, 79],
+      punch: true,
+    },
+    result: {
+      ms: 320, // 승리의 웅장한 우주 교향곡 팡파르
+      chords: [
+        [48, 55, 60, 64], // C
+        [43, 50, 55, 59], // G
+        [45, 52, 57, 60], // Am
+        [41, 48, 53, 57], // F
+      ],
+      bass: [36, 0, 43, 36, 31, 0, 38, 31, 33, 0, 40, 33, 29, 0, 36, 31],
+      mel:  [
+        [72, 1.1], [67, 0.6], [72, 0.6], [76, 1.4],
+        [74, 1.1], [71, 0.7], [67, 1.5], 0,
+        [69, 0.9], [72, 0.9], [76, 1.1], [79, 0.9],
+        [77, 1.2], [76, 0.8], [74, 1.4], 0,
+      ],
+      arp:  [72, 76, 79, 84, 71, 74, 79, 83, 72, 76, 81, 84, 72, 77, 81, 86],
+      punch: true,
+    },
+  };
+
+  function tickBgm() {
+    if (!bgmOn || !ctx || ctx.state !== 'running') return;
+    const sc = SCORE[mood] || SCORE.lobby;
+    const i = step % 16;
+    const beat = sc.ms / 1000;
+    // 4스텝(1마디)마다 웅장한 오케스트라 스트링 패드 화음
+    if (i % 4 === 0) {
+      const ch = sc.chords[Math.floor(i / 4) % sc.chords.length];
+      playPad(ch, beat * 4.1, mood === 'battle' ? 0.13 : 0.16);
+    }
+    // 깊은 베이스 & 팀파니
+    const b = sc.bass[i];
+    if (b) playSub(b, beat * (sc.punch ? 1.1 : 3.4), sc.punch ? 0.28 : 0.22, sc.punch);
+    // 영웅적인 호른 멜로디
+    const m = sc.mel[i];
+    if (m) playHorn(m[0], beat * m[1], mood === 'lobby' ? 0.19 : 0.24);
+    // 별빛 벨 아르페지오
+    if (sc.arp[i] && (mood !== 'battle' || i % 2 === 0)) {
+      playBell(sc.arp[i], beat * 2.1, mood === 'lobby' ? 0.08 : 0.07);
+    }
+    step++;
+  }
+
+  function startLoop() {
+    clearInterval(timer);
+    if (!bgmOn) return;
+    const sc = SCORE[mood] || SCORE.lobby;
+    tickBgm();
+    timer = setInterval(tickBgm, sc.ms);
+  }
+  function setMood(m) {
+    if (!SCORE[m] || m === mood) return;
+    mood = m; step = 0;
+    if (bgmOn && ctx) startLoop();
+  }
+  function unlock() {
+    const c = ensure();
+    if (c && bgmOn && !timer) startLoop();
+  }
+  function toggleBgm() {
+    bgmOn = !bgmOn;
+    localStorage.setItem('sf_bgm', bgmOn ? '1' : '0');
+    const c = ensure();
+    if (bgmGain && c) bgmGain.gain.setTargetAtTime(bgmOn ? 0.34 : 0, c.currentTime, 0.05);
+    if (bgmOn) startLoop(); else { clearInterval(timer); timer = null; }
+    return bgmOn;
+  }
+  function toggleSfx() {
+    sfxOn = !sfxOn;
+    localStorage.setItem('sf_sfx', sfxOn ? '1' : '0');
+    const c = ensure();
+    if (sfxGain && c) sfxGain.gain.setTargetAtTime(sfxOn ? 0.36 : 0, c.currentTime, 0.03);
+    if (sfxOn) play('click');
+    return sfxOn;
+  }
+  function play(kind) {
+    if (!sfxOn) return;
+    ensure();
+    const isBat = ['laser', 'missile', 'ion', 'torpedo', 'turret', 'mine', 'emg_hit', 'heal'].includes(kind);
+    if (isBat) {
+      const now = performance.now();
+      if (now - lastBattleSfx < 110) return;
+      lastBattleSfx = now;
+    }
+    switch (kind) {
+      case 'click':   note(640, 0.045, 'sine', 0.16, sfxGain, 0, 820); break;
+      case 'correct': note(523.3, 0.11, 'triangle', 0.28, sfxGain, 0); note(659.3, 0.11, 'triangle', 0.28, sfxGain, 0.08); note(784.0, 0.14, 'triangle', 0.3, sfxGain, 0.16); note(1046.5, 0.24, 'sine', 0.28, sfxGain, 0.24); break;
+      case 'wrong':   note(240, 0.14, 'sawtooth', 0.16, sfxGain, 0, 170); note(175, 0.22, 'sawtooth', 0.16, sfxGain, 0.12, 120); break;
+      case 'build':   note(340, 0.07, 'triangle', 0.24, sfxGain, 0, 620); note(680, 0.09, 'sine', 0.2, sfxGain, 0.06, 880); break;
+      case 'donate':  note(784, 0.09, 'sine', 0.24, sfxGain, 0); note(1174.7, 0.18, 'sine', 0.26, sfxGain, 0.07); break;
+      case 'emg':     note(880, 0.12, 'square', 0.18, sfxGain, 0); note(1174.7, 0.16, 'square', 0.18, sfxGain, 0.14); note(880, 0.12, 'square', 0.16, sfxGain, 0.3); break;
+      case 'laser':   note(1150, 0.11, 'sawtooth', 0.14, sfxGain, 0, 260); break;
+      case 'ion':     note(920, 0.13, 'triangle', 0.2, sfxGain, 0, 420); note(1240, 0.09, 'sine', 0.15, sfxGain, 0.04, 620); break;
+      case 'missile':
+      case 'torpedo':
+      case 'mine':    note(150, 0.2, 'sawtooth', 0.22, sfxGain, 0, 42); break;
+      case 'turret':  note(760, 0.09, 'square', 0.12, sfxGain, 0, 310); break;
+      case 'emg_hit': note(660, 0.18, 'sawtooth', 0.24, sfxGain, 0, 120); note(220, 0.28, 'triangle', 0.26, sfxGain, 0.06, 55); break;
+      case 'heal':    note(523.3, 0.14, 'sine', 0.2, sfxGain, 0, 784); break;
+      case 'drumroll':
+        for (let k = 0; k < 10; k++) note(130 + (k % 2) * 35, 0.05, 'triangle', 0.22, sfxGain, k * 0.07, 90);
+        break;
+      case 'fanfare':
+        [523.3, 659.3, 784.0, 1046.5].forEach((f, idx) => note(f, idx === 3 ? 0.65 : 0.16, 'triangle', 0.3, sfxGain, idx * 0.11));
+        note(523.3, 0.65, 'sine', 0.2, sfxGain, 0.33);
+        note(784.0, 0.65, 'sine', 0.2, sfxGain, 0.33);
+        break;
+    }
+  }
+  return { unlock, setMood, toggleBgm, toggleSfx, play, isBgm: () => bgmOn, isSfx: () => sfxOn };
+})();
+const fsBtnHTML = () => `<button class="btn sm ghost" data-act="fullscreen" title="전체화면 전환">${document.fullscreenElement ? '⛶ 창 모드' : '⛶ 전체화면'}</button>`;
+const audioBtnsHTML = () => `<button class="btn sm ${SpaceAudio.isBgm() ? 'on-toggle' : 'ghost'}" data-act="bgm" title="우주 배경음악 켜기/끄기">${SpaceAudio.isBgm() ? '🎵 BGM ON' : '🔇 BGM OFF'}</button><button class="btn sm ${SpaceAudio.isSfx() ? 'on-toggle' : 'ghost'}" data-act="sfx" title="효과음 켜기/끄기">${SpaceAudio.isSfx() ? '🔊 효과음' : '🔈 음소거'}</button>${fsBtnHTML()}`;
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => toast('브라우저에서 전체화면을 지원하지 않아요.'));
+  } else {
+    document.exitFullscreen && document.exitFullscreen().catch(() => {});
+  }
+}
+document.addEventListener('fullscreenchange', () => render());
+document.addEventListener('pointerdown', () => SpaceAudio.unlock(), { once: true });
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtMath = (s) => esc(s).replace(/(?<![\w/.:])(\d+)\s*\/\s*(\d+)(?![\w/.:])/g, '<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
 const costTxt = (c) => RES.filter((k) => c && c[k]).map((k) => ICON[k] + c[k]).join(' ') || '무료';
 const resChips = (r) => `<span class="res">${RES.map((k) => `<span class="chip" title="${RNAME[k]}">${ICON[k]} ${r ? r[k] : 0}</span>`).join('')}</span>`;
 
@@ -166,7 +794,7 @@ let S = null;            // 서버에서 받은 최신 상태
 let conn = null;         // 연결 (서버 또는 혼자 체험)
 let offset = 0;          // 서버 시계 - 내 시계
 let practice = null;     // 혼자 체험 허브
-const ui = { tab: 'mine', slot: 0, layout: '', homeMode: '' };
+const ui = { tab: 'mine', slot: 0, layout: '', homeMode: '', tview: 'all' };
 const srvNow = () => Date.now() + offset;
 
 function toast(t) {
@@ -336,11 +964,27 @@ function requestRender() { if (pdown) { pendingRender = true; return; } render()
 function onState(v) {
   offset = v.now - Date.now();
   const prevPhase = S && S.phase;
+  const prevEmgId = S && S.battle && S.battle.emg ? S.battle.emg.id : 0;
+  const prevLastAt = S && S.group && S.group.last ? S.group.last.at : 0;
   const sig = JSON.stringify({ ...v, now: 0 });
   if (sig === lastSig && S) return;   // 바뀐 것이 없으면 다시 그리지 않음
   lastSig = sig;
   S = v;
+  SpaceAudio.setMood(S.phase || 'lobby');
+  if (S.group && S.group.last && S.group.last.at !== prevLastAt && Date.now() - S.group.last.at < 4000) {
+    SpaceAudio.play(S.group.last.ok ? 'correct' : 'wrong');
+  }
+  if (S.battle && S.battle.sub === 'emg' && S.battle.emg && S.battle.emg.id !== prevEmgId) {
+    SpaceAudio.play('emg');
+  }
+  if (S.phase === 'result' && prevPhase === 'battle') {
+    SpaceAudio.play('fanfare');
+  }
   if (S.me.role === 'group' && S.phase === 'prep' && prevPhase === 'lobby') ui.tab = 'mine';
+  if (S.me.role === 'group' && !ui.tutShown && !localStorage.getItem('sf_tut_done')) {
+    ui.tutShown = true;
+    setTimeout(() => openTutorial(0), 120);
+  }
   if (!practice) localStorage.setItem('sf_last', JSON.stringify({ room: v.code, token: token(), at: Date.now() }));
   requestRender();
 }
@@ -379,6 +1023,10 @@ class Practice {
       g.message(cid, { t: 'build', op: 'look', name: plan[4] + ' ' + n, color: (n - 1) % 8, emblem: (n - 1) % 10 }, now);
       this.bots.push({ cid, key: s + n, plan, next: now + 1500 + Math.random() * 2000, acc: s === 'A' ? 0.7 : 0.66 });
     });
+    // 연습 도우미: 우리 반(A) 기지 방어를 금고 자원으로 자동으로 지음 (막대에서 켜고 끔)
+    this.autoA = localStorage.getItem('sf_autoA') !== '0';
+    this.autoLog = { mine: 0, turret: 0, dome: 0, coreUp: 0, scout: 0 };
+    this.nextDef = now + 3000;
     this.timer = setInterval(() => this.step(), 250);
   }
   send(m) { const now = Date.now(); const note = this.game.message(this.cur, m, now); this.game.tick(now); if (note) toast(note); this.push(); }
@@ -389,7 +1037,15 @@ class Practice {
     const g = this.game, now = Date.now();
     let changed = g.tick(now);
     for (const b of this.bots) { if (now >= b.next) { this.botAct(b, now); changed = true; } }
-    if (g.phase === 'prep' && now % 3000 < 260) { this.botDefense('B', now); changed = true; }
+    // 3초마다 기지 짓기. 준비 시간이 1.5초 남으면 마지막으로 한 번 더 지음
+    if (g.phase === 'prep' && (now >= this.nextDef || (g.deadline - now < 1500 && !this.lastCall))) {
+      if (g.deadline - now < 1500) this.lastCall = true;
+      this.nextDef = now + 3000;
+      this.autoDefense('B', now);
+      if (this.autoA) this.autoDefense('A', now);
+      changed = true;
+    }
+    if (g.phase !== 'prep') this.lastCall = false;
     if (changed || g.phase === 'prep' || g.phase === 'battle') this.push();
   }
   botAct(b, now) {
@@ -399,7 +1055,9 @@ class Practice {
       const left = g.deadline - now;
       if (G.q) { const ok = Math.random() < b.acc; g.message(b.cid, { t: 'answer', i: ok ? G.qAns : (G.qAns + 1) % G.q.choices.length }, now); return; }
       this.botBuild(b, G, now);
-      if (left < 40000) { for (const r of ['m', 'e', 'p']) if (G.res[r] > 0) g.message(b.cid, { t: 'donate', res: r, n: G.res[r] }, now); }
+      // 우주선을 다 만들었거나 준비가 40초 남으면 남은 자원을 기지 금고에 기부함
+      const done = G.ship.hull === b.plan[0] && b.plan[1].every((p, i) => G.ship.parts[i] === p);
+      if (done || left < 40000) { for (const r of ['m', 'e', 'p']) if (G.res[r] > 0) g.message(b.cid, { t: 'donate', res: r, n: G.res[r] }, now); }
       if (now < G.cooldownUntil) return;
       const need = this.botNeed(b, G);
       g.message(b.cid, { t: 'pick', subj: need, diff: 1 + Math.floor(Math.random() * 3) }, now);
@@ -426,10 +1084,37 @@ class Practice {
       g.message(b.cid, { t: 'build', op: 'card', card }, now);
     }
   }
-  botDefense(side, now) {
-    const g = this.game, cid = side === 'A' ? 'tA' : 'tB';
-    for (const kind of ['dome', 'turret', 'mine', 'coreUp', 'turret', 'mine']) g.message(cid, { t: 'def', side, kind, dir: 1 }, now);
-    if (!g.sides[side].scouted) g.message(cid, { t: 'scout', side }, now);
+  /* 기지 자동 짓기: 층마다 목표 비율을 정해, 가장 덜 채운 층부터 금고 자원으로 지음.
+     기뢰·포탑은 많이, 실드 돔은 적당히, 코어 보강은 남는 자원으로. 기지가 2개 이상 지어지면 한 번 정찰함. */
+  autoDefense(side, now) {
+    const g = this.game, C = g.cfg, S = g.sides[side], cid = side === 'A' ? 'tA' : 'tB';
+    const weight = { turret: 1, mine: 0.8, dome: 0.6, coreUp: 0.5 };
+    const built = [];
+    for (let guard = 0; guard < 30; guard++) {
+      const cands = Object.keys(weight).filter((k) => S.def[k] < SF.defMax(C, k) && SF.canPay(S.vault, SF.defCost(C, k)));
+      if (!cands.length) break;
+      cands.sort((x, y) => S.def[x] / (SF.defMax(C, x) * weight[x]) - S.def[y] / (SF.defMax(C, y) * weight[y]));
+      const k = cands[0], before = S.def[k];
+      g.message(cid, { t: 'def', side, kind: k, dir: 1 }, now);
+      if (S.def[k] === before) break;
+      built.push(k);
+    }
+    const total = S.def.mine + S.def.turret + S.def.dome + S.def.coreUp;
+    if (!S.scouted && total >= 2 && SF.canPay(S.vault, { p: C.scoutCostP, e: C.scoutCostE })) {
+      g.message(cid, { t: 'scout', side }, now);
+      if (S.scouted) built.push('scout');
+    }
+    if (side === 'A' && built.length) {
+      for (const k of built) this.autoLog[k]++;
+      renderPracticeBar();
+      toast('🤖 연습 도우미: ' + built.map((k) => ({ mine: '💣기뢰', turret: '🗼포탑', dome: '🫧실드 돔', coreUp: '🛡️코어 보강', scout: '🔭정찰' }[k])).join(' ') + ' 지었어요');
+    }
+  }
+  toggleAuto() {
+    this.autoA = !this.autoA;
+    localStorage.setItem('sf_autoA', this.autoA ? '1' : '0');
+    renderPracticeBar();
+    toast(this.autoA ? '🤖 연습 도우미를 켰어요. 우리 반 기지를 자동으로 지어요.' : '연습 도우미를 껐어요. 반 화면에서 직접 지어 보세요.');
   }
 }
 function renderPracticeBar() {
@@ -437,7 +1122,10 @@ function renderPracticeBar() {
   if (!practice) { el.innerHTML = ''; return; }
   el.innerHTML = `<div class="practice row"><b>🧪 혼자 체험</b><span class="small muted">화면을 바꿔 가며 해 보세요 →</span>
     ${practice.views.map(([cid, name]) => `<button class="btn sm ${practice.cur === cid ? 'pri' : ''}" data-act="pview" data-cid="${cid}">${name}</button>`).join('')}
-    <span class="grow"></span><button class="btn sm ghost" data-act="pfast">⏩ 준비 시간 10초로</button><button class="btn sm red" data-act="home">끝내기</button></div>`;
+    <span class="grow"></span>
+    ${(() => { const L = practice.autoLog, n = L.mine + L.turret + L.dome + L.coreUp; return practice.autoA && n ? `<span class="small muted" title="연습 도우미가 지은 것">🤖 💣${L.mine} 🗼${L.turret} 🫧${L.dome} 🛡️${L.coreUp}${L.scout ? ' 🔭' : ''}</span>` : ''; })()}
+    <button class="btn sm ${practice.autoA ? 'pri' : 'ghost'}" data-act="pauto" title="우리 반(A) 기지 방어를 금고 자원으로 자동으로 지어요">🤖 연습 도우미 ${practice.autoA ? '켜짐' : '꺼짐'}</button>
+    <button class="btn sm ghost" data-act="pfast">⏩ 준비 시간 10초로</button><button class="btn sm red" data-act="home">끝내기</button></div>`;
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -472,37 +1160,79 @@ function homeHTML() {
   const recent = last && Date.now() - last.at < 6 * 3600e3 && last.room !== '체험';
   const qs = new URLSearchParams(location.search);
   const preRoom = qs.get('room') || '';
-  return `<div class="wrap col" style="max-width:860px">
-    <div class="card col" style="text-align:center;padding:26px">
-      <div style="font-size:54px">🚀🪐🛰️</div>
-      <div class="title">별빛 함대 개척전</div>
-      <div class="muted">반 대항 문제풀이 우주 전략 게임 · 수학=🔩금속 · 과학=⚡에너지 · 사회=👩‍🚀승무원</div>
-    </div>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
-      <div class="card col">
-        <h3>👩‍🏫 선생님: 방 만들기</h3>
-        <div class="small muted">방을 만들면 6자리 번호가 나옴. 옆 반 선생님과 학생 기기는 이 번호로 들어옴.</div>
-        <input id="cname" placeholder="우리 반 이름 (예: 6학년 1반)" maxlength="12">
-        <button class="btn pri" data-act="create" data-as="class">우리 반 화면으로 방 만들기</button>
-        <button class="btn ghost sm" data-act="create" data-as="watch">진행만 하기 (두 반이 한 교실에 있을 때)</button>
-      </div>
-      <div class="card col">
-        <h3>🔑 방 번호로 들어가기</h3>
-        <div class="small muted">옆 반 선생님(반 화면) · 학생 기기 모두 여기로 들어옴.</div>
-        <input id="rcode" class="code" inputmode="numeric" maxlength="6" placeholder="000000" value="${esc(preRoom)}">
-        <button class="btn pri" data-act="join">들어가기</button>
-        ${recent ? `<button class="btn ghost sm" data-act="rejoin">↩ 방금 있던 방(${esc(last.room)})으로 돌아가기</button>` : ''}
-      </div>
-      <div class="card col">
-        <h3>🧪 혼자 체험</h3>
-        <div class="small muted">서버 없이 이 컴퓨터에서 컴퓨터 학생 39명과 한 판을 미리 해 봄. 수업 전 연습용.</div>
-        <button class="btn gold" data-act="practice">혼자 체험 시작</button>
+  const mascot = (window.FLEET_ART || {})['art/mascot.png'] || 'art/mascot.png';   // 다람쌤 마스코트 (art 폴더)
+  return `<div class="wrap col" style="max-width:1280px;gap:14px">
+    <div class="home-topbar">
+      <span class="brand-pill">✨ 다람쌤 교실 전략 게임</span>
+      <div class="row" style="gap:8px">
+        ${audioBtnsHTML()}
+        <button class="btn sm ghost" data-act="tutorial">📖 학생 튜토리얼</button>
+        <a class="btn sm daram" href="https://daramnote.com" target="_blank" rel="noopener noreferrer">🐿️ 다람노트 구경하기 ↗</a>
       </div>
     </div>
-    <div class="card small muted">
-      <b>한 판 진행 순서</b> ① 두 반이 같은 시간에 방에 들어옴 → ② 준비(기본 15분): 학생 한 명 한 명이 문제를 풀어 자원을 모으고 자기 우주선을 조립, 반 화면에서 기지 방어를 지음 → ③ 전투: 자동으로 싸우고, 턴마다 긴급 문제를 먼저 맞힌 반이 추가 사격이나 수리를 함 → ④ 결과: 본부 코어를 먼저 부수거나, 남은 코어 비율이 높은 반이 이김.
-      <div style="margin-top:8px">서버: <code>${esc(serverBase())}</code> <button class="btn sm ghost" data-act="server">바꾸기</button></div>
-      <div style="margin-top:4px">개인정보: 반 이름·출석번호·우주선 이름만 씀. 실명은 쓰지 마세요.</div>
+    <div class="card hero-card">
+      <div class="hero-grid">
+        <div class="col" style="gap:10px">
+          <span class="hero-badge">🚀 반 대항 문제풀이 우주 전략 게임</span>
+          <h1 class="title">별빛 함대 개척전</h1>
+          <div class="hero-sub">문제를 풀어 자원을 모으고, 나만의 우주선과 기지 방어를 설계해 옆 반과 대결해 보세요.</div>
+          <div class="hero-res">
+            <span class="chip">수학 · 🔩 금속</span>
+            <span class="chip">과학 · ⚡ 에너지</span>
+            <span class="chip">사회 · 👩‍🚀 승무원</span>
+          </div>
+        </div>
+        ${mascot ? `<div class="mascot-stage">
+          <div class="mascot-frame"><img src="${mascot}" alt="다람쌤 마스코트"></div>
+          <span class="mascot-cap">다람쌤과 함께 출격!</span>
+        </div>` : ''}
+      </div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(265px,1fr))">
+      <div class="card action-card">
+        <div class="row" style="gap:10px"><span class="action-icon">👩‍🏫</span><div><h3>선생님 · 방 만들기</h3><div class="small muted">새 대결 방을 열어요</div></div></div>
+        <div class="action-body">
+          <div class="small muted">방을 만들면 6자리 번호가 나와요. 옆 반 선생님과 학생 기기는 이 번호로 들어와요.</div>
+          <input id="cname" placeholder="우리 반 이름 (예: 6학년 1반)" maxlength="12">
+        </div>
+        <div class="action-foot">
+          <button class="btn pri" data-act="create" data-as="class">우리 반 화면으로 방 만들기</button>
+          <button class="btn ghost sm" data-act="create" data-as="watch">진행만 하기 (두 반이 한 교실에 있을 때)</button>
+        </div>
+      </div>
+      <div class="card action-card">
+        <div class="row" style="gap:10px"><span class="action-icon violet">🔑</span><div><h3>방 번호로 들어가기</h3><div class="small muted">학생 기기 · 옆 반 선생님</div></div></div>
+        <div class="action-body">
+          <div class="small muted">선생님이 알려 준 6자리 방 번호를 입력하고 입장하세요.</div>
+          <input id="rcode" class="code" inputmode="numeric" maxlength="6" placeholder="000000" value="${esc(preRoom)}">
+        </div>
+        <div class="action-foot">
+          <button class="btn pri" data-act="join">들어가기</button>
+          ${recent ? `<button class="btn ghost sm" data-act="rejoin">↩ 방금 있던 방(${esc(last.room)})으로 돌아가기</button>` : ''}
+        </div>
+      </div>
+      <div class="card action-card">
+        <div class="row" style="gap:10px"><span class="action-icon gold">🧪</span><div><h3>혼자 체험</h3><div class="small muted">수업 전 미리 연습하기</div></div></div>
+        <div class="action-body">
+          <div class="small muted">서버 없이 이 브라우저에서 컴퓨터 학생 39명과 20 vs 20 대결을 바로 체험해 볼 수 있어요.</div>
+        </div>
+        <div class="action-foot">
+          <button class="btn gold" data-act="practice">혼자 체험 시작</button>
+        </div>
+      </div>
+    </div>
+    <div class="card col" style="gap:10px">
+      <div class="row"><b style="font-size:15px">🗺️ 한 판 진행 순서</b><span class="grow"></span><span class="small muted">준비 기본 15분 · 최대 8턴</span></div>
+      <div class="flow-steps">
+        <div class="flow-step"><span class="flow-num">1</span><b>방 입장</b><span>두 반이 같은 6자리 방 번호로 들어와요.</span></div>
+        <div class="flow-step"><span class="flow-num">2</span><b>준비 · 조립</b><span>문제를 풀어 자원을 모아 우주선과 기지를 지어요.</span></div>
+        <div class="flow-step"><span class="flow-num">3</span><b>자동 전투</b><span>함대가 자동 교전하고 긴급 문제로 지원해요.</span></div>
+        <div class="flow-step"><span class="flow-num">4</span><b>결과 확인</b><span>코어를 먼저 파괴하거나 남은 비율이 높으면 승리!</span></div>
+      </div>
+      <div class="row small muted" style="border-top:1px solid var(--line);padding-top:10px;margin-top:2px;justify-content:space-between">
+        <div class="row" style="gap:8px"><span>서버: <code>${esc(serverBase())}</code></span><button class="btn sm ghost" data-act="server">바꾸기</button></div>
+        <span>개인정보 안내: 반 이름·출석번호·우주선 이름만 사용 (실명 금지)</span>
+      </div>
     </div>
   </div>`;
 }
@@ -533,19 +1263,28 @@ function pickerHTML() {
 
 /* ── 공통 머리글 ── */
 function phaseName(p) { return { lobby: '대기실', prep: '준비 단계', battle: '전투', result: '결과' }[p] || p; }
+function joinRoomUrl() {
+  if (/^https?:$/.test(location.protocol) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    return location.origin + location.pathname + '?room=' + S.code;
+  }
+  return serverBase() + '/?room=' + S.code;
+}
 function headHTML(extra = '') {
   const timer = S.phase === 'prep' ? `<span class="chip">⏱ <span class="timer js-timer" data-until="${S.deadline}"></span></span>` : '';
+  const isTeacher = S.me.role === 'class' || S.me.role === 'watch';
   return `<div class="card row">
     <span class="phase">${phaseName(S.phase)}</span>${timer}
     <span class="chip">방 번호 <b style="font-size:18px;letter-spacing:2px">${esc(S.code)}</b></span>
+    ${isTeacher ? `<button class="btn sm pri" data-act="qr">📱 QR 확대</button><button class="btn sm ghost" data-act="copylink">🔗 링크 복사</button>` : ''}
     ${extra}<span class="grow"></span>
+    ${audioBtnsHTML()}
     ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}
   </div>`;
 }
 function hostBar() {
   if (!S.me.host) return '';
   const p = S.phase;
-  return `<div class="card row" style="border-color:#7a4fd8">
+  return `<div class="card row" style="border-color:#93c5fd;background:#eff6ff">
     <b>🎛 진행</b>
     ${p === 'lobby' ? `<button class="btn" data-act="settings">⚙ 설정·문제 은행</button><button class="btn gold" data-act="start_prep">▶ 준비 시작 (${S.cfg.prepMinutes}분)</button>` : ''}
     ${p === 'prep' ? `<button class="btn" data-act="add_time">+1분</button><button class="btn red" data-act="start_battle">⚔ 지금 전투 시작</button>` : ''}
@@ -554,10 +1293,16 @@ function hostBar() {
   </div>`;
 }
 function joinInfo() {
-  const addr = practice ? '(혼자 체험 중)' : serverBase().replace(/^https?:\/\//, '') + '/?room=' + S.code;
-  return `<div class="card col" style="border-color:#3ddc97">
-    <div class="big">📱 학생 기기 접속: <span style="color:#9ff">${esc(addr)}</span></div>
-    <div class="muted">주소로 들어가 → 방 번호 <b class="huge" style="font-size:30px">${esc(S.code)}</b> → 우리 반에서 내 출석번호를 누름</div>
+  const addr = practice ? '(혼자 체험 중 · 실제 수업 시 방 주소 표시)' : joinRoomUrl().replace(/^https?:\/\//, '');
+  return `<div class="card row" style="border-color:#34d399;background:#ecfdf5;justify-content:space-between">
+    <div class="col" style="gap:4px">
+      <div class="big" style="color:#065f46">📱 학생 기기 접속: <span style="color:#0284c7">${esc(addr)}</span></div>
+      <div class="small" style="color:#047857">QR을 스캔하거나 주소로 들어가 → 방 번호 <b style="font-size:20px;color:#0f172a;letter-spacing:2px">${esc(S.code)}</b> → 우리 반 출석번호 선택</div>
+    </div>
+    <div class="row" style="gap:8px">
+      <button class="btn pri" data-act="qr">📱 QR 크게 보기</button>
+      <button class="btn ghost" data-act="copylink">🔗 링크 복사</button>
+    </div>
   </div>`;
 }
 
@@ -604,17 +1349,32 @@ function groupCardBig(g, side, ctl) {
   </div>`;
 }
 
-/* ── 반 화면 (TV) ── */
+/* ── 반 화면 (TV / 전자칠판) ── */
 function classHTML() {
   const me = S.me.side, en = me === 'A' ? 'B' : 'A', Sd = S.sides[me], E = S.sides[en];
   const lobby = S.phase === 'lobby';
+  const totalG = Sd.groups.length, builtG = Sd.groups.filter((g) => g.hasShip).length;
+  const pct = totalG ? Math.round((builtG / totalG) * 100) : 0;
+  const tv = ui.tview || 'all';
+  const gridCols = tv === 'all' ? 'minmax(300px,380px) 1fr' : '1fr';
   return `<div class="wrap col">
-    ${headHTML(`<span class="chip ${me}" style="font-size:18px">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)} 반 화면</span><button class="btn sm ghost" data-act="rename">이름 바꾸기</button><span class="chip ${en}">상대: ${esc(E.name)} · ${E.groups.length}명</span>`)}
+    ${headHTML(`<span class="chip ${me}" style="font-size:17px">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)} 반 화면</span><button class="btn sm ghost" data-act="rename">이름 바꾸기</button><span class="chip ${en}">상대: ${esc(E.name)} · ${E.groups.length}명</span>`)}
     ${hostBar()}
     ${S.notice ? `<div class="card big" style="text-align:center">${esc(S.notice)}</div>` : ''}
     ${lobby ? joinInfo() : ''}
-    <div class="grid" style="grid-template-columns:minmax(300px,380px) 1fr;align-items:start">
-      <div class="col">
+    <div class="row" style="justify-content:space-between">
+      <div class="tabs" style="max-width:440px;width:100%">
+        <button class="tab ${tv === 'all' ? 'on' : ''}" data-act="tview" data-v="all">전체 보기</button>
+        <button class="tab ${tv === 'fleet' ? 'on' : ''}" data-act="tview" data-v="fleet">함대 크게</button>
+        <button class="tab ${tv === 'base' ? 'on' : ''}" data-act="tview" data-v="base">기지·방어</button>
+      </div>
+      ${S.phase === 'prep' && totalG ? `<div class="card prog-wrap" style="padding:8px 14px;min-width:260px">
+        <div class="row small" style="justify-content:space-between"><b>🚀 우주선 조립 현황</b><span>${builtG} / ${totalG}명 (${pct}%)</span></div>
+        <div class="prog-bar"><i style="width:${pct}%"></i></div>
+      </div>` : ''}
+    </div>
+    <div class="grid" style="grid-template-columns:${gridCols};align-items:start">
+      ${tv !== 'fleet' ? `<div class="col">
         <div class="card col">
           <div class="row"><h3>🏠 우리 기지</h3><span class="grow"></span></div>
           <div><span class="small muted">기지 금고 (학생들이 기부한 자원)</span><br>${resChips(Sd.vault)}</div>
@@ -627,11 +1387,11 @@ function classHTML() {
           ${Sd.scouted ? baseHTML(en, false) : `<div class="small muted">금고에서 ${costTxt({ p: S.cfg.scoutCostP, e: S.cfg.scoutCostE })}를 쓰면 상대 기지 방어가 공개됨. 우주선 설계에 참고!</div>
           <button class="btn" data-act="scout" data-side="${me}" ${S.phase !== 'prep' ? 'disabled' : ''}>정찰선 보내기</button>`}
         </div>
-      </div>
-      <div class="card col">
-        <div class="row"><h3>👩‍🚀 우리 반 함대</h3><span class="muted small">${Sd.groups.length}명 · 접속 ${Sd.groups.filter((g) => g.online).length}명 · 우주선 ${Sd.groups.filter((g) => g.hasShip).length}척</span></div>
+      </div>` : ''}
+      ${tv !== 'base' ? `<div class="card col">
+        <div class="row"><h3>👩‍🚀 우리 반 함대</h3><span class="muted small">${Sd.groups.length}명 · 접속 ${Sd.groups.filter((g) => g.online).length}명 · 우주선 ${builtG}척</span></div>
         ${Sd.groups.length ? `<div class="groups">${Sd.groups.map((g) => groupCard(g, me, true)).join('')}</div>` : '<div class="muted">아직 들어온 학생이 없어요.</div>'}
-      </div>
+      </div>` : ''}
     </div>
   </div>`;
 }
@@ -667,11 +1427,13 @@ function groupHTML() {
   else if (ui.tab === 'mine') body = mineHTML(G);
   else if (ui.tab === 'build') body = buildHTML(G);
   else body = supportHTML(G);
-  return `<div class="wrap col" style="max-width:1000px">
+  return `<div class="wrap col" style="max-width:1360px">
     <div class="card row">
       <span class="chip ${me}">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)}</span><b style="font-size:18px">${G.no}번 「${esc(nm)}」</b>
       ${S.phase === 'prep' ? `<span class="chip">⏱ <span class="timer js-timer" data-until="${S.deadline}"></span></span>` : ''}
       <span class="grow"></span>${resChips(G.res)}
+      ${audioBtnsHTML()}
+      <button class="btn sm ghost" data-act="tutorial">📖 화면 안내</button>
       ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}
     </div>
     ${S.phase === 'prep' ? `<div class="tabs">${tabs.map(([k, n]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${n}</button>`).join('')}</div>` : ''}
@@ -680,13 +1442,13 @@ function groupHTML() {
 }
 function mineHTML(G) {
   const C = S.cfg;
-  const last = G.last && srvNow() - G.last.at < 5000 ? `<div class="fb ${G.last.ok ? 'ok' : 'no'}">${G.last.ok ? '✅' : '❌'} ${esc(G.last.text)} ${G.last.gain ? RES.filter((k) => G.last.gain[k]).map((k) => ICON[k] + '+' + G.last.gain[k]).join(' ') : ''}</div>` : '';
+  const last = G.last && srvNow() - G.last.at < 5000 ? `<div class="fb ${G.last.ok ? 'ok' : 'no'}">${G.last.ok ? '✅' : '❌'} ${fmtMath(G.last.text)} ${G.last.gain ? RES.filter((k) => G.last.gain[k]).map((k) => ICON[k] + '+' + G.last.gain[k]).join(' ') : ''}</div>` : '';
   if (G.q) {
     const q = G.q, sj = SUBJ.find((x) => x[0] === q.subj);
     return `<div class="card col">
       <div class="row"><span class="chip">${ICON[sj[1]]} ${q.subj}</span><span class="tag">${['', '기본', '심화', '도전'][q.diff]}</span><span class="grow"></span><button class="btn sm ghost" data-act="skip">건너뛰기</button></div>
-      <div class="qbox">${esc(q.text)}</div>
-      <div class="choices">${q.choices.map((c, i) => `<button class="choice" data-act="answer" data-i="${i}">${['①', '②', '③', '④'][i]} ${esc(c)}</button>`).join('')}</div>
+      <div class="qbox">${fmtMath(q.text)}</div>
+      <div class="choices">${q.choices.map((c, i) => `<button class="choice" data-act="answer" data-i="${i}">${['①', '②', '③', '④'][i]} ${fmtMath(c)}</button>`).join('')}</div>
       <div class="small muted">스스로 풀어 답을 고르세요. 틀리면 ${C.wrongCooldown}초 기다려야 해요.</div>
     </div>`;
   }
@@ -899,6 +1661,7 @@ class BattleView {
     log.forEach((e, i) => setTimeout(() => {
       const a = P[e.a] || [600, 0], t = P[e.t] || [600, 300], col = SHOT[e.k] || '#fff';
       if (e.k === 'heal' || e.k === 'regen') {
+        SpaceAudio.play('heal');
         const tx = mk('text', { x: t[0], y: t[1] - 20, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 900, fill: col }); tx.textContent = '+' + e.d;
         tx.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-30px)', opacity: 0 }], { duration: 900 }).onfinish = () => tx.remove();
         return;
@@ -908,6 +1671,7 @@ class BattleView {
         tx.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1100 }).onfinish = () => tx.remove();
         return;
       }
+      SpaceAudio.play(e.k === 'emg' ? 'emg_hit' : e.k);
       if (e.k === 'mine') {
         const c = mk('circle', { cx: t[0], cy: t[1], r: 8, fill: col, opacity: .9 });
         c.animate([{ r: 8, opacity: .9 }, { r: 40, opacity: 0 }], { duration: 600 }).onfinish = () => c.remove();
@@ -944,7 +1708,7 @@ function logHTML(b) {
     if (e.k === 'heal') return `<div class="${side}">🔧 ${esc(unitName(e.a, b))} → ${esc(unitName(e.t, b))} +${e.d} 수리</div>`;
     if (e.k === 'regen') return `<div class="${side}">🫧 ${esc(unitName(e.t, b))} +${e.d} 재충전</div>`;
     if (e.k === 'dodge') return `<div class="${e.t[0]}">📡 ${esc(unitName(e.t, b))} 기뢰를 피함</div>`;
-    return `<div class="${side}">${e.k === 'mine' ? '💣' : e.k === 'emg' ? '🌟' : '⚔'} ${esc(unitName(e.a, b))} ${PART_NAME(e.k)} → ${esc(unitName(e.t, b))} <b>${e.d}</b>${e.x ? ` <b style="color:#ffc940">(상성 ×${e.x})</b>` : ''}${e.kill ? ' 💥파괴' : ''}</div>`;
+    return `<div class="${side}">${e.k === 'mine' ? '💣' : e.k === 'emg' ? '🌟' : '⚔'} ${esc(unitName(e.a, b))} ${PART_NAME(e.k)} → ${esc(unitName(e.t, b))} <b>${e.d}</b>${e.x ? ` <b style="color:#b45309">(상성 ×${e.x})</b>` : ''}${e.kill ? ' 💥파괴' : ''}</div>`;
   });
   return lines.join('') || '<div class="muted">곧 전투가 시작돼요…</div>';
 }
@@ -955,24 +1719,24 @@ function emgHTML(b, asGroup) {
   const e = b.emg;
   if (b.sub === 'intro') return `<div class="card big" style="text-align:center">🚀 함대 출격! 기뢰밭을 지나 상대 기지로…</div>`;
   if (!e || b.sub !== 'emg') {
-    return `<div class="card col"><b>${b.turn}턴 전투 중…</b><div class="small muted">턴이 끝나면 긴급 문제가 나와요. 먼저 맞힌 반이 추가 사격이나 긴급 수리를 해요.</div>${e && e.answer ? `<div class="small">지난 긴급 문제 정답: <b>${esc(e.answer)}</b></div>` : ''}</div>`;
+    return `<div class="card col"><b>${b.turn}턴 전투 중…</b><div class="small muted">턴이 끝나면 긴급 문제가 나와요. 먼저 맞힌 반이 추가 사격이나 긴급 수리를 해요.</div>${e && e.answer ? `<div class="small">지난 긴급 문제 정답: <b>${fmtMath(e.answer)}</b></div>` : ''}</div>`;
   }
   const meKey = S.group && S.group.key, tried = S.group && S.group.emgTried === e.id;
   let st = '';
   if (e.winner) {
     st = `<div class="fb ok">🌟 ${esc(S.sides[e.winner].name)} 「${esc(e.byName)}」 정답! ${e.choice ? (e.choice === 'fire' ? '→ 🎯 추가 사격!' : '→ 🔧 긴급 수리!') : '→ 보상을 고르는 중…'}</div>`;
-    if (e.answer) st += `<div class="small">정답: <b>${esc(e.answer)}</b></div>`;
+    if (e.answer) st += `<div class="small">정답: <b>${fmtMath(e.answer)}</b></div>`;
   }
   let choose = '';
   if (asGroup && e.by === meKey && !e.choice) {
     choose = `<div class="emgchoices"><button class="btn gold" style="padding:18px;font-size:18px" data-act="emgc" data-c="fire">🎯 추가 사격<br><small>상대 기지 바깥 층 −${S.cfg.emgFire}</small></button><button class="btn pri" style="padding:18px;font-size:18px" data-act="emgc" data-c="repair">🔧 긴급 수리<br><small>우리 우주선 +${S.cfg.emgRepair}</small></button></div>`;
   }
   const btns = e.choices.map((c, i) => asGroup
-    ? `<button class="choice" data-act="emg" data-i="${i}" ${tried || e.winner ? 'disabled' : ''}>${['①', '②', '③', '④'][i]} ${esc(c)}</button>`
-    : `<div class="choice">${['①', '②', '③', '④'][i]} ${esc(c)}</div>`).join('');
-  return `<div class="card col" style="border-color:#ffc940">
-    <div class="row"><b style="color:#ffc940;font-size:20px">⚡ 긴급 문제</b><span class="chip">${esc(e.subj)}</span><span class="grow"></span><span class="chip">⏱ <span class="timer js-timer" data-until="${b.until}"></span></span></div>
-    <div class="qbox" style="font-size:${asGroup ? 22 : 28}px">${esc(e.text)}</div>
+    ? `<button class="choice" data-act="emg" data-i="${i}" ${tried || e.winner ? 'disabled' : ''}>${['①', '②', '③', '④'][i]} ${fmtMath(c)}</button>`
+    : `<div class="choice">${['①', '②', '③', '④'][i]} ${fmtMath(c)}</div>`).join('');
+  return `<div class="card col" style="border-color:#f59e0b;background:#fffbeb">
+    <div class="row"><b style="color:#b45309;font-size:19px">⚡ 긴급 문제</b><span class="chip">${esc(e.subj)}</span><span class="grow"></span><span class="chip">⏱ <span class="timer js-timer" data-until="${b.until}"></span></span></div>
+    <div class="qbox" style="font-size:${asGroup ? 22 : 28}px">${fmtMath(e.text)}</div>
     ${st}${choose}
     <div class="choices">${btns}</div>
     ${asGroup && tried && !e.winner ? '<div class="small muted">한 번만 답할 수 있어요. 결과를 기다려요!</div>' : ''}
@@ -1000,10 +1764,13 @@ function resultHTML() {
         <b class="small">활약 TOP 5</b><div class="top5">${top(s)}</div></div>`).join('')}
     </div>
     <div class="card col"><b>턴별 준 피해</b>
-      <svg viewBox="0 0 ${Math.max(1, hist.length) * 60} 130" style="width:100%;height:140px">${hist.map((h, i) => `<rect x="${i * 60 + 8}" y="${110 - (h.A / mx) * 100}" width="20" height="${(h.A / mx) * 100}" fill="#4f8cff"/><rect x="${i * 60 + 30}" y="${110 - (h.B / mx) * 100}" width="20" height="${(h.B / mx) * 100}" fill="#ff6b5d"/><text x="${i * 60 + 29}" y="126" text-anchor="middle" font-size="11" fill="#9ab">${h.turn}턴</text>`).join('')}</svg>
+      <svg viewBox="0 0 ${Math.max(1, hist.length) * 60} 130" style="width:100%;height:140px">${hist.map((h, i) => `<rect x="${i * 60 + 8}" y="${110 - (h.A / mx) * 100}" width="20" height="${(h.A / mx) * 100}" fill="#3b82f6"/><rect x="${i * 60 + 30}" y="${110 - (h.B / mx) * 100}" width="20" height="${(h.B / mx) * 100}" fill="#f43f5e"/><text x="${i * 60 + 29}" y="126" text-anchor="middle" font-size="11" fill="#a1a1aa">${h.turn}턴</text>`).join('')}</svg>
     </div>
     <div class="small muted">돌아보기: 어떤 부품 조합이 잘 통했나요? 상대 기지의 어떤 층이 가장 뚫기 어려웠나요? 다음 판에는 무엇을 바꿀까요?</div>
-    ${S.me.host ? '<div class="row"><button class="btn gold" data-act="reset">↺ 같은 학생들로 새 판 (대기실로)</button></div>' : ''}
+    <div class="row">
+      <button class="btn gold" data-act="ceremony">🏆 1·2·3등 시상식 열기</button>
+      ${S.me.host ? '<button class="btn ghost" data-act="reset">↺ 같은 학생들로 새 판 (대기실로)</button>' : ''}
+    </div>
   </div>`;
 }
 function renderBattle(app) {
@@ -1021,6 +1788,8 @@ function renderBattle(app) {
     <span class="phase">${S.phase === 'result' ? '결과' : '전투'}</span><span class="chip">턴 ${b.turn} / ${S.cfg.turns}</span>
     ${asGroup ? `<span class="chip ${S.group.side}">${esc(S.sides[S.group.side].name)} ${S.group.no}번</span>` : ''}
     ${coreBars(b)}
+    ${S.phase === 'result' ? '<button class="btn sm gold" data-act="ceremony">🏆 시상식</button>' : ''}
+    ${audioBtnsHTML()}
     ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}
   </div>`;
   bview.sync(b, S.sides, S.code + '|' + b.id);
@@ -1029,6 +1798,186 @@ function renderBattle(app) {
     ? emgHTML(b, true)
     : `<div class="grid" style="grid-template-columns:1.3fr 1fr;align-items:start">${emgHTML(b, false)}<div class="card col"><b>전투 기록</b><div class="log">${logHTML(b)}</div></div></div>`;
   tickTimers();
+}
+
+/* ══════════════════════════════════════════════════════════════
+   교사 화면 대형 QR 모달 · 링크 복사 · 1·2·3등 시상식 모달
+   ══════════════════════════════════════════════════════════════ */
+function openQR() {
+  if (!S) return;
+  const url = joinRoomUrl();
+  const qrSrc = 'https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=12&data=' + encodeURIComponent(url);
+  const m = $('#modal');
+  m.innerHTML = `<div class="card col qr-card">
+    <div class="row"><h3>📱 학생 기기 빠른 입장 QR</h3><span class="grow"></span><button class="btn sm ghost" data-act="mclose">✕</button></div>
+    <div class="qr-box"><img src="${qrSrc}" alt="방 입장 QR 코드"></div>
+    <div class="small muted">방 번호</div>
+    <div class="huge" style="letter-spacing:6px;color:#0f172a">${esc(S.code)}</div>
+    <div class="small muted" style="word-break:break-all">${esc(url)}</div>
+    ${practice ? '<div class="small" style="color:#b45309">현재 혼자 체험 모드입니다. 실제 수업에서 방을 만들면 6자리 방 QR이 자동으로 생성됩니다.</div>' : ''}
+    <div class="row" style="justify-content:center;margin-top:4px">
+      <button class="btn pri" data-act="copylink">🔗 입장 링크 복사</button>
+      <button class="btn ghost" data-act="mclose">닫기</button>
+    </div>
+  </div>`;
+  m.classList.add('show');
+}
+function copyJoinLink() {
+  if (!S) return;
+  const url = joinRoomUrl();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => toast('입장 링크를 복사했어요!')).catch(() => prompt('아래 링크를 복사하세요', url));
+  } else prompt('아래 링크를 복사하세요', url);
+}
+
+/* ── 1·2·3등 축하 시상식 & 특별상 3종 ── */
+let cerStep = 0;
+function launchConfetti() {
+  const layer = document.createElement('div');
+  layer.className = 'confetti-layer';
+  const cols = ['#3b82f6', '#f59e0b', '#22c55e', '#f43f5e', '#a855f7', '#fafafa'];
+  for (let i = 0; i < 65; i++) {
+    const d = document.createElement('div');
+    d.className = 'conf';
+    d.style.left = Math.random() * 100 + 'vw';
+    d.style.background = cols[i % cols.length];
+    d.style.animationDelay = (Math.random() * 0.6) + 's';
+    d.style.animationDuration = (1.8 + Math.random() * 1.2) + 's';
+    layer.appendChild(d);
+  }
+  document.body.appendChild(layer);
+  setTimeout(() => layer.remove(), 3400);
+}
+function ceremonyData() {
+  const r = S && S.result; if (!r) return null;
+  const all = [];
+  for (const s of ['A', 'B']) {
+    (r.top && r.top[s] || []).forEach((t) => all.push({ ...t, side: s, sideName: S.sides[s].name }));
+  }
+  all.sort((a, b) => b.dmg - a.dmg || b.kills - a.kills);
+  const topKills = all.slice().sort((a, b) => b.kills - a.kills || b.dmg - a.dmg)[0];
+  const allGroups = [];
+  for (const s of ['A', 'B']) {
+    (S.sides[s].groups || []).forEach((g) => allGroups.push({ ...g, side: s, sideName: S.sides[s].name }));
+  }
+  const topQuiz = allGroups.slice().sort((a, b) => b.solved - a.solved)[0];
+  const topSide = r.winner ? S.sides[r.winner].name : '공동 우승';
+  return { p1: all[0], p2: all[1], p3: all[2], topKills, topQuiz, topSide };
+}
+function openCeremony(step = 0) {
+  const data = ceremonyData(); if (!data) return;
+  cerStep = step;
+  if (step === 3) { SpaceAudio.play('fanfare'); launchConfetti(); }
+  else if (step === 1 || step === 2) SpaceAudio.play('donate');
+  const slot = (rank, item, show, medal) => `<div class="pod-slot p${rank} ${show ? '' : 'hidden'}">
+    <div style="font-size:${rank === 1 ? 34 : 26}px">${medal}</div>
+    <div class="small muted">${rank}등</div>
+    ${show && item ? `<b style="font-size:${rank === 1 ? 19 : 16}px">「${esc(item.name)}」</b>
+      <span class="chip ${item.side}">${esc(item.sideName)}</span>
+      <span class="small muted">피해 ${item.dmg} · 파괴 ${item.kills}</span>`
+      : `<b class="muted">${show ? '기록 없음' : '???'}</b>`}
+  </div>`;
+  const m = $('#modal');
+  m.innerHTML = `<div class="card col ceremony-card">
+    <div class="row"><h3>🏆 별빛 함대 개척전 시상식</h3><span class="grow"></span><button class="btn sm ghost" data-act="mclose">닫기</button></div>
+    <div class="small muted">우승 반: <b style="color:#b45309">${esc(data.topSide)}</b> · 전체 활약 TOP 3 & 분야별 특별상</div>
+    <div class="podium">
+      ${slot(2, data.p2, cerStep >= 2, '🥈')}
+      ${slot(1, data.p1, cerStep >= 3, '👑')}
+      ${slot(3, data.p3, cerStep >= 1, '🥉')}
+    </div>
+    ${cerStep >= 3 ? `<div class="awards-grid">
+      <div class="award-box"><span class="small muted">💥 최다 격추상</span><b>${data.topKills ? `「${esc(data.topKills.name)}」` : '-'}</b><span class="small muted">${data.topKills ? `${esc(data.topKills.sideName)} · 파괴 ${data.topKills.kills}` : ''}</span></div>
+      <div class="award-box"><span class="small muted">📚 문제풀이 왕</span><b>${data.topQuiz ? `「${esc(data.topQuiz.name)}」` : '-'}</b><span class="small muted">${data.topQuiz ? `${esc(data.topQuiz.sideName)} · 정답 ${data.topQuiz.solved}문제` : ''}</span></div>
+      <div class="award-box"><span class="small muted">🌟 최고 화력상</span><b>${data.p1 ? `「${esc(data.p1.name)}」` : '-'}</b><span class="small muted">${data.p1 ? `${esc(data.p1.sideName)} · 총 피해 ${data.p1.dmg}` : ''}</span></div>
+    </div>` : ''}
+    <div class="row" style="justify-content:center;margin-top:6px">
+      ${cerStep === 0 ? '<button class="btn pri" data-act="cerstep" data-i="1">🥉 3등 공개하기</button>' : ''}
+      ${cerStep === 1 ? '<button class="btn pri" data-act="cerstep" data-i="2">🥈 2등 공개하기</button>' : ''}
+      ${cerStep === 2 ? '<button class="btn gold" data-act="cerstep" data-i="3">🥁 두구두구 1등 대공개!</button>' : ''}
+      ${cerStep >= 3 ? '<button class="btn ghost" data-act="cerstep" data-i="0">↺ 처음부터 다시 공개</button><button class="btn pri" data-act="mclose">시상식 마침</button>' : ''}
+    </div>
+  </div>`;
+  m.classList.add('show');
+}
+
+/* ══════════════════════════════════════════════════════════════
+   학생 튜토리얼 (스포트라이트 강조 + 언제든 다시 보기 가능)
+   ══════════════════════════════════════════════════════════════ */
+const TUT_STEPS = [
+  {
+    icon: '⛏️',
+    badge: '1단계 · 자원 캐기',
+    spot: '[data-tab="mine"]',
+    title: '문제를 풀어 자원을 모아요',
+    points: [
+      '<b>수학 → 🔩 금속</b>, <b>과학 → ⚡ 에너지</b>, <b>사회 → 👩‍🚀 승무원</b> 자원을 얻어요.',
+      '기본·심화·도전 중 고를 수 있고, <b>도전 문제</b>를 맞히면 특별한 <b>💎 크리스탈</b>도 받아요.',
+      '틀려도 괜찮아요! 잠깐 기다린 뒤 다시 도전하면 돼요.'
+    ],
+    tip: '먼저 🔩 금속과 ⚡ 에너지를 몇 개 모아서 우주선 선체부터 만들어 보세요.'
+  },
+  {
+    icon: '🔧',
+    badge: '2단계 · 우주선 조립',
+    spot: '[data-tab="build"]',
+    title: '내 우주선을 만들고 부품을 달아요',
+    points: [
+      '<b>선체</b>(정찰정·순양함·전함)를 고른 뒤, 빈칸을 눌러 무기·방어·특수 부품을 끼워요.',
+      '<b>상성</b>: 레이저포는 우주선 2배, 미사일은 포탑 2배, 이온포는 실드 돔에 3배 강해요.',
+      '<b>🚀 공격대</b>(상대 기지 공격)와 <b>🛡 방위대</b>(우리 기지 수비), 작전 카드도 정할 수 있어요.'
+    ],
+    tip: '부품이나 선체를 바꿔도 자원은 100% 돌려받으니 마음껏 조합해 보세요!'
+  },
+  {
+    icon: '⚔️',
+    badge: '3단계 · 기지 지원 & 전투',
+    spot: '[data-tab="base"]',
+    title: '남는 자원을 기부하고 긴급 문제를 맞혀요',
+    points: [
+      '우주선 조립 뒤 남는 자원은 <b>🏠 기지 지원</b> 탭에서 우리 반 금고에 기부해요.',
+      '준비 시간이 끝나면 두 반 함대가 자동으로 싸워요.',
+      '전투 중 턴마다 뜨는 <b>⚡ 긴급 문제</b>를 가장 먼저 맞히면 <b>🎯 추가 사격</b>이나 <b>🔧 긴급 수리</b>를 바로 쓸 수 있어요!'
+    ],
+    tip: '오른쪽 위 「📖 화면 안내」 버튼을 누르면 언제든 이 안내를 다시 볼 수 있어요.'
+  }
+];
+let tutStep = 0;
+function clearSpot() { document.querySelectorAll('.tut-spot').forEach((el) => el.classList.remove('tut-spot')); }
+function openTutorial(step = 0) {
+  tutStep = Math.max(0, Math.min(TUT_STEPS.length - 1, step));
+  const t = TUT_STEPS[tutStep];
+  const last = tutStep === TUT_STEPS.length - 1;
+  clearSpot();
+  if (t.spot) { const sp = document.querySelector(t.spot); if (sp) sp.classList.add('tut-spot'); }
+  const m = $('#modal');
+  m.innerHTML = `<div class="card col tut-card">
+    <div class="row">
+      <span class="phase">${t.badge}</span>
+      <span class="grow"></span>
+      <div class="tut-dots">${TUT_STEPS.map((_, i) => `<span class="tut-dot ${i === tutStep ? 'on' : ''}"></span>`).join('')}</div>
+      <button class="btn sm ghost" data-act="tutdone" aria-label="닫기">✕</button>
+    </div>
+    <div class="tut-box">
+      <div class="tut-icon">${t.icon}</div>
+      <h2 style="font-size:21px">${t.title}</h2>
+      <ul class="tut-list">${t.points.map((p) => `<li>${p}</li>`).join('')}</ul>
+    </div>
+    <div class="small muted">💡 ${t.tip}</div>
+    <div class="row" style="margin-top:4px">
+      ${tutStep > 0 ? `<button class="btn ghost" data-act="tutstep" data-i="${tutStep - 1}">← 이전</button>` : '<span class="small muted">1분이면 끝나는 간단 안내</span>'}
+      <span class="grow"></span>
+      ${last
+        ? `<button class="btn pri" data-act="tutdone">알겠어요! 시작하기</button>`
+        : `<button class="btn pri" data-act="tutstep" data-i="${tutStep + 1}">다음 →</button>`}
+    </div>
+  </div>`;
+  m.classList.add('show');
+}
+function closeTutorial() {
+  clearSpot();
+  localStorage.setItem('sf_tut_done', '1');
+  $('#modal').classList.remove('show');
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -1104,6 +2053,7 @@ function goHome() {
   const c = conn; conn = null; setTimeout(() => c && c.close(), 60);
   if (practice) { practice.close(); practice = null; }
   S = null; ui.layout = ''; bview.key = ''; lastSig = '';
+  SpaceAudio.setMood('lobby');
   renderPracticeBar(); render();
   history.replaceState(null, '', location.pathname);
 }
@@ -1126,6 +2076,7 @@ document.addEventListener('click', (ev) => {
     case 'rejoin': { const l = JSON.parse(localStorage.getItem('sf_last') || 'null'); if (l) { sessionStorage.setItem('sf_token', l.token); goRoom(l.room, false); } break; }
     case 'practice': startPractice(); break;
     case 'pview': practice.setView(d.cid); break;
+    case 'pauto': practice.toggleAuto(); break;
     case 'pfast': { const g = practice.game; if (g.phase === 'prep') { g.deadline = Date.now() + 10000; practice.push(); } else toast('준비 단계에서 쓸 수 있어요.'); break; }
     case 'server': { const v = prompt('방 서버 주소 (비우면 기본 주소)', localStorage.getItem('sf_server') || ''); if (v === null) return; if (v.trim()) localStorage.setItem('sf_server', v.trim()); else localStorage.removeItem('sf_server'); render(); break; }
     case 'home': goHome(); break;
@@ -1133,37 +2084,49 @@ document.addEventListener('click', (ev) => {
     case 'claimc': send({ t: 'claim', role: 'class', side: d.side }); break;
     case 'claimw': send({ t: 'claim', role: 'watch' }); break;
     case 'settings': openSettings(); break;
-    case 'mclose': $('#modal').classList.remove('show'); break;
+    case 'qr': SpaceAudio.play('click'); openQR(); break;
+    case 'copylink': SpaceAudio.play('click'); copyJoinLink(); break;
+    case 'tview': SpaceAudio.play('click'); ui.tview = d.v; render(); break;
+    case 'bgm': SpaceAudio.toggleBgm(); render(); break;
+    case 'sfx': SpaceAudio.toggleSfx(); render(); break;
+    case 'fullscreen': SpaceAudio.play('click'); toggleFullscreen(); break;
+    case 'ceremony': SpaceAudio.play('drumroll'); openCeremony(0); break;
+    case 'cerstep': if (+d.i === 3) { SpaceAudio.play('drumroll'); setTimeout(() => openCeremony(3), 720); } else openCeremony(+d.i); break;
+    case 'tutorial': SpaceAudio.play('click'); openTutorial(0); break;
+    case 'tutstep': SpaceAudio.play('click'); openTutorial(+d.i); break;
+    case 'tutdone': SpaceAudio.play('click'); closeTutorial(); break;
+    case 'mclose': clearSpot(); $('#modal').classList.remove('show'); break;
     case 'msave': saveSettings(); break;
     case 'bankdefault': $('#banktext').value = bankToText(SF.DEFAULT_BANK); break;
     case 'start_prep': case 'add_time': send({ t: a }); break;
     case 'start_battle': if (confirm('준비를 끝내고 바로 전투를 시작할까요?')) send({ t: 'start_battle' }); break;
     case 'reset': if (confirm('대기실로 돌아가 새 판을 준비할까요? (자원·우주선·기지가 처음으로 돌아감)')) send({ t: 'reset' }); break;
     case 'rename': { const s = d.side || S.me.side; const v = prompt('반 이름 (최대 12자, 실명 금지)', S.sides[s].name); if (v) send({ t: 'class_name', side: s, name: v }); break; }
-    case 'def': send({ t: 'def', side: d.side, kind: d.kind, dir: +d.dir }); break;
-    case 'scout': send({ t: 'scout', side: d.side }); break;
-    case 'bonus': send({ t: 'bonus', key: d.key }); toast('💎 크리스탈 1개를 줬어요.'); break;
+    case 'def': SpaceAudio.play('build'); send({ t: 'def', side: d.side, kind: d.kind, dir: +d.dir }); break;
+    case 'scout': SpaceAudio.play('emg'); send({ t: 'scout', side: d.side }); break;
+    case 'bonus': SpaceAudio.play('donate'); send({ t: 'bonus', key: d.key }); toast('💎 크리스탈 1개를 줬어요.'); break;
     case 'rmg': if (confirm('이 학생을 뺄까요? (우주선과 자원이 사라짐)')) send({ t: 'remove_group', key: d.key }); break;
-    case 'tab': ui.tab = d.tab; render(); break;
-    case 'pick': send({ t: 'pick', subj: d.subj, diff: +d.diff }); break;
+    case 'tab': SpaceAudio.play('click'); ui.tab = d.tab; render(); break;
+    case 'pick': SpaceAudio.play('click'); send({ t: 'pick', subj: d.subj, diff: +d.diff }); break;
     case 'answer': send({ t: 'answer', i: +d.i }); break;
-    case 'skip': send({ t: 'skip' }); break;
-    case 'hull': ui.slot = 0; send({ t: 'build', op: 'hull', hull: d.hull }); break;
-    case 'slot': ui.slot = +d.i; render(); break;
+    case 'skip': SpaceAudio.play('click'); send({ t: 'skip' }); break;
+    case 'hull': SpaceAudio.play('build'); ui.slot = 0; send({ t: 'build', op: 'hull', hull: d.hull }); break;
+    case 'slot': SpaceAudio.play('click'); ui.slot = +d.i; render(); break;
     case 'part': {
+      SpaceAudio.play('build');
       send({ t: 'build', op: 'part', slot: ui.slot, part: d.part });
       const h = S.data.hulls[S.group.ship.hull]; // 다음 빈칸으로 자동 이동
       if (h) { const parts = S.group.ship.parts.slice(); parts[ui.slot] = d.part; const nx = parts.findIndex((p, i) => !p && i !== ui.slot); if (nx >= 0) ui.slot = nx; }
       break;
     }
-    case 'unpart': send({ t: 'build', op: 'part', slot: ui.slot, part: null }); break;
-    case 'color': send({ t: 'build', op: 'look', color: +d.i }); break;
-    case 'emblem': send({ t: 'build', op: 'look', emblem: +d.i }); break;
+    case 'unpart': SpaceAudio.play('click'); send({ t: 'build', op: 'part', slot: ui.slot, part: null }); break;
+    case 'color': SpaceAudio.play('click'); send({ t: 'build', op: 'look', color: +d.i }); break;
+    case 'emblem': SpaceAudio.play('click'); send({ t: 'build', op: 'look', emblem: +d.i }); break;
     case 'shipname': { const v = prompt('우주선 이름 (최대 10자, 친구 실명은 쓰지 않기)', S.group.ship.name || ''); if (v !== null) send({ t: 'build', op: 'look', name: v }); break; }
-    case 'role': send({ t: 'build', op: 'role', role: d.role }); break;
-    case 'card': send({ t: 'build', op: 'card', card: d.card }); break;
-    case 'donate': send({ t: 'donate', res: d.res, n: +d.n }); break;
-    case 'exchange': send({ t: 'exchange', to: d.to, side: d.side || undefined }); break;
+    case 'role': SpaceAudio.play('click'); send({ t: 'build', op: 'role', role: d.role }); break;
+    case 'card': SpaceAudio.play('click'); send({ t: 'build', op: 'card', card: d.card }); break;
+    case 'donate': SpaceAudio.play('donate'); send({ t: 'donate', res: d.res, n: +d.n }); break;
+    case 'exchange': SpaceAudio.play('donate'); send({ t: 'exchange', to: d.to, side: d.side || undefined }); break;
     case 'emg': send({ t: 'emg', i: +d.i }); break;
     case 'emgc': send({ t: 'emg_choice', choice: d.c }); break;
   }
