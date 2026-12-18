@@ -442,6 +442,30 @@ textarea{width:100%;min-height:220px;font-size:13px;font-family:ui-monospace,Con
   .title{font-size:27px}
   .qbox{font-size:19px;padding:16px}
 }
+@media (max-width:760px){
+  /* 휴대폰: 두 칸 배치를 한 줄로 접음 */
+  .grid[style*="grid-template-columns"]{grid-template-columns:1fr!important}
+  /* 조립 화면: 그림 → 선체·부품 → 꾸미기·임무 순서 */
+  .bgrid>.col{display:contents}
+  .bgrid>.col:last-child>*{order:1}
+  .bgrid .blook{order:2}
+  /* 탭은 스크롤해도 화면 위에 붙어 있음 */
+  .stick{display:contents}
+  .stick>.tabs{position:sticky;top:0;z-index:30;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .shead{padding:8px 10px;gap:6px}
+  .shead .tools{width:100%;gap:4px;flex-wrap:nowrap;overflow-x:auto}
+  .shead .tools .btn{padding:4px 8px;font-size:12px;white-space:nowrap}
+  .tab{white-space:nowrap;font-size:13px;padding:9px 4px}
+  .parts{grid-template-columns:1fr 1fr}
+  /* 전투 화면 위쪽 막대를 작게: 긴급 문제 보기 4개가 한 화면에 들어오게 */
+  .bhead{padding:8px 10px;gap:4px 8px}
+  .bhead>.grow{flex:1 1 40%;min-width:0;font-size:12px}
+  .bhead .tools{width:100%;gap:4px;flex-wrap:nowrap;overflow-x:auto}
+  .bhead .tools .btn{padding:4px 8px;font-size:12px;white-space:nowrap}
+  .emgchoices .btn{padding:12px!important;font-size:16px!important}
+  .choice{padding:11px 14px;font-size:18px}
+  .choices{gap:8px}
+}
 @media (max-width:480px){
   .flow-steps{grid-template-columns:1fr}
 }
@@ -1358,7 +1382,7 @@ function classHTML() {
   const tv = ui.tview || 'all';
   const gridCols = tv === 'all' ? 'minmax(300px,380px) 1fr' : '1fr';
   return `<div class="wrap col">
-    ${headHTML(`<span class="chip ${me}" style="font-size:17px">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)} 반 화면</span><button class="btn sm ghost" data-act="rename">이름 바꾸기</button><span class="chip ${en}">상대: ${esc(E.name)} · ${E.groups.length}명</span>`)}
+    ${headHTML(`<span class="chip ${me}" style="font-size:17px">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)} 화면</span><button class="btn sm ghost" data-act="rename">이름 바꾸기</button><span class="chip ${en}">상대: ${esc(E.name)} · ${E.groups.length}명</span>`)}
     ${hostBar()}
     ${S.notice ? `<div class="card big" style="text-align:center">${esc(S.notice)}</div>` : ''}
     ${lobby ? joinInfo() : ''}
@@ -1428,15 +1452,17 @@ function groupHTML() {
   else if (ui.tab === 'build') body = buildHTML(G);
   else body = supportHTML(G);
   return `<div class="wrap col" style="max-width:1360px">
-    <div class="card row">
+    <div class="stick col">
+    <div class="card row shead">
       <span class="chip ${me}">${me === 'A' ? '🔵' : '🔴'} ${esc(Sd.name)}</span><b style="font-size:18px">${G.no}번 「${esc(nm)}」</b>
       ${S.phase === 'prep' ? `<span class="chip">⏱ <span class="timer js-timer" data-until="${S.deadline}"></span></span>` : ''}
       <span class="grow"></span>${resChips(G.res)}
-      ${audioBtnsHTML()}
+      <span class="tools row">${audioBtnsHTML()}
       <button class="btn sm ghost" data-act="tutorial">📖 화면 안내</button>
-      ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}
+      ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}</span>
     </div>
     ${S.phase === 'prep' ? `<div class="tabs">${tabs.map(([k, n]) => `<button class="tab ${ui.tab === k ? 'on' : ''}" data-act="tab" data-tab="${k}">${n}</button>`).join('')}</div>` : ''}
+    </div>
     ${body}
   </div>`;
 }
@@ -1482,15 +1508,15 @@ function buildHTML(G) {
   const canPart = (k) => hull && SF.canPay(refund(k), D.parts[k].cost);
   const hullCan = (k) => { const r = { ...G.res }; for (const x of RES) r[x] += cost[x] || 0; return SF.canPay(r, D.hulls[k].cost); };
   const groups = ['무기', '방어', '특수'];
-  return `<div class="grid" style="grid-template-columns:minmax(280px,1fr) minmax(300px,1.25fr);align-items:start">
+  return `<div class="grid bgrid" style="grid-template-columns:minmax(280px,1fr) minmax(300px,1.25fr);align-items:start">
     <div class="col">
       <div class="preview">${shipSVG(sh, { slots: !!hull, sel: ui.slot })}</div>
       ${st ? `<div class="stats"><div class="stat">❤ 내구도<b>${st.hp}</b></div><div class="stat">⚔ 공격<b>${st.atk}</b></div><div class="stat">💨 속도<b>${st.spd}</b></div><div class="stat">🛡 막기<b>${st.guard}</b></div></div>` : '<div class="card muted">먼저 아래에서 선체를 고르세요.</div>'}
-      <div class="card col">
+      <div class="card col blook">
         <div class="row"><b>「${esc(sh.name || G.no + '번')}」</b><span class="grow"></span><button class="btn sm" data-act="shipname">✏ 이름</button></div>
         ${lookHTML(G)}
       </div>
-      <div class="card col">
+      <div class="card col blook">
         <b>임무</b>
         <div class="seg"><button class="${sh.role === 'atk' ? 'on' : ''}" data-act="role" data-role="atk">🚀 공격대<br><small>상대 기지로 출격</small></button><button class="${sh.role === 'def' ? 'on' : ''}" data-act="role" data-role="def">🛡 방위대<br><small>우리 기지 2층을 지킴</small></button></div>
         <b>작전 카드</b>
@@ -1784,16 +1810,21 @@ function renderBattle(app) {
       : `<div class="wrap col"><div id="b-head"></div><div id="b-view"></div><div id="b-side"></div></div>`;
     $('#b-view').appendChild(bview.el);
   }
-  $('#b-head').innerHTML = `<div class="card row">
+  $('#b-head').innerHTML = `<div class="card row bhead">
     <span class="phase">${S.phase === 'result' ? '결과' : '전투'}</span><span class="chip">턴 ${b.turn} / ${S.cfg.turns}</span>
     ${asGroup ? `<span class="chip ${S.group.side}">${esc(S.sides[S.group.side].name)} ${S.group.no}번</span>` : ''}
     ${coreBars(b)}
-    ${S.phase === 'result' ? '<button class="btn sm gold" data-act="ceremony">🏆 시상식</button>' : ''}
+    <span class="tools row">${S.phase === 'result' ? '<button class="btn sm gold" data-act="ceremony">🏆 시상식</button>' : ''}
     ${audioBtnsHTML()}
-    ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}
+    ${practice ? '' : '<button class="btn sm ghost" data-act="home">나가기</button>'}</span>
   </div>`;
   bview.sync(b, S.sides, S.code + '|' + b.id);
   if (S.phase === 'result') { $('#b-side').innerHTML = resultHTML(); tickTimers(); return; }
+  // 학생 기기: 긴급 문제가 뜨면 문제 칸을 화면 맨 위로 올림 (휴대폰에서 보기 4개가 한눈에 보이게)
+  if (asGroup && b.sub === 'emg' && ui.emgTop !== b.id + '|' + b.turn) {
+    ui.emgTop = b.id + '|' + b.turn;
+    setTimeout(() => { const el = $('#b-side'); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
+  }
   $('#b-side').innerHTML = asGroup
     ? emgHTML(b, true)
     : `<div class="grid" style="grid-template-columns:1.3fr 1fr;align-items:start">${emgHTML(b, false)}<div class="card col"><b>전투 기록</b><div class="log">${logHTML(b)}</div></div></div>`;
