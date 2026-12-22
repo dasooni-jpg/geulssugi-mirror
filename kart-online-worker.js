@@ -77,6 +77,7 @@ export class KartRoom {
     this.sessions = [];        // {ws, id, name, color}
     this.track = 'snow';
     this.laps = 3;
+    this.physics = 'classic';
     this.seq = 0;
     this.racing = false;
   }
@@ -98,7 +99,7 @@ export class KartRoom {
   }
   sendPlayers() {
     this.broadcast({ t: 'players', players: this.players(), host: this.hostId(),
-                     track: this.track, laps: this.laps });
+                     track: this.track, laps: this.laps, physics: this.physics });
   }
 
   /** 아직 아무도 안 쓰는 카트 색 고르기 */
@@ -142,10 +143,10 @@ export class KartRoom {
 
     server.send(JSON.stringify({
       t: 'room', you: me.id, host: this.hostId(),
-      players: this.players(), track: this.track, laps: this.laps,
+      players: this.players(), track: this.track, laps: this.laps, physics: this.physics,
     }));
     this.broadcast({ t: 'players', players: this.players(), host: this.hostId(),
-                     track: this.track, laps: this.laps }, me.id);
+                     track: this.track, laps: this.laps, physics: this.physics }, me.id);
 
     server.addEventListener('message', (ev) => {
       let m;
@@ -174,12 +175,13 @@ export class KartRoom {
           this.broadcast({ t: 'fin', id: me.id, ms: m.ms | 0, best: m.best | 0 }, me.id);
           break;
 
-        // 방장이 경기장·바퀴 수를 고름
+        // 방장이 경기장·바퀴 수·주행 모드를 고름
         case 'setup':
           if (!isHost) break;
           this.track = String(m.track || 'snow').slice(0, 16);
           this.laps = Math.min(9, Math.max(1, m.laps | 0 || 3));
-          this.broadcast({ t: 'setup', track: this.track, laps: this.laps });
+          this.physics = m.physics === 'kart' ? 'kart' : 'classic';
+          this.broadcast({ t: 'setup', track: this.track, laps: this.laps, physics: this.physics });
           break;
 
         // 방장이 출발 신호
@@ -187,8 +189,9 @@ export class KartRoom {
           if (!isHost) break;
           this.track = String(m.track || this.track).slice(0, 16);
           this.laps = Math.min(9, Math.max(1, m.laps | 0 || this.laps));
+          if (m.physics === 'kart' || m.physics === 'classic') this.physics = m.physics;
           this.racing = true;
-          this.broadcast({ t: 'go', track: this.track, laps: this.laps,
+          this.broadcast({ t: 'go', track: this.track, laps: this.laps, physics: this.physics,
                            seed: m.seed | 0, players: this.players() });
           break;
 
