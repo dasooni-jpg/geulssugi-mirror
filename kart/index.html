@@ -127,16 +127,11 @@ input{font-family:inherit}
 #speedbox .stxt .v{font-size:41px;font-weight:900;letter-spacing:-2px;text-shadow:0 4px 16px rgba(0,0,0,.5)}
 #speedbox .stxt .u{font-size:11px;letter-spacing:3px;color:#cfd9ff;margin-top:3px;font-weight:700}
 #speedbox .gearwrap{position:absolute;left:0;right:0;bottom:-2px;text-align:center}
-#boostbar{position:absolute;left:50%;transform:translateX(-50%);bottom:-10px;width:154px;height:11px;
-  border-radius:99px;background:rgba(10,16,32,.72);overflow:hidden;border:1px solid rgba(255,255,255,.24);
-  box-shadow:0 3px 10px rgba(0,0,0,.35)}
+#boostbar{position:absolute;left:50%;transform:translateX(-50%);bottom:-6px;width:126px;height:7px;
+  border-radius:99px;background:rgba(10,16,32,.6);overflow:hidden;border:1px solid rgba(255,255,255,.18)}
 #boostbar i{display:block;height:100%;width:0%;border-radius:99px;
-  background:linear-gradient(90deg,#2f7cff,#5cd6ff);transition:width .06s linear}
-#boostbar.charging i{background:linear-gradient(90deg,#3fa9ff,#ffaa38);box-shadow:0 0 10px rgba(255,180,60,.65)}
-#boostbar.full i{background:linear-gradient(90deg,#ff9824,#ffe98a);box-shadow:0 0 14px #ffc84d}
-#boostpct{position:absolute;left:50%;transform:translateX(-50%);bottom:-26px;white-space:nowrap;
-  font-size:11px;font-weight:800;letter-spacing:.4px;color:#cfd9ff;text-shadow:0 2px 8px rgba(0,0,0,.65)}
-#boostpct.full{color:#ffe27a}
+  background:linear-gradient(90deg,#4d8dff,#8ad4ff);transition:width .08s linear}
+#boostbar.full i{background:linear-gradient(90deg,#ffb638,#ffe98a);box-shadow:0 0 12px #ffc84d}
 
 /* 오른쪽 아래: 미니맵 */
 #mapbox{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));
@@ -430,7 +425,6 @@ label.fld{display:block;font-size:13px;color:var(--muted);font-weight:700;margin
     </svg>
     <div class="stxt"><div class="v" id="spdv">0</div><div class="u">KM / H</div></div>
     <div id="boostbar"><i id="boostfill"></i></div>
-    <div id="boostpct">⚡ 부스터 0%</div>
   </div>
 
   <div id="mapbox" class="hud-glass"><canvas id="minimap" width="312" height="240"></canvas></div>
@@ -528,14 +522,14 @@ label.fld{display:block;font-size:13px;color:var(--muted);font-weight:700;margin
         <div class="key"><kbd>↑</kbd><kbd>W</kbd> 달리기</div>
         <div class="key"><kbd>↓</kbd><kbd>S</kbd> 브레이크·후진</div>
         <div class="key"><kbd>←</kbd><kbd>→</kbd> 방향 돌리기</div>
-        <div class="key"><kbd>Shift</kbd> 드리프트 / 부스터</div>
-        <div class="key"><kbd>Ctrl</kbd><kbd>Space</kbd><kbd>E</kbd> 아이템 쓰기</div>
+        <div class="key"><kbd>Space</kbd><kbd>Shift</kbd> 드리프트 / 부스터</div>
+        <div class="key"><kbd>Ctrl</kbd><kbd>E</kbd> 아이템 쓰기</div>
         <div class="key"><kbd>C</kbd> 시점 바꾸기</div>
         <div class="key"><kbd>Esc</kbd><kbd>P</kbd> 잠깐 멈춤</div>
         <div class="key"><kbd>R</kbd> 길 위로 되돌리기</div>
       </div>
-      <p class="note">패드·휴대폰은 화면 아래 <b>버튼</b>으로 조작합니다. 코너에서 <b>Shift 드리프트</b>를 하면
-        <b>부스터 게이지</b>가 차오르고, 100%가 되면 <b>⚡ 부스터</b>를 얻습니다(짧은 드리프트 후에는 순간 부스터 발동).</p>
+      <p class="note">패드·휴대폰은 화면 아래 <b>버튼</b>으로 조작합니다. 코너에서 <b>드리프트</b>를 길게 하면
+        노란 불꽃이 모이고, 손을 떼는 순간 <b>부스터</b>가 터집니다.</p>
     </div>
 
     <div class="card">
@@ -590,7 +584,7 @@ label.fld{display:block;font-size:13px;color:var(--muted);font-weight:700;margin
         <div class="key"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 1번 학생 · 위쪽 화면</div>
         <div class="key"><kbd>왼Shift</kbd> 드리프트 <kbd>Q</kbd> 아이템</div>
         <div class="key"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> 2번 학생 · 아래쪽 화면</div>
-        <div class="key"><kbd>오른Shift</kbd><kbd>Enter</kbd> 드리프트 <kbd>/</kbd><kbd>오른Ctrl</kbd> 아이템</div>
+        <div class="key"><kbd>Enter</kbd><kbd>오른Shift</kbd> 드리프트 <kbd>/</kbd><kbd>오른Ctrl</kbd> 아이템</div>
       </div>
     </div>
 
@@ -2177,7 +2171,7 @@ function getPropMesh(gl, kind) {
 
 /* ═════════ 아이템 정의 ═════════
    hint 는 아이템 칸 아래에 뜨는 한 줄 설명이다. 조작 키가 아니라 '무엇을 하는지'를 적는다
-   (아이템 쓰기는 어느 것이든 Ctrl·Space·E, 패드에서는 [아이템] 단추다). */
+   (아이템 쓰기는 어느 것이든 Ctrl·E, 패드에서는 [아이템] 단추다). */
 const ITEMS = {
   boost:  { icon:'⚡',  name:'부스터', hint:'잠깐 아주 빨라져요' },
   banana: { icon:'🍌', name:'바나나', hint:'뒤에 놓아 두어요' },
@@ -2222,12 +2216,10 @@ class Kart {
     this.vx = 0; this.vz = 0;   // 속도 벡터
     this.speed = 0;             // 앞쪽 속도(m/s)
     this.steer = 0;
-    this.yawRate = 0;           // 회전 관성(묵직한 핸들링)
     this.roll = 0; this.pitch = 0;
     this.wheelSpin = 0;
 
     this.drifting = false; this.driftDir = 0; this.driftCharge = 0;
-    this.boostGauge = 0;        // 드리프트로 누적되는 부스터 게이지 (0~1)
     this.boost = 0;             // 남은 부스터 시간
     this.spin = 0;              // 아이템에 맞아 도는 시간
     this.shield = 0;
@@ -2261,7 +2253,7 @@ class Kart {
     this.lapTimes = []; this.bestLap = null; this.lastLapStart = 0;
     this.boost = 0; this.spin = 0; this.shield = 0; this.item = null;
     this.star = 0; this.slip = 0; this.itemHeld = false;
-    this.driftCharge = 0; this.boostGauge = 0; this.drifting = false; this.yawRate = 0; this.roll = 0; this.pitch = 0;
+    this.driftCharge = 0; this.drifting = false; this.roll = 0; this.pitch = 0;
   }
 
   get kmh() { return Math.max(0, this.speed) * 3.6; }
@@ -2305,94 +2297,69 @@ class Kart {
     if (this.slip > 0) this.slip -= dt;
     const slipping = this.slip > 0;
 
-    // ── 엔진 (카트라이더처럼 묵직한 가속·관성) ──
-    const prevSpeed = this.speed;
+    // ── 엔진 ──
     const boosting = this.boost > 0;
     if (boosting) this.boost -= dt;
     const topSpeed = (boosting ? 46 : 33.5) * surfaceTop * (this.isAI ? (0.90 + this.skill * 0.14) : 1)
                    * (this.star > 0 ? 1.12 : 1);            // 별을 쓰면 조금 더 빨라짐
-    let accel = boosting ? 28 : 13.2;
+    let accel = boosting ? 30 : 15.5;
     // 속도가 붙을수록 가속이 둔해짐
-    accel *= clamp(1 - this.speed / (topSpeed + 9), 0.14, 1);
+    accel *= clamp(1 - this.speed / (topSpeed + 8), 0.12, 1);
 
     if (input.gas) this.speed += accel * dt;
     if (input.brake) {
-      if (this.speed > 0.4) this.speed -= 23 * dt;
-      else this.speed -= 8.5 * dt;             // 후진
+      if (this.speed > 0.4) this.speed -= 26 * dt;
+      else this.speed -= 9 * dt;               // 후진
     }
-    // 가속을 떼도 무게감 있게 굴러가도록 저항 완화
-    if (!input.gas && !input.brake) this.speed -= 4.8 * dt * Math.sign(this.speed);
+    if (!input.gas && !input.brake) this.speed -= 6.5 * dt * Math.sign(this.speed);
     // 공기 저항 + 최고 속도 제한
-    this.speed -= this.speed * Math.abs(this.speed) * 0.0014 * dt;
-    if (this.speed > topSpeed) this.speed = damp(this.speed, topSpeed, 2.8, dt);
+    this.speed -= this.speed * Math.abs(this.speed) * 0.0016 * dt * 60 / 60;
+    if (this.speed > topSpeed) this.speed = damp(this.speed, topSpeed, 3.2, dt);
     this.speed = clamp(this.speed, -7, 52);
-    if (this.offRoad && this.speed > topSpeed) this.speed = damp(this.speed, topSpeed, 5.5, dt);
+    if (this.offRoad && this.speed > topSpeed) this.speed = damp(this.speed, topSpeed, 6, dt);
 
-    // ── 조향 (묵직한 핸들 무게감 + 회전 관성) ──
+    // ── 조향 ──
     const st = clamp(input.steer, -1, 1);
-    // 꺾을 때는 묵직하게(7.8), 놓을 때는 자연스럽게 중앙 복귀(10.5)
-    const steerRate = Math.abs(st) > Math.abs(this.steer) ? 7.8 : 10.5;
-    this.steer = damp(this.steer, st, steerRate, dt);
+    this.steer = damp(this.steer, st, 13, dt);
     const sAbs = Math.abs(this.speed);
-    // 아주 느릴 때와 아주 빠를 때는 덜 꺾임 (고속에서 더 안정적)
-    const speedTurn = clamp(sAbs / 7.5, 0, 1) * clamp(1 - (sAbs - 22) / 42, 0.56, 1);
+    // 아주 느릴 때와 아주 빠를 때는 덜 꺾임
+    const speedTurn = clamp(sAbs / 7, 0, 1) * clamp(1 - (sAbs - 26) / 46, 0.62, 1);
     // 얼음 위에서는 핸들이 잘 안 먹는다(넘어지지는 않고 쭉 미끄러진다)
-    let targetTurn = this.steer * 1.92 * speedTurn * surfaceGrip * (slipping ? 0.52 : 1);
+    let turn = this.steer * 2.35 * speedTurn * surfaceGrip * (slipping ? 0.55 : 1);
 
-    // ── 드리프트 (Shift: 묵직하게 미끄러지며 카운터 스티어 지원) ──
-    const wantDrift = input.drift && sAbs > 10 && !this.offRoad;
-    if (wantDrift && !this.drifting && Math.abs(this.steer) > 0.12) {
+    // ── 드리프트 ──
+    const wantDrift = input.drift && sAbs > 11 && !this.offRoad;
+    if (wantDrift && !this.drifting && Math.abs(this.steer) > 0.18) {
       this.drifting = true;
       this.driftDir = Math.sign(this.steer);
       this.driftCharge = 0;
-      // 드리프트 진입 시 차체가 묵직하게 꺾여 들어가는 느낌
-      this.yawRate += this.driftDir * 0.55 * speedTurn;
     }
     if (this.drifting) {
-      if (!input.drift || sAbs < 6.5) {
-        // 손을 떼는 순간 모은 만큼 순간 부스터
-        if (this.driftCharge > 0.55) this.boost = Math.max(this.boost, 0.5 + Math.min(this.driftCharge, 2.4) * 0.55);
+      if (!input.drift || sAbs < 7) {
+        // 손을 떼는 순간 모은 만큼 부스터
+        if (this.driftCharge > 0.85) this.boost = Math.max(this.boost, 0.55 + Math.min(this.driftCharge, 2.6) * 0.52);
         this.drifting = false; this.driftCharge = 0;
       } else {
         this.driftCharge += dt;
-        // 카트라이더식 누적 부스터 게이지 충전 (속도가 빠를수록 더 잘 참)
-        const gaugeRate = 0.34 + clamp(sAbs / 35, 0, 1) * 0.22;
-        this.boostGauge = Math.min(1, this.boostGauge + gaugeRate * dt);
-        // 드리프트 중 약간의 마찰 감속 (무게감)
-        if (!boosting && this.speed > 12) this.speed -= 2.8 * dt;
-        // 같은 방향 입력 시 깊게 꺾이고, 반대 방향(카운터 스티어) 시 각도 완화
-        const driftSteer = clamp(0.58 + this.steer * this.driftDir * 0.65, 0.14, 1.25);
-        targetTurn = (this.driftDir * 1.35 * driftSteer + this.steer * 0.65) * speedTurn * surfaceGrip * (slipping ? 0.55 : 1);
+        // 드리프트 방향으로 더 잘 꺾임
+        turn += this.driftDir * 0.95 * clamp(0.35 + Math.abs(this.steer), 0, 1.35) * speedTurn;
       }
     }
-    // 부스터 게이지가 100% 차고 아이템 칸이 비어 있으면 ⚡ 부스터 지급
-    if (this.boostGauge >= 1 && !this.item && this.itemRolling <= 0 && !this.finished) {
-      this.item = 'boost';
-      this.boostGauge = 0;
-      if (this.isPlayer) sfx('item');
-    } else if (Math.abs(this.steer) > 0.35 && sAbs > 14 && !boosting) {
-      // 일반 급선회 시 타이어 하중에 의한 미세한 감속
-      this.speed -= Math.abs(this.steer) * 1.4 * dt;
-    }
-    if (this.speed < 0) targetTurn = -targetTurn;     // 후진 중에는 반대로
-    // 회전 관성(yawRate): 방향키를 눌렀을 때 가볍게 튀지 않고 묵직하게 돌아감
-    const yawDamp = this.drifting ? 5.8 : 8.5;
-    this.yawRate = damp(this.yawRate, targetTurn, yawDamp, dt);
-    const turn = this.yawRate;
+    if (this.speed < 0) turn = -turn;                 // 후진 중에는 반대로
     this.h += turn * dt;
 
-    // ── 속도 벡터: 평상시는 단단한 접지력, 드리프트 시 묵직한 횡미끄러짐 ──
+    // ── 속도 벡터: 앞 성분은 유지하고 옆 미끄러짐만 서서히 잡음 ──
     const nfx = Math.sin(this.h), nfz = Math.cos(this.h);
     const fwdSpeed = this.vx * nfx + this.vz * nfz;
     let latx = this.vx - nfx * fwdSpeed, latz = this.vz - nfz * fwdSpeed;
     // 회전으로 생기는 옆 미끄러짐을 더해 줌
-    const slideAdd = turn * this.speed * (this.drifting ? 0.52 : 0.08);
+    const slideAdd = turn * this.speed * (this.drifting ? 0.46 : 0.12);
     latx += nfz * slideAdd; latz += -nfx * slideAdd;
-    const grip = (this.drifting ? 1.65 : 12.5) * surfaceGrip * (slipping ? 0.30 : 1);
+    const grip = (this.drifting ? 2.0 : 9.5) * surfaceGrip * (slipping ? 0.32 : 1);
     const keep = Math.exp(-grip * dt);
     latx *= keep; latz *= keep;
     const latLen = Math.hypot(latx, latz);
-    const latMax = 16;
+    const latMax = 15;
     if (latLen > latMax) { latx *= latMax / latLen; latz *= latMax / latLen; }
     this.vx = nfx * this.speed + latx;
     this.vz = nfz * this.speed + latz;
@@ -2428,13 +2395,11 @@ class Kart {
     }
     this.y = damp(this.y, targetY, 12, dt);
     const bankHere = track.bank[loc2.i];
-    const targetRoll = -this.steer * clamp(sAbs / 24, 0, 1) * 0.18
-                     + (this.drifting ? this.driftDir * 0.18 : 0) + bankHere * 0.9;
-    this.roll = damp(this.roll, targetRoll, 6.5, dt);
+    const targetRoll = -this.steer * clamp(sAbs / 26, 0, 1) * 0.14
+                     + (this.drifting ? this.driftDir * 0.14 : 0) + bankHere * 0.9;
+    this.roll = damp(this.roll, targetRoll, 8, dt);
     const slope = Math.asin(clamp(track.fwd[loc2.i*3+1], -1, 1));
-    // 가속·부스터 시 차체 뒤가 살짝 눌리고, 브레이크 시 앞이 숙여지는 무게 이동
-    const accelPitch = dt > 0 ? clamp((this.speed - prevSpeed) / dt * 0.0022, -0.055, 0.055) : 0;
-    this.pitch = damp(this.pitch, -slope - accelPitch, 6.5, dt);
+    this.pitch = damp(this.pitch, -slope, 6, dt);
     this.wheelSpin += (this.speed / 0.34) * dt;
 
     // ── 오래 갇혀 있으면 자동으로 길 위로 ──
@@ -2473,7 +2438,7 @@ class Kart {
   respawn(track) {
     this.respawnT = 0.9;
     this.speed = 0; this.vx = 0; this.vz = 0;
-    this.drifting = false; this.driftCharge = 0; this.yawRate = 0; this.spin = 0;
+    this.drifting = false; this.driftCharge = 0; this.spin = 0;
   }
   /** 아이템에 맞음 */
   hit(dur) {
@@ -2513,7 +2478,7 @@ function aiControl(k, track, race, dt) {
   const target = track.surface(j, lineLat, [0,0,0]);
   const want = Math.atan2(target[0] - k.x, target[2] - k.z);
   const diff = wrapAngle(want - k.h);
-  let steer = clamp(diff * 3.4, -1, 1);
+  let steer = clamp(diff * 3.1, -1, 1);
 
   // 앞차와 부딪히지 않게 살짝 비켜감
   for (const o of race.karts) {
@@ -2602,7 +2567,7 @@ class ViewCam {
       this.pos[0] = tx; this.pos[1] = ty; this.pos[2] = tz;
       this.ready = true;
     } else {
-      const rate = this.mode === 2 ? 40 : 6.2;
+      const rate = this.mode === 2 ? 40 : 7.5;
       this.pos[0] = damp(this.pos[0], tx, rate, dt);
       this.pos[1] = damp(this.pos[1], ty, rate * 0.9, dt);
       this.pos[2] = damp(this.pos[2], tz, rate, dt);
@@ -3131,7 +3096,7 @@ const KEYSETS = {
   solo: {
     gas:['ArrowUp','KeyW'], brake:['ArrowDown','KeyS'],
     left:['ArrowLeft','KeyA'], right:['ArrowRight','KeyD'],
-    drift:['ShiftLeft','ShiftRight'], item:['ControlLeft','ControlRight','Space','KeyE'],
+    drift:['Space','ShiftLeft','ShiftRight'], item:['ControlLeft','ControlRight','KeyE'],
   },
   p1: {
     gas:['KeyW'], brake:['KeyS'], left:['KeyA'], right:['KeyD'],
@@ -3139,7 +3104,7 @@ const KEYSETS = {
   },
   p2: {
     gas:['ArrowUp'], brake:['ArrowDown'], left:['ArrowLeft'], right:['ArrowRight'],
-    drift:['ShiftRight','Enter'], item:['Slash','ControlRight'],
+    drift:['Enter','ShiftRight'], item:['Slash','ControlRight'],
   },
 };
 const anyKey = (list) => list.some(c => keys[c]);
@@ -3253,7 +3218,7 @@ function hudInit() {
   hudEls.lap = $('#lapv'); hudEls.time = $('#timev'); hudEls.split = $('#splitv');
   hudEls.posn = $('#posn'); hudEls.posof = $('#posof'); hudEls.posbox = $('#posbox');
   hudEls.spdv = $('#spdv'); hudEls.arc = $('#spdarc');
-  hudEls.boost = $('#boostfill'); hudEls.boostbar = $('#boostbar'); hudEls.boostpct = $('#boostpct');
+  hudEls.boost = $('#boostfill'); hudEls.boostbar = $('#boostbar');
   hudEls.item = $('#itembox'); hudEls.itemhint = $('#itemhint');
   hudEls.board = $('#board'); hudEls.count = $('#count'); hudEls.toast = $('#toast');
   hudEls.warn = $('#warn'); hudEls.speedfx = $('#speedfx');
@@ -3262,7 +3227,7 @@ function hudInit() {
 }
 
 const hudState = { lap:-1, pos:-1, spd:-1, item:'', count:'', warn:false, boostFull:false,
-                   boostCharging:false, boostPct:-1, lapsDone:0, splitUntil:0 };
+                   lapsDone:0, splitUntil:0 };
 
 /* 경기장별 '한 바퀴 최고 기록' — 기록 도전뿐 아니라 어느 모드에서 달려도 쌓인다.
    기록 도전의 전체 기록(kart.best.…)과는 다른 값이라 열쇠도 따로 쓴다. */
@@ -3326,25 +3291,14 @@ function hudUpdate(race, player) {
     const t = clamp(kmh / 170, 0, 1);
     hudEls.arc.setAttribute('stroke-dasharray', (hudEls.arcLen * t) + ' ' + hudEls.arcLen);
   }
-  // 드리프트 누적 부스터 게이지 막대
-  const chg = clamp(player.boostGauge || 0, 0, 1);
-  const pct = Math.round(chg * 100);
+  // 드리프트 충전 막대
+  const chg = player.drifting ? clamp(player.driftCharge / 2.2, 0, 1)
+            : (player.boost > 0 ? clamp(player.boost / 2.3, 0, 1) : 0);
   hudEls.boost.style.width = (chg * 100) + '%';
-  const full = chg >= 1 || player.boost > 0;
-  const charging = !!player.drifting && !full;
+  const full = chg > 0.85;
   if (full !== hudState.boostFull) {
     hudState.boostFull = full;
     hudEls.boostbar.classList.toggle('full', full);
-    if (hudEls.boostpct) hudEls.boostpct.classList.toggle('full', full);
-  }
-  if (charging !== hudState.boostCharging) {
-    hudState.boostCharging = charging;
-    hudEls.boostbar.classList.toggle('charging', charging);
-  }
-  const pctKey = player.boost > 0 ? -2 : pct;
-  if (hudEls.boostpct && pctKey !== hudState.boostPct) {
-    hudState.boostPct = pctKey;
-    hudEls.boostpct.textContent = player.boost > 0 ? '🔥 부스터 발동!' : (pct >= 100 ? '⚡ 부스터 대기!' : '⚡ 부스터 ' + pct + '%');
   }
   // 아이템 칸
   const ikey = player.itemRolling > 0 ? '?' : (player.item || '');
