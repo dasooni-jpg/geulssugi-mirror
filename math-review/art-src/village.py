@@ -177,8 +177,8 @@ def d_fountain():
     g = mat('#e4f7ff', .05, 0, 1)
     for k in range(10):
         a = k * math.tau / 10; [ball(math.cos(a) * (.05 + t * .62), math.sin(a) * (.05 + t * .62), 1.2 + .55 * t - 1.35 * t * t, .035 - t * .008, g) for t in [i / 12 for i in range(13)]]
-def d_balloon():
-    item(300, 420, 3.1, 0, 84); cs = ['#ef5b57', '#ffffff', '#ffb52e']; n = 72; vs, fs, mi = [], [], []; rows = 26
+def d_balloon(cs=('#ef5b57', '#ffffff', '#ffb52e')):
+    item(300, 420, 3.1, 0, 84); n = 72; vs, fs, mi = [], [], []; rows = 26
     prof = [(math.sin(t * math.pi * .86) ** .9, math.cos(t * math.pi * .86)) for t in [j / rows for j in range(rows + 1)]]
     for r, z in prof: vs += [(r * (1 + .02 * abs(math.sin(i / n * math.pi * 12))) * math.cos(i * math.tau / n), r * math.sin(i * math.tau / n), z) for i in range(n)]
     for j in range(rows):
@@ -215,8 +215,24 @@ def room(i):
         if i == 5: cyl(-3.0, -.8, B, .42, 1.0, mat('#f08b47', .35, 0, .6), n=64); cyl(3.0, -.8, B, .5, 1.15, mat('#e4572e', .35, 0, .6), .004, .01, 64); ball(-1.9, -1.0, B + .35, .35, mat('#ffb347', .3, 0, .7)); ball(1.9, -1.1, B + .28, .28, mat('#5aa9e6', .3, 0, .7)); [cyl(x, .7, T, .25, .55, mat(c, .4, 0, .5), k, .01, 48) for x, c, k in ((-2.6, '#ffb347', .004), (-1.6, '#6cc28a', .25), (1.5, '#f08b47', .004), (2.6, '#9b7ede', .25))]; ball(0, .7, T + .28, .28, mat('#e4572e', .3, 0, .7))
         c = cam((0, -13.5, 3.0), 88, 58); c.data.dof.use_dof = True; c.data.dof.focus_distance = 12.6; c.data.dof.aperture_fstop = .9
     return f
-def back(): # 마을 뒤 흐릿한 풍경은 village 를 그대로 씀
-    pass
-jobs = dict(village=village, **{f's{i + 1}': one(i) for i in range(6)}, **{f'r{i + 1}': room(i) for i in range(6)}, d_lamp=d_lamp, d_flowers=d_flowers, d_fountain=d_fountain, d_balloon=d_balloon, d_kite=d_kite, d_mill=d_mill, wheel=wheel)
+# 대결용: 모둠마다 색이 다른 열기구 여섯 개와 하늘 배경
+DUEL = [('#e5484d', '#ff8f8a'), ('#2f6fde', '#8db8ff'), ('#2e9e5b', '#93dba9'), ('#f2b705', '#ffe48a'), ('#8e4ec6', '#cfa6f2'), ('#0f9fb0', '#8fe0e8')]
+def duel(i): return lambda: d_balloon((DUEL[i][0], '#ffffff', DUEL[i][1]))
+def skyland():
+    s = reset(2000, 1125, SM, False); s.render.image_settings.color_mode = 'RGB'; sun(3.4, (52, 6, -34), .12); sky(s, '#dff3ff', '#57aef0', .55, .95); W, n = 90, 150
+    hill = lambda x, y: 1.5 * math.sin(x * .13 + 1) * math.sin(y * .1) + 1.3 * noise.noise((x * .1, y * .1, 5)) + max(0, y - 22) * .05
+    vs = [((i / n - .5) * W, j / n * 60, hill((i / n - .5) * W, j / n * 60)) for j in range(n + 1) for i in range(n + 1)]; fs = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)]
+    me = bpy.data.meshes.new('g'); me.from_pydata(vs, [], fs); o = bpy.data.objects.new('g', me); bpy.context.collection.objects.link(o); me.materials.append(noisy('#74b84f', '#a2d873', .3, 'grass')); [setattr(p, 'use_smooth', True) for p in me.polygons]
+    R = random.Random(4); C = ['#4fae52', '#63bb52', '#3f9f5d', '#7cc65a']; TR = {(f, c): proto(lambda: f(0, 0, 0, 1, c)) for f in (pine, tree) for c in C}
+    for _ in range(170):
+        x, y = R.uniform(-34, 34), R.uniform(9, 52)
+        if abs(x) < 9 and y < 20: continue
+        put(TR[(pine if R.random() < .45 else tree, R.choice(C))], x, y, hill(x, y) - .05, R.uniform(3.4, 5.2), R.uniform(0, 6))
+    for x, y, q, c in ((-13, 26, 5, '#d9693a'), (14, 30, 5.5, '#2b66a8'), (4, 38, 5, '#b52b72'), (-5, 42, 5, '#5e45a8')): house(x, y, hill(x, y), q, c)
+    cl = mat('#ffffff', 1, 0, 0, .55)
+    for x, z, q in ((-21, 17, 2.2), (-7, 23, 2.0), (9, 18.5, 1.6), (22, 23, 2.5), (31, 14.5, 1.5), (-33, 25, 1.8)):
+        for dx, dz, r in ((-1.25, 0, .55), (-.45, .28, .85), (.45, .18, .72), (1.2, -.03, .48), (0, -.12, .7)): ball(x + dx * q, 52, z + dz * q, r * q, cl, .8)
+    cam((0, -14, 6.2), 97, 34)
+jobs = dict(village=village, **{f's{i + 1}': one(i) for i in range(6)}, **{f'r{i + 1}': room(i) for i in range(6)}, d_lamp=d_lamp, d_flowers=d_flowers, d_fountain=d_fountain, d_balloon=d_balloon, d_kite=d_kite, d_mill=d_mill, wheel=wheel, skyland=skyland, **{f't{i + 1}': duel(i) for i in range(6)})
 for n, f in jobs.items():
     if n.startswith(only): f(); shot(os.path.join(os.path.abspath(out), n + '.png'))
