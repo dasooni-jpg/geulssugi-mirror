@@ -113,6 +113,11 @@ async function main() {
   assert.notEqual(now[2], a[2]); assert.equal(now[3], a[3]);
   await p.getByLabel('1번 빼기', { exact: true }).click(); await check(19, '빼기');
   await p.click('#undo'); await check(20, '되돌리기');
+  /* 마스코트 넣기·빼기: 문제는 그대로이고, 고른 것은 새로고침해도 남음 */
+  const pics = () => p.locator('.head .mascot').count(), was = await texts();
+  assert.equal(await pics(), 2);
+  await p.uncheck('#showPic'); assert.equal(await pics(), 0); await check(20, '마스코트 빼기'); assert.deepEqual(await texts(), was);
+  await shot('nopic');
   await p.fill('#title', '비와 비율 <b>평가</b>');
   assert.match(await p.textContent('#pages-q h3'), /<b>평가/);
   await p.fill('#title', '');
@@ -127,6 +132,8 @@ async function main() {
   await p.locator('#saved .open').click();
   assert.equal(await p.textContent('#pages-q .foot span'), id);
   await check(20, '다시 열기');
+  assert.equal(await p.isChecked('#showPic'), false); assert.equal(await pics(), 0);
+  await p.check('#showPic'); assert.equal(await pics(), 2);
 
   /* 최고 난도 섞기: 구역 세 개, 문항 수 */
   await p.getByRole('button', { name: '기본 10 + 심화 7 + 최고 3', exact: true }).click();

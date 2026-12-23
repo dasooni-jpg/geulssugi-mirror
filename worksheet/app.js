@@ -14,7 +14,7 @@
 
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-  const set = Object.assign({ grade: 6, term: 1, topics: [], basic: 15, hard: 5, top: 0, bug: 0, title: '', space: 'm', cols: '2', size: 'm', order: 'unit', showTopic: false, showSol: true }, load(KEY_SET, {}));
+  const set = Object.assign({ grade: 6, term: 1, topics: [], basic: 15, hard: 5, top: 0, bug: 0, title: '', space: 'm', cols: '2', size: 'm', order: 'unit', showTopic: false, showSol: true, showPic: true }, load(KEY_SET, {}));
   set.topics = set.topics.filter(BANK.isTopic);
   let sheet = null, before = null, opened = new Set();
   const keep = () => store(KEY_SET, set);
@@ -148,7 +148,7 @@
       if (!done.length) {
         const h = el('div', 'head'), t = el('h3'); t.textContent = title + (answer ? ` (정답${set.showSol ? '과 풀이' : ''})` : ''); h.append(t);
         if (!answer) h.append(el('div', 'who', `<span><u></u> 학년 &nbsp;<u></u> 반 &nbsp;<u></u> 번 &nbsp; 이름 <u class="name"></u></span><span>맞힌 문제 <u></u> / ${sheet.items.length}</span>`));
-        const pic = $('logo').cloneNode(); pic.removeAttribute('id'); pic.className = 'mascot'; h.append(pic);
+        if (set.showPic) { const pic = $('logo').cloneNode(); pic.removeAttribute('id'); pic.className = 'mascot'; h.classList.add('pic-on'); h.append(pic); }
         page.append(h);
       }
       body = el('div', 'body' + (cols === 2 ? ' two' : '')); for (let i = 0; i < cols; i++) body.append(el('div', 'col'));
@@ -204,7 +204,7 @@
   document.querySelectorAll('[data-step]').forEach(b => { const [k, d] = b.dataset.step.split(','); b.onclick = () => setCount(k, set[k] + Number(d)); });
   KINDS.forEach(k => { $('n-' + k).onchange = e => setCount(k, e.target.value); });
   ['space', 'cols', 'size', 'order'].forEach(k => { $(k).value = set[k]; $(k).onchange = e => { set[k] = e.target.value; keep(); if (k === 'order') { if (sheet) say('문제 순서는 학습지를 새로 만들 때 적용됩니다.'); } else render(); }; });
-  ['showTopic', 'showSol'].forEach(k => { $(k).checked = set[k]; $(k).onchange = e => { set[k] = e.target.checked; keep(); render(); }; });
+  ['showTopic', 'showSol', 'showPic'].forEach(k => { $(k).checked = set[k]; $(k).onchange = e => { set[k] = e.target.checked; keep(); render(); }; });
   $('title').value = set.title; $('title').oninput = e => { set.title = e.target.value; keep(); if (sheet) { sheet.title = set.title.trim(); render(); } };
   $('make').onclick = make; $('save').onclick = save;
   $('undo').onclick = () => { sheet.items = before; before = null; render(); say('되돌렸습니다.'); };
