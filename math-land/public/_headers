@@ -6,3 +6,10 @@
   Cache-Control: public, max-age=604800
 /*.webp
   Cache-Control: public, max-age=604800
+# daramnote.com 에서 Cloudflare 방문 분석 코드가 자동으로 끼어들지 않게 함
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/teacher
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/board
+  Cache-Control: public, max-age=0, must-revalidate, no-transform

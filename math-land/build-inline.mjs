@@ -23,7 +23,7 @@ export default { fetch(req, env, ctx) {
   if (p.startsWith('/api/')) return api.fetch(req, env, ctx);
   if (p.endsWith('.html')) return Response.redirect(url.origin + p.replace(/(index)?\\.html$/, '') + url.search, 307);
   const f = Object.hasOwn(FILES, p) ? FILES[p] : null; if (!f) return new Response('없는 주소예요', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
-  const headers = { ...EXTRA, 'content-type': f.type, 'cache-control': f.type.startsWith("font") || f.type === "image/webp" ? 'public, max-age=604800' : 'public, max-age=0, must-revalidate', etag: f.tag };
+  const headers = { ...EXTRA, 'content-type': f.type, 'cache-control': f.type.startsWith("font") || f.type === "image/webp" ? 'public, max-age=604800' : 'public, max-age=0, must-revalidate, no-transform', etag: f.tag };
   if ((req.headers.get('if-none-match') || '').includes(f.tag)) return new Response(null, { status: 304, headers });
   return new Response(f.body, { headers });
 } };
