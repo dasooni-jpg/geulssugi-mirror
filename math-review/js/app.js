@@ -5,7 +5,7 @@
   let mem = { star: {}, best: {}, set: {}, last: {} };
   try { mem = Object.assign(mem, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장을 막아 둔 기기에서는 켜 둔 동안만 기억함 */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* 위와 같음 */ } };
-  const cfg = (k) => { if (k === 'count') { const n = +qs.get('n'); if (n >= 3 && n <= 20) return Math.floor(n); } return mem.set[k] !== undefined ? mem.set[k] : RULES[k]; };
+  const cfg = (k) => { if (k === 'count') { const n = +qs.get('n'); if (n >= 3 && n <= 20) return Math.floor(n); } if (k === 'duel' && qs.get('duel') === '1') return true; return mem.set[k] !== undefined ? mem.set[k] : RULES[k]; };
   const st = (u, s) => mem.star[u + '-' + s] || 0, unitStars = (u) => [1, 2, 3].reduce((a, s) => a + st(u, s), 0), allStars = () => U.reduce((a, u) => a + unitStars(u.no), 0);
   const starRow = (n, m = 3) => `<span class="stars" aria-label="별 ${m}개 중 ${n}개">${Array.from({ length: m }, (_, i) => `<i class="${i < n ? 'on' : ''}">★</i>`).join('')}</span>`;
   // 소리 (파일 없이 기기가 냄)
@@ -20,12 +20,12 @@
 
   function home() {
     const n = allStars(), nd = Math.min(MR.decor.length, Math.floor(n / RULES.decorEvery)), left = nd < MR.decor.length ? (nd + 1) * RULES.decorEvery - n : 0;
-    go(`<header class="top"><div><h1>다람 수학 마을</h1><p>6학년 2학기 수학 복습</p></div><div class="tr"><span class="tot">★ ${n} / 54</span><button class="ghost" data-b="rec">내 기록</button><button class="ghost" data-b="set">설정</button></div></header>
+    go(`<header class="top"><div><h1>다람 수학 마을</h1><p>6학년 2학기 수학 복습</p></div><div class="tr"><span class="tot">★ ${n} / 54</span>${cfg('duel') ? '<button class="ghost vs" data-b="duel">대결</button>' : ''}<button class="ghost" data-b="rec">내 기록</button><button class="ghost" data-b="set">설정</button></div></header>
       <main class="mapw">${MR.map(unitStars, n)}</main>
       <section class="list" aria-label="가게 고르기">${U.map(u => `<button class="card" data-u="${u.no}" style="--c:${u.color};--p:${u.pale}"><img src="${MR.A(`art/s${u.no}.webp`)}" alt=""><span><b>${u.no}. ${u.shop}</b><small>${u.name}</small></span><em>★ ${unitStars(u.no)}</em></button>`).join('')}</section>
       <footer class="next">${n ? '' : '가게를 눌러 문제를 풀어 보세요. '}${left ? `별을 ${left}개 더 모으면 마을에 <b>${MR.decor[nd]}</b>${MR.J.i(MR.decor[nd]).slice(MR.decor[nd].length)} 생겨요.` : '마을이 모두 꾸며졌어요!'}</footer>`, 'home'); back(null);
     on('[data-u]', b => shop(+b.dataset.u)); app.querySelectorAll('g[data-u]').forEach(g => g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shop(+g.dataset.u); } });
-    on('[data-b=rec]', record); on('[data-b=set]', settings);
+    on('[data-b=duel]', () => duel.setup()); on('[data-b=rec]', record); on('[data-b=set]', settings);
   }
   function shop(no) {
     const u = U.find(x => x.no === no);
@@ -93,11 +93,12 @@
   }
   function settings() {
     const opt = (k, v, t) => `<button data-set="${k}" data-v='${JSON.stringify(v)}' class="${cfg(k) === v ? 'on' : ''}" aria-pressed="${cfg(k) === v}">${t}</button>`;
-    go(`<header class="top"><button class="ghost" data-b="home">← 마을</button><div class="ttl"><h1>설정</h1><p>이 기기에만 적용돼요</p></div><span></span></header><main class="setw"><section><h2>한 단계 문제 수</h2><div class="seg">${[5, 8, 10].map(n => opt('count', n, n + '문제')).join('')}</div>${qs.get('n') ? '<p class="mini">지금은 주소에 적힌 문제 수가 먼저 쓰여요.</p>' : ''}</section><section><h2>힌트 단추</h2><div class="seg">${opt('hint', true, '보이기')}${opt('hint', false, '숨기기')}</div></section><section><h2>효과음</h2><div class="seg">${opt('sound', false, '끄기')}${opt('sound', true, '켜기')}</div></section><section><h2>단원 바로 열기 주소</h2><p class="mini">학생에게 특정 단계를 바로 열어 주고 싶을 때 써요.</p><div class="seg wrap"><select id="lu" aria-label="단원">${U.map(u => `<option value="${u.no}">${u.no}단원 ${u.name}</option>`).join('')}</select><select id="ls" aria-label="단계"><option value="1">1단계</option><option value="2">2단계</option><option value="3">3단계</option></select></div><input id="lk" readonly aria-label="바로 열기 주소"></section><section><h2>기록 지우기</h2><button class="danger" data-b="wipe">별과 기록 모두 지우기</button></section></main>`, 'setting'); back(home);
+    go(`<header class="top"><button class="ghost" data-b="home">← 마을</button><div class="ttl"><h1>설정</h1><p>이 기기에만 적용돼요</p></div><span></span></header><main class="setw"><section><h2>한 단계 문제 수</h2><div class="seg">${[5, 8, 10].map(n => opt('count', n, n + '문제')).join('')}</div>${qs.get('n') ? '<p class="mini">지금은 주소에 적힌 문제 수가 먼저 쓰여요.</p>' : ''}</section><section><h2>힌트 단추</h2><div class="seg">${opt('hint', true, '보이기')}${opt('hint', false, '숨기기')}</div></section><section><h2>효과음</h2><div class="seg">${opt('sound', false, '끄기')}${opt('sound', true, '켜기')}</div></section><section><h2>대결 방식 (짝·모둠)</h2><div class="seg">${opt('duel', false, '숨기기')}${opt('duel', true, '보이기')}</div><p class="mini">${cfg('duel') ? '켜져 있어요. 마을 화면 위쪽의 [대결]을 눌러 시작해요.' : '지금은 꺼져 있어요. [보이기]를 누르면 마을 화면에 [대결] 단추가 생겨요.'}</p></section><section><h2>단원 바로 열기 주소</h2><p class="mini">학생에게 특정 단계를 바로 열어 주고 싶을 때 써요.</p><div class="seg wrap"><select id="lu" aria-label="단원">${U.map(u => `<option value="${u.no}">${u.no}단원 ${u.name}</option>`).join('')}</select><select id="ls" aria-label="단계"><option value="1">1단계</option><option value="2">2단계</option><option value="3">3단계</option></select></div><input id="lk" readonly aria-label="바로 열기 주소"></section><section><h2>기록 지우기</h2><button class="danger" data-b="wipe">별과 기록 모두 지우기</button></section></main>`, 'setting'); back(home);
     on('[data-b=home]', home); on('[data-set]', b => { mem.set[b.dataset.set] = JSON.parse(b.dataset.v); save(); settings(); if (b.dataset.set === 'sound') beep(SND.ok); });
     const lk = app.querySelector('#lk'), up = () => lk.value = location.href.split(/[?#]/)[0] + `?unit=${app.querySelector('#lu').value}&stage=${app.querySelector('#ls').value}`; app.querySelector('#lu').onchange = app.querySelector('#ls').onchange = up; up(); lk.onfocus = () => lk.select();
     on('[data-b=wipe]', () => { if (confirm('별과 기록을 모두 지울까요? 되돌릴 수 없어요.')) { mem = { star: {}, best: {}, last: {}, set: mem.set }; save(); home(); } });
   }
-  const qu = +qs.get('unit'), qst = +qs.get('stage'); if (qu >= 1 && qu <= 6) { qst >= 1 && qst <= 3 ? play(qu, qst) : shop(qu); } else home();
-  if (window.__test) Object.assign(window.__test, { play, shop, home, record, settings });
+  const duel = MR.duel({ app, go, on, cfg, put: (k, v) => { mem.set[k] = v; save(); }, back, beep, SND, home, seed: +qs.get('seed') });
+  const qu = +qs.get('unit'), qst = +qs.get('stage'); if (qu >= 1 && qu <= 6) { qst >= 1 && qst <= 3 ? play(qu, qst) : shop(qu); } else { home(); if (qs.get('duel') === '1') duel.setup(); }
+  if (window.__test) Object.assign(window.__test, { play, shop, home, record, settings, duelSetup: duel.setup });
 })();

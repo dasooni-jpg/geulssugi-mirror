@@ -233,6 +233,6 @@ def skyland():
     for x, z, q in ((-21, 17, 2.2), (-7, 23, 2.0), (9, 18.5, 1.6), (22, 23, 2.5), (31, 14.5, 1.5), (-33, 25, 1.8)):
         for dx, dz, r in ((-1.25, 0, .55), (-.45, .28, .85), (.45, .18, .72), (1.2, -.03, .48), (0, -.12, .7)): ball(x + dx * q, 52, z + dz * q, r * q, cl, .8)
     cam((0, -14, 6.2), 97, 34)
-jobs = dict(village=village, **{f's{i + 1}': one(i) for i in range(6)}, **{f'r{i + 1}': room(i) for i in range(6)}, d_lamp=d_lamp, d_flowers=d_flowers, d_fountain=d_fountain, d_balloon=d_balloon, d_kite=d_kite, d_mill=d_mill, wheel=wheel, skyland=skyland, **{f't{i + 1}': duel(i) for i in range(6)})
+jobs = dict(village=village, **{f's{i + 1}': one(i) for i in range(6)}, **{f'r{i + 1}': room(i) for i in range(6)}, d_lamp=d_lamp, d_flowers=d_flowers, d_fountain=d_fountain, d_balloon=d_balloon, d_kite=d_kite, d_mill=d_mill, wheel=wheel, hills=skyland, **{f't{i + 1}': duel(i) for i in range(6)})
 for n, f in jobs.items():
     if n.startswith(only): f(); shot(os.path.join(os.path.abspath(out), n + '.png'))
