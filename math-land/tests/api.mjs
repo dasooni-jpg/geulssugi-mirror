@@ -21,9 +21,10 @@ const T = await connect(room, { role: 'teacher', key }), B = await connect(room,
 await T.until(c => c.state?.players.filter(p => p.on).length === 3, '3명 접속');
 // 권한 없는 조작
 const bad = await connect(room, { role: 'teacher', key: 'x' }); await bad.until(c => c.msgs.some(m => m.t === 'gone'), '틀린 열쇠 거절'); assert.ok((await bad.do({ t: 'start' })).error);
-for (const t of ['start', 'end', 'kick', 'rename', 'move', 'close']) assert.ok((await S[0].do({ t, pid: J[2].pid })).error); assert.ok((await B.do({ t: 'start' })).error); assert.equal(T.state.phase, 'lobby');
+for (const t of ['start', 'end', 'kick', 'rename', 'move', 'close', 'scenery']) assert.ok((await S[0].do({ t, pid: J[2].pid })).error); assert.ok((await B.do({ t: 'start' })).error); assert.equal(T.state.phase, 'lobby');
 assert.ok((await S[0].do({ t: 'target', cell: 1 })).error);
 B.ws.send('엉뚱한 글'); B.ws.send('null'); B.ws.send('ping'); await B.until(c => c.pong, 'pong');
+assert.equal((await T.do({ t: 'scenery', on: false })).error, undefined); await S[0].until(c => c.state.scenery === false, '배·구름 끄기'); await T.do({ t: 'scenery', on: true });
 assert.equal((await T.do({ t: 'start' })).error, undefined); await S[0].until(c => c.state?.phase === 'play', '시작');
 // 풀기: 보이는 글만으로 답을 구함 (a ÷ b)
 const solve = p => { const m = p.text.match(/^(\d+) ÷ (\d+)/); return { n: m[1], d: m[2] }; };

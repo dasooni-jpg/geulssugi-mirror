@@ -171,6 +171,10 @@ test('역전 시간: 처음엔 꺼져 있고, 켜면 마지막 3분에 칸이 �
   const run = (cfg, now, team) => { const { g, P } = room([1, 1], cfg); g.owner[LAYOUT[2].star[0]] = 1; const n = g.score(team); solve(g, P[team][0], free(g, team)[0], now); return g.score(team) - n; };
   assert.equal(run({}, late, 0), 1); assert.equal(run({ comeback: true }, 1000, 0), 1); assert.equal(run({ comeback: true }, late, 0), 2); assert.equal(run({ comeback: true }, late, 1), 1);
 });
+test('배·구름: 처음엔 켜져 있고, 교사가 끄고 켤 수 있음', () => {
+  const g = Game.create({ topics: ['c1u1'] }); assert.equal(g.publicView(0).scenery, true); ok(g.decorate(false)); assert.equal(g.publicView(0).scenery, false); assert.ok(g.decorate('아무 말').error); assert.equal(g.scenery, false); ok(g.decorate(true)); assert.equal(g.publicView(0).scenery, true);
+  assert.equal(Game.create({ topics: ['c1u1'], scenery: false }).publicView(0).scenery, false); assert.equal(Game.from(JSON.stringify({ ...g, scenery: undefined })).publicView(0).scenery, true, '고치기 전에 열린 방은 켜진 채로 이어짐');
+});
 test('특별상: 기록이 있는 상만, 학생이 있는 모둠에게', () => {
   const { g, P } = room([2, 1]); solve(g, P[0][0], free(g, 0)[0], 1); g.tally[0].explain = 2; ok(g.end(5));
   const a = g.boardView(5).awards; assert.deepEqual(a.map(x => x.name), ['꼼꼼상', '설명 나눔상']); assert.deepEqual(a[0].teams, [0]);

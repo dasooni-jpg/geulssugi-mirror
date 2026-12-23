@@ -11,7 +11,7 @@ $('#find').onsubmit = async function (e) { e.preventDefault(); const r = $('#num
 
 function draw() {
   if (S.phase === 'lobby') { show('lobby'); fill($('#lteams'), S.teams.map(function (t, i) { const d = el('div'), x = tag(i); x.textContent = teamName(i) + ' ' + t.size + '명'; d.appendChild(castle(i)); d.appendChild(x); return d; })); return; }
-  if (S.phase === 'end') { if (!ended) { ended = true; finish(); if (was && was !== 'end') ceremony(); else show('end'); } return; }
+  if (S.phase === 'end') { if (!ended) { ended = true; finish(); if (was && was !== 'end' && S.ranks.length) ceremony(); else show('end'); } return; }
   show('game'); map.draw(S);
   const max = Math.max.apply(null, S.teams.map(t => t.score).concat(20));
   fill($('#scores'), S.teams.map(function (t, i) { const r = el('div', 'sc'), b = el('div', 'bar'), f = el('i', 'tm' + i); f.style.width = t.score / max * 100 + '%'; b.appendChild(f); r.appendChild(castle(i)); r.appendChild(tag(i)); r.appendChild(b); r.appendChild(el('b', 'num', t.score)); return r; }));
@@ -20,11 +20,11 @@ function draw() {
     const t = l.kind === 'star' ? teamName(l.team) + '이 별 칸을 차지했어요 (+3칸)' : l.kind === 'explain' ? teamName(l.team) + '이 별 칸 풀이를 설명하고 있어요' : l.kind === 'comeback' ? teamName(l.team) + '이 역전 시간에 1칸을 더 얻었어요' : l.kind === 'bonus' ? teamName(l.team) + ' 모두 정답! 1칸을 더 얻었어요' : l.from >= 0 ? teamName(l.team) + '이 ' + teamName(l.from) + ' 땅을 빼앗았어요' : '';
     if (t) $('#news').textContent = t;
   });
-  if (S.phase === 'pause') $('#news').textContent = '잠깐 멈췄어요';
+  if (S.phase === 'pause') $('#news').textContent = '잠깐 멈췄어요'; else if (was === 'pause' && $('#news').textContent === '잠깐 멈췄어요') $('#news').textContent = '';
   tick();
 }
 function finish() {
-  const r = rankView(S.ranks); r.classList.add('ranks'); fill($('#ranks'), [r]);
+  const r = rankView(S.ranks); r.classList.add('ranks'); fill($('#ranks'), [S.ranks.length ? r : el('p', '', '참가한 모둠이 없어요.')]); $('#again').hidden = !S.ranks.length;
   fill($('#review'), S.review.length ? S.review.map(function (v, i) {
     const c = el('article', 'card stack'), top = el('div', 'top'); top.appendChild(el('span', '', (i + 1) + '. ' + v.topic)); top.appendChild(el('span', 'num', '틀린 답 ' + v.wrong + '번 / 푼 답 ' + (v.right + v.wrong) + '번')); c.appendChild(top); c.appendChild(problemView(v.problem));
     const s = solutionView(v.problem, v.answer, v.solution); s.hidden = true; const b = button('풀이 보기', 'btn', function () { s.hidden = !s.hidden; b.textContent = s.hidden ? '풀이 보기' : '풀이 숨기기'; }); c.appendChild(b); c.appendChild(s); return c;
@@ -58,4 +58,4 @@ function tick() {
 setInterval(function () { if (!S || $('#game').hidden) return; tick(); if (S.phase === 'play' && since(S) > 400) map.tick(); }, 250);
 
 const m = /[?&]room=(\d{6})/.exec(location.search);
-if (!m) ask(); else { $('#code').textContent = m[1]; $('#addr').textContent = location.host; $('#lqr').appendChild(qr(location.origin + '/?room=' + m[1])); connect(m[1], { role: 'board' }, { state(s) { S = s; sounds(s); draw(); was = s.phase; music(); }, gone() { ask('방을 찾을 수 없어요'); }, closed() { bgm(''); if (!ended) ask('방이 닫혔어요'); } }); }
+if (!m) ask(); else { $('#code').textContent = m[1]; $('#addr').textContent = location.host; $('#lqr').appendChild(qr(location.origin + '/?room=' + m[1])); connect(m[1], { role: 'board' }, { state(s) { S = s; sounds(s); draw(); was = s.phase; music(); }, gone() { ask('방을 찾을 수 없어요'); }, closed() { bgm(''); if (!ended) { S = null; ask('방이 닫혔어요'); } } }); }

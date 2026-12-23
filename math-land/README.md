@@ -32,6 +32,8 @@ Claude Code 클라우드에서는 화면 파일 업로드가 막히므로 `node 
 - 다시 만들기: `pip install bpy pillow numpy fonttools brotli skia-pathops` 뒤 `art/` 에서 차례로
   `python logo_font.py ../public/pretendard.woff2 logo.ttf` → `python tiles.py r` → `python scenes.py r logo.ttf` → `python pack.py r ../public`
 - 그림을 바꾸면 `art.css`·`common.js`·html 의 `?v=` 숫자를 올려야 태블릿이 새 그림을 받음.
+- 시상식에서는 1위 모둠 동물이 시상대 양옆에서 춤춤. 공동 1위면 모든 1위 모둠의 동물이 나옴.
+- 떠다니는 배와 구름은 방을 열 때 **[배·구름]** 에서, 진행 중에는 **[배·구름 끄기/켜기]** 단추로 바꿈. 칠판과 학생 화면에 바로 반영되고, 고른 값은 교사 컴퓨터가 기억함(처음엔 켜짐).
 - 그림을 읽지 못하는 옛 기기에서는 색 칸 지도로 보이며 게임은 그대로 됨.
 
 ## 규칙 숫자 바꾸기
@@ -50,6 +52,7 @@ npx wrangler dev --port 8799                # 아래 둘은 이 서버를 켠 �
 node tests/api.mjs http://127.0.0.1:8799
 node tests/browser.mjs http://127.0.0.1:8799
 node tests/extra.mjs http://127.0.0.1:8799     # 소리, 시상식, 가로 화면, QR, 로봇, 역전 시간
+node tests/bugs.mjs http://127.0.0.1:8799      # 고친 버그가 다시 나지 않는지, 배·구름 설정, 1위 동물 춤
 ```
 
 ## 개인정보

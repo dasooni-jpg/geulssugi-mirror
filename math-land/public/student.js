@@ -40,7 +40,7 @@ $('#joinForm').onsubmit = async function (e) {
 };
 function enter(id) {
   store.set('sessionStorage', 'mathland', id); store.set('localStorage', 'mathland', id);
-  $('#join').hidden = true; $('#play').hidden = false; S = null; last = null; shown = '';
+  $('#join').hidden = true; $('#play').hidden = false; S = null; last = null; shown = ''; msg = ''; busy = false;
   fill($('#panel'), [el('p', 'muted', '방에 들어가는 중이에요')]); if (touch()) askLandscape();
   link = connect(id.room, { role: 'student', token: id.token }, {
     state(s) { const before = S; S = s; sounds(before, s); draw(); if (s.phase === 'lobby' && store.get('sessionStorage', 'mathland-guide') !== id.room) { store.set('sessionStorage', 'mathland-guide', id.room); openGuide(); } },
@@ -48,7 +48,7 @@ function enter(id) {
     closed() { out('선생님이 방을 닫았어요'); },
   });
 }
-function out(text) { closeGuide(); store.set('sessionStorage', 'mathland-guide', null); store.set('sessionStorage', 'mathland-tall', null); const turn = $('#rotate'); if (turn) turn.remove(); store.set('sessionStorage', 'mathland', null); store.set('localStorage', 'mathland', null); $('#play').hidden = true; $('#join').hidden = false; $('#resume').hidden = true; $('#room').value = ''; info = null; $('#teamPick').hidden = true; say(text); }
+function out(text) { closeGuide(); S = null; looked = ''; team = null; store.set('sessionStorage', 'mathland-guide', null); store.set('sessionStorage', 'mathland-tall', null); const turn = $('#rotate'); if (turn) turn.remove(); store.set('sessionStorage', 'mathland', null); store.set('localStorage', 'mathland', null); $('#play').hidden = true; $('#join').hidden = false; $('#resume').hidden = true; $('#room').value = ''; info = null; $('#teamPick').hidden = true; say(text); }
 
 /* ── 놀이 ── */
 const act = async function (m) { if (busy) return null; busy = true; const r = await link.send(m); busy = false; return r; };
@@ -60,7 +60,8 @@ async function pick(cell) {
   const r = await act({ t: 'target', cell }); if (!r) return;
   if (r.error) { msg = r.error; draw(true); } else { msg = ''; last = null; ring('pick'); }
 }
-async function charge() { const r = await act({ t: 'target', cell: null }); if (r && r.error) { msg = r.error; draw(true); } else { msg = ''; last = null; } }
+async function charge() { const r = await act({ t: 'target', cell: null }); if (!r) return; if (r.error) { msg = r.error; draw(true); } else { msg = ''; last = null; } }
+async function tell(m) { const r = await act(m); if (r) { msg = r.error || ''; draw(true); } } // 안 되면 까닭을 보여 줌
 async function submit() {
   const p = S.me.problem, a = entry; if (!p) return;
   const v = p.input.type === 'num' ? { v: a.v } : p.input.type === 'frac' ? { n: a.n, d: a.d } : p.input.type === 'choice' ? { i: a.i } : { line: a.line, reason: a.reason };
@@ -104,7 +105,7 @@ function solveView() {
     const pad = el('div', 'pad'); ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '.', 'del'].forEach(function (k) { const b = button(k === 'del' ? '지움' : k, '', function () { press(k); }); if (k === '.') { b.setAttribute('aria-label', '소수점'); b.disabled = p.input.type === 'frac'; if (b.disabled) b.style.visibility = 'hidden'; } if (k === 'del') b.style.fontSize = '17px'; pad.appendChild(b); }); box.appendChild(pad);
   }
   const m = el('p', 'bad'); m.id = 'pmsg'; m.setAttribute('role', 'alert'); box.appendChild(m);
-  const acts = el('div', 'acts'); acts.appendChild(button('다른 칸 고르기', 'btn', function () { act({ t: 'cancel' }); })); acts.appendChild(button('확인', 'btn go', submit)); box.appendChild(acts);
+  const acts = el('div', 'acts'); acts.appendChild(button('다른 칸 고르기', 'btn', function () { tell({ t: 'cancel' }); })); acts.appendChild(button('확인', 'btn go', submit)); box.appendChild(acts);
   return box;
 }
 document.addEventListener('keydown', function (e) {
@@ -124,10 +125,10 @@ function explainView(w) {
   if (w.mine) {
     box.appendChild(el('b', '', w.alone ? '모둠 친구가 없어서 바로 차지할 수 있어요.' : '모둠 친구에게 이 풀이를 설명해 주세요. 친구가 “설명 들었어요”를 누르면 별 칸을 차지해요.'));
     const d = el('details'); d.open = !!opened[w.cell]; d.ontoggle = function () { opened[w.cell] = d.open; }; d.appendChild(el('summary', '', '설명할 풀이 보기')); d.appendChild(problemView(w.problem)); d.appendChild(html('div', 'sol', '<p>' + w.solution[0] + '</p>')); box.appendChild(d);
-    if (w.alone) box.appendChild(button('별 칸 차지하기', 'btn go wide', function () { act({ t: 'heard', cell: w.cell }); }));
+    if (w.alone) box.appendChild(button('별 칸 차지하기', 'btn go wide', function () { tell({ t: 'heard', cell: w.cell }); }));
   } else {
     box.appendChild(el('b', '', w.name + ' 친구가 수상한 풀이를 찾았어요. 설명을 듣고 눌러 주세요.'));
-    box.appendChild(button('설명 들었어요', 'btn go wide', function () { act({ t: 'heard', cell: w.cell }); }));
+    box.appendChild(button('설명 들었어요', 'btn go wide', function () { tell({ t: 'heard', cell: w.cell }); }));
   }
   return box;
 }
@@ -136,13 +137,14 @@ function matesView() {
   S.mates.forEach(function (m) { row.appendChild(el('span', 'mate' + (m.did ? ' did' : '') + (m.on ? '' : ' off'), m.name + (m.me ? ' (나)' : '') + (m.did ? ' ✓' : ''))); }); box.appendChild(row); return box;
 }
 const PET = ['여우예요', '펭귄이에요', '개구리예요', '병아리예요', '토끼예요', '곰이에요'];
-function crest(title, text) { const c = el('div', 'crest'), d = el('div'); c.appendChild(pet(S.me.team)); d.appendChild(el('h2', '', title)); if (text) d.appendChild(el('p', 'muted', text)); c.appendChild(d); return c; }
+function crest(title, text, party) { const c = el('div', 'crest'), d = el('div'); c.appendChild(pet(S.me.team, party ? 'party' : '')); d.appendChild(el('h2', '', title)); if (text) d.appendChild(el('p', 'muted', text)); c.appendChild(d); return c; }
 function note(cls, text) { const n = el('div', 'note ' + cls); n.appendChild(el('p', '', text)); n.appendChild(pet(S.me.team)); return n; }
 function panel() {
   const me = S.me, kids = [];
   if (S.phase === 'end') {
     const mine = S.ranks.filter(function (r) { return r.team === me.team; })[0];
-    return [crest(mine && mine.rank === 1 ? '우리 모둠이 1위예요' : '게임이 끝났어요'), rankView(S.ranks), el('p', '', '나는 ' + (me.right + me.wrong) + '문제를 풀어 ' + me.right + '문제를 맞혔어요.')];
+    const win = !!mine && mine.rank === 1;
+    return [crest(win ? '우리 모둠이 1위예요' : '게임이 끝났어요', '', win), rankView(S.ranks), el('p', '', '나는 ' + (me.right + me.wrong) + '문제를 풀어 ' + me.right + '문제를 맞혔어요.'), button('다른 방 들어가기', 'btn wide', function () { link.stop(); out(''); })];
   }
   if (S.phase === 'lobby') return [crest('곧 시작해요', '우리 모둠 친구는 ' + PET[me.team]), matesView(), html('ul', 'rules', '<li>우리 땅과 맞닿은 빛나는 칸을 골라 문제를 맞히면 우리 땅이 돼요.</li><li>새로 얻은 칸은 20초 동안 빼앗기지 않아요.</li><li>별 칸은 틀린 풀이를 찾고 친구에게 설명하면 3칸이 돼요.</li><li>틀려도 땅은 줄지 않아요. 풀이를 읽고 다시 도전해요.</li>')];
   if (S.phase === 'pause') return [el('h2', '', '잠깐 멈췄어요'), el('p', '', '선생님을 봐 주세요. 남은 시간은 그대로예요.'), matesView()];

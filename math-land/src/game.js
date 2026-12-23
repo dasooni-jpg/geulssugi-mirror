@@ -22,7 +22,7 @@ export class Game {
     Object.assign(g, {
       topics, teams, assign: cfg.assign === 'auto' ? 'auto' : 'pick',
       phase: 'lobby', limit: minutes * 60 * S, played: 0, since: 0,
-      comeback: cfg.comeback === true, tally: tallyOf(teams),
+      comeback: cfg.comeback === true, scenery: cfg.scenery !== false, tally: tallyOf(teams),
       owner: Array(W * H).fill(FREE), safe: {}, // safe[칸] = 보호가 끝나는 게임 시각
       players: [], late: [], waits: [], stats: {}, log: [], seq: 0,
     });
@@ -296,6 +296,8 @@ export class Game {
   }
   kick(pid) { if (!this.byPid(pid)) return err('없는 학생이에요'); this.players = this.players.filter(p => p.pid !== pid); return {}; }
 
+  decorate(on) { if (typeof on !== 'boolean') return err('켜기와 끄기 중에 골라 주세요'); this.scenery = on; return {}; } // 배·구름 꾸밈
+
   /* ── 화면에 보낼 것 ── */
   publicView(now) {
     this.tick(now);
@@ -304,7 +306,7 @@ export class Game {
     const L = LAYOUT[this.teams], stars = Array(this.teams).fill(0);
     L.star.forEach(c => { if (this.owner[c] !== FREE) stars[this.owner[c]]++; });
     return {
-      phase: this.phase, msLeft: this.limit - at, limit: this.limit, comebackMs: this.comeback ? RULES.comebackSec * S : 0, W, H, starValue: RULES.starValue, assign: this.assign,
+      phase: this.phase, msLeft: this.limit - at, limit: this.limit, comebackMs: this.comeback ? RULES.comebackSec * S : 0, W, H, starValue: RULES.starValue, assign: this.assign, scenery: this.scenery !== false, // 고치기 전에 열린 방은 켜진 것으로 봄
       base: L.base, star: L.star, owner: this.owner, safe,
       aims: this.players.filter(p => p.aim && p.aim.cell !== null).map(p => [p.team, p.aim.cell]),
       waits: this.waits.map(w => [w.team, w.cell]), late: this.late.map(l => [l.team, l.cell]),

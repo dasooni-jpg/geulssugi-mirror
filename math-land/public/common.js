@@ -35,7 +35,8 @@ export const left = s => Math.max(0, s.msLeft - since(s));
 export function connect(room, hello, on) {
   let ws = null, dead = false, tries = 0, heard = 0, timer = 0, n = 0; const wait = {};
   const banner = el('div', 'banner', '다시 연결하는 중이에요'); banner.hidden = true; banner.setAttribute('role', 'status'); document.body.appendChild(banner);
-  function stop() { dead = true; clearTimeout(timer); clearInterval(beat); banner.remove(); if (ws) ws.close(); }
+  function lose() { Object.keys(wait).forEach(function (k) { const f = wait[k]; delete wait[k]; f({ error: '연결이 끊겼어요. 다시 해 주세요', lost: true }); }); } // 답을 기다리던 일을 모두 풀어 줌
+  function stop() { dead = true; clearTimeout(timer); clearInterval(beat); banner.remove(); if (ws) ws.close(); lose(); }
   function open() {
     if (dead) return;
     clearTimeout(timer);
@@ -53,8 +54,7 @@ export function connect(room, hello, on) {
   }
   async function again() {
     if (dead) return; ws = null;
-    Object.keys(wait).forEach(function (k) { const f = wait[k]; delete wait[k]; f({ error: '연결이 끊겼어요. 다시 해 주세요', lost: true }); });
-    tries++; if (tries > 1) banner.hidden = false;
+    lose(); tries++; if (tries > 1) banner.hidden = false;
     if (tries % 3 === 2) { const r = await api('/api/room?room=' + room); if (dead) return; if (r.status === 404) { stop(); on.closed(); return; } }
     clearTimeout(timer); timer = setTimeout(open, Math.min(5000, 300 * Math.pow(2, tries)) * (.7 + Math.random() * .6));
   }
@@ -81,7 +81,7 @@ export function makeMap(box, onPick) {
   function fit() { if (!state) return; const w = box.clientWidth, h = box.clientHeight || 1e4, edge = Math.min(w, h) > 560 ? 1.4 : .7, c = Math.max(18, Math.floor(Math.min(w / (state.W + edge), h / (state.H + edge * 2)))); // 섬 둘레가 보이게 여백을 둠
     if (c !== size) { size = c; box.style.setProperty('--c', c + 'px'); } }
   function draw(s) {
-    state = s; if (!cells) build(s); fit();
+    state = s; if (!cells) build(s); fit(); box.classList.toggle('still', s.scenery === false);
     const me = s.me, can = me ? me.can : [], gone = since(s), aims = {}, late = {}, fresh = {};
     s.aims.concat(s.waits).forEach(function (a) { (aims[a[1]] = aims[a[1]] || []).push(a[0]); }); s.late.forEach(function (a) { late[a[1]] = 1; });
     if (lastLog !== null) s.log.forEach(function (l) { if (l.id > lastLog && l.kind !== 'explain') fresh[l.cell] = 1; });

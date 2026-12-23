@@ -2,7 +2,7 @@
 import { $, el, button, fill, teamName, tag, mmss, store, api, left, since, connect, makeMap, qr } from './common.js';
 import { fullButton } from './screen.js';
 
-let units = [], on = {}, set = { assign: 'pick', comeback: false }, link = null, S = null, map = null, editing = null, code = '';
+let units = [], on = {}, set = { assign: 'pick', comeback: false, scenery: store.get('localStorage', 'mathland-scenery') !== false }, link = null, S = null, map = null, editing = null, code = '';
 const show = id => { $('#setup').hidden = id !== 'setup'; $('#room').hidden = id !== 'room'; };
 
 /* ── 방 열기 ── */
@@ -13,6 +13,8 @@ function mark() {
 }
 function check(id, text, cls, fn) { const l = el('label', cls), i = el('input'); i.type = 'checkbox'; i.id = id; i.onchange = function () { fn(i.checked); mark(); }; l.appendChild(i); l.appendChild(el('span', '', text)); return l; }
 function seg(id, list, key) { fill($('#' + id), list.map(function (o) { const b = button(o[1], '', function () { set[key] = o[0]; seg(id, list, key); mark(); }); b.setAttribute('aria-pressed', set[key] === o[0]); return b; })); }
+const scenery = () => seg('scenery', [[true, '켜기'], [false, '끄기']], 'scenery');
+function keep(on) { set.scenery = on; store.set('localStorage', 'mathland-scenery', on); } // 배·구름을 켰는지 이 컴퓨터가 기억함
 async function setup(text) {
   show('setup'); $('#msg').textContent = text || '';
   if (!units.length) {
@@ -24,22 +26,22 @@ async function setup(text) {
       return box;
     }));
     const T = []; for (let i = R.teamMin; i <= R.teamMax; i++) T.push([i, String(i)]);
-    seg('minutes', R.minuteChoices.map(m => [m, m + '분']), 'minutes'); seg('teams', T, 'teams'); seg('assign', [['pick', '학생이 고르기'], ['auto', '자동으로 나누기']], 'assign'); seg('comeback', [[false, '끄기'], [true, '켜기']], 'comeback');
+    seg('minutes', R.minuteChoices.map(m => [m, m + '분']), 'minutes'); seg('teams', T, 'teams'); seg('assign', [['pick', '학생이 고르기'], ['auto', '자동으로 나누기']], 'assign'); seg('comeback', [[false, '끄기'], [true, '켜기']], 'comeback'); scenery();
   }
   mark();
 }
 Array.from(document.querySelectorAll('[data-term]')).forEach(function (b) { b.onclick = function () { const t = Number(b.dataset.term); if (!t) on = {}; units.filter(u => u.term === t).forEach(function (u) { u.topics.forEach(function (x) { on[x.id] = true; }); }); mark(); }; });
 $('#open').onclick = async function () {
-  this.disabled = true; const r = await api('/api/rooms', { topics: chosen(), minutes: set.minutes, teams: set.teams, assign: set.assign, comeback: set.comeback }); this.disabled = false;
+  keep(set.scenery); this.disabled = true; const r = await api('/api/rooms', { topics: chosen(), minutes: set.minutes, teams: set.teams, assign: set.assign, comeback: set.comeback, scenery: set.scenery }); this.disabled = false;
   if (r.error) { $('#msg').textContent = r.error; return; }
   store.set('localStorage', 'mathland-teacher', { room: r.room, key: r.key }); enter(r.room, r.key);
 };
 
 /* ── 진행하기 ── */
 function enter(room, key) {
-  code = room; S = null; show('room'); window.scrollTo(0, 0); $('#code').textContent = room; $('#addr').textContent = location.host; $('#board').href = 'board?room=' + room;
+  code = room; S = null; groups = ''; $('#rmsg').textContent = ''; show('room'); window.scrollTo(0, 0); $('#code').textContent = room; $('#addr').textContent = location.host; $('#board').href = 'board?room=' + room;
   if (!map) map = makeMap($('#map'));
-  const back = function (t) { store.set('localStorage', 'mathland-teacher', null); setup(t); };
+  const back = function (t) { S = null; shut(); $('#qrBox').hidden = true; store.set('localStorage', 'mathland-teacher', null); if (units.length) scenery(); setup(t); };
   link = connect(room, { role: 'teacher', key }, { state(s) { S = s; draw(); }, gone() { back('이 방을 조작할 수 없어요. 새로 열어 주세요'); }, closed() { back('방을 닫았어요. 기록은 모두 지워졌어요.'); } });
 }
 async function act(m) { const r = await link.send(m); $('#rmsg').textContent = r.error || ''; return r; }
@@ -56,19 +58,26 @@ function buttons() {
   if (S.phase === 'lobby') { const s = b('시작', 'start', 'go'); s.disabled = !S.players.length; k.push(s); k.push(b('연습 로봇 넣기', 'bot')); }
   if (S.phase === 'play') k.push(b('잠깐 멈춤', 'pause')); if (S.phase === 'pause') k.push(b('이어서 하기', 'resume', 'go'));
   if (S.phase === 'play' || S.phase === 'pause') { k.push(b('3분 더하기', 'extend')); k.push(button('끝내기', 'btn danger', function () { if (window.confirm('게임을 지금 끝낼까요?')) act({ t: 'end' }); })); }
+  if (S.phase !== 'end') k.push(button('배·구름 ' + (S.scenery ? '끄기' : '켜기'), 'btn', async function () { const on = !S.scenery, r = await act({ t: 'scenery', on }); if (!r.error) keep(on); }));
   if (S.phase !== 'play') k.push(button('방 닫기', 'btn danger', function () { if (window.confirm('방을 닫으면 기록이 모두 지워지고 되돌릴 수 없어요. 닫을까요?')) act({ t: 'close' }); }));
   return k;
 }
-let key = '';
+let key = '', groups = '';
 function draw() {
   map.draw(S); $('#state').textContent = STATE[S.phase]; const people = S.players.filter(p => !p.bot), online = people.filter(p => p.on).length, bots = S.players.length - people.length;
   $('#who').textContent = '학생 ' + people.length + '명' + (bots ? ', 로봇 ' + bots : '') + (online < people.length ? ' (접속 ' + online + '명)' : '');
-  const k = S.phase + !S.players.length; if (k !== key) { key = k; fill($('#acts'), buttons()); }
-  fill($('#groups'), S.teams.map(function (t, i) {
-    const g = el('div', 'grp'), top = el('div', 'top'); top.appendChild(tag(i)); top.appendChild(el('span', 'num', t.score + '칸')); g.appendChild(top);
-    S.players.filter(p => p.team === i).forEach(function (p) { const b = button(p.name, 'st' + (p.on ? '' : ' off'), function () { edit(p.pid); }); b.appendChild(el('small', 'num', p.bot ? '연습용' : p.on ? (p.right + p.wrong ? p.right + '/' + (p.right + p.wrong) : '') : '끊김')); g.appendChild(b); });
-    if (!t.size) g.appendChild(el('p', 'small muted', '아직 없어요')); return g;
-  }));
+  const k = S.phase + !S.players.length + S.scenery; if (k !== key) { key = k; fill($('#acts'), buttons()); }
+  // 누르는 사이에 단추가 바뀌면 눌리지 않으므로, 학생이 들고 날 때만 새로 그리고 점수는 글자만 바꿈
+  const who = JSON.stringify(S.players.map(p => [p.pid, p.name, p.team]));
+  if (who !== groups) {
+    groups = who; fill($('#groups'), S.teams.map(function (t, i) {
+      const g = el('div', 'grp'), top = el('div', 'top'); top.appendChild(tag(i)); top.appendChild(el('span', 'num')); g.appendChild(top);
+      S.players.filter(p => p.team === i).forEach(function (p) { const b = button(p.name, 'st', function () { edit(p.pid); }); b.id = 'p-' + p.pid; b.appendChild(el('small', 'num')); g.appendChild(b); });
+      if (!t.size) g.appendChild(el('p', 'small muted', '아직 없어요')); return g;
+    }));
+  }
+  S.teams.forEach(function (t, i) { $('.num', $('#groups').children[i]).textContent = t.score + '칸'; });
+  S.players.forEach(function (p) { const b = document.getElementById('p-' + p.pid); b.classList.toggle('off', !p.on); b.lastChild.textContent = p.bot ? '연습용' : p.on ? (p.right + p.wrong ? p.right + '/' + (p.right + p.wrong) : '') : '끊김'; });
   const done = S.topics.slice().sort((a, b) => b.wrong - a.wrong);
   fill($('#topics'), done.map(function (t) { const r = el('div', 'tp'), n = t.right + t.wrong; r.appendChild(el('span', '', t.name)); r.appendChild(el('span', 'num', n ? t.right + '/' + n : '-')); return r; }));
   if (editing && !S.players.some(p => p.pid === editing)) shut();

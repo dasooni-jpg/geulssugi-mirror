@@ -95,6 +95,7 @@ export class MathRoom extends DurableObject {
     } else if (who.role === 'teacher') {
       if (['start', 'pause', 'resume', 'extend', 'end'].includes(m.t)) r = g[m.t](now);
       else if (m.t === 'bot') r = g.addBot(now);
+      else if (m.t === 'scenery') r = g.decorate(m.on);
       else if (m.t === 'rename') r = g.rename(m.pid, m.name);
       else if (m.t === 'move') r = g.move(m.pid, m.team);
       else if (m.t === 'kick') { r = g.kick(m.pid); if (!r.error) for (const s of this.sockets()) if (s.deserializeAttachment()?.pid === m.pid) { this.send(s, { t: 'gone' }); s.close(4001, 'gone'); } }
