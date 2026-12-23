@@ -14,7 +14,7 @@ const total = g => add(g.flat());
 const front = g => g[0].map((_, c) => Math.max(...g.map(r => r[c])));
 const side = g => g.map(r => Math.max(...r));
 const layer = (g, n) => g.flat().filter(h => h >= n).length;
-const top = g => `<span class="cubeBox"><span class="tvWrap"><table class="topv">${g.map(r => `<tr>${r.map(h => (h ? `<td>${h}</td>` : '<td class="e"></td>')).join('')}</tr>`).join('')}</table><span class="tvLab">앞</span></span></span>`;
+export const top = g => `<span class="cubeBox"><span class="tvWrap"><table class="topv">${g.map(r => `<tr>${r.map(h => (h ? `<td>${h}</td>` : '<td class="e"></td>')).join('')}</tr>`).join('')}</table><span class="tvLab">앞</span></span></span>`;
 const TOP = g => `${top(g)}위에서 본 모양에 쌓은 개수를 썼어요. `;
 
 /* ── 바른 설명·틀린 설명 (구성 요소 문제) ── */

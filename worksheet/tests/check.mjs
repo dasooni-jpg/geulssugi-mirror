@@ -4,10 +4,10 @@ import { makeProblem } from '../bank/index.js';
 import { plain, nums, pics, tileOf } from './oracle345.mjs';
 export const near = (a, b) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
 const g0 = (a, b) => (b ? g0(b, a % b) : a);
-export function check(t, kind, type, oracle, rounds, count) {
+export function check(t, kind, type, oracle, rounds, count, make = () => makeProblem(t.id, kind, type)) {
   const seen = new Set();
   for (let i = 0; i < rounds; i++) {
-    const p = makeProblem(t.id, kind, type), s = plain(p.text), a = p.answer, ctx = `${s} → ${JSON.stringify(a)} / ${p.solution.map(plain).join(' / ')}`;
+    const p = make(), s = plain(p.text), a = p.answer, ctx = `${s} → ${JSON.stringify(a)} / ${p.solution.map(plain).join(' / ')}`;
     seen.add(p.text);
     assert.equal(p.type, type); assert.equal(p.kind, kind);
     assert.doesNotMatch(JSON.stringify([p.text, p.solution, p.input]), /NaN|undefined|Infinity|null|\d\.\d{7,}/, ctx);

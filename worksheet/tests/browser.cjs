@@ -55,42 +55,46 @@ async function main() {
   await p.click('#make');
   assert.match(await p.textContent('#info'), /단원을 먼저/);
 
-  /* 학년·학기마다 모든 단원, 모양 세 가지: 문항 수와 넘침 */
-  for (const g of [3, 4, 5, 6]) for (const t of [1, 2]) {
-    await clear();
-    await p.click('#grades button:nth-child(' + (g - 2) + ')');
-    await p.click('#terms button:nth-child(' + t + ')');
-    const boxes = p.locator('.unit > div input');
+  /* 학년·학기마다 모든 단원, 모양 세 가지: 문항 수와 넘침. 주제마다 여러 유형이 고루 나오도록 많이 뽑음. 화면 여덟 개로 동시에 검사 */
+  const all = [];
+  await Promise.all([3, 4, 5, 6].flatMap(g => [1, 2].map(async t => {
+    const q = await b.newPage({ viewport: { width: 1366, height: 860 } });
+    q.on('pageerror', e => errs.push(e.message));
+    await q.goto(url);
+    if (password) { await q.fill('input[type=password]', password); await q.click('button'); await q.waitForSelector('#make'); }
+    await q.click('#grades button:nth-child(' + (g - 2) + ')');
+    await q.click('#terms button:nth-child(' + t + ')');
+    const boxes = q.locator('.unit > div input');
     for (let i = 0; i < await boxes.count(); i++) await boxes.nth(i).check();
-    await fill('basic', 30); await fill('hard', 30); await fill('top', 30); await fill('bug', 10);
+    for (const [k, v] of [['basic', 60], ['hard', 60], ['top', 60], ['bug', 20]]) { await q.fill('#n-' + k, String(v)); await q.press('#n-' + k, 'Tab'); }
     for (const [s, c, z] of [['m', '2', 'm'], ['s', '2', 'l'], ['l', '1', 's']]) {
-      await style(s, c, z);
-      await p.click('#make');
-      await check(100, [g, t, s, c, z].join('-'));
+      await q.selectOption('#space', s); await q.selectOption('#cols', c); await q.selectOption('#size', z);
+      await q.click('#make');
+      const r = await q.evaluate(measure), tag = [g, t, s, c, z].join('-');
+      if (r.q !== 200 || r.a !== 200) all.push(tag + ' 문항 수 ' + r.q + '/' + r.a);
+      r.bad.forEach(x => all.push(tag + ' ' + x));
     }
-  }
+    await q.close();
+  })));
+  assert.deepEqual(all, []);
 
-  /* 한 주제에서 여러 문제를 뽑으면 두 유형이 고르게 나옴 */
-  const types = await p.evaluate(() => {
-    return { n: BANK.UNITS.flatMap(u => u.topics).filter(t => BANK.typeCount(t.id, 'basic') === 2 && BANK.typeCount(t.id, 'hard') === 2).length };
-  });
-  assert.equal(types.n, 158);
+  /* 한 주제에서 여러 문제를 뽑으면 여러 유형이 고르게 나옴 */
+  const types = await p.evaluate(() => [Math.min(...BANK.UNITS.flatMap(u => u.topics).map(t => BANK.typeCount(t.id, 'hard'))), BANK.typeCount('c4u2', 'hard')]);
+  assert.ok(types[0] >= 3);
   await clear();
   await p.click('#grades button:nth-child(4)'); await p.click('#terms button:nth-child(1)');
   await p.getByRole('button', { name: '비와 비율 주제 펼치기' }).click();
   await p.locator('.unit li input').nth(1).check();
   await fill('basic', 10); await fill('hard', 10); await fill('top', 0); await fill('bug', 0);
   await p.click('#make'); await check(20, '유형 섞기');
-  assert.ok((await texts()).slice(10).filter(x => /마을/.test(x)).length === 5, '심화 두 유형이 5개씩 나와야 함');
+  { const n = (await texts()).slice(10).filter(x => /마을/.test(x)).length; assert.ok(n >= Math.floor(10 / types[1]) && n <= Math.ceil(10 / types[1]), '심화 유형이 고르게 나와야 함: ' + n); }
 
-  /* 문제가 바닥나면 알려 줌 */
-  await clear();
-  await p.click('#grades button:nth-child(1)'); await p.click('#terms button:nth-child(1)');
-  await p.getByRole('button', { name: '평면도형 주제 펼치기' }).click();
-  await p.locator('.unit li input').first().check();
-  await fill('basic', 60); await fill('hard', 0); await fill('top', 0); await fill('bug', 0);
+  /* 문제가 바닥나면 알려 줌 (같은 문제만 나오도록 잠깐 바꿔 봄) */
+  await p.evaluate(() => { window.REAL = BANK; const one = {}; BANK = { ...BANK, makeProblem: (t, k, y) => one[t + k + y] ??= REAL.makeProblem(t, k, y) }; });
+  await fill('basic', 60); await fill('hard', 0);
   await p.click('#make');
   assert.match(await p.textContent('#info'), /개까지 나옵니다/);
+  await p.evaluate(() => { BANK = window.REAL; });
 
   /* 자주 쓸 모습: 6-1 비와 비율, 기본 15 + 심화 5 */
   await clear();

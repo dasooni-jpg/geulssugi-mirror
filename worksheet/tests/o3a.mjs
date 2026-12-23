@@ -1,0 +1,46 @@
+// 3차 추가분 3학년 정답을 다시 구하는 식 [기본, 심화, 최고 난도]
+import { nums, pics, picto } from './oracle345.mjs';
+import { R, sum, V, max, min, eq, one, solve, perms, make, fracs, cards, digitsum } from './oh.mjs';
+const P = h => Object.values(picto(pics(h)[0])), name = (s, h, i = 0) => picto(pics(h)[0])[[...s.matchAll(/‘(.+?)’/g)][i][1]], desc = a => a.slice().sort((x, y) => y - x);
+const minsec = s => [...s.matchAll(/(\d+)분 (\d+)초/g)].map(m => 60 * m[1] + +m[2]);
+const dv = s => perms(cards(s)).map(p => p.slice(0, 3)).filter(p => p[2] > 1 && (10 * p[0] + p[1]) % p[2] === 0).map(p => `${p[0]}${p[1]} ${p[2]}`);
+export const O3A = {
+  g311a: [V((a, b) => solve(0, 2000, x => x - a === b)), s => { const L = make(cards(s), 3); return L.at(-1) + L[0]; }, s => { const [, a, b, c, d] = s.match(/□(\d\d) \+ (\d)□(\d) < (\d+)/); return max(R(1, 9).filter(x => +`${x}${a}` + +`${b}${x}${c}` < +d)); }],
+  g311b: [V((a, b) => solve(0, 2000, x => x + a === b)), V((a, b, c, d) => min([a - b, a - c, a - d, b - c, b - d, c - d].map(Math.abs))), V((s, d) => solve(0, s, x => x + x + d === s))],
+  g311c: [V((a, b, c) => a - b - c), V((a, p, q, r) => solve(100, 999, x => x % 10 === p && a + x - p + q === r, x => a + x)), V(n => R(1, n).join('').length)],
+  g312a: [V((a, b) => 4 * a + 3 * b), V(n => R(1, n).flatMap(i => R(i + 1, n)).length), V(k => solve(2, 60, n => R(1, n).flatMap(i => R(i + 1, n)).length === k))],
+  g312b: [V(n => n * 2), V((_, n) => R(0, 24 * n - 1).filter(h => [3, 9].includes(h % 12)).length), V((a, b) => (a + 1) * (b + 1) * 4)],
+  g312c: [V((a, n) => a * n), V((p, a) => solve(1, p, b => 2 * (a + b) === p)), V((a, b) => { let c = 0; while (a && b) { if (a < b) [a, b] = [b, a]; a -= b; c++; } return c; })],
+  g313a: [V((a, b) => solve(1, 99, x => x * b === a)), V((a, b, c) => (a - b) / c), V((a, b, c) => a * b * c)],
+  g313b: [V((a, b) => solve(1, 99, x => a / x === b)), V((a, b, c) => solve(1, 999, x => x / a / b === c && x % a === 0)), s => new Set(dv(s).filter(x => { const [a, b] = x.split(' '); return a / b < 10; })).size],
+  g313c: [V((a, b, c, d) => a / b + c / d), V((a, b, k) => a * b / k / k), V((a, t, b, h) => t / a * b * h)],
+  g314a: [V((a, k, b) => a * k + b), V((k, d, t) => solve(1, 99, x => x * k + d === t)), V((s, k) => max(R(11, 99).filter(x => digitsum(x) === s && x % 10 && String(x).split('').every(d => d * k < 10))) * k)],
+  g314b: [V((a, b, c, d) => a * b - c * d), V((k, t) => (t - k) * k), s => { const [, u, t] = s.match(/㉠(\d) × ㉡ = (\d+)/).map(Number); return one(R(1, 9).flatMap(a => R(2, 9).filter(b => (10 * a + u) * b === t).map(b => a * b))); }],
+  g314c: [V((a, k, b) => a * k - b), V((a, b, c, d) => a * b + c * d), V((a, r, b, m) => solve(1, 999, x => x % a === r && r < 99 && (x - r) / a * b - m === x) ) ],
+  g315a: [V((a, b) => 10 * a + b), V((a, b, c, d) => 1000 * a + b - 1000 * c - d), s => { const m = s.match(/길이가 (\d+) cm(?: (\d+) mm)?인 종이띠 (\d+)장을 (\d+) mm/); let L = 0; for (let i = 0; i < m[3]; i++) L += 10 * m[1] + +(m[2] || 0) - (i ? +m[4] : 0); return L; }],
+  g315b: [V((t, m) => t - 60 * m), s => { const v = [...minsec(s), +s.match(/준호는 (\d+)초/)[1]]; return max(v) - min(v); }, V((r, g, n) => { let t = 0; for (let i = 1; i <= n; i++) t += r + (i < n ? g : 0); return t; })],
+  g315c: [V((h, a, b) => a - b), V((h, m, H, k, d) => (H + 12) * 60 + k - h * 60 - m - d * 60), V((a, b, c, d) => { const x = 60 * (12 + c - a) + d - b; return Math.abs(1440 - 2 * x); })],
+  g316a: [V((d, n) => n), s => { const [[a, d], [b]] = fracs(s); return d - a - b; }, s => { const [a, d] = fracs(s)[0], k = +s.match(/쪽수가 (\d+)쪽/)[1]; return solve(1, 999, T => eq(T * a / d, k), T => T - k); }],
+  g316b: [s => min(fracs(s).map(x => x[0])), s => { const [a, d] = s.match(/(\d+)\/(\d+) < □/).slice(1).map(Number), m = s.match(/□\/\d+ < (\d+)(?:\/(\d+))?/), t = m[1] / (m[2] || 1); return sum(R(0, 99).filter(x => x / d > a / d && x / d < t - 1e-9)); }, s => { const L = perms(cards(s)).map(p => p[0] + '/' + p[1]).filter((x, i, A) => A.indexOf(x) === i).map(x => x.split('/').map(Number)).filter(x => x[0] < x[1]); const m = s.match(/분모가 (\d+)인 분수의/); return m ? sum(L.filter(x => x[1] === +m[1]).map(x => x[0])) : L.length; }],
+  g316c: [s => (/mm/.test(s) ? nums(s)[0] : nums(s).at(-1)) / 10, s => { const v = [...fracs(s).map(x => x[0] / x[1]), ...[...s.split('중에서')[0].matchAll(/0\.\d/g)].map(x => +x[0])]; return Math.round((max(v) - min(v)) * 10); }, s => { const a = +s.match(/0\.\d/)[0], [p, q] = fracs(s)[0]; return Math.round((1 - a - p / q) * 10); }],
+  g321a: [V((a, k, b) => a * k + b), s => max(perms(cards(s)).map(p => (100 * p[0] + 10 * p[1] + p[2]) * p[3])), V((a, lo, hi) => sum(R(0, 9).filter(x => a * x > lo && a * x < hi)))],
+  g321b: [V((a, b) => a * b), V((a, b, c, d) => a * b - c * d), V((a, t) => { const L = R(10, 99), m = min(L.map(x => Math.abs(a * x - t))); return one(L.filter(x => Math.abs(a * x - t) === m)); })],
+  g321c: [V((a, b, c) => a * b - c), V((a, b, r, c, d) => a * b + r - c * d), V((_, a, _2, b, t) => (a + b) * t)],
+  g322a: [V((a, b) => solve(1, 99, x => x * a === b)), V((a, b, c) => (a - b) / c), s => max(dv(s).map(x => x.split(' ')[0] / x.split(' ')[1]))],
+  g322b: [V((n, a) => { let q = 0; while (n >= a) { n -= a; q++; } return q + n; }), V((a, q) => max(R(1, 200).filter(x => Math.floor(x / a) === q))), V((b, q, r, a) => { const n = b * q + r; return n % a || n / a; })],
+  g322c: [V((a, b) => solve(1, 999, x => x * a === b)), V((n, a) => R(1, a).find(x => (n + x) % a === 0)), V((a, q, r, k) => (a * q + r) * k % a)],
+  g323a: [V(d => d / 2), V((a, b, c) => max([2 * a, b, 2 * c]) - min([2 * a, b, 2 * c])), V((n, m, L, r) => solve(1, 99, x => 2 * x * n + 2 * r * m === L))],
+  g323b: [V(d => d / 2), V((D, r) => D / 2 - r), V((a, r) => Math.floor(a / (2 * r)) ** 2)],
+  g323c: [V((a, b) => a + b), V((r, n) => 2 * r * (n - 1)), V((r, d) => 2 * r + (2 * r - d))],
+  g324a: [s => { const [a, b] = fracs(s)[0]; return nums(s)[0] * a / b; }, s => { const t = nums(s)[0], f = fracs(s); return Math.abs(t * f[0][0] / f[0][1] - t * f[1][0] / f[1][1]); }, s => { const [f, g] = fracs(s), m = s.match(/[은는] (\d+)(?:이에요|예요)\. 어떤 수보다 (\d+)만큼/).map(Number); return solve(1, 999, x => eq(x * f[0] / f[1], m[1]), x => (x + m[2]) * g[0] / g[1]); }],
+  g324b: [s => { const [n, d] = fracs(s)[0]; return n % d; }, s => { const [, w, n, d] = s.match(/피자 (\d+)&(\d+)\/(\d+)판/).map(Number); return w * d + n; }, s => { const L = perms(cards(s)).filter(p => p[1] < p[2]).sort((a, b) => a[0] + a[1] / a[2] - b[0] - b[1] / b[2]); return L[0][0] * L[0][2] + L[0][1]; }],
+  g324c: [s => { const m = s.match(/(\d+)&(\d+)\/(\d+)[과와] (\d+)\//).map(Number); return max([m[1] * m[3] + m[2], m[4]]); }, s => { const m = s.match(/(\d+)&(\d+)\/(\d+) < □\/\d+ < (\d+)&(\d+)/).map(Number); return sum(R(1, 999).filter(x => x / m[3] > m[1] + m[2] / m[3] + 1e-9 && x / m[3] < m[4] + m[5] / m[3] - 1e-9)); }, V((t, k) => R(2, t - 1).filter(d => (t - d) / d > k + 1e-9).length)],
+  g324d: [V((a, b) => (10 * a + b) / 10), s => { const v = [...s.split('중에서')[0].matchAll(/\d+\.\d/g)].map(x => +x[0]); return Math.round((max(v) - min(v)) * 10); }, V((a, b, k) => R(10 * a + 1, 10 * b - 1).filter(x => x % 10 && digitsum(x) === k).length)],
+  g325a: [V((t, l) => t - 1000 * l), V((a, b, c) => max([a, b, c]) - min([a, b, c])), s => { const m = s.match(/(\d+) mL인 컵과 (\d+) mL인.*물 (\d+) L(?: (\d+) mL)?/).map(x => +(x || 0)), T = 1000 * m[3] + m[4]; return min(R(0, 40).flatMap(i => R(0, 40).filter(j => i * m[1] + j * m[2] === T).map(j => i + j))); }],
+  g325b: [V((a, b, c, d, e) => 1000 * (a - c - e) + b - d), s => { const m = s.match(/들이가 (\d+) L(?: (\d+) mL)?인 어항에 들이가 (\d+) L (\d+) mL인.*?(\d+)번/).map(x => +(x || 0)); return 1000 * m[1] + m[2] - m[5] * (1000 * m[3] + m[4]); }, V((_, p, t, _2, q, u) => p * t - q * t + p * u)],
+  g325c: [V((a, b) => 1000 * a + b), V((w, t, n) => 1000 * t - w * n), s => { const w = nums(s).slice(0, 3), S = [...new Set(R(1, 7).map(m => sum(w.filter((_, i) => m >> i & 1))))]; return /모두 더하면/.test(s) ? sum(S) : S.length; }],
+  g325d: [V((a, b, c, d, e) => 1000 * (a + c - e) + b + d), V((a, b, c, d, e) => 1000 * (a - c - e) + b - d), V((x, y, z) => (x + y + z) / 2)],
+  g326a: [(s, h) => name(s, h) % 10, (s, h) => { const v = desc(P(h)); return v[1] + v[2]; }, (s, h) => Math.ceil(sum(P(h)) * +s.match(/한 명당 (\d+)개/)[1] / 10)],
+  g326b: [V((a, b) => (a - a % 10 + b - b % 10) / 10), s => { const m = s.match(/1반은 (\d+)권, 2반은 (\d+)권, 3반은 (\d+)권이고 네 반이 읽은 책은 모두 (\d+)/).map(Number); return digitsum(m[4] - m[1] - m[2] - m[3]); }, s => { const n = nums(s)[0], m = +s.match(/그림을 (\d+)개까지/)[1]; return R(0, 12).flatMap(a => R(0, 12).filter(b => { const e = n - 10 * a - 5 * b; return e >= 0 && a + b + e <= m; })).length; }],
+  g326c: [(s, h) => P(h).filter(x => x > +s.match(/(\d+)명보다/)[1]).length, (s, h) => sum(P(h)) - max(P(h)), (s, h) => { const n = +s.match(/학생이 (\d+)명/)[1]; return Math.abs(name(s, h) - n - name(s, h, 1) - n); }],
+};

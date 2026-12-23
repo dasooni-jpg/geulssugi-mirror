@@ -12,6 +12,10 @@ import { TOP3 } from './top3.js';
 import { TOP4 } from './top4.js';
 import { TOP5 } from './top5.js';
 import { TOP6 } from './top6.js';
+import { R3A } from './r3a.js';
+import { R3B } from './r3b.js';
+import { R3C } from './r3c.js';
+import { R3D } from './r3d.js';
 export { grade, setRng, parseNum, fr, mx } from './util.js';
 
 const ALL = [...GRADE3, ...GRADE4, ...GRADE5, ...TERM1, ...TERM2];
@@ -27,7 +31,10 @@ export const isTopic = id => GEN.has(id);
 export const MORE = { ...MORE3, ...MORE4, ...MORE5, ...MORE6 };
 export const TOP = { ...TOP3, ...TOP4, ...TOP5, ...TOP6 };
 export const ALL_KINDS = ['basic', 'hard', 'top', 'bug'];
-const LIST = new Map([...GEN].map(([id, t]) => [id, { basic: [t.basic, MORE[id][0]], hard: [t.hard, MORE[id][1]], top: [TOP[id]], bug: [t.bug] }]));
+/* 추가 회차. 회차마다 주제별 [기본, 심화, 최고 난도] 한 벌. 새 회차는 이 배열 끝에 붙임 (앞 번호가 바뀌면 저장해 둔 학습지의 유형 번호가 어긋남) */
+export const ADD = [{ ...R3A, ...R3B, ...R3C, ...R3D }];
+const more = (id, k) => ADD.map(r => r[id][k]);
+const LIST = new Map([...GEN].map(([id, t]) => [id, { basic: [t.basic, MORE[id][0], ...more(id, 0)], hard: [t.hard, MORE[id][1], ...more(id, 1)], top: [TOP[id], ...more(id, 2)], bug: [t.bug] }]));
 export const typeCount = (id, kind) => LIST.get(id)[kind].length;
 
 export function makeProblem(topicId, kind, type = 0) {

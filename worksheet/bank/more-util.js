@@ -21,3 +21,5 @@ export const J = (n, a, b) => ('013678'.includes(String(n).slice(-1)) ? a : b);
 export const rg = (a, b, f) => digits(a, b).filter(f);
 export const perms = a => (a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map(p => [x, ...p])));
 export const uniq = a => [...new Set(a)];
+/* 조건에 맞는 값이 나올 때까지 뽑아 문제를 만듦 */
+export const T = (gen, ok, f) => () => { for (;;) { const v = gen(); if (ok(...v)) return f(...v); } };

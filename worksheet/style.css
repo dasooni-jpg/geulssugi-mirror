@@ -70,7 +70,7 @@ main { flex: 1; min-width: 0; overflow: auto; }
 .mx { white-space: nowrap; }
 .blank { display: inline-block; vertical-align: middle; width: 3.4em; height: 1.75em; border: 1.2px solid #111; border-radius: 3px; margin: .1em .15em; }
 .blank.tall { height: 2.7em; }
-.hint { font-size: .78em; color: #444; white-space: nowrap; }
+.hint { font-size: .78em; color: #444; }
 .opts, .lines { list-style: none; margin: 1.5mm 0 0; padding: 0; } .opts li, .lines li { padding: .5mm 0; }
 .opts.pics { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; } .opts.pics li { display: flex; gap: 1mm; }
 .lines { border: 1px solid #888; border-radius: 3px; padding: 1.5mm 3mm; }
