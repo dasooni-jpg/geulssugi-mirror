@@ -12,6 +12,7 @@ const KEY = 'review62-v1'; let mem = {};
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)) || mem; } catch (e) { return mem; } }, set(v) { mem = v; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 기기에서도 게임은 계속됨 */ } } };
 const conf = k => { const s = store.get().conf || {}; return Number.isFinite(s[k]) ? s[k] : C0[k]; };
 const setConf = o => { const s = store.get(); s.conf = o; store.set(s); };
+const key = (id, lv) => lv && lv !== '중' ? id + '-' + lv : id; // 중 단계의 기록은 난이도가 없을 때의 기록과 함께 씀
 const best = id => (store.get().best || {})[id] || { star: 0, score: 0 };
 const saveBest = (id, star, score) => { const s = store.get(); s.best = s.best || {}; const b = best(id); const nw = score > b.score; s.best[id] = { star: Math.max(star, b.star), score: Math.max(score, b.score) }; store.set(s); return nw; };
 /* ── 무작위 (주소에 ?seed=숫자 를 붙이면 같은 문제가 나옴: 시험용) ── */
@@ -44,18 +45,19 @@ const define = (id, g) => { GAMES[id] = g; };
 
 /* ── 단원 게임 한 판 ── */
 function intro(id) {
-  const u = U[id], g = GAMES[id], b = best(id);
+  const u = U[id], g = GAMES[id], on = G.LV.on(); let lv = on ? G.LV.last() : ''; const rec = () => { const b = best(key(id, lv)); return b.score ? `<span class="bst">${lv ? lv + ' 단계' : '내'} 최고 기록 ${b.score}점 ${stars(b.star)}</span>` : ''; };
   document.body.className = SUBJ[u.subj]; document.title = g.name + ' · ' + u.name;
-  app.innerHTML = `<main class="intro" style="background-image:url('${pic(id)}')"><div class="ibar"><button class="ic" data-home>단원 고르기</button>${sndBtn()}</div><section class="icard"><p class="ul">${label(u)} ${T(u.name)}</p><h1>${g.name}</h1><p class="story">${T(g.story)}</p><ul>${g.how.map(x => `<li>${T(x)}</li>`).join('')}</ul><div class="irow"><button class="big" data-go>시작하기</button>${b.score ? `<span class="bst">내 최고 기록 ${b.score}점 ${stars(b.star)}</span>` : ''}</div></section></main>`;
+  app.innerHTML = `<main class="intro" style="background-image:url('${pic(id)}')"><div class="ibar"><button class="ic" data-home>단원 고르기</button>${sndBtn()}</div><section class="icard"><p class="ul">${label(u)} ${T(u.name)}</p><h1>${g.name}</h1><p class="story">${T(g.story)}</p><ul>${g.how.map(x => `<li>${T(x)}</li>`).join('')}</ul>${on ? G.LV.pickHtml(lv) : ''}<div class="irow"><button class="big" data-go>시작하기</button><span data-rec>${rec()}</span></div></section></main>`;
+  app.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { sfx('tap'); lv = b.dataset.lv; G.LV.last(lv); app.querySelectorAll('[data-lv]').forEach(x => x.setAttribute('aria-pressed', x === b)); app.querySelector('[data-rec]').innerHTML = rec(); });
   app.querySelector('[data-home]').onclick = () => { location.hash = ''; };
-  app.querySelector('[data-go]').onclick = () => { sfx('tap'); play(id); };
+  app.querySelector('[data-go]').onclick = () => { sfx('tap'); play(id, lv); };
   scrollTo(0, 0);
 }
 const stars = n => `<span class="stars" role="img" aria-label="별 ${n}개">${[1, 2, 3].map(i => `<svg viewBox="0 0 24 24" class="${i <= n ? 'on' : ''}"><path d="M12 2.2l3 6.3 6.9.9-5 4.8 1.2 6.9L12 17.8l-6.1 3.3 1.2-6.9-5-4.8 6.9-.9z"/></svg>`).join('')}</span>`;
 let token = 0;
-async function play(id) {
+async function play(id, lv = '') {
   const my = ++token, u = U[id], g = GAMES[id], W = G.W;
-  let R = g.rounds(); const nq = Math.min(8, Math.max(0, conf('마무리_낱말퀴즈')));
+  let R = lv ? G.LV.mix(id, lv, g.rounds()) : g.rounds(); const nq = Math.min(8, Math.max(0, conf('마무리_낱말퀴즈')));
   R = R.concat(some(u.words, nq).map(w => ({ tag: '낱말 퀴즈', q: `<b class="def">${T(w[1])}</b>이 뜻에 맞는 낱말은 무엇일까요?`, why: `‘${T(w[1])}’에 알맞은 낱말은 <b>${T(w[0])}</b>입니다.`, review: w[0], mount: W.choice([w[0], ...some(u.words.filter(v => v !== w).map(v => v[0]), 3)]) })));
   let score = 0, combo = 0, first = 0; const miss = [];
   app.innerHTML = `<main class="play" style="background-image:url('${pic(id)}')"><header class="hud"><button class="ic" data-quit>그만하기</button><div class="bar" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="${R.length}"><i></i></div><div class="cnt"></div><div class="sc" aria-live="off"><b>0</b>점</div>${sndBtn()}</header><section class="panel"><div class="ask"><img class="dm" alt="" src="${pic('p_hi')}"><div class="bub"><span class="tg"></span><div class="qq"></div></div></div><div class="box"></div><div class="fb" role="status" aria-live="polite"></div></section></main>`;
@@ -89,13 +91,13 @@ async function play(id) {
     });
   }
   if (my !== token) return;
-  const rate = Math.round(first / R.length * 100), star = rate >= conf('별3_기준') ? 3 : rate >= conf('별2_기준') ? 2 : 1, rec = saveBest(id, star, score);
+  const rate = Math.round(first / R.length * 100), star = rate >= conf('별3_기준') ? 3 : rate >= conf('별2_기준') ? 2 : 1, rec = saveBest(key(id, lv), star, score);
   const seen = new Set(), rv = miss.filter(r => { const k = r.review || r.why; if (!k || seen.has(k)) return false; seen.add(k); return true; });
   sfx('win'); party(star * 26); G.__ctl = { end: true, star, score, rate };
-  app.innerHTML = `<main class="intro res" style="background-image:url('${pic(id)}')"><section class="icard"><img class="rm" alt="" src="${pic('p_win')}"><p class="ul">${label(u)} ${T(u.name)}</p><h1>${g.end || g.name + ' 완료!'}</h1>${stars(star)}<p class="rs"><b>${score}</b>점 ${rec ? '<span class="new">새 기록</span>' : ''}</p><p>${R.length}문제 가운데 ${first}문제를 한 번에 맞혔습니다.</p>${rv.length ? `<h2>다시 볼 내용</h2><ul class="rv">${rv.map(r => `<li>${r.why}</li>`).join('')}</ul>` : '<p>모든 문제를 한 번에 해결했습니다. 친구에게 풀이 방법을 설명해 보세요.</p>'}<div class="irow"><button class="big" data-again>다시 하기</button><button class="sm" data-home>단원 고르기</button></div></section></main>`;
-  app.querySelector('[data-again]').onclick = () => play(id); app.querySelector('[data-home]').onclick = () => { location.hash = ''; };
+  app.innerHTML = `<main class="intro res" style="background-image:url('${pic(id)}')"><section class="icard"><img class="rm" alt="" src="${pic('p_win')}"><p class="ul">${label(u)} ${T(u.name)}${lv ? ` · ${lv} 단계` : ''}</p><h1>${g.end || g.name + ' 완료!'}</h1>${stars(star)}<p class="rs"><b>${score}</b>점 ${rec ? '<span class="new">새 기록</span>' : ''}</p><p>${R.length}문제 가운데 ${first}문제를 한 번에 맞혔습니다.</p>${rv.length ? `<h2>다시 볼 내용</h2><ul class="rv">${rv.map(r => `<li>${r.why}</li>`).join('')}</ul>` : '<p>모든 문제를 한 번에 해결했습니다. 친구에게 풀이 방법을 설명해 보세요.</p>'}<div class="irow"><button class="big" data-again>다시 하기</button>${lv ? '<button class="sm" data-level>난이도 바꾸기</button>' : ''}<button class="sm" data-home>단원 고르기</button></div></section></main>`;
+  app.querySelector('[data-again]').onclick = () => play(id, lv); const lb = app.querySelector('[data-level]'); if (lb) lb.onclick = () => intro(id); app.querySelector('[data-home]').onclick = () => { location.hash = ''; };
   scrollTo(0, 0);
 }
 const stop = () => { token++; };
-G.CORE = { N, ORDER, SUBJ, GAMES, define, pic, conf, setConf, store, best, rnd, ri, pick, shuf, some, J, h, app, wait, sfx, sndBtn, stars, party, label, intro, play, stop, calm };
+G.CORE = { N, ORDER, SUBJ, GAMES, define, pic, conf, setConf, store, best, key, rnd, ri, pick, shuf, some, J, h, app, wait, sfx, sndBtn, stars, party, label, intro, play, stop, calm };
 })(window);
