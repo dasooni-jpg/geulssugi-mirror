@@ -13,7 +13,7 @@
     function draw(v) {
       const W = 640, x0 = 40, u = (W - 80) / top; let s = '';
       const bar = (y, val, h, fill) => {
-        s += `<rect x="${x0}" y="${y}" width="${u * top}" height="${h}" rx="6" fill="#fff" stroke="#C9B8A4" stroke-width="2"/><rect x="${x0}" y="${y}" width="${u * val}" height="${h}" rx="6" fill="${fill}"/>`;
+        s += `<rect x="${x0}" y="${y}" width="${u * top}" height="${h}" rx="6" fill="#fff" stroke="#C9B8A4" stroke-width="2"/><rect x="${x0}" y="${y}" width="${u * val}" height="${h}" rx="6" fill="${fill}"/><rect x="${x0}" y="${y}" width="${u * val}" height="${h}" rx="6" fill="url(#gGloss)"/>`;
         if (piece) for (let i = 1; i < top * piece; i++) s += `<line x1="${x0 + u * i / piece}" x2="${x0 + u * i / piece}" y1="${y}" y2="${y + h}" stroke="${i / piece < val ? '#fff' : '#D9CBB9'}" stroke-width="1.5"/>`;
         s += `<line x1="${x0 + u * val}" x2="${x0 + u * val}" y1="${y - 4}" y2="${y + h + 4}" stroke="#7A4A12" stroke-width="3"/>`;
       };
@@ -24,7 +24,7 @@
       if (v !== undefined) {
         const n = Math.min(12, Math.ceil(v - 1e-9)), cw = Math.min(62, 560 / Math.max(n, 1));
         for (let i = 0; i < n; i++) { const f = Math.min(1, v - i), x = x0 + i * cw, h = 66, w = cw - 12;
-          s += `<g class="cup" style="animation-delay:${i * .12}s"><path d="M${x} 222h${w}l-5 ${h}h-${w - 10}z" fill="#fff" stroke="#8B6A45" stroke-width="2.5"/><clipPath id="cp${i}"><path d="M${x} 222h${w}l-5 ${h}h-${w - 10}z"/></clipPath><rect clip-path="url(#cp${i})" x="${x}" y="${222 + h * (1 - f)}" width="${w}" height="${h * f}" fill="${COL}"/></g>`; }
+          s += `<g class="cup" style="animation-delay:${i * .12}s"><path d="M${x} 222h${w}l-5 ${h}h-${w - 10}z" fill="url(#gGlass)" stroke="#9DB7C8" stroke-width="2"/><clipPath id="cp${i}"><path d="M${x} 222h${w}l-5 ${h}h-${w - 10}z"/></clipPath><rect clip-path="url(#cp${i})" x="${x}" y="${222 + h * (1 - f)}" width="${w}" height="${h * f}" fill="${COL}"/><path clip-path="url(#cp${i})" d="M${x} ${222 + h * (1 - f)}h${w}v${h * f}h-${w}z" fill="url(#gRound)"/><ellipse clip-path="url(#cp${i})" cx="${x + w / 2}" cy="${222 + h * (1 - f)}" rx="${w / 2}" ry="4" fill="#FFB45E"/><ellipse cx="${x + w / 2}" cy="222" rx="${w / 2}" ry="4.5" fill="none" stroke="#C4D8E4" stroke-width="2.5"/></g>`; }
       }
       box.innerHTML = `<svg viewBox="0 0 ${W} ${v === undefined ? 206 : 300}" role="img" aria-label="주스와 컵의 양을 나타낸 막대">${s}</svg>`;
     }
@@ -76,10 +76,10 @@
     if (p.kind === 'pick') { el.innerHTML = `<div class="stagebox big-eq"><div class="eq xl">${fr(...p.a)} ÷ ${fr(...p.c)}</div><p class="say">어떤 곱셈으로 바꿀 수 있을까요?</p></div>`; return { right() { el.querySelector('.say').innerHTML = p.sol; } }; }
     const [n, d] = p.c, H = 250, h = H / d;
     const draw = (full) => { let s = ''; for (let i = 0; i < d; i++) { const on = i < n || full; s += `<rect x="60" y="${30 + H - (i + 1) * h}" width="120" height="${h}" fill="${on ? (i < n ? COL : '#F9BE7C') : '#fff'}" stroke="#8B6A45" stroke-width="1.6" ${full && i >= n ? `class="cup" style="animation-delay:${(i - n) * .15}s"` : ''}/>`; }
-      const y1 = 30 + H - n * h; el.innerHTML = `<div class="stagebox"><div class="draw"><svg viewBox="0 0 460 310" role="img" aria-label="물병의 ${d}칸 중 ${n}칸이 찬 그림"><rect x="92" y="10" width="56" height="20" fill="#C9B8A4"/>${s}<rect x="60" y="30" width="120" height="${H}" rx="10" fill="none" stroke="#7A4A12" stroke-width="4"/>
+      const y1 = 30 + H - n * h; el.innerHTML = `<div class="stagebox"><div class="draw"><svg viewBox="0 0 460 310" role="img" aria-label="물병의 ${d}칸 중 ${n}칸이 찬 그림"><rect x="88" y="6" width="64" height="25" rx="6" fill="url(#gCap)"/><g filter="url(#fSoft)">${s}</g><rect x="60" y="30" width="120" height="${H}" rx="10" fill="url(#gRound)" stroke="#8FB0C4" stroke-width="5"/>
         <path d="M194 ${y1}h12v${n * h}h-12" fill="none" stroke="#7A4A12" stroke-width="2.5"/><foreignObject x="214" y="${y1 + n * h / 2 - 34}" width="230" height="70"><div xmlns="http://www.w3.org/1999/xhtml" class="fo">${mix(p.a)} L</div></foreignObject>${n * h < H - 60 || full ? `<foreignObject x="214" y="${Math.max(4, full ? 0 : 0)}" width="230" height="64"><div xmlns="http://www.w3.org/1999/xhtml" class="fo q">${full ? '가득 ' + mix(p.z) + ' L' : '가득 채우면 ? L'}</div></foreignObject>` : ''}</svg></div></div>`; };
     draw(false); return { right() { draw(true); } };
   }
-  MR.add({ no: 1, name: '분수의 나눗셈', shop: '주스 가게', color: '#D9601A', pale: '#FFF1E0', std: '6수01-11', about: '주스를 컵에 나누어 담으며 (분수)÷(분수)를 익혀요.',
+  MR.add({ no: 1, name: '분수의 나눗셈', shop: '주스 가게', color: '#C24E0E', pale: '#FFF1E0', std: '6수01-11', about: '주스를 컵에 나누어 담으며 (분수)÷(분수)를 익혀요.',
     stages: [{ name: '컵에 딱 맞게 담기', goal: '몫이 자연수인 (분수)÷(분수)', make: make1, scene: bars, diag }, { name: '마지막 컵은 얼마만큼?', goal: '몫이 분수인 나눗셈', make: make2, scene: bars, diag }, { name: '물병을 가득 채우면?', goal: '전체를 구하는 나눗셈, 곱셈으로 바꾸기', make: make3, scene: bottle, diag }] });
 })();

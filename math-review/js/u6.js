@@ -7,11 +7,11 @@
     const mr = Math.max(...prof.map(p => p[0])), hs = prof.map(p => p[1]), mh = Math.max(...hs) - Math.min(...hs), mid = (Math.max(...hs) + Math.min(...hs)) / 2, k = Math.min(W * .4 / mr, H * .72 / (mh + mr * .8));
     const pt = (r, y, a) => { const x = r * Math.cos(a + yaw), z = r * Math.sin(a + yaw), Y = (y - mid); return [W / 2 + x * k, H / 2 - (Y * Math.cos(tilt) - z * Math.sin(tilt)) * k, z * Math.cos(tilt) + Y * Math.sin(tilt)]; };
     function draw() {
-      g.clearRect(0, 0, W, H); const N = 48, n = Math.max(1, Math.round(N * sweep / (Math.PI * 2))), fs = [];
+      g.clearRect(0, 0, W, H); const N = 72, n = Math.max(1, Math.round(N * sweep / (Math.PI * 2))), fs = [];
       if (sweep > .01) for (let i = 0; i < n; i++) { const a0 = i * sweep / n, a1 = (i + 1) * sweep / n; for (let j = 0; j < prof.length - 1; j++) { const [r0, y0] = prof[j], [r1, y1] = prof[j + 1]; if (!r0 && !r1) continue; const q = [pt(r0, y0, a0), pt(r0, y0, a1), pt(r1, y1, a1), pt(r1, y1, a0)];
         const am = (a0 + a1) / 2 + yaw, ny = r1 - r0, nr = y0 - y1, len = Math.hypot(ny, nr) || 1, L = Math.max(0, (nr / len) * (Math.cos(am) * -.35 + Math.sin(am) * .62) + (ny / len) * .7); fs.push([q.reduce((s, p) => s + p[2], 0) / 4, q, L]); } }
       fs.sort((a, b) => a[0] - b[0]);
-      for (const [, q, L] of fs) { const c = `hsl(38 ${62 + L * 10}% ${50 + L * 30}%)`; g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = c; g.strokeStyle = c; g.lineWidth = 1; g.fill(); g.stroke(); }
+      for (const [, q, L] of fs) { const c = `hsl(${24 + L * 12} ${88 + L * 8}% ${46 + L * 22 + Math.pow(L, 9) * 16}%)`; g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = c; g.strokeStyle = c; g.lineWidth = 1; g.fill(); g.stroke(); }
       // 돌리는 평면도형과 축
       if (sweep < 6.28) { g.beginPath(); prof.forEach((p, i) => { const q = pt(p[0], p[1], sweep); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.closePath(); g.fillStyle = 'rgba(214,92,40,.85)'; g.fill(); g.strokeStyle = '#7A2E0C'; g.lineWidth = 3; g.stroke(); }
       const t = pt(0, Math.max(...hs) + mh * .14, 0), b = pt(0, Math.min(...hs) - mh * .14, 0); g.setLineDash([9, 7]); g.beginPath(); g.moveTo(t[0], t[1]); g.lineTo(b[0], b[1]); g.strokeStyle = 'rgba(60,50,30,.65)'; g.lineWidth = 2; g.stroke(); g.setLineDash([]);

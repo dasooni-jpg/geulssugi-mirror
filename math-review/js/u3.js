@@ -27,7 +27,7 @@
   // 리본 그림: 온전한 도막 n개 + 나머지 비율 f
   function ribbon(n, f, tot, labels) {
     const W = 600, u = W / tot; let s = '';
-    for (let i = 0; i < n; i++) s += `<rect class="cup" style="animation-delay:${Math.min(i, 12) * .06}s" x="${10 + i * u + (n > 1 ? 1.5 : 0)}" y="14" width="${Math.max(u - (n > 1 ? 3 : 0), 1)}" height="46" fill="${i % 2 ? '#E27BAA' : COL}"/>`;
+    for (let i = 0; i < n; i++) s += `<rect class="cup" style="animation-delay:${Math.min(i, 12) * .06}s" x="${10 + i * u + (n > 1 ? 1.5 : 0)}" y="14" width="${Math.max(u - (n > 1 ? 3 : 0), 1)}" height="46" fill="${i % 2 ? '#F07DB3' : '#D93B8C'}"/><rect x="${10 + i * u + (n > 1 ? 1.5 : 0)}" y="14" width="${Math.max(u - (n > 1 ? 3 : 0), 1)}" height="46" fill="url(#gGloss)"/>`;
     if (f > 1e-9) s += `<rect x="${10 + n * u + 1.5}" y="14" width="${Math.max(f * u - 1.5, 2)}" height="46" fill="${PALE}" stroke="${COL}" stroke-width="2" stroke-dasharray="5 4"/>`;
     return `<svg viewBox="0 0 620 ${labels ? 100 : 74}" role="img" aria-label="리본 그림">${s}${labels || ''}</svg>`;
   }

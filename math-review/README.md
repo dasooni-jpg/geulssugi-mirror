@@ -1,0 +1,16 @@
+# 다람 수학 마을 (6학년 2학기 수학 복습)
+
+- **게임**: `index.html` 을 더블클릭함. 마을 그림이 보이면 성공임. 인터넷이 없어도 됨.
+- **한 단원만**: `단원별-바로가기/` 의 파일을 더블클릭함.
+- **활동지**: `활동지/` (단원마다 2쪽, hwpx·docx, 인쇄용 pdf, 교사용 정답)
+- **안내서**: `교사용-안내서/`
+- **인터넷에 올릴 파일**: `../cloudflare/math-review-cloudflare.zip`
+- **정한 것과 검사 결과**: `결정기록.md`
+
+고칠 때 확인하는 방법
+```
+node tests/oracle.mjs 1000     # 정답 검산
+node tests/play.js             # 화면 4가지로 끝까지 풀기
+node tests/student.js          # 서투르게 써 보기
+```
+그림은 `art-src/village.py`(블렌더 bpy)로 만들고 `art-src/pack.py` 로 줄여 `art/` 에 넣음.

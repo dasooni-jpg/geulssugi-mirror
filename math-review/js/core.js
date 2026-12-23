@@ -30,5 +30,6 @@
   // 답 비교: 칸마다 값이 같은지. v[k] 는 수, 빈 칸은 null
   function same(p, v) { return p.fields.every(f => v[f.k] !== null && near(v[f.k], p.ans[f.k])); }
   const UNITS = [];
-  G.MR = { gcd, lcm, F, mul, div, num, near, dec, won, fr, mix, imp, J, rng, same, UNITS, add: (u) => UNITS.push(u), PI: (G.RULES || {}).pi || 3.14 };
+  const A = (p) => (G.ART_INLINE || {})[p] || p;               // 한 파일로 묶었을 때는 안에 든 그림을 씀
+  G.MR = { A, gcd, lcm, F, mul, div, num, near, dec, won, fr, mix, imp, J, rng, same, UNITS, add: (u) => UNITS.push(u), PI: (G.RULES || {}).pi || 3.14 };
 })(typeof window !== 'undefined' ? window : globalThis);

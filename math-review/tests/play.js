@@ -7,7 +7,7 @@ const views = [['크롬북', 1366, 768], ['태블릿', 1024, 768], ['세로태�
   await Promise.all(views.map(async ([vn, w, h]) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 1100 }), pg = await c.newPage(), errs = [], over = new Set();
     pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => m.type() === 'error' && errs.push(m.text())); pg.on('requestfailed', r => errs.push('못 부름 ' + r.url())); pg.on('dialog', d => d.accept());
-    await pg.addInitScript(() => { window.__test = {}; });
+    await pg.addInitScript(() => { window.__test = { fast: 1 }; });
     const cur = () => pg.evaluate(() => { const { p, u, s, i } = window.__test.cur; return { u, s, i, ans: p.ans, fields: p.fields, kind: p.kind, opts: p.opts && p.opts.map(o => !!o.ok), g: p.g }; });
     const wide = async (tag) => { const r = await pg.evaluate(() => ({ x: document.documentElement.scrollWidth - innerWidth, tall: document.querySelector('.playw') ? document.documentElement.scrollHeight - innerHeight : 0, ok: (() => { const e = document.querySelector('[data-b=ok]:not([hidden]),[data-b=next]:not([hidden])'); return e ? Math.round(e.getBoundingClientRect().bottom - innerHeight) : 0; })() })); if (r.x > 1) over.add(`${tag} 가로 넘침 ${r.x}`); if (r.ok > 0) over.add(`${tag} 단추가 화면 아래 ${r.ok}px`); };
     const box = async (id, v) => { await pg.click(`[data-id="${id}"]`); while ((await pg.textContent(`[data-id="${id}"]`)) !== '') await pg.click('[data-k="del"]'); for (const ch of String(v)) await pg.click(`[data-k="${ch}"]`); };
