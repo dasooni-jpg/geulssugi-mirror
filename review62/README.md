@@ -13,6 +13,7 @@
 - 폴더를 통째로 옮겨야 그림이 나옴.
 - 파일 하나로 쓰려면 `../cloudflare/review62-cloudflare.zip` 안의 「방법A」 `index.html` 을 씀.
 - 난이도 고르기는 처음에 꺼져 있음. 게임 첫 화면의 [선생님 설정]에서 「난이도 고르기」를 체크하고 [저장]을 누르면 켜짐. 모든 기기에서 켜려면 `config.js` 의 `난이도_고르기` 를 1로 바꿈.
+- 모둠 대결도 처음에 꺼져 있음. [선생님 설정]에서 「모둠 대결」을 체크하고 [저장]을 누르면 첫 화면에 단추가 나옴. 모든 기기에서 켜려면 `config.js` 의 `모둠_대결` 을 1로 바꿈.
 - 애매한 부분을 어떻게 정했는지는 `결정기록.md` 에 있음.
 
 ## 파일 구성
@@ -30,6 +31,7 @@
 node tools/check.mjs         # 활동지 정답 검산
 node tools/check-levels.mjs  # 난이도별 문항 504개 검산
 node tools/test-games.mjs    # 게임 21개를 브라우저에서 끝까지 실행 (난이도 시험은 --level 하)
+node tools/test-duel.mjs     # 모둠 대결을 끝까지 실행하고 점수를 따로 계산해 견줌
 node tools/make-sheets.mjs   # 활동지와 정답 PDF
 node tools/make-guide.mjs && bash tools/make-guide-hwpx.sh   # 안내서
 cd .. && node build-cloudflare.mjs review62                  # 클라우드플레어용 묶음
