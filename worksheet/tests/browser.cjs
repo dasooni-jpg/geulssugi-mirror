@@ -70,12 +70,25 @@ async function main() {
     }
   }
 
+  /* 한 주제에서 여러 문제를 뽑으면 두 유형이 고르게 나옴 */
+  const types = await p.evaluate(() => {
+    return { n: BANK.UNITS.flatMap(u => u.topics).filter(t => BANK.typeCount(t.id, 'basic') === 2 && BANK.typeCount(t.id, 'hard') === 2).length };
+  });
+  assert.equal(types.n, 158);
+  await clear();
+  await p.click('#grades button:nth-child(4)'); await p.click('#terms button:nth-child(1)');
+  await p.getByRole('button', { name: '비와 비율 주제 펼치기' }).click();
+  await p.locator('.unit li input').nth(1).check();
+  await fill('basic', 10); await fill('hard', 10); await fill('bug', 0);
+  await p.click('#make'); await check(20, '유형 섞기');
+  assert.ok((await texts()).slice(10).filter(x => /마을/.test(x)).length === 5, '심화 두 유형이 5개씩 나와야 함');
+
   /* 문제가 바닥나면 알려 줌 */
   await clear();
   await p.click('#grades button:nth-child(1)'); await p.click('#terms button:nth-child(1)');
   await p.getByRole('button', { name: '평면도형 주제 펼치기' }).click();
   await p.locator('.unit li input').first().check();
-  await fill('basic', 20); await fill('hard', 0); await fill('bug', 0);
+  await fill('basic', 60); await fill('hard', 0); await fill('bug', 0);
   await p.click('#make');
   assert.match(await p.textContent('#info'), /개까지 나옵니다/);
 

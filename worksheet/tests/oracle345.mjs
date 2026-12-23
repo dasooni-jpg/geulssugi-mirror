@@ -22,10 +22,10 @@ const attr = (h, tag) => [...h.matchAll(new RegExp(`<${tag} ([^>]*)`, 'g'))].map
 const texts = h => [...h.matchAll(/<text x="([\d.]+)" y="([\d.]+)" text-anchor="(\w+)">([^<]*)</g)].map(m => ({ x: +m[1], y: +m[2], at: m[3], t: m[4] }));
 export const pics = h => [...h.matchAll(/<span class="pic">(.*?<\/svg>)<\/span>/g)].map(m => m[1]);
 const stripOf = h => { const r = attr(h, 'rect'); return r.filter(x => x.fill !== '#fff').length / r.length; };
-const picto = h => Object.fromEntries([...h.matchAll(/<g>(.*?)<\/g>/g)].map(m => [texts(m[1])[0].t, attr(m[1], 'circle').reduce((a, c) => a + (c.r === 11 ? 10 : 1), 0)]));
+export const picto = h => Object.fromEntries([...h.matchAll(/<g>(.*?)<\/g>/g)].map(m => [texts(m[1])[0].t, attr(m[1], 'circle').reduce((a, c) => a + (c.r === 11 ? 10 : 1), 0)]));
 const stepOf = h => max(texts(h).filter(t => t.at === 'end').map(t => +t.t)) / 10;
-const barsOf = h => { const k = stepOf(h); return Object.fromEntries(texts(h).filter(t => t.y === 190).map(t => { const r = attr(h, 'rect').find(x => x.x + 16 === t.x); return [t.t, r ? r.height / 15 * k : null]; })); };
-const lineOf = h => { const k = stepOf(h), c = attr(h, 'circle'); return texts(h).filter(t => t.y === 190).map(t => [t.t, (170 - c.find(x => x.cx === t.x).cy) / 15 * k]); };
+export const barsOf = h => { const k = stepOf(h); return Object.fromEntries(texts(h).filter(t => t.y === 190).map(t => { const r = attr(h, 'rect').find(x => x.x + 16 === t.x); return [t.t, r ? r.height / 15 * k : null]; })); };
+export const lineOf = h => { const k = stepOf(h), c = attr(h, 'circle'); return texts(h).filter(t => t.y === 190).map(t => [t.t, (170 - c.find(x => x.cx === t.x).cy) / 15 * k]); };
 const dir = l => Math.atan2(l.y1 - l.y2, l.x2 - l.x1) * 180 / Math.PI;
 const protr = h => { const l = attr(h, 'line').filter(x => x.stroke === '#e4572e'); return Math.round(dir(l[1]) - dir(l[0])); };
 export const angleOf = h => { const [a, b] = attr(h, 'line').map(dir); return Math.round(((b - a) + 720) % 360); };

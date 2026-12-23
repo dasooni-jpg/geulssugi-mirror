@@ -4,6 +4,10 @@ import { GRADE4, FACTS4 } from './grade4.js';
 import { GRADE5 } from './grade5.js';
 import { TERM1 } from './term1.js';
 import { TERM2, FACTS } from './term2.js';
+import { MORE3 } from './more3.js';
+import { MORE4 } from './more4.js';
+import { MORE5 } from './more5.js';
+import { MORE6 } from './more6.js';
 export { grade, setRng, parseNum, fr, mx } from './util.js';
 
 const ALL = [...GRADE3, ...GRADE4, ...GRADE5, ...TERM1, ...TERM2];
@@ -15,10 +19,15 @@ export const KINDS = ['basic', 'hard', 'bug'];
 export const topicName = id => GEN.get(id)?.name || '';
 export const isTopic = id => GEN.has(id);
 
-export function makeProblem(topicId, kind) {
+/* 추가 유형. 유형 번호 0 은 처음부터 있던 것, 1부터가 more*.js 의 것 */
+export const MORE = { ...MORE3, ...MORE4, ...MORE5, ...MORE6 };
+const extra = (id, kind) => (MORE[id] ? { basic: [MORE[id][0]], hard: [MORE[id][1]] }[kind] || [] : []);
+export const typeCount = (id, kind) => 1 + extra(id, kind).length;
+
+export function makeProblem(topicId, kind, type = 0) {
   const t = GEN.get(topicId);
   if (!t || !KINDS.includes(kind)) throw new Error('없는 주제예요');
-  return { topic: topicId, kind, ...t[kind]() };
+  return { topic: topicId, kind, type, ...(type ? extra(topicId, kind)[type - 1] : t[kind])() };
 }
 /* 학생에게 보내도 되는 것만 골라 담음 (정답·풀이 제외) */
 export const publicProblem = p => ({ topic: p.topic, topicName: topicName(p.topic), kind: p.kind, text: p.text, input: p.input });

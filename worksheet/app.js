@@ -62,19 +62,23 @@
   /* ── 문제 뽑기 ── */
   /* 같은 문제인지 가리는 글. 보기 차례만 다른 것은 같은 문제로 봄 */
   const same = p => p.topic + p.kind + p.text + (p.input.options ? p.input.options[p.answer.i] : '') + (p.input.lines ? p.input.lines.join() : '');
-  function draw(topic, kind, used) {
-    for (let i = 0; i < 200; i++) {
-      const m = BANK.makeProblem(topic, kind), p = { topic: m.topic, kind: m.kind, text: m.text, input: m.input, answer: m.answer, solution: m.solution };
-      if (!used.has(same(p))) { used.add(same(p)); return p; }
+  /* 한 주제의 여러 유형 중 이 학습지에서 덜 나온 것부터 뽑음. cnt: 주제·종류·유형마다 나온 횟수 */
+  const tkey = (topic, kind, type) => `${topic}/${kind}/${type || 0}`;
+  function draw(topic, kind, used, cnt) {
+    const n = BANK.typeCount(topic, kind), order = shuffle(Array.from({ length: n }, (_, i) => i)).sort((a, b) => (cnt[tkey(topic, kind, a)] || 0) - (cnt[tkey(topic, kind, b)] || 0));
+    for (let i = 0; i < 200 * n; i++) {
+      const m = BANK.makeProblem(topic, kind, order[Math.floor(i / 200)]), p = { topic: m.topic, kind: m.kind, type: m.type, text: m.text, input: m.input, answer: m.answer, solution: m.solution };
+      if (!used.has(same(p))) { used.add(same(p)); const k = tkey(topic, kind, m.type); cnt[k] = (cnt[k] || 0) + 1; return p; }
     }
     return null;
   }
   /* 주제마다 고르게 나눔. 한 주제의 문제가 바닥나면 다른 주제에서 채움 */
   function drawKind(kind, n, used) {
+    const cnt = {};
     const out = []; let live = shuffle(set.topics);
     while (out.length < n && live.length) {
       const next = [];
-      for (const t of live) { if (out.length >= n) break; const p = draw(t, kind, used); if (p) { out.push(p); next.push(t); } }
+      for (const t of live) { if (out.length >= n) break; const p = draw(t, kind, used, cnt); if (p) { out.push(p); next.push(t); } }
       live = next;
     }
     return set.order === 'mix' ? shuffle(out) : out.sort((a, b) => ORDER.get(a.topic) - ORDER.get(b.topic));
@@ -92,7 +96,10 @@
   function change(i, how) {
     const used = new Set(sheet.items.map(same)), old = sheet.items[i], items = sheet.items.slice();
     if (how === 'del') items.splice(i, 1);
-    else { const p = draw(old.topic, old.kind, used); if (!p) return say('이 주제에는 더 뽑을 다른 문제가 없습니다.'); items.splice(i, 1, p); }
+    else {
+      const cnt = {}; for (const q of sheet.items) { const k = tkey(q.topic, q.kind, q.type); cnt[k] = (cnt[k] || 0) + 1; }
+      const p = draw(old.topic, old.kind, used, cnt); if (!p) return say('이 주제에는 더 뽑을 다른 문제가 없습니다.'); items.splice(i, 1, p);
+    }
     before = sheet.items; sheet.items = items; render(); say(how === 'del' ? '문제를 뺐습니다.' : '다른 문제로 바꿨습니다.');
   }
 
