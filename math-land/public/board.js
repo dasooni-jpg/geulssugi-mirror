@@ -1,5 +1,5 @@
 // 전자칠판 화면 — 별명과 개인 정답률은 서버가 아예 보내지 않음
-import { $, el, button, fill, teamName, tag, mmss, api, left, since, connect, makeMap, problemView, solutionView, rankView, qr, store } from './common.js';
+import { $, el, castle, button, fill, teamName, tag, mmss, api, left, since, connect, makeMap, problemView, solutionView, rankView, qr, store } from './common.js';
 import { unlock, sfx, bgm, playing, level } from './audio.js';
 import { fullButton } from './screen.js';
 import { runAward, stopAward } from './award.js';
@@ -10,11 +10,11 @@ function ask(t) { show('none'); $('#msg').textContent = t || ''; }
 $('#find').onsubmit = async function (e) { e.preventDefault(); const r = $('#num').value.replace(/\D/g, ''), v = await api('/api/room?room=' + r); if (v.error) ask(v.error); else location.search = '?room=' + r; };
 
 function draw() {
-  if (S.phase === 'lobby') { show('lobby'); fill($('#lteams'), S.teams.map(function (t, i) { const x = tag(i); x.textContent = teamName(i) + ' ' + t.size + '명'; return x; })); return; }
+  if (S.phase === 'lobby') { show('lobby'); fill($('#lteams'), S.teams.map(function (t, i) { const d = el('div'), x = tag(i); x.textContent = teamName(i) + ' ' + t.size + '명'; d.appendChild(castle(i)); d.appendChild(x); return d; })); return; }
   if (S.phase === 'end') { if (!ended) { ended = true; finish(); if (was && was !== 'end') ceremony(); else show('end'); } return; }
   show('game'); map.draw(S);
   const max = Math.max.apply(null, S.teams.map(t => t.score).concat(20));
-  fill($('#scores'), S.teams.map(function (t, i) { const r = el('div', 'sc'), b = el('div', 'bar'), f = el('i', 'tm' + i); f.style.width = t.score / max * 100 + '%'; b.appendChild(f); r.appendChild(tag(i)); r.appendChild(b); r.appendChild(el('b', 'num', t.score)); return r; }));
+  fill($('#scores'), S.teams.map(function (t, i) { const r = el('div', 'sc'), b = el('div', 'bar'), f = el('i', 'tm' + i); f.style.width = t.score / max * 100 + '%'; b.appendChild(f); r.appendChild(castle(i)); r.appendChild(tag(i)); r.appendChild(b); r.appendChild(el('b', 'num', t.score)); return r; }));
   S.log.forEach(function (l) {
     if (l.id <= news) return; news = l.id;
     const t = l.kind === 'star' ? teamName(l.team) + '이 별 칸을 차지했어요 (+3칸)' : l.kind === 'explain' ? teamName(l.team) + '이 별 칸 풀이를 설명하고 있어요' : l.kind === 'comeback' ? teamName(l.team) + '이 역전 시간에 1칸을 더 얻었어요' : l.kind === 'bonus' ? teamName(l.team) + ' 모두 정답! 1칸을 더 얻었어요' : l.from >= 0 ? teamName(l.team) + '이 ' + teamName(l.from) + ' 땅을 빼앗았어요' : '';

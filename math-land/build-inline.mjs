@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'nod
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 const here = import.meta.dirname, out = process.argv[2]; if (!out) throw new Error('결과 폴더를 적어 주세요');
-const TYPE = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', txt: 'text/plain', woff2: 'font/woff2', mp3: 'audio/mpeg', m4a: 'audio/mp4' }, files = {}, heavy = [];
+const TYPE = { html: 'text/html', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', txt: 'text/plain', woff2: 'font/woff2', webp: 'image/webp', mp3: 'audio/mpeg', m4a: 'audio/mp4' }, files = {}, heavy = [];
 for (const n of readdirSync(join(here, 'public'))) {
   if (n === '_headers') continue;
   const raw = readFileSync(join(here, 'public', n)), type = TYPE[n.split('.').pop()]; if (!type) throw new Error('모르는 파일 ' + n);
@@ -23,9 +23,9 @@ export default { fetch(req, env, ctx) {
   if (p.startsWith('/api/')) return api.fetch(req, env, ctx);
   if (p.endsWith('.html')) return Response.redirect(url.origin + p.replace(/(index)?\\.html$/, '') + url.search, 307);
   const f = Object.hasOwn(FILES, p) ? FILES[p] : null; if (!f) return new Response('없는 주소예요', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
-  const headers = { ...EXTRA, 'content-type': f.type, 'cache-control': f.type.startsWith('font') ? 'public, max-age=604800' : 'public, max-age=0, must-revalidate', etag: f.tag };
+  const headers = { ...EXTRA, 'content-type': f.type, 'cache-control': f.type.startsWith("font") || f.type === "image/webp" ? 'public, max-age=604800' : 'public, max-age=0, must-revalidate', etag: f.tag };
   if ((req.headers.get('if-none-match') || '').includes(f.tag)) return new Response(null, { status: 304, headers });
   return new Response(f.body, { headers });
 } };
 `);
-writeFileSync(join(out, 'wrangler.toml'), readFileSync(join(here, 'wrangler.toml'), 'utf8').replace('src/worker.js', 'src/entry.js').replace(/\[assets\][\s\S]*?\n\n/, '') + '\n[[rules]]\ntype = "Data"\nglobs = ["**/*.woff2", "**/*.mp3", "**/*.m4a"]\nfallthrough = true\n');
+writeFileSync(join(out, 'wrangler.toml'), readFileSync(join(here, 'wrangler.toml'), 'utf8').replace('src/worker.js', 'src/entry.js').replace(/\[assets\][\s\S]*?\n\n/, '') + '\n[[rules]]\ntype = "Data"\nglobs = ["**/*.woff2", "**/*.webp", "**/*.mp3", "**/*.m4a"]\nfallthrough = true\n');

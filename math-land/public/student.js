@@ -1,5 +1,5 @@
 // 학생 화면
-import { $, el, html, button, fill, teamName, mmss, store, api, since, left, connect, makeMap, problemView, solutionView, rankView } from './common.js';
+import { $, el, castle, html, button, fill, teamName, mmss, store, api, since, left, connect, makeMap, problemView, solutionView, rankView } from './common.js';
 import { unlock, sfx } from './audio.js';
 import { fullButton, goFull, touch, askLandscape } from './screen.js';
 import { openGuide, closeGuide, guiding } from './guide.js';
@@ -22,7 +22,7 @@ async function look() { // 방 번호를 다 적으면 모둠 고르기를 보�
   $('#teamPick').hidden = !(r.assign === 'pick' && r.phase === 'lobby');
   fill($('#teams'), r.sizes.map(function (n, t) {
     const b = button(teamName(t), 'tm tm' + t, function () { team = t; Array.from($('#teams').children).forEach(function (x, i) { x.setAttribute('aria-pressed', i === t); }); say(''); });
-    b.appendChild(el('small', '', n >= r.cap ? '자리 없음' : n + '명')); b.disabled = n >= r.cap; b.setAttribute('aria-pressed', team === t); return b;
+    b.insertBefore(castle(t), b.firstChild); b.appendChild(el('small', '', n >= r.cap ? '자리 없음' : n + '명')); b.disabled = n >= r.cap; b.setAttribute('aria-pressed', team === t); return b;
   }));
 }
 $('#room').oninput = look;

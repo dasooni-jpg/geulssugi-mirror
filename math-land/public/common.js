@@ -7,6 +7,8 @@ export function button(text, cls, fn) { const b = el('button', cls, text); b.typ
 export function fill(box, kids) { box.textContent = ''; kids.forEach(function (k) { if (k) box.appendChild(k); }); return box; }
 export const teamName = t => (t + 1) + '모둠';
 export const tag = t => el('span', 'tag tm tm' + t, teamName(t));
+export const castle = t => { const i = el('i', 'cas tmc'); i.style.setProperty('--i', t); return i; }; // 모둠 성 그림
+{ const im = new Image(); im.onload = function () { document.documentElement.classList.add('art'); }; im.src = 'tiles.webp?v=1'; } // 그림을 읽은 뒤에만 그림 옷을 입힘
 export function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 export function qr(text) { // 학생 접속 주소를 QR코드 그림으로 만듦
   const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
@@ -74,7 +76,8 @@ export function makeMap(box, onPick) {
     box.textContent = ''; box.style.gridTemplateColumns = 'repeat(' + s.W + ', auto)';
     cells = s.owner.map(function (_, i) { const c = el(onPick ? 'button' : 'div', 'cell'); if (onPick) { c.type = 'button'; c.onclick = function () { onPick(i); }; } box.appendChild(c); return { e: c, key: '' }; });
   }
-  function fit() { if (!state) return; const c = Math.max(20, Math.floor(Math.min(box.clientWidth / state.W, (box.clientHeight || 1e4) / state.H))); if (c !== size) { size = c; box.style.setProperty('--c', c + 'px'); } }
+  function fit() { if (!state) return; const w = box.clientWidth, h = box.clientHeight || 1e4, edge = Math.min(w, h) > 560 ? 1.4 : .7, c = Math.max(18, Math.floor(Math.min(w / (state.W + edge), h / (state.H + edge * 1.4)))); // 섬 둘레가 보이게 여백을 둠
+    if (c !== size) { size = c; box.style.setProperty('--c', c + 'px'); } }
   function draw(s) {
     state = s; if (!cells) build(s); fit();
     const me = s.me, can = me ? me.can : [], gone = since(s), aims = {}, late = {}, fresh = {};
@@ -83,7 +86,7 @@ export function makeMap(box, onPick) {
     lastLog = s.log.length ? s.log[s.log.length - 1].id : 0;
     cells.forEach(function (c, i) {
       const o = s.owner[i], star = s.star.indexOf(i) >= 0, home = s.base.indexOf(i) >= 0, lock = Math.ceil(((s.safe[i] || 0) - gone) / 1000), pick = can.indexOf(i) >= 0, mine = me && me.aim && me.aim.cell === i, a = aims[i] || [];
-      const cls = 'cell' + (o >= 0 ? ' own tm tm' + o : '') + (home ? ' home' + (me && s.base[me.team] === i ? ' mybase' : '') : '') + (star ? ' star' : '') + (pick ? ' can' + (lock > 0 ? ' shut' : '') : '') + (mine ? ' mine' : '');
+      const cls = 'cell' + (o >= 0 ? ' own tm tm' + o : '') + (home ? ' home' + (me && s.base[me.team] === i ? ' mybase' : '') : '') + (star ? ' star' : '') + ' v' + '0102103014051020'[(i * 7 + Math.floor(i / s.W) * 5 + (i * i) % 11) % 16] + (pick ? ' can' + (lock > 0 ? ' shut' : '') : '') + (mine ? ' mine' : '');
       const key = cls + '|' + lock + '|' + a.join() + '|' + (late[i] || '');
       if (key !== c.key) {
         c.key = key; c.e.className = cls + (c.pop ? ' pop' : '');
@@ -114,6 +117,6 @@ export function answerText(p, a) {
 export function solutionView(p, a, steps) { return html('div', 'sol', '<p>정답 ' + answerText(p, a) + '</p>' + steps.map(function (t) { return '<p>' + t + '</p>'; }).join('')); }
 export function rankView(ranks) {
   const ul = el('ol', 'lines ranks');
-  ranks.forEach(function (r) { const li = el('li', 'line rank' + (r.rank === 1 ? ' first' : '')); li.appendChild(el('b', 'i', r.rank + '위')); li.appendChild(tag(r.team)); li.appendChild(el('span', 'pt num', r.score + '칸')); ul.appendChild(li); });
+  ranks.forEach(function (r) { const li = el('li', 'line rank' + (r.rank === 1 ? ' first' : '')); li.appendChild(el('b', 'i', r.rank + '위')); li.appendChild(castle(r.team)); li.appendChild(tag(r.team)); li.appendChild(el('span', 'pt num', r.score + '칸')); ul.appendChild(li); });
   return ul;
 }
