@@ -8,7 +8,8 @@ export function fill(box, kids) { box.textContent = ''; kids.forEach(function (k
 export const teamName = t => (t + 1) + '모둠';
 export const tag = t => el('span', 'tag tm tm' + t, teamName(t));
 export const castle = t => { const i = el('i', 'cas tmc'); i.style.setProperty('--i', t); return i; }; // 모둠 성 그림
-{ const im = new Image(); im.onload = function () { document.documentElement.classList.add('art'); }; im.src = 'tiles.webp?v=1'; } // 그림을 읽은 뒤에만 그림 옷을 입힘
+export const pet = (t, cls) => { const i = el('i', 'pet ' + (cls || '')); i.style.setProperty('--i', t); return i; }; // 모둠 동물 그림
+{ const im = new Image(); im.onload = function () { document.documentElement.classList.add('art'); }; im.src = 'tiles.webp?v=2'; } // 그림을 읽은 뒤에만 그림 옷을 입힘
 export function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
 export function qr(text) { // 학생 접속 주소를 QR코드 그림으로 만듦
   const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
@@ -73,10 +74,11 @@ export function makeMap(box, onPick) {
   let cells = null, state = null, lastLog = null, size = 0;
   box.classList.add('map');
   function build(s) {
-    box.textContent = ''; box.style.gridTemplateColumns = 'repeat(' + s.W + ', auto)';
+    box.textContent = ''; box.appendChild(html('div', 'sail', '<i class="boat"></i><i class="boat two"></i>')); box.appendChild(html('div', 'sail over', '<i class="cloud"></i><i class="cloud two"></i>')); // 꾸밈: 배와 구름 그림자
+    box.style.gridTemplateColumns = 'repeat(' + s.W + ', auto)';
     cells = s.owner.map(function (_, i) { const c = el(onPick ? 'button' : 'div', 'cell'); if (onPick) { c.type = 'button'; c.onclick = function () { onPick(i); }; } box.appendChild(c); return { e: c, key: '' }; });
   }
-  function fit() { if (!state) return; const w = box.clientWidth, h = box.clientHeight || 1e4, edge = Math.min(w, h) > 560 ? 1.4 : .7, c = Math.max(18, Math.floor(Math.min(w / (state.W + edge), h / (state.H + edge * 1.4)))); // 섬 둘레가 보이게 여백을 둠
+  function fit() { if (!state) return; const w = box.clientWidth, h = box.clientHeight || 1e4, edge = Math.min(w, h) > 560 ? 1.4 : .7, c = Math.max(18, Math.floor(Math.min(w / (state.W + edge), h / (state.H + edge * 2)))); // 섬 둘레가 보이게 여백을 둠
     if (c !== size) { size = c; box.style.setProperty('--c', c + 'px'); } }
   function draw(s) {
     state = s; if (!cells) build(s); fit();

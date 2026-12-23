@@ -2,7 +2,7 @@
 :root { --go-deep: #ab3511; --shade: 0 6px 18px rgba(10,50,80,.2); }
 body { background: #dff2f8; }
 .tm0 { --i: 0; } .tm1 { --i: 1; } .tm2 { --i: 2; } .tm3 { --i: 3; } .tm4 { --i: 4; } .tm5 { --i: 5; }
-.cas { display: block; width: 4em; height: 5em; background: url(castles.webp?v=1) calc(var(--i) * 20%) 0 / 600% 100% no-repeat; } html:not(.art) .cas { display: none; }
+.cas { display: block; width: 4em; height: 5em; background: url(castles.webp?v=2) calc(var(--i) * 20%) 0 / 600% 100% no-repeat; } html:not(.art) .cas { display: none; }
 .logo { display: block; margin: 0 auto; } .logo img { display: block; width: 100%; height: auto; }
 
 /* 단추와 카드: 눌리는 느낌 */
@@ -15,13 +15,13 @@ body { background: #dff2f8; }
 /* 지도 */
 .art .map { background: url(island.webp?v=1) center / calc(var(--c) * 15.2) auto no-repeat; }
 .art .cell, .art .cell.own, .art .cell.star:not(.own) { border: 0; background: none; overflow: visible; border-radius: calc(var(--c) * .1); }
-.art .cell::before { content: ''; position: absolute; left: -25%; top: -80%; width: 150%; height: 200%; pointer-events: none; background: url(tiles.webp?v=1) calc(var(--x) * 20%) calc(var(--y) * 25%) / 600% 500% no-repeat; --x: 0; --y: 0; }
+.art .cell::before { content: ''; position: absolute; left: -25%; top: -80%; width: 150%; height: 200%; pointer-events: none; background: url(tiles.webp?v=2) calc(var(--x) * 20%) calc(var(--y) * 25%) / 600% 500% no-repeat; --x: 0; --y: 0; }
 .art .cell.v1::before { --x: 1; } .art .cell.v2::before { --x: 2; } .art .cell.v3::before { --x: 3; } .art .cell.v4::before { --x: 4; } .art .cell.v5::before { --x: 5; }
 .art .cell.star::before { --x: 0; --y: 4; } .art .cell.own::before { --x: var(--i); --y: 1; } .art .cell.star.own::before { --x: var(--i); --y: 2; } .art .cell.home::before { --x: var(--i); --y: 3; }
 .art .cell svg { display: none; } .art .cell > span { z-index: 1; }
 .art .cell .no { top: 54%; font-size: calc(var(--c) * .42); opacity: 1; }
 .art .cell.home { box-shadow: none; } .art .cell.home .no, .art .cell.star.own .no { left: 50%; right: auto; top: auto; bottom: -5%; transform: translateX(-50%); min-width: calc(var(--c) * .4); padding: calc(var(--c) * .045) 0; border-radius: calc(var(--c) * .12); background: #fff; color: var(--ink); font-size: calc(var(--c) * .31); text-shadow: none; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
-.art .cell .lock { right: -5%; top: -7%; bottom: auto; min-width: 42%; padding: 5% 6%; text-shadow: none; }
+.art .cell .lock { right: 2%; bottom: 2%; top: auto; min-width: 36%; padding: 3% 5%; text-shadow: none; } .art .cell.own:not(.home):not(.star) .no { left: 36%; } .art .cell.star.own .lock { right: -5%; top: -7%; bottom: auto; }
 .art .cell .aim { width: 32%; height: 32%; left: 4%; top: 4%; box-shadow: 0 1px 4px rgba(0,0,0,.55); }
 .art .cell.can { box-shadow: 0 0 0 2px #fff, 0 0 0 5px var(--gold), 0 0 14px 6px rgba(255,214,74,.9); animation: none; }
 .art .cell.can::after { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: inherit; background: radial-gradient(rgba(255,246,190,.15), rgba(255,226,92,.75)); pointer-events: none; animation: shine 1.4s ease-in-out infinite; }
@@ -31,13 +31,24 @@ body { background: #dff2f8; }
 @keyframes shine { 50% { opacity: .25; } }
 @keyframes drop { 0% { transform: translateY(-70%) scale(1.15); opacity: 0; } 55% { transform: none; opacity: 1; } 72% { transform: scale(1.1, .88); } 100% { transform: none; } }
 
+/* 꾸밈: 섬 위·아래 바다를 지나는 배와 지나가는 구름 그림자. transform 만 움직여 태블릿에 부담이 적음 */
+.sail { display: none; } .art .sail { display: block; position: absolute; left: 0; right: 0; top: 0; bottom: 0; overflow: hidden; pointer-events: none; } .art .sail.over { z-index: 4; }
+.boat { position: absolute; left: 50%; top: 50%; width: calc(var(--c) * .8); height: calc(var(--c) * .8); margin: calc(var(--c) * -.4) 0 0 calc(var(--c) * -.4); background: url(boat.webp?v=1) center / contain no-repeat; animation: lap 120s linear -14s infinite; } .boat.two { animation-delay: -74s; }
+.cloud { position: absolute; left: 0; top: 6%; width: calc(var(--c) * 5.5); height: calc(var(--c) * 2.6); background: radial-gradient(closest-side, rgba(10,45,70,.17) 45%, transparent) 0 40% / 62% 78% no-repeat, radial-gradient(closest-side, rgba(10,45,70,.17) 45%, transparent) 100% 70% / 66% 70% no-repeat; animation: drift 70s linear infinite; } .cloud.two { top: 56%; animation-duration: 95s; animation-delay: -50s; }
+@keyframes lap { 0% { opacity: 0; transform: translate(calc(var(--c) * -6.2), calc(var(--c) * -5.47)); } 3% { opacity: 1; } 46% { opacity: 1; } 49% { opacity: 0; transform: translate(calc(var(--c) * 6.2), calc(var(--c) * -5.47)); } 50% { opacity: 0; transform: translate(calc(var(--c) * 6.2), calc(var(--c) * 5.47)) scaleX(-1); } 53% { opacity: 1; } 96% { opacity: 1; } 99%, 100% { opacity: 0; transform: translate(calc(var(--c) * -6.2), calc(var(--c) * 5.47)) scaleX(-1); } }
+@keyframes drift { from { transform: translateX(calc(var(--c) * -6)); } to { transform: translateX(calc(var(--c) * 20)); } }
+@media (max-height: 500px) { .boat { display: none; } } /* 휴대전화 가로는 바다가 좁아 배가 잘림 */
+/* 모둠 동물 */
+.pet { display: none; flex: none; } .art .pet { display: block; width: 4.4em; height: 5.2em; background: url(animals.webp?v=1) calc(var(--i) * 20%) 0 / 600% 100% no-repeat; }
+.note { display: flex; align-items: center; justify-content: space-between; } .note .pet { font-size: 15px; margin: -14px 0 -10px 10px; } .note.ok .pet { animation: hop .5s ease-in-out 4; } @keyframes hop { 50% { transform: translateY(-9px) scale(1.04, .98); } }
+
 /* 학생 */
 .join { background: #7fd3ee url(hero.webp?v=1) center / cover no-repeat fixed; align-content: center; } .join .logo { width: min(430px, 86vw); margin-bottom: 10px; } .join form { background: rgba(255,255,255,.95); }
-.art .teams button.tm { min-height: 104px; padding: 2px 4px 6px; } .teams .cas { font-size: 15px; margin: -16px auto -4px; background: url(castles.webp?v=1) calc(var(--i) * 20%) 0 / 600% 100% no-repeat, radial-gradient(rgba(255,255,255,.95) 25%, rgba(255,255,255,0) 68%); }
+.art .teams button.tm { min-height: 104px; padding: 2px 4px 6px; } .teams .cas { font-size: 15px; margin: -16px auto -4px; background: url(castles.webp?v=2) calc(var(--i) * 20%) 0 / 600% 100% no-repeat, radial-gradient(rgba(255,255,255,.95) 25%, rgba(255,255,255,0) 68%); }
 .play { background: #35acd0 url(sea.webp?v=1) 0 0 / 300px; } .bar { border-color: #fff; box-shadow: var(--shade); }
 .pad button { background: linear-gradient(#fff, #e6f0f5); border: 1px solid #cfe0e9; box-shadow: 0 3px 0 #b3cad6; } .pad button:active { transform: translateY(3px); box-shadow: none; background: #d7e6ee; }
 .note.ok { background: #d9f5e4; border: 2px solid #7fd0a2; } .note.no { border: 2px solid #f3b3ac; }
-.crest { display: flex; align-items: center; } .crest .cas { font-size: 16px; margin: -8px 12px -4px 0; flex: none; } .crest h2 { line-height: 1.3; }
+.crest { display: flex; align-items: center; } .crest .pet { font-size: 18px; margin: 0 14px 0 0; } .crest h2 { line-height: 1.3; }
 
 /* 칠판 */
 #lobby, #none, .award, .end { background: #7fd3ee url(hero.webp?v=1) center / cover no-repeat; } .end { background-attachment: fixed; }
@@ -62,5 +73,5 @@ body { background: #dff2f8; }
 
 @media (max-width: 900px) { #lobby .logo { width: 60vw; } #lobby .wait .muted, .lteams .tag { font-size: 16px; } .lteams .cas, .sc .cas { font-size: 14px; } .sc .tag { font-size: 16px; } }
 @media (max-width: 520px) { .join .logo { width: 62vw; } }
-@media (max-height: 480px) and (min-aspect-ratio: 11/10) { .join { grid-template-columns: auto auto; grid-column-gap: 24px; column-gap: 24px; justify-content: center; } .join .logo { width: 34vw; } .crest .cas { font-size: 11px; } }
-@media (prefers-reduced-motion: reduce) { .art .cell.pop, .art .cell.can::after, .p1::before { animation: none; } }
+@media (max-height: 480px) and (min-aspect-ratio: 11/10) { .join { grid-template-columns: auto auto; grid-column-gap: 24px; column-gap: 24px; justify-content: center; } .join .logo { width: 34vw; } .crest .pet { font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .art .cell.pop, .art .cell.can::after, .p1::before, .note.ok .pet { animation: none; } .art .sail { display: none; } }

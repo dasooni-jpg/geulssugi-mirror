@@ -1,5 +1,5 @@
 // 학생 화면
-import { $, el, castle, html, button, fill, teamName, mmss, store, api, since, left, connect, makeMap, problemView, solutionView, rankView } from './common.js';
+import { $, el, castle, pet, html, button, fill, teamName, mmss, store, api, since, left, connect, makeMap, problemView, solutionView, rankView } from './common.js';
 import { unlock, sfx } from './audio.js';
 import { fullButton, goFull, touch, askLandscape } from './screen.js';
 import { openGuide, closeGuide, guiding } from './guide.js';
@@ -135,18 +135,21 @@ function matesView() {
   const box = el('div'), row = el('div', 'mates'); box.appendChild(el('p', 'small muted', S.phase === 'lobby' ? '우리 모둠' : '모둠원이 모두 1문제씩 맞히면 1칸을 더 얻어요'));
   S.mates.forEach(function (m) { row.appendChild(el('span', 'mate' + (m.did ? ' did' : '') + (m.on ? '' : ' off'), m.name + (m.me ? ' (나)' : '') + (m.did ? ' ✓' : ''))); }); box.appendChild(row); return box;
 }
+const PET = ['여우예요', '펭귄이에요', '개구리예요', '병아리예요', '토끼예요', '곰이에요'];
+function crest(title, text) { const c = el('div', 'crest'), d = el('div'); c.appendChild(pet(S.me.team)); d.appendChild(el('h2', '', title)); if (text) d.appendChild(el('p', 'muted', text)); c.appendChild(d); return c; }
+function note(cls, text) { const n = el('div', 'note ' + cls); n.appendChild(el('p', '', text)); n.appendChild(pet(S.me.team)); return n; }
 function panel() {
   const me = S.me, kids = [];
   if (S.phase === 'end') {
     const mine = S.ranks.filter(function (r) { return r.team === me.team; })[0];
-    return [el('h2', '', mine && mine.rank === 1 ? '우리 모둠이 1위예요' : '게임이 끝났어요'), rankView(S.ranks), el('p', '', '나는 ' + (me.right + me.wrong) + '문제를 풀어 ' + me.right + '문제를 맞혔어요.')];
+    return [crest(mine && mine.rank === 1 ? '우리 모둠이 1위예요' : '게임이 끝났어요'), rankView(S.ranks), el('p', '', '나는 ' + (me.right + me.wrong) + '문제를 풀어 ' + me.right + '문제를 맞혔어요.')];
   }
-  if (S.phase === 'lobby') return [el('h2', '', '곧 시작해요'), matesView(), html('ul', 'rules', '<li>우리 땅과 맞닿은 빛나는 칸을 골라 문제를 맞히면 우리 땅이 돼요.</li><li>새로 얻은 칸은 20초 동안 빼앗기지 않아요.</li><li>별 칸은 틀린 풀이를 찾고 친구에게 설명하면 3칸이 돼요.</li><li>틀려도 땅은 줄지 않아요. 풀이를 읽고 다시 도전해요.</li>')];
+  if (S.phase === 'lobby') return [crest('곧 시작해요', '우리 모둠 친구는 ' + PET[me.team]), matesView(), html('ul', 'rules', '<li>우리 땅과 맞닿은 빛나는 칸을 골라 문제를 맞히면 우리 땅이 돼요.</li><li>새로 얻은 칸은 20초 동안 빼앗기지 않아요.</li><li>별 칸은 틀린 풀이를 찾고 친구에게 설명하면 3칸이 돼요.</li><li>틀려도 땅은 줄지 않아요. 풀이를 읽고 다시 도전해요.</li>')];
   if (S.phase === 'pause') return [el('h2', '', '잠깐 멈췄어요'), el('p', '', '선생님을 봐 주세요. 남은 시간은 그대로예요.'), matesView()];
   S.explain.forEach(function (w) { kids.push(explainView(w)); });
   if (me.problem) { kids.push(solveView()); return kids; }
-  if (last && last.result === 'right') kids.push(el('p', 'note ok', rightText(last)));
-  if (last && last.result === 'wrong') { kids.push(el('p', 'note no', '아쉬워요. 풀이를 읽고 다시 도전해요.')); kids.push(problemView(last.problem)); kids.push(solutionView(last.problem, last.answer, last.solution)); }
+  if (last && last.result === 'right') kids.push(note('ok', rightText(last)));
+  if (last && last.result === 'wrong') { kids.push(note('no', '아쉬워요. 풀이를 읽고 다시 도전해요.')); kids.push(problemView(last.problem)); kids.push(solutionView(last.problem, last.answer, last.solution)); }
   const rest = el('p', 'rest num'); rest.id = 'rest'; kids.push(rest);
   const guide = el('p', 'rest', '빛나는 칸을 골라 주세요'); guide.id = 'guide'; kids.push(guide);
   const c = button('힘 모으기 문제 풀기', 'btn go wide', charge); c.id = 'charge'; kids.push(c);

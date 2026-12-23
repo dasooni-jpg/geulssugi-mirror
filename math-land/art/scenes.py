@@ -20,8 +20,12 @@ def island():
 def front(w, h, scale, up, tilt=66, samples=64):
     reset(w, h, samples); sun(3.4, (50, 4, -32)); c = ortho(scale); c.rotation_euler = (math.radians(tilt), 0, 0); c.location = c.rotation_euler.to_matrix() @ Vector((0, up, 30))
 def big(t):
-    def f(): front(480, 600, 1.75, .62, 60); castle(TEAM[t], 1.25)
+    def f(): front(480, 600, 1.96, .655, 60); castle(TEAM[t], 1.25); animal(t, .44, -.52, 0, .52, .2)
     return f
+def pet(t):
+    def f(): front(440, 520, 1.5, .61, 76); animal(t)
+    return f
+def ship(): front(400, 400, 1.0, .22, 60); boat(0, 0, .1, 1.05, '#ff9d2e')
 def step(n):
     def f():
         h = {1: 1.0, 2: .72, 3: .5}[n]; c = {1: '#ffc83a', 2: '#dfe7ee', 3: '#e2a06a'}[n]; l = {1: '#ffdc72', 2: '#f4f8fb', 3: '#f3bd90'}[n]; k = {1: '#f09a10', 2: '#93a5b5', 3: '#b56a35'}[n]
@@ -75,6 +79,6 @@ def hero():
     palm(-4.3, -1.5, .15, 2.4); palm(8.4, -1.5, .15, 2.2); boat(-1.9, 4.5, .05, 1.3, TEAM[3], .3); boat(3.1, 7.5, .05, 1.3, TEAM[0], -.35); boat(-3.2, 10, .05, 1.2, TEAM[1], .1)
     sign('+', -4.05, -3.4, .32, .75, TEAM[3], .2); sign('/', 3.9, -3.5, .3, .75, TEAM[4], -.15); sign('x', 6.0, -4.2, .28, .55, TEAM[2], .1); sign('=', -6.2, -4.0, .28, .6, TEAM[5], -.1)
     for q in ((-13, 30, 12, 1.7), (12, 34, 14.5, 2), (-3, 40, 16.5, 1.6), (22, 30, 9, 1.4), (-24, 34, 9.5, 1.6)): cloud(*q)
-jobs = dict(island=island, hero=hero, logo=logo, m0=medal_a, m1=medal_b, m2=medal_c, **{'p%d' % n: step(n) for n in (1, 2, 3)}, **{'c%d' % t: big(t) for t in range(6)})
+jobs = dict(island=island, hero=hero, logo=logo, m0=medal_a, m1=medal_b, m2=medal_c, **{'p%d' % n: step(n) for n in (1, 2, 3)}, a_ship=ship, **{'a%d' % t: pet(t) for t in range(6)}, **{'c%d' % t: big(t) for t in range(6)})
 for n, f in jobs.items():
     if n.startswith(tuple(only.split(','))): f(); shot('%s/%s.png' % (out, n))

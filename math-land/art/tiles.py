@@ -24,9 +24,9 @@ def st(z):
 def s0(): grass('#fff3d0'); box(0, 0, .06, .8, .8 * D, .03, mat('#ff9d2e', .5), .012); box(0, 0, .07, .72, .72 * D, .03, mat('#fff8e4', .6), .012); st(.09)
 jobs = {'n%d' % i: f for i, f in enumerate((n0, n1, n2, n3, n4, n5))}; jobs['s'] = s0
 def team(t):
-    def land(): slab(t); house(-.24, .34, .17, .95, TEAM[t]); tree(.3, .36, .17, .62); flag(.12, .42, .16, .42, TEAM[t], 1.25)
+    def land(): slab(t); house(-.24, .34, .17, .95, TEAM[t]); animal(t, .2, .2, .17, .4, .45)
     def gold(): slab(t); st(.17)
-    def home(): slab(t); castle(TEAM[t], .98, 0, -.04, .17)   # 윗칸 번호를 가리지 않는 크기
+    def home(): slab(t); castle(TEAM[t], .98, 0, -.04, .17)   ; animal(t, -.33, -.34, .17, .34, .45)   # 윗칸 번호를 가리지 않는 크기
     jobs['o%d' % t] = land; jobs['g%d' % t] = gold; jobs['h%d' % t] = home
 for t in range(6): team(t)
 for n, f in jobs.items():

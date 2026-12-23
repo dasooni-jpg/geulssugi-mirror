@@ -67,21 +67,39 @@ def flag(x, y, z, h, color, s=1):
         vs += [(u * L, yy, -H * (1 - .12 * u)), (u * L, yy, -.02 * s)]
     for i in range(n): fs.append((2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1))
     me.from_pydata(vs, [], fs); o = bpy.data.objects.new('f', me); o.location = (x, y, z + h); bpy.context.collection.objects.link(o); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .012 * s; return done(o, mat(color, .5))
-def tower(x, y, z, r, h, color, roof=1.5):
-    cyl(x, y, z, r, h, STONE(), r * .93); cyl(x, y, z + h, r * 1.2, r * .32, mat('#dccdb4', .7)); cyl(x, y, z + h + r * .32, r * 1.32, r * roof * 1.25, mat(color, .38, 0, .4), .002, .008); ball(x, y, z + h + r * .32 + r * roof * 1.25, r * .15, GOLD())
-def castle(color, s=1, x=0, y=0, z=0, big=False):
+def top(style, x, y, z, r, h, color):   # 모둠마다 다른 지붕. r 처마 반지름, h 높이
+    m = mat(color, .38, 0, .4); tip = z + h
+    if style == 0: cyl(x, y, z, r, h, m, .002, .008)                                   # 1모둠 고깔
+    elif style == 1:                                                                    # 2모둠 둥근 지붕
+        ball(x, y, z + r * .25, r * 1.02, m, 1.1); cyl(x, y, z, r * 1.08, r * .22, m); tip = z + r * 1.35; cyl(x, y, tip - r * .1, r * .16, r * .5, GOLD(), .002, 0); tip += r * .4
+    elif style == 2:                                                                    # 3모둠 네모 지붕
+        o = cyl(x, y, z, r * 1.3, h * .85, m, .002, .008, 4); o.rotation_euler.z = math.pi / 4; tip = z + h * .85
+    elif style == 3:                                                                    # 4모둠 왕관
+        cyl(x, y, z, r * 1.05, r * .5, m)
+        for i in range(8): a = i * math.tau / 8 + .39; cyl(x + math.cos(a) * r * .86, y + math.sin(a) * r * .86, z + r * .45, r * .3, r * .75, m, .004, .004, 12); ball(x + math.cos(a) * r * .86, y + math.sin(a) * r * .86, z + r * 1.22, r * .13, GOLD())
+        tip = z + r * .5
+    elif style == 4: cyl(x, y, z, r * .92, h * 1.55, m, .002, .008); cyl(x, y, z, r * 1.12, r * .2, GOLD()); tip = z + h * 1.55   # 5모둠 뾰족탑
+    else:                                                                               # 6모둠 층층 지붕
+        for i, k in enumerate((1.12, .82, .52)): cyl(x, y, z + h * .3 * i, r * k, h * .36, m, r * k * .45, .008)
+        tip = z + h * .95
+    return tip
+def tower(x, y, z, r, h, color, style=0):
+    cyl(x, y, z, r, h, STONE(), r * .93); cyl(x, y, z + h, r * 1.2, r * .32, mat('#dccdb4', .7)); t = top(style, x, y, z + h + r * .32, r * 1.32, r * 1.875, color)
+    if style != 3: ball(x, y, t, r * .15, GOLD())
+def castle(color, s=1, x=0, y=0, z=0):
+    style = TEAM.index(color)
     n0 = set(bpy.data.objects); st = STONE(); dk = mat('#dccdb4', .7)
     box(0, 0, 0, .74, .62, .07, mat('#c9b795', .8), .03)
     box(0, .03, .05, .5, .4, .36, st, .02)
     for i in range(4): box(-.19 + i * .127, -.15, .41, .075, .07, .07, dk, .012)
     for i in (-1, 1):
         for j in (0, 1): box(i * .225, -.02 + j * .13, .41, .06, .075, .07, dk, .012)
-    box(0, .1, .3, .26, .22, .42, st, .02); cyl(0, .1, .72, .215, .3, mat(color, .38, 0, .4), .003, .01, 40); ball(0, .1, 1.02, .022, GOLD())
-    for i in (-1, 1): tower(i * .28, -.16, .05, .105, .42, color); tower(i * .27, .22, .05, .1, .56, color)
+    box(0, .1, .3, .26, .22, .42, st, .02); tip = top(style, 0, .1, .72, .215, .3, color); ball(0, .1, tip, .022, GOLD())
+    for i in (-1, 1): tower(i * .28, -.16, .05, .105, .42, color, style); tower(i * .27, .22, .05, .1, .56, color, style)
     cyl(0, -.172, .05, .075, .05, mat('#6b4526', .7), bev=0).rotation_euler.x = 0
     door = mat('#6b4526', .6); box(0, -.175, .05, .15, .04, .14, door, .01); c = cyl(0, -.175, .17, .075, .046, door, bev=0); c.rotation_euler.x = math.pi / 2; c.location = (0, -.175, .19)
     for i in (-1, 1): box(i * .15, -.172, .25, .05, .02, .085, mat('#39597a', .2), .01)
-    box(0, -.013, .5, .06, .02, .1, mat('#39597a', .2), .01); flag(0, .1, .98, .32, color)
+    box(0, -.013, .5, .06, .02, .1, mat('#39597a', .2), .01); flag(0, .1, tip - .04, .32, color)
     root = bpy.data.objects.new('castle', None); bpy.context.collection.objects.link(root)
     for o in set(bpy.data.objects) - n0 - {root}:
         if o.parent is None: o.parent = root
@@ -104,6 +122,35 @@ def boat(x, y, z, s, color, a=0):
     r = bpy.data.objects.new('boat', None); bpy.context.collection.objects.link(r)
     for o in set(bpy.data.objects) - n0 - {r}: o.parent = r
     r.location = (x, y, z); r.scale = (s, s, s); r.rotation_euler.z = a
+def egg(x, y, z, rx, ry, rz, m, turn=0):
+    o = ball(0, 0, 0, 1, m); o.scale = (rx, ry, rz); o.location = (x, y, z); o.rotation_euler.y = turn; return o
+def animal(t, x=0, y=0, z=0, s=1, lean=0):   # 모둠 동물: 여우·펭귄·개구리·병아리·토끼·곰. 키 약 1, 앞은 -y
+    n0 = set(bpy.data.objects); M = lambda c, r=.6: mat(c, r, 0, .15); ink = mat('#1d2430', .15, 0, 1); white = M('#ffffff')
+    main = M(('#f27f35', '#2d4468', '#63c44d', '#ffd23f', '#f6efff', '#b0764a')[t]); pale = M(('#fff1e0', '#ffffff', '#dff5c0', '#fff0a8', '#ffffff', '#efd2ae')[t]); beak = M('#ff9a2e')
+    egg(0, 0, .24, .24, .2, .25, main); egg(0, -.09, .22, .165, .14, .19, pale); egg(0, -.02, .64, .32, .28, .28, main)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.2, minor_radius=.05, location=(0, -.01, .42), major_segments=48); done(bpy.context.object, mat(TEAM[t], .5)); e = egg(.12, -.22, .34, .045, .03, .1, mat(TEAM[t], .5), -.2)
+    for i in (-1, 1):
+        egg(i * .12, -.1, .03, .085, .12, .05, beak if t in (1, 3) else main)
+        egg(i * .24, -.03, .27, .06, .08, .14, main, -i * .5)
+        ex, ez = (i * .125, .66) if t != 2 else (i * .16, .9); ey = -.262 if t != 2 else -.13
+        if t == 2: egg(i * .16, -.03, .88, .11, .11, .11, main); egg(i * .16, -.075, .895, .08, .08, .08, white); ey = -.14
+        egg(ex, ey, ez, .04, .03, .052, ink); egg(ex + .012, ey - .025, ez + .02, .013, .01, .015, mat('#ffffff', .2, 0, 0, 1)); egg(i * .2, -.215 if t != 2 else -.24, .57, .045, .02, .028, M('#ff9aa2'))
+        if t == 0: c = cyl(0, 0, 0, .115, .24, main, .01, .01, 24); c.location = (i * .19, .02, .94); c.rotation_euler.y = i * .22; c = cyl(0, 0, 0, .06, .14, M('#3b2a26'), .006, 0, 24); c.location = (i * .195, -.05, .93); c.rotation_euler.y = i * .22; egg(i * .1, -.2, .55, .13, .1, .1, pale)
+        if t == 1: egg(i * .1, -.13, .63, .15, .16, .19, pale)
+        if t == 4: egg(i * .11, .02, 1.05, .07, .05, .24, main, i * .14); egg(i * .112, -.03, 1.05, .036, .03, .17, M('#ffb3c7'), i * .14)
+        if t == 5: egg(i * .23, .0, .87, .1, .06, .1, main); egg(i * .23, -.045, .87, .06, .04, .06, pale)
+    if t == 1 or t == 3: c = cyl(0, 0, 0, .065, .13, beak, .008, .008, 20); c.location = (0, -.32, .58); c.rotation_euler.x = math.pi / 2
+    elif t == 2: egg(0, -.27, .575, .11, .02, .014, M('#3c7a30'))
+    else:
+        if t != 0: egg(0, -.24, .56, .1, .07, .075, pale)
+        egg(0, -.3, .59, .038, .03, .028, M('#ff7f9c') if t == 4 else ink)
+    if t == 3:
+        for i in (-1, 0, 1): egg(i * .04, 0, .95, .022, .02, .07, main, i * .5)
+    if t == 0: egg(.26, .16, .26, .11, .12, .22, main, .6); egg(.37, .16, .42, .07, .08, .09, pale, .6)
+    r = bpy.data.objects.new('a', None); bpy.context.collection.objects.link(r)
+    for o in set(bpy.data.objects) - n0 - {r}:
+        if o.parent is None: o.parent = r
+    r.location = (x, y, z); r.scale = (s, s, s); r.rotation_euler.x = -lean; return r
 def catcher(z=0):
     bpy.ops.mesh.primitive_plane_add(size=20, location=(0, 0, z)); bpy.context.object.is_shadow_catcher = True
 def shot(path): bpy.context.scene.render.filepath = path; bpy.ops.render.render(write_still=True)

@@ -27,10 +27,11 @@ Claude Code 클라우드에서는 화면 파일 업로드가 막히므로 `node 
 - 학생 태블릿은 들어갈 때 전체 화면이 되고, 세로로 들면 가로로 돌려 달라고 알림.
 
 ## 그림
-- 섬·성·깃발·별·시상대·제목은 `art/` 의 블렌더 스크립트로 직접 만든 3D 그림임(외부 그림 없음). 결과는 `public/*.webp`, 입히는 모양은 `public/art.css`.
+- 모둠마다 성 모양과 동물이 다름: 1 여우, 2 펭귄, 3 개구리, 4 병아리, 5 토끼, 6 곰.
+- 섬·성·동물·별·배·시상대·제목은 `art/` 의 블렌더 스크립트로 직접 만든 3D 그림임(외부 그림 없음). 결과는 `public/*.webp`, 입히는 모양은 `public/art.css`.
 - 다시 만들기: `pip install bpy pillow numpy fonttools brotli skia-pathops` 뒤 `art/` 에서 차례로
   `python logo_font.py ../public/pretendard.woff2 logo.ttf` → `python tiles.py r` → `python scenes.py r logo.ttf` → `python pack.py r ../public`
-- 그림을 바꾸면 `art.css`·`common.js`·html 의 `?v=1` 숫자를 올려야 태블릿이 새 그림을 받음.
+- 그림을 바꾸면 `art.css`·`common.js`·html 의 `?v=` 숫자를 올려야 태블릿이 새 그림을 받음.
 - 그림을 읽지 못하는 옛 기기에서는 색 칸 지도로 보이며 게임은 그대로 됨.
 
 ## 규칙 숫자 바꾸기
