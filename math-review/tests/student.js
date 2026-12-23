@@ -1,8 +1,8 @@
 // 학생처럼 서투르게 써 보기: 두 번 누르기, 엔터 연타, 뒤로 가기, 화면 돌리기, 끌기, 저장 막힌 기기.  node student.js [html]
-const { chromium } = require('playwright'), path = require('path'), url = 'file://' + path.resolve(process.argv[2] || __dirname + '/../index.html');
+const { chromium } = require('playwright'), path = require('path'), url = /^https?:/.test(process.argv[2] || '') ? process.argv[2] : 'file://' + path.resolve(process.argv[2] || __dirname + '/../index.html');
 let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; console.log(c ? '좋음' : '문제', n, x); };
 const ans = (p) => p.evaluate(() => { const c = window.__test.cur; return { f: c.p.fields, a: c.p.ans, kind: c.p.kind, i: c.i, k: Object.keys(c.p) }; });
-(async () => { const b = await chromium.launch(), errs = [];
+(async () => { const b = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}), errs = [];
   const page = async (o = {}, init) => { const c = await b.newContext({ viewport: { width: 1366, height: 768 }, ...o }), p = await c.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); await p.addInitScript(() => { window.__test = {}; }); if (init) await p.addInitScript(init); return p; };
   const type = async (p) => { const v = await p.evaluate(() => { const a = window.__test.cur.p.ans; return a[window.__test.cur.p.fields[0].k]; }); await p.keyboard.type(String(typeof v === 'object' ? v.n / v.d : v)); };
   await Promise.all([

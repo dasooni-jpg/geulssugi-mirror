@@ -1,9 +1,9 @@
 // 실제 브라우저에서 18개 단계를 눌러서 끝까지 풀어 봄. 실행: node math-review/tests/play.js [html 경로]
 const { chromium } = require('playwright'), path = require('path');
-const file = path.resolve(process.argv[2] || path.join(__dirname, '../index.html')), url = 'file://' + file, OUT = process.env.SHOTS;
+const file = path.resolve(process.argv[2] || path.join(__dirname, '../index.html')), url = /^https?:/.test(process.argv[2] || '') ? process.argv[2] : 'file://' + file, OUT = process.env.SHOTS;
 const views = [['크롬북', 1366, 768], ['태블릿', 1024, 768], ['세로태블릿', 768, 1024], ['휴대전화', 390, 844]];
 (async () => {
-  const b = await chromium.launch(); let fail = 0, played = 0;
+  const b = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}); let fail = 0, played = 0;
   await Promise.all(views.map(async ([vn, w, h]) => {
     const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 1100 }), pg = await c.newPage(), errs = [], over = new Set();
     pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => m.type() === 'error' && errs.push(m.text())); pg.on('requestfailed', r => errs.push('못 부름 ' + r.url())); pg.on('dialog', d => d.accept());

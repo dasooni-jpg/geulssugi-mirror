@@ -1,7 +1,7 @@
 // 대결 방식 검사: 처음엔 꺼져 있음, 모든 단계 × 네 화면 크기, 점수, 비김, 두 손가락 동시 누르기, 뒤로 가기.  node duel.js [html] [그림 저장 폴더]
-const { chromium } = require('playwright'), path = require('path'), url = 'file://' + path.resolve(process.argv[2] || __dirname + '/../index.html'), shot = process.argv[3];
+const { chromium } = require('playwright'), path = require('path'), url = /^https?:/.test(process.argv[2] || '') ? process.argv[2] : 'file://' + path.resolve(process.argv[2] || __dirname + '/../index.html'), shot = process.argv[3];
 let bad = 0; const ok = (n, c, x = '') => { if (!c) bad++; if (!c || !/^\d/.test(n)) console.log(c ? '좋음' : '문제', n, x); };
-(async () => { const b = await chromium.launch(), errs = []; let probs = 0;
+(async () => { const b = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}), errs = []; let probs = 0;
   const page = async (w = 1366, h = 768, q = '?duel=1&seed=11', o = {}, set) => { const c = await b.newContext({ viewport: { width: w, height: h }, ...o }), p = await c.newPage(); p.on('pageerror', e => errs.push(w + ' ' + e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); await p.addInitScript((s) => { window.__test = { fast: 1 }; if (s && !localStorage.length) localStorage.setItem('daram-math-village-v1', JSON.stringify({ set: s })); }, set); await p.goto(url + q); return p; };
   const cur = (p) => p.evaluate(() => { const d = window.__test.duel; return { done: d.done, pts: [...d.pts], fields: d.p && d.p.fields, ans: d.p && d.p.ans, kind: d.p && d.p.kind, opts: d.p && d.p.opts && d.p.opts.map(o => !!o.ok), u: d.u, s: d.s, i: d.i }; });
   // 정답(또는 일부러 틀린 답)을 화면 단추로 넣음
