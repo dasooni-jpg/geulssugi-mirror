@@ -29,7 +29,13 @@
     tabs($('grades'), [3, 4, 5, 6].map(g => [g, g + '학년']), set.grade, v => { set.grade = v; });
     tabs($('terms'), [[1, '1학기'], [2, '2학기']], set.term, v => { set.term = v; });
     const units = BANK.UNITS.filter(u => u.grade === set.grade && u.term === set.term);
-    $('units').replaceChildren(...units.map(u => {
+    /* 전체 선택: 지금 보이는 학년·학기의 단원을 한 번에 고르거나 뺌. 다른 학기에서 고른 것은 그대로 둠 */
+    const every = units.flatMap(u => u.topics.map(t => t.id)), got = every.filter(i => set.topics.includes(i)).length;
+    const all = el('div', 'unit all'), allRow = el('div'), allLab = el('label'), allBox = el('input');
+    allBox.type = 'checkbox'; allBox.id = 'pick-all'; allBox.checked = got === every.length; allBox.indeterminate = got > 0 && got < every.length;
+    allBox.onchange = () => { choose(every, allBox.checked); $('pick-all').focus(); };
+    allLab.append(allBox, '전체 선택'); allRow.append(allLab, el('span', 'more', `${set.grade}학년 ${set.term}학기 ${units.length}단원`)); all.append(allRow);
+    $('units').replaceChildren(all, ...units.map(u => {
       const ids = u.topics.map(t => t.id), on = ids.filter(i => set.topics.includes(i)).length;
       const box = el('div', 'unit'), row = el('div'), lab = el('label'), c = el('input');
       c.type = 'checkbox'; c.checked = on === ids.length; c.indeterminate = on > 0 && on < ids.length;

@@ -64,7 +64,7 @@ async function main() {
     if (password) { await q.fill('input[type=password]', password); await q.click('button'); await q.waitForSelector('#make'); }
     await q.click('#grades button:nth-child(' + (g - 2) + ')');
     await q.click('#terms button:nth-child(' + t + ')');
-    const boxes = q.locator('.unit > div input');
+    const boxes = q.locator('.unit:not(.all) > div input');
     for (let i = 0; i < await boxes.count(); i++) await boxes.nth(i).check();
     for (const [k, v] of [['basic', 60], ['hard', 60], ['top', 60], ['bug', 20]]) { await q.fill('#n-' + k, String(v)); await q.press('#n-' + k, 'Tab'); }
     for (const [s, c, z] of [['m', '2', 'm'], ['s', '2', 'l'], ['l', '1', 's']]) {
@@ -156,6 +156,31 @@ async function main() {
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 391), '휴대전화에서 옆으로 밀림');
   await shot('phone');
   assert.deepEqual(errs, []);
+  /* 전체 선택: 보이는 학기만 고르고, 다른 학기에서 고른 것은 그대로 */
+  {
+    const q = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+    q.on('pageerror', e => errs.push(e.message));
+    await q.goto(url);
+    if (password) { await q.fill('input[type=password]', password); await q.click('button'); await q.waitForSelector('#make'); }
+    const tab = async (g, t) => { await q.click(`#grades button:nth-child(${g - 2})`); await q.click(`#terms button:nth-child(${t})`); };
+    const topics = () => q.evaluate(() => JSON.parse(localStorage.getItem('worksheet.set')).topics.length);
+    const size = (g, t) => q.evaluate(([g, t]) => BANK.UNITS.filter(u => u.grade === g && u.term === t).flatMap(u => u.topics).length, [g, t]);
+    const state = () => q.evaluate(() => { const c = document.getElementById('pick-all'); return [c.checked, c.indeterminate]; });
+    await tab(6, 2); const n62 = await size(6, 2), n51 = await size(5, 1);
+    await q.check('#pick-all'); assert.equal(await topics(), n62); assert.deepEqual(await state(), [true, false]);
+    assert.equal(await q.locator('.unit:not(.all) > div input:checked').count(), await q.locator('.unit:not(.all)').count());
+    await q.locator('.unit:not(.all) > div input').first().uncheck(); assert.deepEqual(await state(), [false, true]);
+    if (out) await q.screenshot({ path: out + '/all-mobile.png' });
+    await q.click('#pick-all'); assert.equal(await topics(), n62);
+    await tab(5, 1); assert.deepEqual(await state(), [false, false]);
+    await q.check('#pick-all'); assert.equal(await topics(), n62 + n51);
+    await q.uncheck('#pick-all'); assert.equal(await topics(), n62);
+    await tab(6, 2); assert.deepEqual(await state(), [true, false]);
+    await q.click('#make'); assert.equal(await q.locator('#pages-q .item').count(), 20);
+    assert.ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await q.context().close();
+    assert.deepEqual(errs, []);
+  }
   await b.close();
   console.log('화면 검사 통과');
 }
