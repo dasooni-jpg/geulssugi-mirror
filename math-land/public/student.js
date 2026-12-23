@@ -87,18 +87,27 @@ function focusOn(f) { entry.on = f; paint(); }
 function paint() { // 고른 것과 적은 것만 다시 그림
   Array.from(document.querySelectorAll('[data-f]')).forEach(function (b) { const f = b.dataset.f; b.textContent = entry[f]; b.classList.toggle('on', entry.on === f); });
   Array.from(document.querySelectorAll('[data-g]')).forEach(function (b) { const on = entry[b.dataset.g] === Number(b.dataset.i); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const two = document.querySelector('.bugged'); if (two) two.classList.toggle('two', entry.line !== null);
   const m = $('#pmsg'); if (m) { m.textContent = msg; m.hidden = !msg; }
 }
 function slot(f, name) { const b = button('', 'slot', function () { focusOn(f); }); b.dataset.f = f; b.dataset.hint = tr(name); b.setAttribute('aria-label', tr(name)); return b; }
+const PHONE = window.matchMedia('(max-width: 520px), (max-height: 480px) and (min-aspect-ratio: 11/10)'); // student.css 와 같은 조건
 function group(name, list, title) {
   const box = el('div', 'lines' + (list.length === 4 && list.every(function (t) { return t.indexOf('<span class="pic">') === 0; }) ? ' pics' : '')); box.setAttribute('role', 'group'); box.setAttribute('aria-label', tr(title));
-  list.forEach(function (t, i) { const b = html('button', 'line', '<b class="i">' + (i + 1) + '</b>' + t); b.type = 'button'; b.dataset.g = name; b.dataset.i = i; b.onclick = function () { entry[name] = i; msg = ''; ring('key'); paint(); }; box.appendChild(b); }); return box;
+  list.forEach(function (t, i) { const b = html('button', 'line', '<b class="i">' + (i + 1) + '</b>' + t); b.type = 'button'; b.dataset.g = name; b.dataset.i = i; b.onclick = function () {
+    const step = name === 'line' && PHONE.matches; if (step && entry.line === i) { entry.line = null; entry.reason = null; } else entry[name] = i;
+    msg = ''; ring('key'); paint(); if (step) { const p = $('#panel'); map.fit(); p.scrollTop = p.scrollHeight; }
+  }; box.appendChild(b); }); return box;
 }
 function solveView() {
   const p = S.me.problem, aim = S.me.aim, box = el('div', 'solve'), typed = p.input.type === 'num' || p.input.type === 'frac', foot = typed ? el('div', 'keys') : box, meta = el('div', 'meta');
   meta.appendChild(el('span', 'kind ' + p.kind, aim.cell === null ? '힘 모으기' : KIND[p.kind])); meta.appendChild(el('span', 'small muted', p.topicName)); box.appendChild(meta);
   box.appendChild(html('div', 'q', p.text));
-  if (p.input.type === 'bug') { box.appendChild(el('b', '', '틀린 줄을 하나 골라요')); box.appendChild(group('line', p.input.lines, '틀린 줄')); box.appendChild(el('b', '', '왜 틀렸나요?')); box.appendChild(group('reason', p.input.reasons, '틀린 까닭')); }
+  if (p.input.type === 'bug') { // 휴대전화에서는 줄을 고르면 까닭이 나옴 (student.css 의 .two)
+    const a = el('div', 'step pickLine'), b = el('div', 'step pickWhy'); box.classList.add('bugged');
+    a.appendChild(el('b', 'ask', '틀린 줄을 하나 골라요')); a.appendChild(el('b', 'again', '고른 줄이에요. 누르면 다시 골라요')); a.appendChild(group('line', p.input.lines, '틀린 줄'));
+    b.appendChild(el('b', '', '왜 틀렸나요?')); b.appendChild(group('reason', p.input.reasons, '틀린 까닭')); box.appendChild(a); box.appendChild(b);
+  }
   else if (p.input.type === 'choice') box.appendChild(group('i', p.input.options, '보기'));
   else {
     const e = el('div', 'entry'); if (p.input.type === 'num') e.appendChild(slot('v', '답')); else { const f = el('div', 'fracIn'); f.appendChild(slot('n', '분자')); f.appendChild(el('hr')); f.appendChild(slot('d', '분모')); e.appendChild(f); } foot.appendChild(e);
@@ -166,7 +175,7 @@ function draw(force) {
   const key = JSON.stringify([S.phase, me.problem, me.aim, S.explain, me.problem ? 0 : [S.mates, last && last.id], S.ranks]);
   if (key !== shown || force === true) {
     const keep = entry && me.problem && entry.text === me.problem.text; if (me.problem && !keep) { entry = newEntry(me.problem); entry.text = me.problem.text; } if (!me.problem) entry = null;
-    const same = key === shown, p = $('#panel'), top = p.scrollTop; shown = key; fill(p, panel()); $('#play').classList.toggle('solving', !!p.querySelector('.keys')); map.fit(); p.scrollTop = same || keep ? top : 0; if (entry) paint();
+    const same = key === shown, p = $('#panel'), top = p.scrollTop; shown = key; fill(p, panel()); $('#play').classList.toggle('solving', !!p.querySelector('.solve')); $('#play').classList.toggle('bugging', !!p.querySelector('.bugged')); map.fit(); p.scrollTop = same || keep ? top : 0; if (entry) paint();
   }
   tick();
 }

@@ -60,3 +60,19 @@
 .kind { white-space: nowrap; flex-shrink: 0; margin-right: 8px; } .meta .small { text-align: right; } .keys .slot:empty::before { display: block; line-height: 1; font-size: 15px; }
 /* 가로로 든 휴대전화: 그림은 왼쪽, 문제 글은 오른쪽 */
 @media (max-height: 480px) and (min-aspect-ratio: 11/10) { .solving .q { overflow: hidden; } .solving .q .pic { float: left; max-width: 58%; margin: 0 12px 0 0; } }
+
+/* 수상한 풀이: 넓은 화면은 줄과 까닭을 함께, 휴대전화는 줄을 고른 다음 까닭을 보여 줌 */
+.step { display: grid; grid-gap: 12px; gap: 12px; } .again { display: none; }
+@media (max-width: 520px), (max-height: 480px) and (min-aspect-ratio: 11/10) {
+  .step { grid-gap: 5px; gap: 5px; } .solving .lines { grid-gap: 5px; gap: 5px; } .solving .line { min-height: 44px; padding: 6px 12px; font-size: 16px; line-height: 1.4; } .solving .solve > .acts { bottom: -10px; padding: 6px 0 0; } .solving .solve > .acts .btn { min-height: 44px; padding: 4px 8px; font-size: 16px; white-space: nowrap; }
+  .pickWhy, .two .meta, .two .ask, .two .pickLine .line:not(.on) { display: none; } .two .pickWhy { display: grid; } .two .again { display: block; font-size: 14px; color: var(--soft); }
+}
+/* 가로로 든 휴대전화: 지도를 잠깐 숨기고 문제는 왼쪽, 고를 것은 오른쪽 */
+@media (max-height: 480px) and (min-aspect-ratio: 11/10) {
+  .bugging .mapBox { display: none; } .play.bugging .panel { grid-column: 1 / 3; }
+  .bugged { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto auto; align-items: start; } .bugged .meta { grid-area: 1 / 1; } .bugged .q { grid-area: 2 / 1; } .bugged .pickLine, .bugged .pickWhy { grid-area: 1 / 2 / 4 / 3; } .bugged.two .pickLine { grid-area: 3 / 1; } .bugged #pmsg { grid-area: 4 / 1 / 5 / 3; } .bugged .acts { grid-area: 5 / 1 / 6 / 3; }
+}
+/* 손가락으로 누르는 기기에서 누른 자리의 새 보기가 고른 것처럼 보이지 않게 함 */
+@media (hover: none) { button.line:not(.on):hover { border-color: var(--line); } }
+@media (max-height: 480px) and (min-aspect-ratio: 11/10) { .solving .bugged { grid-column-gap: 16px; column-gap: 16px; } .bugged:not(.two) .pickLine, .bugged .pickWhy { position: -webkit-sticky; position: sticky; top: 0; } }
+@media (max-height: 480px) and (min-aspect-ratio: 11/10) { .solving .bugged { grid-template-columns: minmax(0, .75fr) minmax(0, 1fr); } .bugging .line { min-height: 40px; padding: 4px 10px; font-size: 15px; line-height: 1.3; } .bugging .step { grid-gap: 3px; gap: 3px; } .bugging .step > b { line-height: 1.4; font-size: 15px; } .bugging .pic svg { max-height: 76px; } .solving .bugged > .acts { padding-top: 4px; } .solving .bugged > .acts .btn { min-height: 40px; } }

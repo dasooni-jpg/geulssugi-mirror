@@ -260,6 +260,7 @@ window.mathEnWords = {
     "3~6학년 1·2학기 수학 158개 주제를 골라 방을 여는 선생님 화면.": "Teacher screen: pick from 158 math topics for Grades 3 to 6 and open a room.",
     "학년": "Grade",
     "#학년": "Grade $1",
+    "고른 줄이에요. 누르면 다시 골라요": "Your line. Tap it to choose again",
     "다른 학년 주제도 함께 고를 수 있어요.": "You can pick topics from other grades too.",
     "분수의 나눗셈": "Dividing Fractions",
     "(자연수)÷(자연수)": "Whole number ÷ whole number",
