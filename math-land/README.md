@@ -62,6 +62,7 @@ node tests/api.mjs http://127.0.0.1:8799
 node tests/browser.mjs http://127.0.0.1:8799
 node tests/extra.mjs http://127.0.0.1:8799     # 소리, 시상식, 가로 화면, QR, 로봇, 역전 시간
 node tests/en.mjs                            # 영어 화면으로 한 판, 한국어가 남은 곳 찾기
+node tests/phone.mjs http://127.0.0.1:8799     # 휴대전화 여섯 크기에서 답칸·숫자판·확인이 밀지 않아도 보이는지
 node tests/bugs.mjs http://127.0.0.1:8799      # 고친 버그가 다시 나지 않는지, 배·구름 설정, 1위 동물 춤
 ```
 

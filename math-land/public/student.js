@@ -95,18 +95,18 @@ function group(name, list, title) {
   list.forEach(function (t, i) { const b = html('button', 'line', '<b class="i">' + (i + 1) + '</b>' + t); b.type = 'button'; b.dataset.g = name; b.dataset.i = i; b.onclick = function () { entry[name] = i; msg = ''; ring('key'); paint(); }; box.appendChild(b); }); return box;
 }
 function solveView() {
-  const p = S.me.problem, aim = S.me.aim, box = el('div', 'solve'), meta = el('div', 'meta');
+  const p = S.me.problem, aim = S.me.aim, box = el('div', 'solve'), typed = p.input.type === 'num' || p.input.type === 'frac', foot = typed ? el('div', 'keys') : box, meta = el('div', 'meta');
   meta.appendChild(el('span', 'kind ' + p.kind, aim.cell === null ? '힘 모으기' : KIND[p.kind])); meta.appendChild(el('span', 'small muted', p.topicName)); box.appendChild(meta);
   box.appendChild(html('div', 'q', p.text));
   if (p.input.type === 'bug') { box.appendChild(el('b', '', '틀린 줄을 하나 골라요')); box.appendChild(group('line', p.input.lines, '틀린 줄')); box.appendChild(el('b', '', '왜 틀렸나요?')); box.appendChild(group('reason', p.input.reasons, '틀린 까닭')); }
   else if (p.input.type === 'choice') box.appendChild(group('i', p.input.options, '보기'));
   else {
-    const e = el('div', 'entry'); if (p.input.type === 'num') e.appendChild(slot('v', '답')); else { const f = el('div', 'fracIn'); f.appendChild(slot('n', '분자')); f.appendChild(el('hr')); f.appendChild(slot('d', '분모')); e.appendChild(f); } box.appendChild(e);
-    const pad = el('div', 'pad'); ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '.', 'del'].forEach(function (k) { const b = button(k === 'del' ? '지움' : k, '', function () { press(k); }); if (k === '.') { b.setAttribute('aria-label', tr('소수점')); b.disabled = p.input.type === 'frac'; if (b.disabled) b.style.visibility = 'hidden'; } if (k === 'del') b.style.fontSize = '17px'; pad.appendChild(b); }); box.appendChild(pad);
+    const e = el('div', 'entry'); if (p.input.type === 'num') e.appendChild(slot('v', '답')); else { const f = el('div', 'fracIn'); f.appendChild(slot('n', '분자')); f.appendChild(el('hr')); f.appendChild(slot('d', '분모')); e.appendChild(f); } foot.appendChild(e);
+    const pad = el('div', 'pad'); ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '.', 'del'].forEach(function (k) { const b = button(k === 'del' ? '지움' : k, '', function () { press(k); }); if (k === '.') { b.setAttribute('aria-label', tr('소수점')); b.disabled = p.input.type === 'frac'; if (b.disabled) b.style.visibility = 'hidden'; } if (k === 'del') b.style.fontSize = '17px'; pad.appendChild(b); }); foot.appendChild(pad);
   }
-  const m = el('p', 'bad'); m.id = 'pmsg'; m.setAttribute('role', 'alert'); box.appendChild(m);
-  const acts = el('div', 'acts'); acts.appendChild(button('다른 칸 고르기', 'btn', function () { tell({ t: 'cancel' }); })); acts.appendChild(button('확인', 'btn go', submit)); box.appendChild(acts);
-  return box;
+  const m = el('p', 'bad'); m.id = 'pmsg'; m.setAttribute('role', 'alert'); foot.appendChild(m);
+  const acts = el('div', 'acts'); acts.appendChild(button('다른 칸 고르기', 'btn', function () { tell({ t: 'cancel' }); })); acts.appendChild(button('확인', 'btn go', submit)); foot.appendChild(acts);
+  if (typed) box.appendChild(foot); return box;
 }
 document.addEventListener('keydown', function (e) {
   if ($('#play').hidden || guiding() || !S || !S.me.problem || S.phase !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -166,7 +166,7 @@ function draw(force) {
   const key = JSON.stringify([S.phase, me.problem, me.aim, S.explain, me.problem ? 0 : [S.mates, last && last.id], S.ranks]);
   if (key !== shown || force === true) {
     const keep = entry && me.problem && entry.text === me.problem.text; if (me.problem && !keep) { entry = newEntry(me.problem); entry.text = me.problem.text; } if (!me.problem) entry = null;
-    const same = key === shown, p = $('#panel'), top = p.scrollTop; shown = key; fill(p, panel()); p.scrollTop = same || keep ? top : 0; if (entry) paint();
+    const same = key === shown, p = $('#panel'), top = p.scrollTop; shown = key; fill(p, panel()); $('#play').classList.toggle('solving', !!p.querySelector('.keys')); map.fit(); p.scrollTop = same || keep ? top : 0; if (entry) paint();
   }
   tick();
 }

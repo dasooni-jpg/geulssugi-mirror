@@ -84,7 +84,7 @@ export function makeMap(box, onPick) {
     box.style.gridTemplateColumns = 'repeat(' + s.W + ', auto)';
     cells = s.owner.map(function (_, i) { const c = el(onPick ? 'button' : 'div', 'cell'); if (onPick) { c.type = 'button'; c.onclick = function () { onPick(i); }; } box.appendChild(c); return { e: c, key: '' }; });
   }
-  function fit() { if (!state) return; const w = box.clientWidth, h = box.clientHeight || 1e4, edge = Math.min(w, h) > 560 ? 1.4 : .7, c = Math.max(18, Math.floor(Math.min(w / (state.W + edge), h / (state.H + edge * 2)))); // 섬 둘레가 보이게 여백을 둠
+  function fit() { if (!state) return; const w = box.clientWidth, h = box.clientHeight || 1e4, edge = Math.min(w, h) > 560 ? 1.4 : .7, c = Math.max(box.closest && box.closest('.solving') ? 8 : 18, Math.floor(Math.min(w / (state.W + edge), h / (state.H + edge * 2)))); // 섬 둘레가 보이게 여백을 둠
     if (c !== size) { size = c; box.style.setProperty('--c', c + 'px'); } }
   function draw(s) {
     state = s; if (!cells) build(s); fit(); box.classList.toggle('still', s.scenery === false);
