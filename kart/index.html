@@ -3589,6 +3589,7 @@ const net = {
       this.disconnect(true);
       this.onEvent = onEvent;
       this.closedByUs = false;
+      this.idleOut = false;
       const wsBase = this.base.replace(/^http/, 'ws');
       const url = wsBase + '/api/ws?room=' + encodeURIComponent(room)
         + '&name=' + encodeURIComponent(name) + '&color=' + color;
@@ -3614,6 +3615,7 @@ const net = {
           reject(new Error('이 방은 이미 8명이 차 있습니다.'));
           ws.close(); return;
         }
+        if (m.t === 'idle') { this.idleOut = true; ws.close(); return; }   // 30분 동안 쓰지 않아 서버가 방을 닫음
         if (m.t === 'players') { this.players = m.players || []; this.host = m.host === this.me; }
         if (this.onEvent) this.onEvent(m);
       };
@@ -4384,7 +4386,8 @@ function onNetEvent(m) {
     if (app.running) { app.running = false; audioEngineOff(); }
     lobbyError('서버와의 연결이 끊어졌습니다. 다시 들어와 주세요.');
     showScreen('scOnline');
-    $('#onlineErr').textContent = '연결이 끊어졌습니다. 방 번호로 다시 들어가 주세요.';
+    $('#onlineErr').textContent = net.idleOut ? '30분 동안 쓰지 않아 방을 닫았습니다. 방 번호로 다시 들어가 주세요.'
+      : '연결이 끊어졌습니다. 방 번호로 다시 들어가 주세요.';
     $('#onlineErr').classList.remove('hidden');
   }
 }
