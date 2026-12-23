@@ -5,7 +5,7 @@
   const names = ['가로등', '꽃밭', '분수대', '열기구', '풍차', '연', '불꽃놀이'];
   const im = (n, x, y, w, h, c = '') => `<image class="${c}" href="${MR.A(`art/${n}.webp`)}" x="${x}" y="${y}" width="${w}" height="${h}"/>`, sh = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#1F5B2A" opacity=".28"/>`;
   const decor = [
-    () => [[728, 655], [1395, 505]].map(([x, y]) => `<circle cx="${x}" cy="${y - 122}" r="48" fill="#FFE58A" opacity=".35"/>` + sh(x, y - 4, 26, 8) + im('d_lamp', x - 30, y - 150, 60, 150)).join(''),
+    () => [[815, 640], [1395, 505]].map(([x, y]) => `<circle cx="${x}" cy="${y - 122}" r="48" fill="#FFE58A" opacity=".35"/>` + sh(x, y - 4, 26, 8) + im('d_lamp', x - 30, y - 150, 60, 150)).join(''),
     () => [[840, 700], [1945, 700]].map(([x, y]) => sh(x, y + 48, 96, 18) + im('d_flowers', x - 105, y - 50, 210, 120)).join(''),
     () => sh(1395, 772, 120, 22) + im('d_fountain', 1277, 600, 236, 185),
     () => sh(395, 420, 46, 13) + `<g class="bob">${im('d_balloon', 320, 120, 160, 224)}</g>`,

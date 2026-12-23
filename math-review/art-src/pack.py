@@ -11,5 +11,5 @@ for f in sorted(glob.glob(src + '/*.png')):
         al = a[..., 3]; a[..., 3] = np.where(al < 200, np.clip(al - 14, 0, 255) * 1.05 * k, al).clip(0, 255); im = Image.fromarray(a.astype('uint8'))
     if n[0] == 'r': im = im.resize((960, 880), Image.LANCZOS)
     if im.mode == 'RGBA' and n[0] in 'sr' and im.getextrema()[3][0] == 255: im = im.convert('RGB')
-    o = f'{dst}/{n}.webp'; im.save(o, quality=84 if n == 'village' else 82, method=6); tot += os.path.getsize(o); print(n, im.size, os.path.getsize(o) // 1024, 'KB')
+    o = f'{dst}/{n}.webp'; im.save(o, quality=88 if n == 'village' else 92, method=6); tot += os.path.getsize(o); print(n, im.size, os.path.getsize(o) // 1024, 'KB')
 print('모두', tot // 1024, 'KB')
