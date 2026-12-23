@@ -160,3 +160,10 @@ test('학생에게 보내는 문제에 정답·풀이가 없음', () => {
     assert.ok(Object.keys(q.input).every(x => ['type', 'options', 'lines', 'reasons'].includes(x)));
   }
 });
+
+test('4학년 계산식 규칙 문제에 답이 음수인 뺄셈이 없음', () => {
+  for (let i = 0; i < 3000; i++) {
+    const s = plain(makeProblem('g416a', 'basic').text), m = s.match(/(\d+) − (\d+) =/);
+    if (m) assert.ok(+m[1] > +m[2], s);
+  }
+});
