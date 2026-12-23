@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><script src="lang.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>수학 땅따먹기 — 선생님</title>
-<meta name="description" content="6학년 1·2학기 수학 45개 주제를 골라 방을 여는 선생님 화면.">
+<meta name="description" content="3~6학년 1·2학기 수학 158개 주제를 골라 방을 여는 선생님 화면.">
 <link rel="alternate" hreflang="ko" href="https://math-land.daramnote.com/teacher"><link rel="alternate" hreflang="en" href="https://math-land.daramnote.com/teacher?lang=en"><link rel="alternate" hreflang="x-default" href="https://math-land.daramnote.com/teacher">
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="teacher.css"><link rel="stylesheet" href="art.css">
 </head>
@@ -11,6 +11,7 @@
 <main id="setup" class="page" hidden>
   <header class="head"><div><h1 class="logo"><img src="logo.webp?v=1" alt="수학 땅따먹기" width="900" height="427"></h1><p class="muted">복습할 주제를 고르고 방을 열어 주세요.</p></div>
     <div class="quick"><button type="button" class="btn" data-term="1">1학기 전체</button><button type="button" class="btn" data-term="2">2학기 전체</button><button type="button" class="btn" data-term="0">모두 지우기</button></div></header>
+  <div class="grades"><span id="gradeLab">학년</span><div id="grade" class="seg" role="group" aria-labelledby="gradeLab"></div><span class="small muted">다른 학년 주제도 함께 고를 수 있어요.</span></div>
   <div id="units" class="units"></div>
   <div class="open card">
     <fieldset><legend>시간</legend><div id="minutes" class="seg"></div></fieldset>

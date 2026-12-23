@@ -11,7 +11,7 @@ async function connect(room, hello) {
   c.until = async (f, what) => { for (let i = 0; i < 300; i++) { if (f(c)) return; await wait(10); } throw new Error('기다리던 일이 없음: ' + what); };
   return c;
 }
-const u = await (await fetch(base + '/api/units')).json(); assert.equal(u.units.flatMap(x => x.topics).length, 45);
+const u = await (await fetch(base + '/api/units')).json(); assert.equal(u.units.flatMap(x => x.topics).length, 158);
 assert.equal((await post('/api/rooms', {})).status, 400); assert.equal((await post('/api/rooms', '{{')).status, 400); assert.equal((await post('/api/join', { room: '000000', name: 'a' })).status, 404); assert.equal((await post('/api/join', { room: '../x', name: 'a' })).status, 404); assert.equal((await fetch(base + '/api/none')).status, 404);
 const { room, key } = await post('/api/rooms', { topics: ['c1u1'], teams: 2, minutes: 5 }); assert.match(room, /^\d{6}$/);
 assert.match((await post('/api/join', { room, name: '', team: 0 })).error, /별명/);

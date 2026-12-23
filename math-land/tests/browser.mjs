@@ -9,9 +9,15 @@ const shot = async (p, n) => { if (dir) await p.screenshot({ path: `${dir}/${n}.
 const fits = async (p, n) => { const o = await p.evaluate(() => { const w = document.documentElement; return [w.scrollWidth - w.clientWidth, ...Array.from(document.querySelectorAll('#panel,#map')).map(e => e.scrollWidth - e.clientWidth)]; }); assert.ok(o.every(x => x <= 1), `가로로 넘침 ${n} ${o}`); };
 
 const css = (l, k) => l.evaluate((e, k) => getComputedStyle(e)[k], k);
-const T = await open(1366, 768, '/teacher'); await T.locator('#u-c1').waitFor(); assert.equal(await T.locator('.unit').count(), 12); assert.equal(await T.locator('.unit .ts input').count(), 45);
+const T = await open(1366, 768, '/teacher'); await T.locator('#u-c1').waitFor(); assert.equal(await T.locator('.unit').count(), 48); assert.equal(await T.locator('.unit .ts input').count(), 158); assert.equal(await T.locator('.unit:visible').count(), 12, '처음에는 6학년만 보임');
 assert.ok(await T.locator('#open').isDisabled()); await T.getByText('1학기 전체').click(); assert.match(await T.locator('#count').textContent(), /21개/); assert.equal(await css(T.locator('#open'), 'backgroundColor'), 'rgb(228, 87, 46)', '방 열기 단추 색'); await shot(T, '1-교사-방열기'); await fits(T, '방 열기');
-await T.getByText('모두 지우기').click(); await T.locator('#t-c1u1').check(); assert.ok(await T.locator('#u-c1').evaluate(e => e.indeterminate)); await T.locator('#teams button', { hasText: /^2$/ }).click(); await T.locator('#open').click();
+// 학년 바꾸기: 고른 학년만 보이고, 앞서 고른 6학년 주제는 그대로 남음. 휴대전화에서도 넘치지 않음
+for (const [g, n, all] of [[3, 12, 38], [4, 12, 37], [5, 12, 38]]) {
+  await T.locator('#grade button', { hasText: g + '학년' }).click(); assert.equal(await T.locator('.unit:visible').count(), n); assert.equal(await T.locator(`section[data-grade="${g}"] .ts input`).count(), all);
+  await fits(T, g + '학년'); await shot(T, `1-교사-${g}학년`); await T.setViewportSize({ width: 390, height: 844 }); await fits(T, g + '학년 휴대전화'); await T.setViewportSize({ width: 1366, height: 768 });
+}
+await T.locator('#t-g511a').check(); assert.match(await T.locator('#count').textContent(), /22개/); assert.equal(await T.locator('#grade button.has').count(), 2); await T.locator('#grade button', { hasText: '6학년' }).click(); assert.ok(await T.locator('#t-c1u1').isChecked());
+await T.getByText('모두 지우기').click(); assert.match(await T.locator('#count').textContent(), /하나 이상/); await T.locator('#t-c1u1').check(); assert.ok(await T.locator('#u-c1').evaluate(e => e.indeterminate)); await T.locator('#teams button', { hasText: /^2$/ }).click(); await T.locator('#open').click();
 await T.locator('#code').waitFor(); await T.waitForFunction(() => /^\d{6}$/.test(document.querySelector('#code').textContent)); const room = await T.locator('#code').textContent();
 const B = await open(1920, 1080, `/board?room=${room}`); await B.locator('#lobby').waitFor();
 const sizes = [[820, 1180], [1180, 820], [1366, 768], [390, 844]], S = [];

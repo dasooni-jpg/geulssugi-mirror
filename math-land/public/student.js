@@ -91,7 +91,7 @@ function paint() { // 고른 것과 적은 것만 다시 그림
 }
 function slot(f, name) { const b = button('', 'slot', function () { focusOn(f); }); b.dataset.f = f; b.dataset.hint = tr(name); b.setAttribute('aria-label', tr(name)); return b; }
 function group(name, list, title) {
-  const box = el('div', 'lines'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', tr(title));
+  const box = el('div', 'lines' + (list.length === 4 && list.every(function (t) { return t.indexOf('<span class="pic">') === 0; }) ? ' pics' : '')); box.setAttribute('role', 'group'); box.setAttribute('aria-label', tr(title));
   list.forEach(function (t, i) { const b = html('button', 'line', '<b class="i">' + (i + 1) + '</b>' + t); b.type = 'button'; b.dataset.g = name; b.dataset.i = i; b.onclick = function () { entry[name] = i; msg = ''; ring('key'); paint(); }; box.appendChild(b); }); return box;
 }
 function solveView() {

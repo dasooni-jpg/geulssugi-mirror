@@ -5,17 +5,19 @@
   var FR = '<span class="fr"><span class="n">[^<]*</span><span class="d">[^<]*</span></span>';
   var ATOM = '(?:<span class="mx">\\d+' + FR + '</span>|' + FR + '|<span class="blank">\\?</span>|□|\\d+(?:,\\d{3})*(?:\\.\\d+)?)';
   var TOKEN = new RegExp([
+    '<span class="pic">.*?</svg></span>', '‘[가-힣]+’', // 3~5학년 그림과 따옴표 친 이름
     '<span class="cubeBox">.*?</table><span class="tvLab">앞</span></span></span>', '<span class="gbox.*</span></span></span>(?=띠|원)', '<span class="hint">.*?</span>',
-    '직사각형|직각삼각형', '정?[삼사오육칠팔구십]각(?:형|기둥|뿔)',
+    '직사각형|(?:직각|이등변|예각|둔각)삼각형', '정?[삼사오육칠팔구십]각(?:형|기둥|뿔)',
     '(?:축구|야구|농구|배구|사과|포도|딸기|귤|독서|운동|음악|게임)(?=의 비율)', '(?:[÷×] )?' + ATOM + '(?:(?: [+−×÷=:→] |… → |, )' + ATOM + ')*…?'].join('|'), 'g');
   var N = { 삼: ['triangle', 'triangular'], 사: ['quadrilateral', 'quadrilateral'], 오: ['pentagon', 'pentagonal'], 육: ['hexagon', 'hexagonal'], 칠: ['heptagon', 'heptagonal'], 팔: ['octagon', 'octagonal'], 구: ['nonagon', 'nonagonal'], 십: ['decagon', 'decagonal'] };
-  var KEEP = /^(직사각형|직각삼각형)$/, SHAPE = /^(정?)([삼사오육칠팔구십])각(형|기둥|뿔)$/;
-  var NOUN = { 축구: 'Soccer', 야구: 'Baseball', 농구: 'Basketball', 배구: 'Volleyball', 사과: 'Apples', 포도: 'Grapes', 딸기: 'Strawberries', 귤: 'Tangerines', 독서: 'Reading', 운동: 'Exercise', 음악: 'Music', 게임: 'Games', 앞: 'Front' };
+  var KEEP = /^(직사각형|(직각|이등변|예각|둔각)삼각형)$/, SHAPE = /^(정?)([삼사오육칠팔구십])각(형|기둥|뿔)$/;
+  var NOUN = { 축구: 'Soccer', 야구: 'Baseball', 농구: 'Basketball', 배구: 'Volleyball', 사과: 'Apples', 포도: 'Grapes', 딸기: 'Strawberries', 귤: 'Tangerines', 독서: 'Reading', 운동: 'Exercise', 음악: 'Music', 게임: 'Games', 앞: 'Front', ㄱ: 'A', ㄴ: 'B' };
+  var HINT = { '원주율 3.14': 'use 3.14 for π', '가분수로 적어요': 'write an improper fraction', '큰 그림 10명, 작은 그림 1명': 'big circle = 10 students, small circle = 1 student' };
   function piece(t) { // 자리표에 들어갈 조각
     var m = SHAPE.exec(t);
-    if (m) return t === '정사각형' ? 'square' : m[3] === '형' ? (m[1] ? 'regular ' : '') + N[m[2]][0] : N[m[2]][1] + (m[3] === '뿔' ? ' pyramid' : ' prism');
-    if (t.indexOf('class="hint"') >= 0) return '<span class="hint">(use 3.14 for π)</span>';
-    return HAN.test(t) ? t.replace(/[가-힣]+/g, function (w) { return NOUN[w] || w; }) : t;
+    if (m) return t === '정사각형' ? 'square' : t === '정삼각형' ? 'equilateral triangle' : m[3] === '형' ? (m[1] ? 'regular ' : '') + N[m[2]][0] : N[m[2]][1] + (m[3] === '뿔' ? ' pyramid' : ' prism');
+    if ((m = /^<span class="hint">\((.*)\)<\/span>$/.exec(t))) return '<span class="hint">(' + (HINT[m[1]] || m[1]) + ')</span>';
+    return /[ㄱ-힣]/.test(t) ? t.replace(/[가-힣]+|[ㄱ-ㅎ]/g, function (w) { return NOUN[w] || w; }) : t;
   }
   /* 문장 → 틀과 조각. 숫자 뒤 조사는 읽는 소리에 따라 달라지므로 하나로 맞춤 */
   function cut(s) {
@@ -24,13 +26,15 @@
     return { f: f, v: v };
   }
   function say(t, v) {
-    return t.replace(/\$(\d)/g, function (_, i) { return piece(v[i - 1]); })
+    return t.replace(/\$([\dab])/g, function (_, i) { return piece(v[parseInt(i, 16) - 1]); })
       .replace(/(^|[^\d.,])(\d[\d.,]*) ([a-z]+(?: [a-z]+)?)~/g, function (_, a, n, w) { return a + n + ' ' + w + (n === '1' ? '' : 's'); }).replace(/~/g, 's') // 1 tile / 2 tiles
-      .replace(/\b([Aa]) (?=(?:<[^>]*>)?(?:octa|8\b|11\b|18\b))/g, '$1n ');
+      .replace(/\b([Aa]) (?=(?:<[^>]*>)?(?:octa|equi|8\b|11\b|18\b))/g, '$1n ');
   }
+  function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
   function find(s) {
     if (exact[s] !== undefined) return exact[s];
-    var c = cut(s), t = frame[c.f], m, a, b; if (t !== undefined) return say(t, c.v);
+    var c = cut(s), t = frame[c.f], m, a, b; if (t !== undefined) { m = say(t, c.v); return /^\$\d/.test(t) && SHAPE.test(c.v[t.charAt(1) - 1]) ? cap(m) : m; }
+    if (SHAPE.test(s)) return cap(piece(s)); // 보기에 도형 이름만 있을 때
     if (!HAN.test(c.f)) return s.replace(TOKEN, piece); // 식만 있는 글
     if ((m = /^(.+) (<span class="hint">.*<\/span>)$/.exec(s)) && (a = find(m[1])) !== null) return a + ' ' + piece(m[2]);
     if ((m = /^(\d+)번째 줄이 틀렸어요\. (.+)$/.exec(s)) && (a = find(m[2])) !== null) return 'Line ' + m[1] + ' is wrong. ' + a;

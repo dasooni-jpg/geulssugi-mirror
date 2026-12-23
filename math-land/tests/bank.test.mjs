@@ -1,21 +1,17 @@
 // 문제 은행 검사 — 정답을 출제 코드와 따로 만든 계산식(ORACLE)으로 다시 구해 견줌
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { UNITS, KINDS, makeProblem, publicProblem, grade } from '../src/bank/index.js';
-import { FACTS } from '../src/bank/term2.js';
+import { UNITS, KINDS, makeProblem, publicProblem, grade, ALL_FACTS } from '../src/bank/index.js';
+import { O345, C345, PICBUG, plain, nums, pics, tileOf } from './oracle345.mjs';
 
 const ROUNDS = Number(process.env.ROUNDS || 1000);
 const topics = UNITS.flatMap(u => u.topics);
 
-/* 화면용 글을 보통 글로 바꿈. 대분수는 2&1/3, 분수는 1/3 */
-const plain = h => h.replace(/<span class="hint">.*?<\/span>/g, '')
-  .replace(/<span class="mx">(\d+)<span class="fr"><span class="n">(\d+)<\/span><span class="d">(\d+)<\/span><\/span><\/span>/g, '$1&$2/$3')
-  .replace(/<span class="fr"><span class="n">(.*?)<\/span><span class="d">(.*?)<\/span><\/span>/g, '$1/$2')
-  .replace(/<[^>]+>/g, ' ').replace(/(\d),(?=\d{3})/g, '$1');
-const nums = s => [...s.matchAll(/(?:(\d+)&)?(\d+(?:\.\d+)?)(?:\/(\d+))?/g)].map(m => (m[1] ? +m[1] : 0) + (m[3] ? m[2] / m[3] : +m[2]));
 const NG = { 삼: 3, 사: 4, 오: 5, 육: 6, 칠: 7, 팔: 8, 구: 9, 십: 10 };
 const ng = s => NG[s.match(/(.)각(?:기둥|뿔|형)/)[1]];
 const gridOf = h => [...h.matchAll(/<tr>(.*?)<\/tr>/g)].map(r => [...r[1].matchAll(/<td(?: class="e")?>(\d*)<\/td>/g)].map(c => +c[1] || 0));
+/* 6학년은 쌓기나무 표를, 3~5학년은 문제 html 을 넘김 */
+const arg = (id, h) => (O345[id] ? h : gridOf(h));
 const sum = a => a.reduce((x, y) => x + y, 0);
 const g0 = (a, b) => (b ? g0(b, a % b) : a);
 const cols = g => g[0].map((_, c) => g.map(r => r[c]));
@@ -78,12 +74,14 @@ const O = {
   d6u3: { basic: s => nums(s)[0] * 2, hard: s => 2 * (nums(s)[0] + nums(s)[1]), bug: s => 2 * (nums(s)[0] + nums(s)[1]) },
   d6u4: { basic: s => (/^지름/.test(s) ? nums(s)[0] / 2 : nums(s)[0] * 2), hard: s => nums(s)[0] * 2 * P, bug: s => nums(s)[0] ** 2 * P },
 };
+for (const [id, [basic, hard, bug]] of Object.entries(O345)) O[id] = { basic, hard, bug };
 /* 고르기 문제는 글로 정답을 확인함 */
 function checkChoice(p, s) {
   const right = plain(p.input.options[p.answer.i]).trim();
   assert.equal(new Set(p.input.options).size, 4, '보기가 겹침');
-  const f = Object.values(FACTS).find(v => s.startsWith(`${v.name}에`));
+  const f = ALL_FACTS.find(v => s.startsWith(`${v.name}에 대한 설명`));
   if (f) { assert.deepEqual(p.input.options.filter(o => f.yes.includes(o)), [right]); assert.equal(p.input.options.filter(o => f.no.includes(o)).length, 3); return; }
+  if (C345[p.topic]) { assert.deepEqual(p.input.options.map((o, i, all) => (C345[p.topic](o, s, p.text, all) ? i : -1)).filter(i => i >= 0), [p.answer.i], p.text); return; }
   const n = nums(s);
   if (p.kind === 'hard') return assert.equal(right, `${n[1]} : ${n[0] - n[1]}`);
   const cnt = { 사과: n[0], 배: n[1] }, q = s.split('있어요. ')[1];
@@ -94,14 +92,16 @@ function checkChoice(p, s) {
   assert.equal(right, `${cnt[cmp]} : ${cnt[base]}`);
 }
 
-test('12단원 45주제 135종이 모두 있음', () => {
-  assert.equal(UNITS.length, 12);
-  assert.deepEqual(UNITS.filter(u => u.term === 2).map(u => u.name), ['분수의 나눗셈', '공간과 입체', '소수의 나눗셈', '비례식과 비례배분', '원의 둘레와 넓이', '원기둥, 원뿔, 구']);
-  assert.equal(topics.length, 45);
-  assert.equal(new Set(topics.map(t => t.id)).size, 45);
+test('3~6학년 48단원 158주제 474종이 모두 있음', () => {
+  const G = g => UNITS.filter(u => u.grade === g), T = (g, term) => G(g).filter(u => u.term === term);
+  for (const g of [3, 4, 5, 6]) for (const term of [1, 2]) assert.deepEqual(T(g, term).map(u => u.no), [1, 2, 3, 4, 5, 6], `${g}-${term}`);
+  assert.deepEqual([3, 4, 5, 6].map(g => G(g).flatMap(u => u.topics).length), [38, 37, 38, 45]);
+  assert.deepEqual(T(6, 2).map(u => u.name), ['분수의 나눗셈', '공간과 입체', '소수의 나눗셈', '비례식과 비례배분', '원의 둘레와 넓이', '원기둥, 원뿔, 구']);
+  assert.equal(new Set(UNITS.map(u => u.id)).size, 48);
+  assert.equal(new Set(topics.map(t => t.id)).size, 158);
   let n = 0;
   for (const t of topics) for (const k of KINDS) if (makeProblem(t.id, k).text) n++;
-  assert.equal(n, 135);
+  assert.equal(n, 474);
 });
 
 test('교육과정에 없는 원기둥 겉넓이·부피 문제가 없음', () => {
@@ -112,7 +112,7 @@ for (const t of topics) for (const kind of KINDS) test(`${t.id} ${t.name} · ${k
   const seen = new Set();
   for (let i = 0; i < ROUNDS; i++) {
     const p = makeProblem(t.id, kind), s = plain(p.text), a = p.answer, ctx = `${s} → ${JSON.stringify(a)}`;
-    seen.add(p.text);
+    seen.add(p.text + (p.input.options || []).slice().sort());
     const all = JSON.stringify([p.text, p.solution, p.input]);
     assert.doesNotMatch(all, /NaN|undefined|Infinity|\d\.\d{7,}/, ctx);
     assert.ok(p.solution.length >= 1, ctx);
@@ -122,16 +122,17 @@ for (const t of topics) for (const kind of KINDS) test(`${t.id} ${t.name} · ${k
       assert.equal(T.length, W.length); assert.ok(T.length >= 3 && T.length <= 4);
       assert.equal(a.line, T.findIndex((x, j) => x !== W[j]), ctx);
       assert.ok(a.line >= 0, ctx);
+      if (PICBUG[t.id]) { const want = JSON.stringify(PICBUG[t.id](tileOf(pics(p.text)[0]))); assert.equal(JSON.stringify(tileOf(T.at(-1))), want); assert.notEqual(JSON.stringify(tileOf(W.at(-1))), want); continue; }
       assert.notEqual(plain(T.at(-1)), plain(W.at(-1)), `틀린 풀이인데 끝값이 같음: ${ctx}`);
       assert.equal(new Set(p.input.reasons).size, 3);
       if (t.id === 'c4u1') { const n = nums(s); assert.match(T.at(-1), new RegExp(`${n[1]} : ${n[0] - n[1]}$`)); continue; }
       if (t.id === 'd4u1') { const n = nums(s), k = g0(n[0], n[1]); assert.equal(T.at(-1), `${n[0] / k} : ${n[1] / k}`); continue; }
-      const want = O[t.id].bug(s, gridOf(p.text)), got = nums(plain(T.at(-1)).replace(/^\s*전체를.*$/, ''));
+      const want = O[t.id].bug(s, arg(t.id, p.text)), got = nums(plain(T.at(-1)).replace(/^\s*전체를.*$/, ''));
       assert.ok(near(got.at(-1), want), `${ctx} / 다시 계산한 값 ${want}, 풀이 끝값 ${got.at(-1)}`);
       assert.ok(near(p.final, want), ctx);
       continue;
     }
-    const want = O[t.id][kind](s, gridOf(p.text)), got = p.input.type === 'num' ? a.v : a.n / a.d;
+    const want = O[t.id][kind](s, arg(t.id, p.text)), got = p.input.type === 'num' ? a.v : a.n / a.d;
     assert.ok(near(got, want), `${ctx} / 다시 계산한 값 ${want}`);
     assert.ok(got > 0, ctx);
     if (a.d) assert.equal(g0(a.n, a.d), 1);

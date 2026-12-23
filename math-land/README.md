@@ -1,6 +1,6 @@
 # 수학 땅따먹기
 
-6학년 1·2학기 수학 복습용 실시간 모둠 게임임. 교사가 주제를 골라 방을 열면 학생이 한 명당 한 대로 들어와 문제를 풀고 땅을 차지함.
+초등학교 3~6학년 1·2학기 수학 복습용 실시간 모둠 게임임. 교사가 주제를 골라 방을 열면 학생이 한 명당 한 대로 들어와 문제를 풀고 땅을 차지함.
 
 ## 올리는 방법 (비전공자용)
 1. `cloudflare/math-land-cloudflare.zip` 을 내려받아 바탕화면에 압축을 풂.
@@ -49,7 +49,7 @@ Claude Code 클라우드에서는 화면 파일 업로드가 막히므로 `node 
 시간, 보호 20초, 쉬는 시간 10초, ⭐ 값, 인원은 모두 `src/rules.js` 의 `RULES` 에 있음. 고친 뒤 다시 올리면 됨.
 
 ## 파일
-- `src/bank/` 문제 은행 (12단원 45주제 × 기본·도전·수상한 풀이 = 135종)
+- `src/bank/` 문제 은행 (48단원 158주제 × 기본·도전·수상한 풀이 = 474종). `grade3.js`·`grade4.js`·`grade5.js` 가 3~5학년, `term1.js`·`term2.js` 가 6학년, 그림은 `pic.js`
 - `src/game.js` 게임 규칙, `src/worker.js` 방 서버(Durable Object), `public/` 화면
 - `deploy/` 더블클릭 배포 파일. 묶음은 저장소 맨 위에서 `node build-cloudflare.mjs math-land` 로 만듦
 

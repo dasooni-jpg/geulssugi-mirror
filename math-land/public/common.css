@@ -88,3 +88,7 @@ button.line:hover { border-color: var(--soft); } .line.on { border-color: var(--
 #play:not([hidden]) ~ .corner, #room:not([hidden]) ~ .corner, #game:not([hidden]) ~ .corner, #award:not([hidden]) ~ .corner { display: none; }
 .corner.top { position: static; align-items: center; } #top .tag { flex: none; }
 @media (max-width: 520px) { .en #top > * { margin-right: 5px; } .en #top .tag { font-size: 14px; padding-left: 8px; padding-right: 8px; } .en #top .mini { padding-left: 6px; padding-right: 6px; font-size: 12px; } .en #top .time { font-size: 18px; margin-right: 0; } .bar#top #myScore { white-space: nowrap; } .en .bar#top #myScore { font-size: 15px; } }
+.pic { display: block; margin: 0 0 8px; line-height: 0; } .pic svg { max-width: 100%; height: auto; } .pic text { font: 600 14px Pretendard, sans-serif; fill: #14304a; }
+/* 보기 네 개가 모두 그림이면 두 줄로 놓아 한눈에 보이게 함 */
+.lines.pics { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; gap: 8px; } .lines.pics .line { margin: 0; padding: 8px; text-align: center; position: relative; } .lines.pics .line .i { position: absolute; left: 10px; top: 6px; } .lines.pics .pic { display: block; } .lines.pics svg { max-width: 100%; max-height: 92px; }
+html[lang=en] .pic text { font-size: 11px; }

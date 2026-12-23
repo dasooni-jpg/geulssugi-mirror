@@ -82,3 +82,19 @@ export function grade(p, resp) {
   if (!isIdx(r.line) || !isIdx(r.reason)) return 'invalid';
   return r.line === a.line && r.reason === a.reason ? 'right' : 'wrong';
 }
+
+/* ── 3·4·5학년 문제 파일에서 쓰는 줄임말 ── */
+export const coin = () => rng() < .5;
+/* 단원 하나. 주제는 [이름, 기본, 도전, 수상한 풀이] 순서이고 번호는 a, b, c, d */
+export const unit = (id, grade, term, no, name, ...topics) =>
+  ({ id, grade, term, no, name, topics: topics.map(([n, basic, hard, bug], i) => ({ id: id + 'abcd'[i], name: n, basic, hard, bug })) });
+/* 서로 다른 수 k개 */
+export const some = (k, a, b) => { const s = new Set(); while (s.size < k) s.add(ri(a, b)); return [...s]; };
+/* 가분수를 대분수 모양으로 (약분하지 않음) */
+export const mv = (n, d) => (n % d === 0 ? String(n / d) : n < d ? fr(n, d) : mx(Math.floor(n / d), n % d, d));
+export const IMP = '<span class="hint">(가분수로 적어요)</span>';
+/* 설명 고르기. 옳은 설명 하나와 틀린 설명 셋 */
+export const fact = f => choice(`${f.name}에 대한 설명으로 옳은 것은 어느 것인가요?`, [pick(f.yes), ...shuffle(f.no).slice(0, 3)], '하나씩 그림을 그려 보며 확인해요');
+/* 수 n 뒤에 붙는 조사만 돌려줌. 분수는 'd분의 n'으로 읽으므로 분자를 넘김 */
+const PAIR = { 은: '는', 을: '를', 이: '가', 과: '와', 이었어요: '였어요' };
+export const jo = (n, j) => (jong(n) ? j : PAIR[j]);

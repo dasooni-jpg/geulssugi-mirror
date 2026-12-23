@@ -1,7 +1,7 @@
 // 세 화면이 함께 쓰는 도구. 옛 태블릿에서도 열리도록 ?. 와 ?? 를 쓰지 않음
 import qrcode from './qr.js';
 export function $(s, r) { return (r || document).querySelector(s); }
-export const tr = t => (window.mathTr ? window.mathTr(t) : t); // 영어로 볼 때만 옮김 (lang.js, en.js)
+export const tr = t => (window.mathTr ? window.mathTr(t) : typeof t === 'string' ? t.replace(/’(?=[\uAC00-\uD7A3])/g, '’\u2060') : t); // 따옴표와 조사가 줄바꿈으로 떨어지지 않게 붙임. 영어로 볼 때만 옮김 (lang.js, en.js)
 export const en = window.mathLang === 'en' ? '&lang=en' : ''; // 영어로 연 선생님의 학생·칠판 주소에도 영어를 이어 줌
 export function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = tr(text); return e; }
 export function own(e, name) { e.textContent = name; return e; } // 별명처럼 학생이 쓴 글은 옮기지 않음

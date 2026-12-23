@@ -2,12 +2,14 @@
 import { $, el, tr, en, own, button, fill, teamName, tag, mmss, store, api, left, since, connect, makeMap, qr } from './common.js';
 import { fullButton } from './screen.js';
 
-let units = [], on = {}, set = { assign: 'pick', comeback: false, scenery: store.get('localStorage', 'mathland-scenery') !== false }, link = null, S = null, map = null, editing = null, code = '';
+let units = [], on = {}, set = { grade: 6, assign: 'pick', comeback: false, scenery: store.get('localStorage', 'mathland-scenery') !== false }, link = null, S = null, map = null, editing = null, code = '';
 const show = id => { $('#setup').hidden = id !== 'setup'; $('#room').hidden = id !== 'room'; };
 
 /* ── 방 열기 ── */
+const GRADES = [3, 4, 5, 6]; // 고른 학년의 단원만 보이고, 다른 학년에서 고른 주제도 그대로 남음
 const chosen = () => units.reduce(function (a, u) { return a.concat(u.topics.filter(t => on[t.id]).map(t => t.id)); }, []);
 function mark() {
+  Array.from($('#units').children).forEach(function (s) { s.hidden = Number(s.dataset.grade) !== set.grade; }); Array.from($('#grade').children).forEach(function (b, i) { b.classList.toggle('has', units.some(u => u.grade === GRADES[i] && u.topics.some(t => on[t.id]))); });
   units.forEach(function (u) { const n = u.topics.filter(t => on[t.id]).length, b = $('#u-' + u.id); b.checked = n === u.topics.length; b.indeterminate = n > 0 && n < u.topics.length; b.closest('.unit').classList.toggle('some', n > 0); u.topics.forEach(function (t) { $('#t-' + t.id).checked = !!on[t.id]; }); });
   const n = chosen().length; $('#count').textContent = tr(n ? '주제 ' + n + '개' + (set.comeback ? ' · 역전 시간: 마지막 ' + set.last + '분, 칸이 가장 적은 모둠은 정답마다 1칸 더' : '를 골랐어요') : '주제를 하나 이상 골라 주세요'); $('#open').disabled = !n;
 }
@@ -20,17 +22,17 @@ async function setup(text) {
   if (!units.length) {
     const r = await api('/api/units'); if (r.error) { $('#msg').textContent = r.error; setTimeout(function () { setup(r.error); }, 4000); return; }
     units = r.units; const R = r.rules; set.minutes = R.minutes; set.teams = R.teams; set.last = R.comebackSec / 60; $('#msg').textContent = tr(text || '');
-    fill($('#units'), [1, 2].map(function (term) {
-      const box = el('section'); box.appendChild(el('h2', '', '6학년 ' + term + '학기'));
-      units.filter(u => u.term === term).forEach(function (u) { const c = el('div', 'unit'), ts = el('div', 'ts'); c.appendChild(check('u-' + u.id, u.no + '. ' + u.name, 'u', function (v) { u.topics.forEach(function (t) { on[t.id] = v; }); })); u.topics.forEach(function (t) { ts.appendChild(check('t-' + t.id, t.name, '', function (v) { on[t.id] = v; })); }); c.appendChild(ts); box.appendChild(c); });
+    fill($('#units'), [].concat.apply([], GRADES.map(g => [[g, 1], [g, 2]])).map(function (gt) {
+      const box = el('section'), g = gt[0], term = gt[1]; box.dataset.grade = g; box.appendChild(el('h2', '', g + '학년 ' + term + '학기'));
+      units.filter(u => u.grade === g && u.term === term).forEach(function (u) { const c = el('div', 'unit'), ts = el('div', 'ts'); c.appendChild(check('u-' + u.id, u.no + '. ' + u.name, 'u', function (v) { u.topics.forEach(function (t) { on[t.id] = v; }); })); u.topics.forEach(function (t) { ts.appendChild(check('t-' + t.id, t.name, '', function (v) { on[t.id] = v; })); }); c.appendChild(ts); box.appendChild(c); });
       return box;
     }));
     const T = []; for (let i = R.teamMin; i <= R.teamMax; i++) T.push([i, String(i)]);
-    seg('minutes', R.minuteChoices.map(m => [m, m + '분']), 'minutes'); seg('teams', T, 'teams'); seg('assign', [['pick', '학생이 고르기'], ['auto', '자동으로 나누기']], 'assign'); seg('comeback', [[false, '끄기'], [true, '켜기']], 'comeback'); scenery();
+    seg('grade', GRADES.map(g => [g, g + '학년']), 'grade'); seg('minutes', R.minuteChoices.map(m => [m, m + '분']), 'minutes'); seg('teams', T, 'teams'); seg('assign', [['pick', '학생이 고르기'], ['auto', '자동으로 나누기']], 'assign'); seg('comeback', [[false, '끄기'], [true, '켜기']], 'comeback'); scenery();
   }
   mark();
 }
-Array.from(document.querySelectorAll('[data-term]')).forEach(function (b) { b.onclick = function () { const t = Number(b.dataset.term); if (!t) on = {}; units.filter(u => u.term === t).forEach(function (u) { u.topics.forEach(function (x) { on[x.id] = true; }); }); mark(); }; });
+Array.from(document.querySelectorAll('[data-term]')).forEach(function (b) { b.onclick = function () { const t = Number(b.dataset.term); if (!t) on = {}; units.filter(u => u.grade === set.grade && u.term === t).forEach(function (u) { u.topics.forEach(function (x) { on[x.id] = true; }); }); mark(); }; });
 $('#open').onclick = async function () {
   keep(set.scenery); this.disabled = true; const r = await api('/api/rooms', { topics: chosen(), minutes: set.minutes, teams: set.teams, assign: set.assign, comeback: set.comeback, scenery: set.scenery }); this.disabled = false;
   if (r.error) { $('#msg').textContent = r.error; return; }
