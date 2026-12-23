@@ -22,11 +22,13 @@ for (let i = 0; i < 4; i++) {
 }
 await T.getByText('학생 4명').waitFor(); await B.waitForFunction(() => document.querySelector('#lteams').textContent.includes('2명')); await shot(B, '3-칠판-대기'); await T.locator('#acts').getByText('시작').click();
 const cellOf = (p, i) => p.locator('#map .cell').nth(i), type = async (p, s) => { for (const c of String(s)) await p.locator('.pad button', { hasText: new RegExp(`^${c}$`) }).click(); };
+// 인터넷에서는 새 상태가 늦게 오므로, 누를 수 있게 된 칸만 누름
+const pick = async (p, i) => { await p.waitForFunction(i => document.querySelectorAll('#map .cell')[i].classList.contains('can'), i); await cellOf(p, i).click(); };
 const text = p => p.locator('#panel .q').first().textContent();
 const basic = async p => { const m = (await text(p)).match(/(\d+) ÷ (\d+)/); await type(p, m[1]); await p.locator('[data-f=d]').click(); await type(p, m[2]); };
 // 1. 노릴 칸 고르고 새로고침한 뒤 이어서 정답
-await cellOf(S[0], 32).click(); await S[0].locator('.pad').waitFor(); const q = await text(S[0]); await shot(S[0], '4-학생-문제-세로'); await fits(S[0], '문제 세로');
-await cellOf(S[1], 43).click(); await S[1].locator('.pad').waitFor(); await shot(S[1], '5-학생-문제-가로'); await fits(S[1], '문제 가로');
+await pick(S[0], 32); await S[0].locator('.pad').waitFor(); const q = await text(S[0]); await shot(S[0], '4-학생-문제-세로'); await fits(S[0], '문제 세로');
+await pick(S[1], 43); await S[1].locator('.pad').waitFor(); await shot(S[1], '5-학생-문제-가로'); await fits(S[1], '문제 가로');
 await S[0].reload(); await S[0].locator('.pad').waitFor(); assert.equal(await text(S[0]), q, '새로고침 뒤 같은 문제');
 await S[0].locator('.acts .go').click(); await S[0].locator('#pmsg', { hasText: '숫자로' }).waitFor();
 // 적던 답이 다른 학생 소식 때문에 지워지지 않는지
@@ -35,7 +37,7 @@ await basic(S[0]); await S[0].locator('.acts .go').click(); await S[0].locator('
 // 2. 오답 → 풀이와 쉬는 시간 (자판으로 입력)
 await S[2].locator('.cell.can').first().click(); await S[2].locator('.pad').waitFor(); await S[2].keyboard.type('99'); await S[2].keyboard.press('/'); await S[2].keyboard.type('1'); await S[2].keyboard.press('Enter'); await S[2].locator('.note.no').waitFor(); assert.ok(await S[2].locator('.sol').isVisible()); assert.match(await S[2].locator('#rest').textContent(), /초 뒤에/); await shot(S[2], '6-학생-오답풀이'); await fits(S[2], '오답');
 // 3. ⭐ 풀고 설명하기
-await cellOf(S[0], 44).click(); await S[0].locator('[data-g=line]').first().waitFor(); await S[0].locator('[data-g=line]').nth(1).click(); await S[0].locator('[data-g=reason]', { hasText: '바꾸어 생각했어요' }).click(); await shot(S[0], '7-학생-수상한풀이'); await fits(S[0], '수상한 풀이'); await S[0].locator('.acts .go').click();
+await pick(S[0], 44); await S[0].locator('[data-g=line]').first().waitFor(); await S[0].locator('[data-g=line]').nth(1).click(); await S[0].locator('[data-g=reason]', { hasText: '바꾸어 생각했어요' }).click(); await shot(S[0], '7-학생-수상한풀이'); await fits(S[0], '수상한 풀이'); await S[0].locator('.acts .go').click();
 await S[0].locator('.explain').waitFor(); await S[0].locator('.explain summary').click(); await shot(S[0], '8-학생-설명하기'); await S[1].locator('.explain').getByText('설명 들었어요', { exact: true }).click(); await S[0].waitForFunction(() => document.querySelector('#myScore').textContent === '7칸'); await B.waitForFunction(() => document.querySelector('#news').textContent.includes('별 칸을 차지'));
 // 4. 휴대전화 크기
 await S[3].locator('.cell.can').first().click(); await S[3].locator('.pad').waitFor(); await shot(S[3], '9-학생-휴대전화'); await fits(S[3], '휴대전화'); const ok = await S[3].locator('.acts .go').boundingBox(); assert.ok(ok.y + ok.height <= 844, '확인 단추가 화면 안에 보임');
