@@ -36,6 +36,10 @@ import { R8A } from './r8a.js';
 import { R8B } from './r8b.js';
 import { R8C } from './r8c.js';
 import { R8D } from './r8d.js';
+import { R9A } from './r9a.js';
+import { R9B } from './r9b.js';
+import { R9C } from './r9c.js';
+import { R9D } from './r9d.js';
 export { grade, setRng, parseNum, fr, mx } from './util.js';
 
 const ALL = [...GRADE3, ...GRADE4, ...GRADE5, ...TERM1, ...TERM2];
@@ -52,7 +56,7 @@ export const MORE = { ...MORE3, ...MORE4, ...MORE5, ...MORE6 };
 export const TOP = { ...TOP3, ...TOP4, ...TOP5, ...TOP6 };
 export const ALL_KINDS = ['basic', 'hard', 'top', 'bug'];
 /* 추가 회차. 회차마다 주제별 [기본, 심화, 최고 난도] 한 벌. 새 회차는 이 배열 끝에 붙임 (앞 번호가 바뀌면 저장해 둔 학습지의 유형 번호가 어긋남) */
-export const ADD = [{ ...R3A, ...R3B, ...R3C, ...R3D }, { ...R4A, ...R4B, ...R4C, ...R4D }, { ...R5A, ...R5B, ...R5C, ...R5D }, { ...R6A, ...R6B, ...R6C, ...R6D }, { ...R7A, ...R7B, ...R7C, ...R7D }, { ...R8A, ...R8B, ...R8C, ...R8D }];
+export const ADD = [{ ...R3A, ...R3B, ...R3C, ...R3D }, { ...R4A, ...R4B, ...R4C, ...R4D }, { ...R5A, ...R5B, ...R5C, ...R5D }, { ...R6A, ...R6B, ...R6C, ...R6D }, { ...R7A, ...R7B, ...R7C, ...R7D }, { ...R8A, ...R8B, ...R8C, ...R8D }, { ...R9A, ...R9B, ...R9C, ...R9D }];
 const more = (id, k) => ADD.map(r => r[id][k]);
 const LIST = new Map([...GEN].map(([id, t]) => [id, { basic: [t.basic, MORE[id][0], ...more(id, 0)], hard: [t.hard, MORE[id][1], ...more(id, 1)], top: [TOP[id], ...more(id, 2)], bug: [t.bug] }]));
 export const typeCount = (id, kind) => LIST.get(id)[kind].length;

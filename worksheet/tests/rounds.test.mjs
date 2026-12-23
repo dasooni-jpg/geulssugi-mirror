@@ -27,7 +27,11 @@ import { O8A } from './o8a.mjs';
 import { O8B } from './o8b.mjs';
 import { O8C } from './o8c.mjs';
 import { O8D } from './o8d.mjs';
-const ORACLE = [{ ...O3A, ...O3B, ...O3C, ...O3D }, { ...O4A, ...O4B, ...O4C, ...O4D }, { ...O5A, ...O5B, ...O5C, ...O5D }, { ...O6A, ...O6B, ...O6C, ...O6D }, { ...O7A, ...O7B, ...O7C, ...O7D }, { ...O8A, ...O8B, ...O8C, ...O8D }];
+import { O9A } from './o9a.mjs';
+import { O9B } from './o9b.mjs';
+import { O9C } from './o9c.mjs';
+import { O9D } from './o9d.mjs';
+const ORACLE = [{ ...O3A, ...O3B, ...O3C, ...O3D }, { ...O4A, ...O4B, ...O4C, ...O4D }, { ...O5A, ...O5B, ...O5C, ...O5D }, { ...O6A, ...O6B, ...O6C, ...O6D }, { ...O7A, ...O7B, ...O7C, ...O7D }, { ...O8A, ...O8B, ...O8C, ...O8D }, { ...O9A, ...O9B, ...O9C, ...O9D }];
 const ROUNDS = +process.env.ROUNDS || 100, topics = UNITS.flatMap(u => u.topics), ids = topics.map(t => t.id).sort(), KIND = ['basic', 'hard', 'top'], FROM = [2, 2, 1];
 test('회차마다 158주제에 기본·심화·최고 난도가 하나씩 있음', () => {
   assert.equal(ORACLE.length, ADD.length);
