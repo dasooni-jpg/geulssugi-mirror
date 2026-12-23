@@ -1,6 +1,6 @@
-// 실제 브라우저에서 18개 단계를 눌러서 끝까지 풀어 봄. 실행: node math-review/tests/play.js [html 경로]
+// 실제 브라우저에서 18개 단계를 눌러서 끝까지 풀어 봄. 실행: node math-review/tests/play.js [html 경로]  (앞에 EN=1 을 붙이면 영어 화면)
 const { chromium } = require('playwright'), path = require('path');
-const file = path.resolve(process.argv[2] || path.join(__dirname, '../index.html')), url = /^https?:/.test(process.argv[2] || '') ? process.argv[2] : 'file://' + file, OUT = process.env.SHOTS;
+const file = path.resolve(process.argv[2] || path.join(__dirname, '../index.html')), url = (/^https?:/.test(process.argv[2] || '') ? process.argv[2] : 'file://' + file) + (process.env.EN ? '?lang=en' : ''), OUT = process.env.SHOTS;
 const views = [['크롬북', 1366, 768], ['태블릿', 1024, 768], ['세로태블릿', 768, 1024], ['휴대전화', 390, 844]];
 (async () => {
   const b = await chromium.launch(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY } } : {}); let fail = 0, played = 0;
@@ -9,7 +9,7 @@ const views = [['크롬북', 1366, 768], ['태블릿', 1024, 768], ['세로태�
     pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => m.type() === 'error' && errs.push(m.text())); pg.on('requestfailed', r => errs.push('못 부름 ' + r.url())); pg.on('dialog', d => d.accept());
     await pg.addInitScript(() => { window.__test = { fast: 1 }; });
     const cur = () => pg.evaluate(() => { const { p, u, s, i } = window.__test.cur; return { u, s, i, ans: p.ans, fields: p.fields, kind: p.kind, opts: p.opts && p.opts.map(o => !!o.ok), g: p.g }; });
-    const wide = async (tag) => { const r = await pg.evaluate(() => ({ x: document.documentElement.scrollWidth - innerWidth, tall: document.querySelector('.playw') ? document.documentElement.scrollHeight - innerHeight : 0, ok: (() => { const e = document.querySelector('[data-b=ok]:not([hidden]),[data-b=next]:not([hidden])'); return e ? Math.round(e.getBoundingClientRect().bottom - innerHeight) : 0; })() })); if (r.x > 1) over.add(`${tag} 가로 넘침 ${r.x}`); if (r.ok > 0) over.add(`${tag} 단추가 화면 아래 ${r.ok}px`); };
+    const wide = async (tag) => { const r = await pg.evaluate(() => ({ x: document.documentElement.scrollWidth - innerWidth, tall: document.querySelector('.playw') ? document.documentElement.scrollHeight - innerHeight : 0, ok: (() => { const e = document.querySelector('[data-b=ok]:not([hidden]),[data-b=next]:not([hidden])'); return e ? Math.round(e.getBoundingClientRect().bottom - innerHeight) : 0; })() })); if (r.x > 1) over.add(`${tag} 가로 넘침 ${r.x}`); if (process.env.EN) { const k = await pg.evaluate(() => [...(window.__enMiss || new Map()).keys()].concat(document.body.innerText.replace('한국어', '').match(/.*[가-힣].*/) || [])); if (k.length) over.add('한국어 남음 ' + k[0]); } if (r.ok > 0) over.add(`${tag} 단추가 화면 아래 ${r.ok}px`); };
     const box = async (id, v) => { await pg.click(`[data-id="${id}"]`); while ((await pg.textContent(`[data-id="${id}"]`)) !== '') await pg.click('[data-k="del"]'); for (const ch of String(v)) await pg.click(`[data-k="${ch}"]`); };
     const frac = (x) => { for (let d = 1; d < 400; d++) if (Math.abs(x * d - Math.round(x * d)) < 1e-7) return [Math.round(x * d), d]; throw new Error('분수 아님'); };
     async function answer(q, right) {
