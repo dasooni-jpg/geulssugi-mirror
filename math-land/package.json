@@ -1,0 +1,2 @@
+{ "name": "math-land", "private": true, "type": "module",
+  "scripts": { "test": "node --test tests/bank.test.mjs tests/game.test.mjs tests/lang.test.mjs", "sim": "node tests/sim.mjs" } }

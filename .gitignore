@@ -20,6 +20,9 @@
 # ↓ 쉬는시간 게임: 타자 연습 (낱말 비)
 !/typing-rain/
 
+# ↓ 다람 학습지 (기본·심화 수학 학습지 만들기, 선생님 전용)
+!/worksheet/
+
 # ↓ 쉬는시간 게임: 쿵쿵 공 던지기 (블록 떨어뜨리기)
 !/ball-drop/
 # ↓ 쉬는시간 게임: 합치기 학교 (학교 물건 머지)
@@ -139,3 +142,10 @@ data/
 !/.claude/
 # ↓ hwpx 스킬 사용 예시 (○○ 사업 추진계획 공문)
 !/hwpx-예시/
+
+# ↓ 설계서·작업 계획 (수학 땅따먹기 등)
+!/docs/
+# ↓ 수학 땅따먹기 (6학년 모둠 복습 게임, Worker + Durable Object)
+!/math-land/
+/math-land/node_modules/
+/math-land/.wrangler/

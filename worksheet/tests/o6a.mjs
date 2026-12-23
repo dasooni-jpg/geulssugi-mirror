@@ -1,0 +1,46 @@
+// 6차 추가분 3학년 정답을 다시 구하는 식 [기본, 심화, 최고 난도]
+import { nums, pics, picto } from './oracle345.mjs';
+import { R, sum, V, max, min, one, solve, perms, fracs, cards, digitsum, vals } from './oh.mjs';
+const G = h => picto(pics(h)[0]), P = h => Object.values(G(h)), nm = (s, h, i = 0) => G(h)[[...s.matchAll(/‘(.+?)’/g)][i][1]], cnt = (a, b, f) => R(a, b).filter(f).length, F = Math.floor, near = (a, b) => Math.abs(a - b) < 1e-9;
+const u = [...'1'].length, ml = (s, i = 0) => { const v = [...s.matchAll(/(\d+) (?:L|kg)(?: (\d+) (?:mL|g))?|(\d+) (?:mL|g)/g)].map(m => (m[3] ? +m[3] : 1000 * m[1] + +(m[2] || 0))); return i === null ? v : v[i]; };
+export const O6A = {
+  g311a: [V((a, b) => a + b), V((a, b, c) => a + b + c), V((a, t) => cnt(100, 999, x => a + x > t))],
+  g311b: [V((a, b) => a - b), V((a, b, c) => solve(0, 999, x => a - b === c - x)), V((x, r) => r + +String(x).split('').reverse().join('') - x)],
+  g311c: [V((a, b) => a + b), V((a, k, b, n, t) => t - k * a - n * b), V((a, b, c, d, e) => solve(0, 999, x => x - a + b - c + d === e))],
+  g312a: [V(n => n + n), V((n, k) => { let c = 0; R(1, n).forEach(i => R(1, n).forEach(j => { if (i !== j) c += 1; if (i < j) c += 1; })); return c - k; }), V(n => { const s = new Set(); R(1, n).forEach(i => R(1, n).forEach(j => { if (i !== j) s.add(i + (j > i ? '>' : '<')); })); return s.size; })],
+  g312b: [V((a, b) => 4 * a - b), V((m, k) => { let c = 0; R(1, m).forEach(() => R(0, k).forEach(() => { c += 4; })); return c; }), V((a, r) => one(R(1, 60).filter(x => (a - 3 * x) % 4 === 0 && a > 3 * x && x + (a - 3 * x) === r)))],
+  g312c: [V((a, n) => a * n * 4), V((a, b, c) => a + b + a + b - 4 * c), V((n, p) => solve(1, 99, k => k + k + n * k + n * k === p, k => n * k))],
+  g313a: [V((t, n) => t / n), V((t, a, c) => t / a * c), V((n, a, c) => a - a * n / (n + c))],
+  g313b: [V((a, b) => b), V((k, t, a) => t / k / a), V((a, b, c) => solve(1, 99, x => a * c / x === b))],
+  g313c: [V((t, b, k) => t / b * k), V((a, b, c, d) => sum(R(1, 99).filter(x => x > a / b && x < c / d))), V((a, b, d) => solve(1, 81, x => x % a === 0 && x % b === 0 && x / a - x / b === d))],
+  g314a: [V((a, k) => a * k), V((a, b) => a * 4 + b * 3), V((k, x) => solve(0, 200, m => k * x - m === x + m))],
+  g314b: [V((a, k) => a * k), V((a, x, b, y, c, z) => max([a * x, b * y, c * z])), s => { const k = +s.match(/각각 (\d)[을를] 곱한/)[1], t = +s.match(/더했더니 (\d+)/)[1]; return one(new Set(R(12, 98).filter(x => x % 10 && x % 10 !== F(x / 10) && k * x + k * (x % 10 * 10 + F(x / 10)) === t).map(digitsum))); }],
+  g314c: [V((a, k) => a * k), V((a, k, b, c) => a * k - b * c), s => { const n = +s.match(/(\d+)문제/)[1], p = +s.match(/맞히면 (\d)/)[1], q = +s.match(/틀리면 (\d)/)[1], t = +s.match(/풀었더니 (\d+)점/)[1]; return solve(0, n, x => p * x - q * (n - x) === t); }],
+  g315a: [V((a, b) => a * 1000 - b), V((a, k) => a * k % 1000), s => { const m = s.match(/이었더니 (\d+) cm(?: (\d+) mm)?/), t = 10 * m[1] + +(m[2] || 0), d = +s.match(/보다 (\d+) mm/)[1]; return solve(1, 999, x => x + x - d === t); }],
+  g315b: [V((a, b) => a * 60 + b), V((_, v, m, s) => { let t = 0; R(1, 60 * m + s).forEach(() => { t += v; }); return t; }), s => { const [t, k] = nums(s), L = [...s.matchAll(/(\d+) cm(?: (\d+) mm)?/g)].map(m => 10 * m[1] + +(m[2] || 0)); return (L[0] - L[1]) / k * t; }],
+  g315c: [V((h, m, a, b) => (60 * h + m + 60 * a + b) % 60), V((m, s, k) => k * (60 * m + s) % 60), s => { const m = s.match(/(\d+)시(?: (\d+)분)?보다 (\d+)분/), a = +s.match(/준비하는 데 (\d+)/)[1], b = +s.match(/걸어가는 데 (\d+)/)[1]; return (60 * m[1] + +(m[2] || 0) - m[3] - a - b) % 60; }],
+  g316a: [s => { const [[n, d]] = fracs(s); return solve(0, 20, x => n + x === d); }, s => { const [[n]] = fracs(s); return n * +s.match(/(\d+)명이 각각/)[1]; }, s => { const [[n, d]] = fracs(s), x = +s.match(/보다 (\d+) cm/)[1]; return solve(1, 999, t => near(t * (d - n) / d - t * n / d, x)); }],
+  g316b: [s => fracs(s).map(x => x[0]).sort((a, b) => a - b)[1], s => 1 - min(fracs(s).map(([n, d]) => n / d)), V((_, t, k) => cnt(1, t, d => t - d > 0 && t - d < d && d < k))],
+  g316c: [V((a, _, n) => a + n / 10), V((l, a, b) => l - a - b), V((a, _, k) => Math.round((1 - a) / 0.1) * k)],
+  g321a: [V(a => a + a + a + a), V((a, b, m, n) => a * m + b * n), s => { const [a, b, d, n] = nums(s); return a * n + b * (n + d); }],
+  g321b: [V((a, b, t) => a * b - t), V((a, b, c) => a * b / c), V((b, c, d) => solve(10, 99, x => x * b - x * c === d) * b)],
+  g321c: [V((h, n) => h * n), V((u1, a, u2, b, n) => (a - b) * n), V((u1, v, l, t) => v * t - l)],
+  g322a: [V((a, b) => a / b), V((a, b) => a / 3 - b / 4), s => { const t = +s.match(/더하면 (\d+)/)[1]; return solve(1, 99, x => x + x + 2 + x + 4 === t, x => x + 4); }],
+  g322b: [V((a, b) => F(a / b) - a % b), V((a, b) => min(R(a + 1, a + 20).filter(x => x % b === 0))), V((d, q, r, k) => (d * q + r + k) % d)],
+  g322c: [V(a => a / 4), V((t, b, c) => (t - b) / c), V((b, q) => sum(R(100, 999).filter(x => F(x / b) === q && x % b)))],
+  g323a: [V((r, k) => r * k), V(r => 2 * (2 * r)), V((a, d) => d / 2 - a)],
+  g323b: [V((a, b) => 2 * a + 2 * b), V((r, d) => (2 * r + d) / 2), V((d, t) => solve(1, 99, R1 => 2 * R1 + 2 * (R1 - d) === t))],
+  g323c: [V((c, a) => c - a), V((a, b, c) => a + b + b + c), s => { const p = +s.match(/합은 (\d+)/)[1]; return p / 4 * 2 * 4; }],
+  g324a: [s => { const [[n, d]] = fracs(s); return 100 * n / d; }, s => { const [[n, d], [m, e]] = fracs(s), v = nums(s); return v[0] * n / d - v[2] * m / e; }, s => { const [[n, d]] = fracs(s), h = +s.match(/높이 (\d+)/)[1]; return h * n / d * n / d; }],
+  g324b: [s => { const [, w, n, d] = s.match(/(\d+)&(\d+)\/(\d+)/).map(Number); return w * d + n; }, V((d, w) => cnt(1, 999, x => x >= d && x / d < w)), V((d, a, w) => { const n = solve(1, 999, x => (x - a) / d === w); return F(n / d) + n % d; })],
+  g324c: [s => { const w = +s.match(/중에서 (\d)보다/)[1]; return fracs(s).filter(([n, d]) => n / d > w).length; }, s => { const v = vals(s.replace(/가장 긴.*/, '')), d = fracs(s)[0][1]; return Math.round(max(v) * d); }, V((d, a, b, n) => cnt(1, 999, x => x / d > a && x / d < b && x % d > n))],
+  g324d: [V(a => Math.round(10 * a)), V((_, a, u1, b) => a + b * u1), s => { const t = +s.match(/합은 (\d+)/)[1], k = +s.match(/(\d)보다 클/)[1], L = R(11, 99).filter(x => x % 10 && digitsum(x) === t && x > 10 * k); return max(L) - min(L); }],
+  g325a: [V((a, b) => 1000 * a - b), s => ml(s) / +s.match(/병 (\d)개/)[1], V((a, n, r, b, m) => n * a - r - m * b)],
+  g325b: [s => { const m = s.match(/^(\d) L − (.*) =/); return 1000 * m[1] - ml(m[2]); }, s => { const [t, a, b] = ml(s, null); return a + b - t; }, s => { const [d, k] = ml(s, null); return solve(0, 9999, x => x + k - (x + d - k) > 0 && x === 0, () => k - (d - k)); }],
+  g325c: [V((a, b) => 1000 * a + b), s => { const v = [...s.matchAll(/(\d+) kg인 [쌀콩] (\d)포대/g)].map(m => m[1] * m[2]); return 1000 - v[0] - v[1]; }, s => { const [a, b] = ml(s, null), n = +s.match(/모두 (\d)개/)[1], w = ml(s.match(/재었더니 (.*)이었/)[1]); return solve(0, n, x => b * x + a * (n - x) === w); }],
+  g325d: [s => { const m = s.match(/^(\d) kg − (.*) =/); return 1000 * m[1] - ml(m[2]); }, s => { const [t, x] = ml(s, null); return (t - x) / +s.match(/봉지 (\d)개/)[1]; }, s => { const [t, a, b] = ml(s, null); return solve(1, 2000, x => x + a + x + x - b === t); }],
+  g326a: [(s, h) => P(h).slice().sort((a, b) => b % 10 - a % 10)[0], (s, h) => (nm(s, h) + +s.match(/(\d+)명 더/)[1]) % 10, (s, h) => { const t = sum(P(h)); return F(t / 10) + t % 10; }],
+  g326b: [V(a => a % 10), V((_, a, u1, b) => { const v = 10 * a + b; return min(R(0, 20).filter(x => 5 * x <= v).map(x => x + v - 5 * x)); }), s => { const m = s.match(/가 마을은 10명 그림 (\d)개와 1명 그림 (\d)개.*보다 (\d+)명.*모두 (\d+)명/).slice(1).map(Number), a = 10 * m[0] + m[1]; return digitsum(solve(1, 99, x => a + a + m[2] + x + x === m[3])); }],
+  g326c: [(s, h) => nm(s, h) - nm(s, h, 1), (s, h) => 2 * (nm(s, h) + nm(s, h, 1)) - sum(P(h)), (s, h) => { const g = G(h), [a, b, c] = [/(\d)조각씩/, /딸기를 (\d)개씩/, /귤을 (\d)개씩/].map(r => +s.match(r)[1]); return a * g.사과 + b * g.딸기 + c * g.귤; }],
+};
+void one; void near; void u;

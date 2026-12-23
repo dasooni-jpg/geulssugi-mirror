@@ -1,0 +1,215 @@
+/* 다람 학습지 — 단원과 문항 수를 고르면 기본·심화 문제로 A4 학습지와 정답지를 만듦.
+   학생 정보는 받지 않음. 만든 학습지는 이 컴퓨터 브라우저에만 저장됨. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const KIND = { basic: '기본 문제', hard: '심화 문제', top: '최고 난도 문제', bug: '틀린 풀이 찾기' };
+  const KINDS = Object.keys(KIND), MARK = ['①', '②', '③', '④', '⑤'];
+  const PRESETS = [[15, 5, 0], [10, 10, 0], [20, 0, 0], [0, 10, 0], [10, 7, 3], [0, 0, 5]]; // 기본, 심화, 최고 난도
+  const SHORT = ['기본', '심화', '최고'];
+  const MAX = { basic: 60, hard: 60, top: 60, bug: 20 };
+  const GAP = { s: { basic: 5, hard: 11, top: 18 }, m: { basic: 13, hard: 25, top: 38 }, l: { basic: 26, hard: 45, top: 62 } }; // 풀이 공간(mm)
+  const KEY_SET = 'worksheet.set', KEY_SAVED = 'worksheet.saved', SAVE_MAX = 40;
+  const ORDER = new Map(BANK.UNITS.flatMap(u => u.topics).map((t, i) => [t.id, i]));
+
+  const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  const set = Object.assign({ grade: 6, term: 1, topics: [], basic: 15, hard: 5, top: 0, bug: 0, title: '', space: 'm', cols: '2', size: 'm', order: 'unit', showTopic: false, showSol: true }, load(KEY_SET, {}));
+  set.topics = set.topics.filter(BANK.isTopic);
+  let sheet = null, before = null, opened = new Set();
+  const keep = () => store(KEY_SET, set);
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const btn = (label, fn) => { const b = el('button'); b.type = 'button'; b.textContent = label; b.onclick = fn; return b; };
+  const say = t => { $('info').textContent = t; };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* ── 단원 고르기 ── */
+  function drawUnits() {
+    const tabs = (box, list, now, pick) => { box.replaceChildren(...list.map(([v, name]) => { const b = btn(name, () => { pick(v); keep(); drawUnits(); }); b.setAttribute('aria-pressed', v === now); return b; })); };
+    tabs($('grades'), [3, 4, 5, 6].map(g => [g, g + '학년']), set.grade, v => { set.grade = v; });
+    tabs($('terms'), [[1, '1학기'], [2, '2학기']], set.term, v => { set.term = v; });
+    const units = BANK.UNITS.filter(u => u.grade === set.grade && u.term === set.term);
+    $('units').replaceChildren(...units.map(u => {
+      const ids = u.topics.map(t => t.id), on = ids.filter(i => set.topics.includes(i)).length;
+      const box = el('div', 'unit'), row = el('div'), lab = el('label'), c = el('input');
+      c.type = 'checkbox'; c.checked = on === ids.length; c.indeterminate = on > 0 && on < ids.length;
+      c.onchange = () => { choose(ids, c.checked); };
+      lab.append(c, `${u.no}. ${u.name}`);
+      const open = opened.has(u.id), more = btn(open ? '접기' : `주제 ${ids.length}개`, () => { open ? opened.delete(u.id) : opened.add(u.id); drawUnits(); });
+      more.className = 'more'; more.setAttribute('aria-expanded', open); more.setAttribute('aria-label', `${u.name} 주제 ${open ? '접기' : '펼치기'}`);
+      row.append(lab, more); box.append(row);
+      if (open) {
+        const ul = el('ul');
+        u.topics.forEach(t => { const li = el('li'), l = el('label'), i = el('input'); i.type = 'checkbox'; i.checked = set.topics.includes(t.id); i.onchange = () => choose([t.id], i.checked); l.append(i, t.name); li.append(l); ul.append(li); });
+        box.append(ul);
+      }
+      return box;
+    }));
+    const p = $('picked'); p.replaceChildren();
+    if (!set.topics.length) p.textContent = '단원을 하나 이상 고르세요. 여러 학년·학기를 섞을 수 있습니다.';
+    else { p.append(`고른 주제 ${set.topics.length}개: ${unitNames().join(', ')} `); p.append(btn('모두 지우기', () => { set.topics = []; keep(); drawUnits(); })); }
+  }
+  function choose(ids, on) { set.topics = set.topics.filter(i => !ids.includes(i)); if (on) set.topics.push(...ids); set.topics.sort((a, b) => ORDER.get(a) - ORDER.get(b)); keep(); drawUnits(); }
+  const unitNames = () => BANK.UNITS.filter(u => u.topics.some(t => set.topics.includes(t.id))).map(u => `${u.grade}-${u.term} ${u.name}`);
+
+  /* ── 문항 수 ── */
+  function drawCounts() {
+    KINDS.forEach(k => { $('n-' + k).value = set[k]; });
+    $('presets').replaceChildren(...PRESETS.map(v => {
+      const on = v.map((n, i) => [SHORT[i], n]).filter(x => x[1]);
+      const x = btn(on.length > 1 ? on.map(o => o.join(' ')).join(' + ') : `${on[0][0]}만 ${on[0][1]}`, () => { [set.basic, set.hard, set.top] = v; set.bug = 0; keep(); drawCounts(); });
+      x.setAttribute('aria-pressed', set.basic === v[0] && set.hard === v[1] && set.top === v[2] && !set.bug); return x;
+    }));
+    $('total').textContent = `모두 ${set.basic + set.hard + set.top + set.bug}문제`;
+  }
+  const setCount = (k, v) => { set[k] = Math.max(0, Math.min(MAX[k], Math.round(Number(v)) || 0)); keep(); drawCounts(); };
+
+  /* ── 문제 뽑기 ── */
+  /* 같은 문제인지 가리는 글. 보기 차례만 다른 것은 같은 문제로 봄 */
+  const same = p => p.topic + p.kind + p.text + (p.input.options ? p.input.options[p.answer.i] : '') + (p.input.lines ? p.input.lines.join() : '');
+  /* 한 주제의 여러 유형 중 이 학습지에서 덜 나온 것부터 뽑음. cnt: 주제·종류·유형마다 나온 횟수 */
+  const tkey = (topic, kind, type) => `${topic}/${kind}/${type || 0}`;
+  function draw(topic, kind, used, cnt) {
+    const n = BANK.typeCount(topic, kind), order = shuffle(Array.from({ length: n }, (_, i) => i)).sort((a, b) => (cnt[tkey(topic, kind, a)] || 0) - (cnt[tkey(topic, kind, b)] || 0));
+    for (let i = 0; i < 200 * n; i++) {
+      const m = BANK.makeProblem(topic, kind, order[Math.floor(i / 200)]), p = { topic: m.topic, kind: m.kind, type: m.type, text: m.text, input: m.input, answer: m.answer, solution: m.solution };
+      if (!used.has(same(p))) { used.add(same(p)); const k = tkey(topic, kind, m.type); cnt[k] = (cnt[k] || 0) + 1; return p; }
+    }
+    return null;
+  }
+  /* 주제마다 고르게 나눔. 한 주제의 문제가 바닥나면 다른 주제에서 채움 */
+  function drawKind(kind, n, used) {
+    const cnt = {};
+    const out = []; let live = shuffle(set.topics);
+    while (out.length < n && live.length) {
+      const next = [];
+      for (const t of live) { if (out.length >= n) break; const p = draw(t, kind, used, cnt); if (p) { out.push(p); next.push(t); } }
+      live = next;
+    }
+    return set.order === 'mix' ? shuffle(out) : out.sort((a, b) => ORDER.get(a.topic) - ORDER.get(b.topic));
+  }
+  function make() {
+    if (!set.topics.length) return say('단원을 먼저 고르세요.');
+    const want = set.basic + set.hard + set.top + set.bug;
+    if (!want) return say('문항 수를 정하세요.');
+    const used = new Set(), items = KINDS.flatMap(k => drawKind(k, set[k], used)), names = unitNames(), d = new Date();
+    sheet = { id: `${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, 'X')}`, when: d.getTime(), auto: names.length === 1 ? names[0] : names.length === 2 ? names.join(', ') : `${names[0]} 외 ${names.length - 1}단원`, title: set.title.trim(), items };
+    before = null; view('q'); render(); document.querySelector('main').scrollTop = 0;
+    say(items.length < want ? `이 단원에서는 겹치지 않는 문제가 ${items.length}개까지 나옵니다.` : '');
+    if (innerWidth <= 860) document.querySelector('main').scrollIntoView();
+  }
+  function change(i, how) {
+    const used = new Set(sheet.items.map(same)), old = sheet.items[i], items = sheet.items.slice();
+    if (how === 'del') items.splice(i, 1);
+    else {
+      const cnt = {}; for (const q of sheet.items) { const k = tkey(q.topic, q.kind, q.type); cnt[k] = (cnt[k] || 0) + 1; }
+      const p = draw(old.topic, old.kind, used, cnt); if (!p) return say('이 주제에는 더 뽑을 다른 문제가 없습니다.'); items.splice(i, 1, p);
+    }
+    before = sheet.items; sheet.items = items; render(); say(how === 'del' ? '문제를 뺐습니다.' : '다른 문제로 바꿨습니다.');
+  }
+
+  /* ── 종이에 놓기 ── */
+  const MIXED = (n, d) => { const w = Math.floor(n / d), r = n % d; return BANK.mx(w, r, d); };
+  const paper = html => html.replace(/<span class="blank">\?<\/span>/g, '<span class="blank"></span>');
+  const list = (cls, arr) => `<ul class="${cls}${arr.every(o => o.includes('class="pic"')) ? ' pics' : ''}">${arr.map((o, i) => `<li><span>${MARK[i]}&nbsp;</span><span>${o}</span></li>`).join('')}</ul>`;
+  function itemEl(p, i) {
+    const e = el('div', 'item'), typed = p.input.type === 'num' || p.input.type === 'frac';
+    let h = paper(p.text);
+    if (p.input.type === 'frac') h = h.replace(/class="blank"/g, 'class="blank tall"');
+    if (typed && !h.includes('class="blank')) h += ' <span class="blank"></span>';
+    if (p.input.type === 'choice') h += list('opts', p.input.options);
+    if (p.input.type === 'bug') h += `<ol class="lines">${p.input.lines.map((l, k) => `<li>${k + 1}번째 줄&nbsp; ${l}</li>`).join('')}</ol><p class="ask">처음으로 틀린 줄은 <span class="blank"></span>번째 줄이고, 까닭은 <span class="blank"></span></p>${list('opts', p.input.reasons)}`;
+    e.style.setProperty('--gap', (typed ? GAP[set.space][p.kind] : 7) + 'mm');
+    e.append(el('span', 'no', i + 1 + '.'));
+    const t = el('div', 'txt', h); if (set.showTopic) t.prepend(el('span', 'topic', BANK.topicName(p.topic))); e.append(t);
+    const tools = el('div', 'tools'); tools.append(btn('다른 문제로', () => change(i, 'new')), btn('빼기', () => change(i, 'del')));
+    tools.children[0].setAttribute('aria-label', `${i + 1}번을 다른 문제로`); tools.children[1].setAttribute('aria-label', `${i + 1}번 빼기`);
+    e.append(tools); return e;
+  }
+  function answerHtml(p) {
+    const a = p.answer;
+    if (p.input.type === 'num') return a.v.toLocaleString('en-US', { maximumFractionDigits: 6 });
+    if (p.input.type === 'frac') return BANK.fr(a.n, a.d) + (a.n > a.d ? ` 또는 ${MIXED(a.n, a.d)}` : '');
+    if (p.input.type === 'choice') return MARK[a.i];
+    return `${a.line + 1}번째 줄, 까닭 ${MARK[a.reason]}`;
+  }
+  function answerEl(p, i) {
+    const e = el('div', 'ans'); e.append(el('span', 'no', i + 1 + '.'));
+    e.append(el('div', 'txt', `<b class="v">${answerHtml(p)}</b>` + (set.showSol ? p.solution.map(s => `<p>${s}</p>`).join('') : ''))); return e;
+  }
+  const kinds = () => KINDS.filter(k => sheet.items.some(p => p.kind === k));
+  function blocks(fn) { const many = kinds().length > 1; let last = ''; return sheet.items.map((p, i) => { const b = [fn(p, i)]; if (many && p.kind !== last) b.unshift(el('div', 'sec', KIND[p.kind])); last = p.kind; return b; }); }
+
+  function pages(box, groups, cols, answer) {
+    const m = $('measure'), done = []; let page, body, col, room;
+    const title = sheet.title || sheet.auto;
+    const newPage = () => {
+      page = el('div', `page s-${set.size}`);
+      if (!done.length) {
+        const h = el('div', 'head'), t = el('h3'); t.textContent = title + (answer ? ` (정답${set.showSol ? '과 풀이' : ''})` : ''); h.append(t);
+        if (!answer) h.append(el('div', 'who', `<span><u></u> 학년 &nbsp;<u></u> 반 &nbsp;<u></u> 번 &nbsp; 이름 <u class="name"></u></span><span>맞힌 문제 <u></u> / ${sheet.items.length}</span>`));
+        page.append(h);
+      }
+      body = el('div', 'body' + (cols === 2 ? ' two' : '')); for (let i = 0; i < cols; i++) body.append(el('div', 'col'));
+      page.append(body, el('div', 'foot')); done.push(page); m.append(page); col = 0; room = body.clientHeight;
+    };
+    /* 칸에 넣어 보고 넘치면 다음 칸으로 옮김. 빈 칸에도 넘치는 문제는 그대로 둠 */
+    const used = c => Array.from(c.children).reduce((s, x) => { const cs = getComputedStyle(x); return s + x.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
+    newPage();
+    for (const g of groups) {
+      let c = body.children[col]; c.append(...g);
+      /* 마지막 문제 아래 풀이 공간은 조금 줄어도 되므로 여유 2mm 를 둠 */
+      if (used(c) > room + 1 && c.children.length > g.length) {
+        g.forEach(x => x.remove()); if (!answer) c.classList.add('full');
+        if (++col >= cols) newPage();
+        body.children[col].append(...g);
+      }
+    }
+    done.forEach((p, i) => { p.querySelector('.foot').innerHTML = `<span>학습지 번호 ${sheet.id}</span><span>${i + 1} / ${done.length}</span>`; });
+    box.replaceChildren(...done);
+  }
+  function render() {
+    $('empty').hidden = !!sheet; if (!sheet) return;
+    pages($('pages-q'), blocks(itemEl), Number(set.cols), false);
+    pages($('pages-a'), blocks(answerEl), 2, true);
+    $('undo').hidden = !before; fit();
+  }
+  function fit() { const w = document.querySelector('main').clientWidth, mm = 794; document.documentElement.style.setProperty('--zoom', Math.min(1.15, Math.max(.35, (w - 28) / mm)).toFixed(3)); }
+  function view(v) { $('pages-q').hidden = v !== 'q'; $('pages-a').hidden = v !== 'a'; $('view-q').setAttribute('aria-pressed', v === 'q'); $('view-a').setAttribute('aria-pressed', v === 'a'); }
+
+  /* ── 저장·인쇄 ── */
+  function save() {
+    if (!sheet) return say('먼저 학습지를 만드세요.');
+    let all = load(KEY_SAVED, []).filter(s => s.id !== sheet.id); all.unshift(sheet); all = all.slice(0, SAVE_MAX);
+    let ok = store(KEY_SAVED, all); while (!ok && all.length > 1) { all.pop(); ok = store(KEY_SAVED, all); }
+    drawSaved(); say(ok ? '저장했습니다. 왼쪽 아래 목록에서 다시 열 수 있습니다.' : '이 브라우저에는 저장할 수 없습니다.'); return ok;
+  }
+  function drawSaved() {
+    const all = load(KEY_SAVED, []);
+    if (!all.length) return $('saved').replaceChildren(el('li', 'note', '아직 없습니다. 저장하거나 인쇄하면 여기에 남습니다.'));
+    $('saved').replaceChildren(...all.map(s => {
+      const li = el('li'), b = btn(s.title || s.auto, () => { sheet = s; before = null; set.title = s.title; $('title').value = s.title; view('q'); render(); say(''); }), d = new Date(s.when);
+      b.className = 'open'; const sm = el('small'); sm.textContent = `${d.getMonth() + 1}월 ${d.getDate()}일, ${s.items.length}문제, 번호 ${s.id}`; b.append(sm);
+      li.append(b, btn('삭제', () => { store(KEY_SAVED, load(KEY_SAVED, []).filter(x => x.id !== s.id)); drawSaved(); })); return li;
+    }));
+  }
+  function print(q, a) {
+    if (!sheet) return say('먼저 학습지를 만드세요.');
+    if (!sheet.items.length) return say('문제가 없습니다. 학습지를 다시 만드세요.');
+    save(); document.body.classList.toggle('print-q', q); document.body.classList.toggle('print-a', a); window.print();
+  }
+
+  /* ── 연결 ── */
+  document.querySelectorAll('[data-step]').forEach(b => { const [k, d] = b.dataset.step.split(','); b.onclick = () => setCount(k, set[k] + Number(d)); });
+  KINDS.forEach(k => { $('n-' + k).onchange = e => setCount(k, e.target.value); });
+  ['space', 'cols', 'size', 'order'].forEach(k => { $(k).value = set[k]; $(k).onchange = e => { set[k] = e.target.value; keep(); if (k === 'order') { if (sheet) say('문제 순서는 학습지를 새로 만들 때 적용됩니다.'); } else render(); }; });
+  ['showTopic', 'showSol'].forEach(k => { $(k).checked = set[k]; $(k).onchange = e => { set[k] = e.target.checked; keep(); render(); }; });
+  $('title').value = set.title; $('title').oninput = e => { set.title = e.target.value; keep(); if (sheet) { sheet.title = set.title.trim(); render(); } };
+  $('make').onclick = make; $('save').onclick = save;
+  $('undo').onclick = () => { sheet.items = before; before = null; render(); say('되돌렸습니다.'); };
+  $('view-q').onclick = () => view('q'); $('view-a').onclick = () => view('a');
+  $('print-q').onclick = () => print(true, false); $('print-a').onclick = () => print(false, true); $('print-all').onclick = () => print(true, true);
+  document.body.classList.add('print-q'); window.addEventListener('resize', fit);
+  drawUnits(); drawCounts(); drawSaved(); fit();
+  document.fonts.load('700 16px Pretendard').then(() => { if (sheet) render(); });
+})();
