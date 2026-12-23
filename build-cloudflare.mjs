@@ -145,7 +145,7 @@ function zip(entries) {
   const now = new Date();
   const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
   const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
-  for (const { name, data } of entries) {
+  for (const { name, data, mode } of entries) {
     const nameBuf = Buffer.from(name, 'utf8'), raw = Buffer.isBuffer(data) ? data : Buffer.from(data, 'utf8');
     const comp = deflateRawSync(raw, { level: 9 }), crc = crc32(raw);
     const local = Buffer.alloc(30);
@@ -157,6 +157,7 @@ function zip(entries) {
     cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(20, 4); cen.writeUInt16LE(20, 6); cen.writeUInt16LE(0x0800, 8); cen.writeUInt16LE(8, 10);
     cen.writeUInt16LE(dosTime, 12); cen.writeUInt16LE(dosDate, 14); cen.writeUInt32LE(crc, 16);
     cen.writeUInt32LE(comp.length, 20); cen.writeUInt32LE(raw.length, 24); cen.writeUInt16LE(nameBuf.length, 28); cen.writeUInt32LE(offset, 42);
+    if (mode) { cen.writeUInt16LE(0x0314, 4); cen.writeUInt32LE((mode << 16) >>> 0, 38); } // 맥에서 두 번 눌러 실행할 수 있게 함
     central.push(cen, nameBuf);
     offset += 30 + nameBuf.length + comp.length;
   }
@@ -184,4 +185,15 @@ for (const app of APPS) {
     { name: `${folder}/방법B-워커에-붙여넣기/${app.dir}-worker.js`, data: worker },
   ]));
   console.log(`OK  ${app.dir.padEnd(12)} → cloudflare/${app.dir}-cloudflare.zip  (화면 ${kb} KB, zip ${Math.round(statSync(file).size / 1024)} KB)`);
+}
+
+// ── 방 서버가 있는 앱: 화면·서버·배포 파일을 폴더째 묶음 (대시보드 붙여넣기 불가, wrangler 로 올림) ──
+const SERVER_APPS = ['math-land'];
+const walk = (dir, base = '') => readdirSync(join(dir, base), { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(dir, `${base}${e.name}/`) : [`${base}${e.name}`]));
+for (const dir of SERVER_APPS) {
+  if (only.length && !only.includes(dir)) continue;
+  const from = join(root, dir), folder = `${dir}-클라우드플레어에-올리기`, file = join(outDir, `${dir}-cloudflare.zip`);
+  const list = [...walk(join(from, 'deploy')).map(n => [`deploy/${n}`, n]), ['wrangler.toml', 'wrangler.toml'], ...['src', 'public'].flatMap(d => walk(join(from, d)).map(n => [`${d}/${n}`, `${d}/${n}`]))];
+  writeFileSync(file, zip(list.map(([src, name]) => ({ name: `${folder}/${name}`, data: readFileSync(join(from, src)), mode: name.endsWith('.command') ? 0o100755 : 0o100644 }))));
+  console.log(`OK  ${dir.padEnd(12)} → cloudflare/${dir}-cloudflare.zip  (파일 ${list.length}개, zip ${Math.round(statSync(file).size / 1024)} KB)`);
 }
