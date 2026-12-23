@@ -148,6 +148,7 @@
       if (!done.length) {
         const h = el('div', 'head'), t = el('h3'); t.textContent = title + (answer ? ` (정답${set.showSol ? '과 풀이' : ''})` : ''); h.append(t);
         if (!answer) h.append(el('div', 'who', `<span><u></u> 학년 &nbsp;<u></u> 반 &nbsp;<u></u> 번 &nbsp; 이름 <u class="name"></u></span><span>맞힌 문제 <u></u> / ${sheet.items.length}</span>`));
+        const pic = $('logo').cloneNode(); pic.removeAttribute('id'); pic.className = 'mascot'; h.append(pic);
         page.append(h);
       }
       body = el('div', 'body' + (cols === 2 ? ' two' : '')); for (let i = 0; i < cols; i++) body.append(el('div', 'col'));
