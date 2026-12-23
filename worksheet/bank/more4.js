@@ -4,14 +4,14 @@ import { fr, mx, eul, iga, gwa, euro } from './util.js';
 import { bars, lineGraph, tile, flipX, flipY, turn } from './pic.js';
 
 const SPORT = ['축구', '야구', '농구', '배구'], HOURS = ['9시', '10시', '11시', '12시', '13시'];
-const sport = () => { const step = pick([1, 2, 5]), v = some(4, 2, 10); return { step, rows: SPORT.map((n, i) => [n, v[i] * step]) }; };
-const temp = ok => { const step = pick([1, 2]), v = until(() => { const a = [ri(1, 5)]; for (let i = 0; i < 4; i++) a.push(a[i] + ri(-1, 3)); return a; }, a => Math.min(...a) > 0 && Math.max(...a) < 11 && ok(a)); return { step, rows: HOURS.map((n, i) => [n, v[i] * step]) }; };
+export const sport = () => { const step = pick([1, 2, 5]), v = some(4, 2, 10); return { step, rows: SPORT.map((n, i) => [n, v[i] * step]) }; };
+export const temp = ok => { const step = pick([1, 2]), v = until(() => { const a = [ri(1, 5)]; for (let i = 0; i < 4; i++) a.push(a[i] + ri(-1, 3)); return a; }, a => Math.min(...a) > 0 && Math.max(...a) < 11 && ok(a)); return { step, rows: HOURS.map((n, i) => [n, v[i] * step]) }; };
 const SAY = '어느 날 교실의 기온을 시각별로 나타냈어요. ';
 const key = g => g.map(r => r.join('')).join('/');
 /* 뒤집고 돌린 여덟 모양이 모두 다르고 서로 이어진 모양 */
-const shape = () => { for (;;) { const c = some(ri(4, 5), 0, 8), g = [0, 1, 2].map(y => [0, 1, 2].map(x => (c.includes(3 * y + x) ? 1 : 0))), seen = [c[0]]; for (const p of seen) for (const q of c) if (!seen.includes(q) && Math.abs(p % 3 - q % 3) + Math.abs(Math.floor(p / 3) - Math.floor(q / 3)) === 1) seen.push(q); if (seen.length !== c.length) continue; const L = all8(g); if (new Set(L.map(key)).size === 8) return g; } };
+export const shape = () => { for (;;) { const c = some(ri(4, 5), 0, 8), g = [0, 1, 2].map(y => [0, 1, 2].map(x => (c.includes(3 * y + x) ? 1 : 0))), seen = [c[0]]; for (const p of seen) for (const q of c) if (!seen.includes(q) && Math.abs(p % 3 - q % 3) + Math.abs(Math.floor(p / 3) - Math.floor(q / 3)) === 1) seen.push(q); if (seen.length !== c.length) continue; const L = all8(g); if (new Set(L.map(key)).size === 8) return g; } };
 const all8 = g => { const L = []; let t = g; for (let i = 0; i < 4; i++) { L.push(t, flipX(t)); t = turn(t); } return L; };
-const four = (g, right, text, ...sol) => choice(`${tile(g)}${text}`, [right, ...shuffle(all8(g).filter(x => key(x) !== key(right))).slice(0, 3)].map(tile), ...sol);
+export const four = (g, right, text, ...sol) => choice(`${tile(g)}${text}`, [right, ...shuffle(all8(g).filter(x => key(x) !== key(right))).slice(0, 3)].map(tile), ...sol);
 
 export const MORE4 = {
   g411a: [

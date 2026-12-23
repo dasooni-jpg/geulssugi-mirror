@@ -3,17 +3,18 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const KIND = { basic: '기본 문제', hard: '심화 문제', bug: '틀린 풀이 찾기' };
+  const KIND = { basic: '기본 문제', hard: '심화 문제', top: '최고 난도 문제', bug: '틀린 풀이 찾기' };
   const KINDS = Object.keys(KIND), MARK = ['①', '②', '③', '④', '⑤'];
-  const PRESETS = [[15, 5], [10, 10], [20, 0], [0, 10]];
-  const MAX = { basic: 60, hard: 60, bug: 20 };
-  const GAP = { s: { basic: 5, hard: 11 }, m: { basic: 13, hard: 25 }, l: { basic: 26, hard: 45 } }; // 풀이 공간(mm)
+  const PRESETS = [[15, 5, 0], [10, 10, 0], [20, 0, 0], [0, 10, 0], [10, 7, 3], [0, 0, 5]]; // 기본, 심화, 최고 난도
+  const SHORT = ['기본', '심화', '최고'];
+  const MAX = { basic: 60, hard: 60, top: 60, bug: 20 };
+  const GAP = { s: { basic: 5, hard: 11, top: 18 }, m: { basic: 13, hard: 25, top: 38 }, l: { basic: 26, hard: 45, top: 62 } }; // 풀이 공간(mm)
   const KEY_SET = 'worksheet.set', KEY_SAVED = 'worksheet.saved', SAVE_MAX = 40;
   const ORDER = new Map(BANK.UNITS.flatMap(u => u.topics).map((t, i) => [t.id, i]));
 
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-  const set = Object.assign({ grade: 6, term: 1, topics: [], basic: 15, hard: 5, bug: 0, title: '', space: 'm', cols: '2', size: 'm', order: 'unit', showTopic: false, showSol: true }, load(KEY_SET, {}));
+  const set = Object.assign({ grade: 6, term: 1, topics: [], basic: 15, hard: 5, top: 0, bug: 0, title: '', space: 'm', cols: '2', size: 'm', order: 'unit', showTopic: false, showSol: true }, load(KEY_SET, {}));
   set.topics = set.topics.filter(BANK.isTopic);
   let sheet = null, before = null, opened = new Set();
   const keep = () => store(KEY_SET, set);
@@ -54,8 +55,12 @@
   /* ── 문항 수 ── */
   function drawCounts() {
     KINDS.forEach(k => { $('n-' + k).value = set[k]; });
-    $('presets').replaceChildren(...PRESETS.map(([b, h]) => { const x = btn(h && b ? `기본 ${b} + 심화 ${h}` : b ? `기본만 ${b}` : `심화만 ${h}`, () => { set.basic = b; set.hard = h; set.bug = 0; keep(); drawCounts(); }); x.setAttribute('aria-pressed', set.basic === b && set.hard === h && !set.bug); return x; }));
-    $('total').textContent = `모두 ${set.basic + set.hard + set.bug}문제`;
+    $('presets').replaceChildren(...PRESETS.map(v => {
+      const on = v.map((n, i) => [SHORT[i], n]).filter(x => x[1]);
+      const x = btn(on.length > 1 ? on.map(o => o.join(' ')).join(' + ') : `${on[0][0]}만 ${on[0][1]}`, () => { [set.basic, set.hard, set.top] = v; set.bug = 0; keep(); drawCounts(); });
+      x.setAttribute('aria-pressed', set.basic === v[0] && set.hard === v[1] && set.top === v[2] && !set.bug); return x;
+    }));
+    $('total').textContent = `모두 ${set.basic + set.hard + set.top + set.bug}문제`;
   }
   const setCount = (k, v) => { set[k] = Math.max(0, Math.min(MAX[k], Math.round(Number(v)) || 0)); keep(); drawCounts(); };
 
@@ -85,7 +90,7 @@
   }
   function make() {
     if (!set.topics.length) return say('단원을 먼저 고르세요.');
-    const want = set.basic + set.hard + set.bug;
+    const want = set.basic + set.hard + set.top + set.bug;
     if (!want) return say('문항 수를 정하세요.');
     const used = new Set(), items = KINDS.flatMap(k => drawKind(k, set[k], used)), names = unitNames(), d = new Date();
     sheet = { id: `${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, 'X')}`, when: d.getTime(), auto: names.length === 1 ? names[0] : names.length === 2 ? names.join(', ') : `${names[0]} 외 ${names.length - 1}단원`, title: set.title.trim(), items };

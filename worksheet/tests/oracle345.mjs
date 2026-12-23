@@ -19,7 +19,7 @@ const unit = s => { const [l, r] = s.split('=').map(side); return (l[0] - r[0]) 
 const perms = a => (a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map(p => [x, ...p])));
 /* 그림 읽기 */
 const attr = (h, tag) => [...h.matchAll(new RegExp(`<${tag} ([^>]*)`, 'g'))].map(m => Object.fromEntries([...m[1].matchAll(/([\w-]+)="([^"]*)"/g)].map(x => [x[1], /^-?[\d.]+$/.test(x[2]) ? +x[2] : x[2]])));
-const texts = h => [...h.matchAll(/<text x="([\d.]+)" y="([\d.]+)" text-anchor="(\w+)">([^<]*)</g)].map(m => ({ x: +m[1], y: +m[2], at: m[3], t: m[4] }));
+export const texts = h => [...h.matchAll(/<text x="([\d.]+)" y="([\d.]+)" text-anchor="(\w+)">([^<]*)</g)].map(m => ({ x: +m[1], y: +m[2], at: m[3], t: m[4] }));
 export const pics = h => [...h.matchAll(/<span class="pic">(.*?<\/svg>)<\/span>/g)].map(m => m[1]);
 const stripOf = h => { const r = attr(h, 'rect'); return r.filter(x => x.fill !== '#fff').length / r.length; };
 export const picto = h => Object.fromEntries([...h.matchAll(/<g>(.*?)<\/g>/g)].map(m => [texts(m[1])[0].t, attr(m[1], 'circle').reduce((a, c) => a + (c.r === 11 ? 10 : 1), 0)]));
@@ -40,7 +40,7 @@ const times = (f, n, g) => { for (let i = 0; i < n; i++) g = f(g); return g; };
 const slide = g => { const p = g.flatMap((r, y) => r.flatMap((v, x) => (v ? [[x, y]] : []))), a = min(p.map(c => c[0])), b = min(p.map(c => c[1])); return p.map(c => `${c[0] - a},${c[1] - b}`).sort().join(' '); };
 const same = (g, h) => [0, 1, 2, 3].some(k => slide(times(cw, k, g)) === slide(h) || slide(times(cw, k, flipH(g))) === slide(h));
 /* 전개도 위에서 주사위를 굴려 바닥에 닿는 면을 적음 */
-const roll = h => {
+export const roll = h => {
   const c = attr(h, 'rect').map(r => [(r.x - 2) / 26, (r.y - 2) / 26]), out = c.map(() => 0);
   const go = (i, [t, b, n, s, e, w]) => { if (out[i]) return; out[i] = b; [[1, 0, [w, e, n, s, t, b]], [-1, 0, [e, w, n, s, b, t]], [0, -1, [s, n, t, b, e, w]], [0, 1, [n, s, b, t, e, w]]].forEach(([dx, dy, d]) => { const j = c.findIndex(q => q[0] === c[i][0] + dx && q[1] === c[i][1] + dy); if (j >= 0) go(j, d); }); };
   go(0, [1, 6, 2, 5, 3, 4]); return out;

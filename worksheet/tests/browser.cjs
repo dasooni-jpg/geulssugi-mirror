@@ -62,11 +62,11 @@ async function main() {
     await p.click('#terms button:nth-child(' + t + ')');
     const boxes = p.locator('.unit > div input');
     for (let i = 0; i < await boxes.count(); i++) await boxes.nth(i).check();
-    await fill('basic', 30); await fill('hard', 30); await fill('bug', 10);
+    await fill('basic', 30); await fill('hard', 30); await fill('top', 30); await fill('bug', 10);
     for (const [s, c, z] of [['m', '2', 'm'], ['s', '2', 'l'], ['l', '1', 's']]) {
       await style(s, c, z);
       await p.click('#make');
-      await check(70, [g, t, s, c, z].join('-'));
+      await check(100, [g, t, s, c, z].join('-'));
     }
   }
 
@@ -79,7 +79,7 @@ async function main() {
   await p.click('#grades button:nth-child(4)'); await p.click('#terms button:nth-child(1)');
   await p.getByRole('button', { name: '비와 비율 주제 펼치기' }).click();
   await p.locator('.unit li input').nth(1).check();
-  await fill('basic', 10); await fill('hard', 10); await fill('bug', 0);
+  await fill('basic', 10); await fill('hard', 10); await fill('top', 0); await fill('bug', 0);
   await p.click('#make'); await check(20, '유형 섞기');
   assert.ok((await texts()).slice(10).filter(x => /마을/.test(x)).length === 5, '심화 두 유형이 5개씩 나와야 함');
 
@@ -88,7 +88,7 @@ async function main() {
   await p.click('#grades button:nth-child(1)'); await p.click('#terms button:nth-child(1)');
   await p.getByRole('button', { name: '평면도형 주제 펼치기' }).click();
   await p.locator('.unit li input').first().check();
-  await fill('basic', 60); await fill('hard', 0); await fill('bug', 0);
+  await fill('basic', 60); await fill('hard', 0); await fill('top', 0); await fill('bug', 0);
   await p.click('#make');
   assert.match(await p.textContent('#info'), /개까지 나옵니다/);
 
@@ -124,14 +124,20 @@ async function main() {
   assert.equal(await p.textContent('#pages-q .foot span'), id);
   await check(20, '다시 열기');
 
+  /* 최고 난도 섞기: 구역 세 개, 문항 수 */
+  await p.getByRole('button', { name: '기본 10 + 심화 7 + 최고 3', exact: true }).click();
+  await p.click('#make'); await check(20, '최고 난도 섞기');
+  assert.deepEqual(await p.$$eval('#pages-q .sec', x => x.map(e => e.textContent)), ['기본 문제', '심화 문제', '최고 난도 문제']);
+  await shot('top');
+
   /* 그림이 있는 문제 */
   await clear();
   for (const [g, t, n] of [[3, 2, '6. 그림그래프'], [4, 2, '6. 평면도형의 이동'], [6, 1, '5. 여러 가지 그래프'], [6, 2, '2. 공간과 입체']]) {
     await p.click('#grades button:nth-child(' + (g - 2) + ')'); await p.click('#terms button:nth-child(' + t + ')');
     await p.getByLabel(n).check();
   }
-  await fill('basic', 12); await fill('hard', 12); await fill('bug', 3);
-  await p.click('#make'); await check(27, '그림');
+  await fill('basic', 12); await fill('hard', 12); await fill('top', 12); await fill('bug', 3);
+  await p.click('#make'); await check(39, '그림');
   await p.click('#print-all');
   if (out) await p.pdf({ path: out + '/pics.pdf', preferCSSPageSize: true, printBackground: true });
 

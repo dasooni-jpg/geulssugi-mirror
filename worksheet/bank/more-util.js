@@ -14,3 +14,10 @@ export const digits = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (
 export const DIG = { 3: '삼', 4: '사', 5: '오', 6: '육', 7: '칠', 8: '팔', 9: '구', 10: '십' };
 export const sum = a => a.reduce((x, y) => x + y, 0);
 export const lcm = (a, b) => { let x = a, y = b; while (y) [x, y] = [y, x % y]; return a / x * b; };
+/* 숫자 뒤 이에요/예요 */
+export const Y = n => `${n}${'013678'.includes(String(n).slice(-1)) ? '이에요' : '예요'}`;
+/* 분수 뒤 조사는 분자를 읽은 끝소리로 고름 */
+export const J = (n, a, b) => ('013678'.includes(String(n).slice(-1)) ? a : b);
+export const rg = (a, b, f) => digits(a, b).filter(f);
+export const perms = a => (a.length < 2 ? [a] : a.flatMap((x, i) => perms(a.filter((_, j) => j !== i)).map(p => [x, ...p])));
+export const uniq = a => [...new Set(a)];
