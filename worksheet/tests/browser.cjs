@@ -176,6 +176,16 @@ async function main() {
     await q.check('#pick-all'); assert.equal(await topics(), n62 + n51);
     await q.uncheck('#pick-all'); assert.equal(await topics(), n62);
     await tab(6, 2); assert.deepEqual(await state(), [true, false]);
+    /* 학년 전체 선택: 두 학기를 함께 고름 */
+    const grade = () => q.evaluate(() => { const c = document.getElementById('pick-grade'); return [c.checked, c.indeterminate]; });
+    const n61 = await size(6, 1); assert.deepEqual(await grade(), [false, true]);
+    await tab(5, 1); await q.locator('.unit:not(.all) > div input').first().check(); const extra = await topics() - n62;
+    await tab(6, 2); await q.click('#pick-grade'); assert.equal(await topics(), n61 + n62 + extra); assert.deepEqual(await grade(), [true, false]);
+    if (out) await q.screenshot({ path: out + '/grade-mobile.png' });
+    await tab(6, 1); assert.deepEqual(await state(), [true, false]);
+    await q.uncheck('#pick-all'); assert.equal(await topics(), n62 + extra); assert.deepEqual(await grade(), [false, true]);
+    await q.click('#pick-grade'); await q.uncheck('#pick-grade'); assert.equal(await topics(), extra);
+    await q.check('#pick-grade');
     await q.click('#make'); assert.equal(await q.locator('#pages-q .item').count(), 20);
     assert.ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await q.context().close();

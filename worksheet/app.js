@@ -29,13 +29,16 @@
     tabs($('grades'), [3, 4, 5, 6].map(g => [g, g + '학년']), set.grade, v => { set.grade = v; });
     tabs($('terms'), [[1, '1학기'], [2, '2학기']], set.term, v => { set.term = v; });
     const units = BANK.UNITS.filter(u => u.grade === set.grade && u.term === set.term);
-    /* 전체 선택: 지금 보이는 학년·학기의 단원을 한 번에 고르거나 뺌. 다른 학기에서 고른 것은 그대로 둠 */
-    const every = units.flatMap(u => u.topics.map(t => t.id)), got = every.filter(i => set.topics.includes(i)).length;
-    const all = el('div', 'unit all'), allRow = el('div'), allLab = el('label'), allBox = el('input');
-    allBox.type = 'checkbox'; allBox.id = 'pick-all'; allBox.checked = got === every.length; allBox.indeterminate = got > 0 && got < every.length;
-    allBox.onchange = () => { choose(every, allBox.checked); $('pick-all').focus(); };
-    allLab.append(allBox, '전체 선택'); allRow.append(allLab, el('span', 'more', `${set.grade}학년 ${set.term}학기 ${units.length}단원`)); all.append(allRow);
-    $('units').replaceChildren(all, ...units.map(u => {
+    /* 전체 선택 두 줄: 이 학년의 1·2학기 모두, 지금 보이는 학기만. 다른 곳에서 고른 것은 그대로 둠 */
+    const pickAll = (id, name, note, list) => {
+      const every = list.flatMap(u => u.topics.map(t => t.id)), got = every.filter(i => set.topics.includes(i)).length;
+      const box = el('div', 'unit all'), row = el('div'), lab = el('label'), c = el('input');
+      c.type = 'checkbox'; c.id = id; c.checked = got === every.length; c.indeterminate = got > 0 && got < every.length;
+      c.onchange = () => { choose(every, c.checked); $(id).focus(); };
+      lab.append(c, name); row.append(lab, el('span', 'more', `${note}${list.length}단원`)); box.append(row); return box;
+    };
+    const all = [pickAll('pick-grade', `${set.grade}학년 전체 선택`, '1·2학기 ', BANK.UNITS.filter(u => u.grade === set.grade)), pickAll('pick-all', `${set.term}학기 전체 선택`, '', units)];
+    $('units').replaceChildren(...all, ...units.map(u => {
       const ids = u.topics.map(t => t.id), on = ids.filter(i => set.topics.includes(i)).length;
       const box = el('div', 'unit'), row = el('div'), lab = el('label'), c = el('input');
       c.type = 'checkbox'; c.checked = on === ids.length; c.indeterminate = on > 0 && on < ids.length;
