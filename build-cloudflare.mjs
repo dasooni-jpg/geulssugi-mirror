@@ -27,6 +27,7 @@ const APPS = [
   { dir: 'omok',        title: '다람쌤 오목 대회',        worker: 'daram-omok' },
   { dir: 'chess',       title: '어린이 체스 교실',        worker: 'kids-chess',  note: '온라인 대국 서버(chess-online-worker.js)는 따로 배포해야 함' },
   { dir: 'kart',        title: '우리 반 카트 그랑프리',   worker: 'kart-game',   note: '친구들과 달리기 서버(kart-online-worker.js)는 따로 배포해야 함. 이 워커 이름을 kart 로 하면 서버와 겹치니 다른 이름을 쓸 것' },
+  { dir: 'review62',    title: '다람이의 6학년 2학기 복습 게임', worker: 'review62', inlineDir: 'img', inlineVar: 'R62_INLINE' },
   { dir: 'janggi',      title: '다람쌤 장기 한판',        worker: 'janggi' },
 ];
 
