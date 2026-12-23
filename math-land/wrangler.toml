@@ -1,0 +1,21 @@
+# 수학 땅따먹기 — 배포 설정
+# 이 폴더에서 `npx wrangler deploy` 를 실행하면 화면·방 서버가 한 번에 올라감
+# (새 Durable Object 는 대시보드 붙여넣기로 만들 수 없어 이 방법을 씀)
+name = "math-land"
+main = "src/worker.js"
+compatibility_date = "2026-07-21"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]   # /api 로 시작하는 주소는 방 서버가 맡음
+
+# 방 하나 = Durable Object 하나
+[[durable_objects.bindings]]
+name = "MATH_ROOM"
+class_name = "MathRoom"
+
+# 무료 요금제에서는 SQLite 방식만 됨
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MathRoom"]

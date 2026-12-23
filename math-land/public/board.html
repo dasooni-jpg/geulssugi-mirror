@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><script src="lang.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수학 땅따먹기 — 칠판</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="board.css"><link rel="stylesheet" href="art.css">
+</head>
+<body>
+<main id="none" class="center" hidden><form id="find" class="card stack"><h1>칠판 화면</h1><label>방 번호<input id="num" inputmode="numeric" maxlength="6"></label><p id="msg" class="bad" role="alert"></p><button class="btn go big">열기</button></form></main>
+<main id="lobby" class="center" hidden>
+  <div class="wait"><h1 class="logo"><img src="logo.webp?v=1" alt="수학 땅따먹기" width="900" height="427"></h1><p id="addr" class="addr"></p><p class="muted">방 번호</p><b id="code" class="num"></b><div id="lteams" class="lteams"></div></div><div id="lqr" class="lqr"></div>
+</main>
+<main id="game" class="game" hidden><div id="map" class="bmap"></div><aside><b id="time" class="num"></b><div id="scores" class="scores"></div><p id="rally" class="rally" hidden></p><p id="news" class="news" aria-live="polite"></p></aside></main>
+<main id="award" class="award" hidden><div id="stage" class="stage"></div><button type="button" id="skip" class="btn big">건너뛰기</button></main>
+<main id="end" class="end" hidden><section><h1>결과</h1><div id="ranks"></div><button type="button" id="again" class="btn wide">시상식 다시 보기</button></section><section><h1>다시 볼 문제</h1><div id="review" class="review"></div></section></main>
+<div class="tools btools"><button type="button" id="bgm" class="btn" aria-pressed="false">음악 켜기</button><button type="button" id="sfx" class="btn" aria-pressed="false">효과음 켜기</button><button type="button" id="full" class="btn">전체 화면</button></div>
+<script type="module" src="board.js"></script>
+</body>
+</html>
