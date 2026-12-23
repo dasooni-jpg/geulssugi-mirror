@@ -139,3 +139,8 @@ data/
 !/.claude/
 # ↓ hwpx 스킬 사용 예시 (○○ 사업 추진계획 공문)
 !/hwpx-예시/
+
+# ↓ 6학년 2학기 수학 복습 (활동지 6종 + 복습 게임 6종 + 교사용 안내서, 정적 페이지)
+!/math-review/
+/math-review/tools/build/
+/math-review/tools/__pycache__/
