@@ -2,7 +2,7 @@
 
 단원과 문항 수를 고르면 **기본 + 심화 + 최고 난도 문제**로 A4 학습지와 정답지를 만드는 사이트임. 초등 3~6학년 1·2학기 수학.
 
-- 주소: https://worksheet.daramnote.com (비밀번호로 잠김, 다람노트 앱 목록에는 넣지 않음)
+- 주소: https://worksheet.daramnote.com (2026-12-24부터 비밀번호 잠금을 꺼 둠. 다람노트 앱 목록에는 넣지 않고 검색에도 안 잡히게 함)
 - 인터넷 없이 쓰기: 이 폴더의 `index.html` 을 더블클릭함. 단원 목록이 보이면 성공임.
 
 ## 쓰는 순서
@@ -18,6 +18,14 @@
 - 심화는 한두 단계를 더 생각하는 응용 문제 수준임. 최고 난도(`bank/top3~6.js`)는 여러 조건을 묶거나 거꾸로 생각하고 경우를 빠짐없이 세는 문제임. 그 학년까지 배운 내용만으로 풀 수 있음.
 - 처음 474종은 `math-land`(수학 땅따먹기)의 것을 복사한 것임. 한쪽을 고쳐도 다른 쪽은 바뀌지 않음. 추가 316종(`bank/more3~6.js`)은 이 사이트에만 있음.
 - 저장한 학습지(최근 40개)는 그 컴퓨터 브라우저에만 남음. 학생 정보는 받지 않음.
+
+- 다람쌤 마스코트(`mascot.png`)는 화면과 문제지·정답지 첫 쪽에 나옴. 종이에 넣을지는 [3. 모양]의 [학습지에 마스코트 넣기]로 고름(처음에는 켜짐). 그림을 바꾸려면 같은 이름으로 덮어씀.
+
+## 비밀번호 잠금 켜고 끄기
+Cloudflare 대시보드 → Workers & Pages → `worksheet` → Settings → Variables and Secrets 에서 바꿈.
+- 끄기: 일반 변수(Text) `LOCK` 을 `off` 로 넣음(지금 상태).
+- 켜기: `LOCK` 을 지움. `SITE_PASSWORD` 에 넣어 둔 비밀번호로 다시 잠김.
+- API 로 다시 올릴 때는 `keep_bindings` 에 `secret_text` 와 `plain_text` 를 모두 넣어야 이 설정이 유지됨.
 
 ## 비밀번호 바꾸기
 Cloudflare 대시보드 → Workers & Pages → `worksheet` → Settings → Variables and Secrets → `SITE_PASSWORD` 를 고침. 바꾸면 전에 들어와 있던 기기도 모두 다시 물어봄.

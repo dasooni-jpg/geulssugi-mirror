@@ -98,6 +98,7 @@ function loginPage(message, status) {
 }
 /* 들어가도 되면 null, 아니면 대신 보낼 응답 */
 async function gate(request, env) {
+  if (env && env.LOCK === 'off') return null; /* 일반 변수 LOCK=off 이면 비밀번호 없이 열림. 지우면 다시 잠김 */
   const secret = env && env.SITE_PASSWORD;
   if (!secret) return loginPage('아직 비밀번호를 정하지 않았습니다. 워커 설정에서 SITE_PASSWORD 를 넣어 주세요.', 503);
   if (request.method === 'POST') {
@@ -133,7 +134,7 @@ export default {
     if (url.pathname === '/favicon.ico') return new Response(null, { status: 204 });${app.lock ? '\n    const stop = await gate(request, env); if (stop) return stop;' : ''}
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', { status: 405 });
     return new Response(APP_HTML, {
-      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': '${app.lock ? 'private, no-store, no-transform' : 'no-cache'}', 'x-content-type-options': 'nosniff' }
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': '${app.lock ? 'private, no-store, no-transform' : 'no-cache'}', 'x-content-type-options': 'nosniff'${app.lock ? ", 'x-robots-tag': 'noindex'" : ''} }
     });
   }
 };

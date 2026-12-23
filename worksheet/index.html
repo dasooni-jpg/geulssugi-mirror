@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>다람 학습지</title>
+<link rel="icon" href="mascot.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <aside id="side">
-  <h1>다람 학습지</h1>
+  <h1><img id="logo" src="mascot.png" alt="다람쌤">다람 학습지</h1>
 
   <section>
     <h2>1. 단원 고르기</h2>
@@ -40,6 +41,7 @@
     <label class="field">문제 순서<select id="order"><option value="unit">단원 순서</option><option value="mix">섞기</option></select></label>
     <label class="check"><input type="checkbox" id="showTopic"> 문제마다 주제 이름 보이기</label>
     <label class="check"><input type="checkbox" id="showSol"> 정답지에 풀이 넣기</label>
+    <label class="check"><input type="checkbox" id="showPic"> 학습지에 마스코트 넣기</label>
   </section>
 
   <section>
@@ -58,7 +60,7 @@
     <button type="button" id="print-a">정답지 인쇄</button>
     <button type="button" id="print-all" class="main">모두 인쇄</button>
   </div>
-  <p id="empty">왼쪽에서 단원과 문항 수를 고르고 <b>학습지 만들기</b>를 누르면 여기에 학습지가 나옵니다.</p>
+  <p id="empty"><img src="mascot.png" alt="">왼쪽에서 단원과 문항 수를 고르고 <b>학습지 만들기</b>를 누르면 여기에 학습지가 나옵니다.</p>
   <div id="pages-q" class="pages"></div>
   <div id="pages-a" class="pages" hidden></div>
 </main>
