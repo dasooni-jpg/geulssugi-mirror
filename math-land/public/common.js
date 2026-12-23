@@ -1,0 +1,113 @@
+// 세 화면이 함께 쓰는 도구. 옛 태블릿에서도 열리도록 ?. 와 ?? 를 쓰지 않음
+export function $(s, r) { return (r || document).querySelector(s); }
+export function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+export function html(tag, cls, h) { const e = el(tag, cls); e.innerHTML = h; return e; } // 서버가 만든 문제 글에만 씀
+export function button(text, cls, fn) { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
+export function fill(box, kids) { box.textContent = ''; kids.forEach(function (k) { if (k) box.appendChild(k); }); return box; }
+export const teamName = t => (t + 1) + '모둠';
+export const tag = t => el('span', 'tag tm tm' + t, teamName(t));
+export function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+export const store = {
+  get(area, k) { try { return JSON.parse(window[area].getItem(k)); } catch (e) { return null; } },
+  set(area, k, v) { try { if (v === null) window[area].removeItem(k); else window[area].setItem(k, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 기기 */ } },
+};
+export async function api(path, body) {
+  try {
+    const r = await fetch(path, body ? { method: 'POST', body: JSON.stringify(body) } : undefined), v = await r.json();
+    if (!r.ok && !v.error) v.error = '서버에 문제가 생겼어요'; v.status = r.status; return v;
+  } catch (e) { return { error: '인터넷 연결을 확인해 주세요', status: 0 }; }
+}
+
+/* 서버가 준 남은 밀리초를 기기 안의 흐른 시간으로만 줄여 나감 (기기 시계가 틀려도 됨) */
+export const since = s => (s.phase === 'play' ? performance.now() - s.got : 0);
+export const left = s => Math.max(0, s.msLeft - since(s));
+
+/* ── 연결: 끊기면 저절로 다시 이음 ── */
+export function connect(room, hello, on) {
+  let ws = null, dead = false, tries = 0, heard = 0, timer = 0, n = 0; const wait = {};
+  const banner = el('div', 'banner', '다시 연결하는 중이에요'); banner.hidden = true; banner.setAttribute('role', 'status'); document.body.appendChild(banner);
+  function stop() { dead = true; clearTimeout(timer); clearInterval(beat); banner.remove(); if (ws) ws.close(); }
+  function open() {
+    if (dead) return;
+    clearTimeout(timer);
+    const w = ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/ws?room=' + room); heard = performance.now();
+    w.onopen = function () { w.send(JSON.stringify(Object.assign({ t: 'hello' }, hello))); };
+    w.onmessage = function (e) {
+      if (w !== ws) return;
+      heard = performance.now(); if (e.data === 'pong') return;
+      const m = JSON.parse(e.data);
+      if (m.t === 'state') { tries = 0; banner.hidden = true; m.got = performance.now(); on.state(m); }
+      else if (m.t === 'reply') { const f = wait[m.id]; delete wait[m.id]; if (f) f(m); }
+      else if (m.t === 'gone' || m.t === 'closed') { stop(); on[m.t](); }
+    };
+    w.onclose = function () { if (w === ws) again(); };
+  }
+  async function again() {
+    if (dead) return; ws = null;
+    Object.keys(wait).forEach(function (k) { const f = wait[k]; delete wait[k]; f({ error: '연결이 끊겼어요. 다시 해 주세요', lost: true }); });
+    tries++; if (tries > 1) banner.hidden = false;
+    if (tries % 3 === 2) { const r = await api('/api/room?room=' + room); if (dead) return; if (r.status === 404) { stop(); on.closed(); return; } }
+    clearTimeout(timer); timer = setTimeout(open, Math.min(5000, 300 * Math.pow(2, tries)) * (.7 + Math.random() * .6));
+  }
+  function drop() { const w = ws; ws = null; if (w) { w.onclose = null; w.close(); } again(); }
+  const beat = setInterval(function () { if (!ws) return; if (performance.now() - heard > 25000) drop(); else if (ws.readyState === 1) ws.send('ping'); }, 8000);
+  document.addEventListener('visibilitychange', function () { if (!dead && !document.hidden && ws && ws.readyState === 1) { ws.send('ping'); const h = heard; setTimeout(function () { if (!dead && heard === h) drop(); }, 3000); } });
+  open();
+  return {
+    stop,
+    send(m) { return new Promise(function (ok) { if (!ws || ws.readyState !== 1) { ok({ error: '연결이 끊겼어요. 잠시만 기다려 주세요', lost: true }); return; } const id = ++n; wait[id] = ok; ws.send(JSON.stringify(Object.assign({}, m, { id }))); }); },
+  };
+}
+
+/* ── 지도 ── */
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#f5b921" stroke="#14304a" stroke-width="1.4" stroke-linejoin="round" d="M12 2.2l2.9 6.2 6.8.8-5 4.6 1.3 6.7-6-3.4-6 3.4 1.3-6.7-5-4.6 6.8-.8z"/></svg>';
+export function makeMap(box, onPick) {
+  let cells = null, state = null, lastLog = null, size = 0;
+  box.classList.add('map');
+  function build(s) {
+    box.textContent = ''; box.style.gridTemplateColumns = 'repeat(' + s.W + ', auto)';
+    cells = s.owner.map(function (_, i) { const c = el(onPick ? 'button' : 'div', 'cell'); if (onPick) { c.type = 'button'; c.onclick = function () { onPick(i); }; } box.appendChild(c); return { e: c, key: '' }; });
+  }
+  function fit() { if (!state) return; const c = Math.max(20, Math.floor(Math.min(box.clientWidth / state.W, (box.clientHeight || 1e4) / state.H))); if (c !== size) { size = c; box.style.setProperty('--c', c + 'px'); } }
+  function draw(s) {
+    state = s; if (!cells) build(s); fit();
+    const me = s.me, can = me ? me.can : [], gone = since(s), aims = {}, late = {}, fresh = {};
+    s.aims.concat(s.waits).forEach(function (a) { (aims[a[1]] = aims[a[1]] || []).push(a[0]); }); s.late.forEach(function (a) { late[a[1]] = 1; });
+    if (lastLog !== null) s.log.forEach(function (l) { if (l.id > lastLog && l.kind !== 'explain') fresh[l.cell] = 1; });
+    lastLog = s.log.length ? s.log[s.log.length - 1].id : 0;
+    cells.forEach(function (c, i) {
+      const o = s.owner[i], star = s.star.indexOf(i) >= 0, home = s.base.indexOf(i) >= 0, lock = Math.ceil(((s.safe[i] || 0) - gone) / 1000), pick = can.indexOf(i) >= 0, mine = me && me.aim && me.aim.cell === i, a = aims[i] || [];
+      const cls = 'cell' + (o >= 0 ? ' own tm tm' + o : '') + (home ? ' home' : '') + (star ? ' star' : '') + (pick ? ' can' + (lock > 0 ? ' shut' : '') : '') + (mine ? ' mine' : '');
+      const key = cls + '|' + lock + '|' + a.join() + '|' + (late[i] || '');
+      if (key !== c.key) {
+        c.key = key; c.e.className = cls + (c.pop ? ' pop' : '');
+        c.e.innerHTML = (star ? STAR : '') + (o >= 0 ? '<span class="no">' + (o + 1) + '</span>' : '') + a.slice(0, 3).map(function (t) { return '<span class="aim tm' + t + '"></span>'; }).join('') + (lock > 0 && !home ? '<span class="lock">' + lock + '</span>' : late[i] ? '<span class="lock">곧</span>' : '');
+        c.e.setAttribute('aria-label', (Math.floor(i / s.W) + 1) + '째 줄 ' + (i % s.W + 1) + '번 칸, ' + (star ? '별 칸, ' : '') + (home ? '본부, ' : '') + (o >= 0 ? teamName(o) + ' 땅' : '빈 칸') + (pick ? ', 노릴 수 있음' : ''));
+        if (onPick) c.e.tabIndex = pick ? 0 : -1;
+      }
+      if (fresh[i]) { c.e.classList.remove('pop'); void c.e.offsetWidth; c.e.classList.add('pop'); c.pop = true; setTimeout(function () { c.pop = false; c.e.classList.remove('pop'); }, 600); }
+    });
+  }
+  window.addEventListener('resize', function () { size = 0; fit(); });
+  return { draw, fit, tick() { if (state) draw(state); } };
+}
+
+/* ── 문제 보여 주기 (누를 수 없는 모양) ── */
+export function problemView(p) {
+  const box = el('div', 'stack'); box.appendChild(html('div', 'q', p.text));
+  const list = p.input.lines || p.input.options;
+  if (list) { const ul = el('ol', 'lines'); list.forEach(function (t, i) { ul.appendChild(html('li', 'line', '<b class="i">' + (i + 1) + '</b>' + t)); }); box.appendChild(ul); }
+  return box;
+}
+export function answerText(p, a) {
+  if (p.input.type === 'frac') return '<span class="fr"><span class="n">' + a.n + '</span><span class="d">' + a.d + '</span></span>';
+  if (p.input.type === 'num') return Number(a.v).toLocaleString('en-US', { maximumFractionDigits: 6 });
+  if (p.input.type === 'choice') return (a.i + 1) + '번 ' + p.input.options[a.i];
+  return (a.line + 1) + '번째 줄';
+}
+export function solutionView(p, a, steps) { return html('div', 'sol', '<p>정답 ' + answerText(p, a) + '</p>' + steps.map(function (t) { return '<p>' + t + '</p>'; }).join('')); }
+export function rankView(ranks) {
+  const ul = el('ol', 'lines ranks');
+  ranks.forEach(function (r) { const li = el('li', 'line rank' + (r.rank === 1 ? ' first' : '')); li.appendChild(el('b', 'i', r.rank + '위')); li.appendChild(tag(r.team)); li.appendChild(el('span', 'pt num', r.score + '칸')); ul.appendChild(li); });
+  return ul;
+}

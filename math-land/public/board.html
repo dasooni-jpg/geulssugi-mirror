@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수학 땅따먹기 — 칠판</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="board.css">
+</head>
+<body>
+<main id="none" class="center" hidden><form id="find" class="card stack"><h1>칠판 화면</h1><label>방 번호<input id="num" inputmode="numeric" maxlength="6"></label><p id="msg" class="bad" role="alert"></p><button class="btn go big">열기</button></form></main>
+<main id="lobby" class="center" hidden>
+  <div class="wait"><h1>수학 땅따먹기</h1><p id="addr" class="addr"></p><p class="muted">방 번호</p><b id="code" class="num"></b><div id="lteams" class="lteams"></div></div>
+</main>
+<main id="game" class="game" hidden><div id="map" class="bmap"></div><aside><b id="time" class="num"></b><div id="scores" class="scores"></div><p id="news" class="news" aria-live="polite"></p></aside></main>
+<main id="end" class="end" hidden><section><h1>결과</h1><div id="ranks"></div></section><section><h1>다시 볼 문제</h1><div id="review" class="review"></div></section></main>
+<script type="module" src="board.js"></script>
+</body>
+</html>

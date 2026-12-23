@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>수학 땅따먹기</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="student.css">
+</head>
+<body>
+<main id="join" class="join">
+  <form id="joinForm" class="card stack" autocomplete="off">
+    <h1>수학 땅따먹기</h1>
+    <div id="resume" class="stack" hidden></div>
+    <label class="field">방 번호<input id="room" inputmode="numeric" maxlength="6" placeholder="숫자 6자리" aria-describedby="joinMsg"></label>
+    <label class="field">별명 또는 출석번호<input id="name" maxlength="8" placeholder="8글자까지"></label>
+    <p class="warn">진짜 이름은 쓰지 마세요.</p>
+    <div id="teamPick" class="stack" hidden><b>모둠 고르기</b><div id="teams" class="teams"></div></div>
+    <p id="joinMsg" class="bad" role="alert"></p>
+    <button class="btn go big wide" id="enter">들어가기</button>
+    <a class="small muted" href="teacher">선생님은 여기를 눌러 방을 열어요</a>
+  </form>
+</main>
+<main id="play" class="play" hidden>
+  <header class="bar">
+    <span id="myTeam" class="tag"></span><b id="myScore" class="num"></b><span id="myName" class="muted"></span>
+    <span class="sp"></span><button type="button" id="sound" class="btn mini" aria-pressed="false">소리 꺼짐</button><b id="time" class="time num">--:--</b>
+  </header>
+  <div id="map" class="mapBox"></div>
+  <section id="panel" class="panel card" aria-live="polite"></section>
+</main>
+<script type="module" src="student.js"></script>
+</body>
+</html>

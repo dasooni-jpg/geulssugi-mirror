@@ -1,0 +1,90 @@
+// 교사 화면 — 주제 고르기, 방 열기, 진행하기
+import { $, el, button, fill, teamName, tag, mmss, store, api, left, since, connect, makeMap } from './common.js';
+
+let units = [], on = {}, set = { assign: 'pick' }, link = null, S = null, map = null, editing = null, code = '';
+const show = id => { $('#setup').hidden = id !== 'setup'; $('#room').hidden = id !== 'room'; };
+
+/* ── 방 열기 ── */
+const chosen = () => units.reduce(function (a, u) { return a.concat(u.topics.filter(t => on[t.id]).map(t => t.id)); }, []);
+function mark() {
+  units.forEach(function (u) { const n = u.topics.filter(t => on[t.id]).length, b = $('#u-' + u.id); b.checked = n === u.topics.length; b.indeterminate = n > 0 && n < u.topics.length; b.closest('.unit').classList.toggle('some', n > 0); u.topics.forEach(function (t) { $('#t-' + t.id).checked = !!on[t.id]; }); });
+  const n = chosen().length; $('#count').textContent = n ? '주제 ' + n + '개를 골랐어요' : '주제를 하나 이상 골라 주세요'; $('#open').disabled = !n;
+}
+function check(id, text, cls, fn) { const l = el('label', cls), i = el('input'); i.type = 'checkbox'; i.id = id; i.onchange = function () { fn(i.checked); mark(); }; l.appendChild(i); l.appendChild(el('span', '', text)); return l; }
+function seg(id, list, key) { fill($('#' + id), list.map(function (o) { const b = button(o[1], '', function () { set[key] = o[0]; seg(id, list, key); }); b.setAttribute('aria-pressed', set[key] === o[0]); return b; })); }
+async function setup(text) {
+  show('setup'); $('#msg').textContent = text || '';
+  if (!units.length) {
+    const r = await api('/api/units'); if (r.error) { $('#msg').textContent = r.error; setTimeout(function () { setup(r.error); }, 4000); return; }
+    units = r.units; const R = r.rules; set.minutes = R.minutes; set.teams = R.teams; $('#msg').textContent = text || '';
+    fill($('#units'), [1, 2].map(function (term) {
+      const box = el('section'); box.appendChild(el('h2', '', '6학년 ' + term + '학기'));
+      units.filter(u => u.term === term).forEach(function (u) { const c = el('div', 'unit'), ts = el('div', 'ts'); c.appendChild(check('u-' + u.id, u.no + '. ' + u.name, 'u', function (v) { u.topics.forEach(function (t) { on[t.id] = v; }); })); u.topics.forEach(function (t) { ts.appendChild(check('t-' + t.id, t.name, '', function (v) { on[t.id] = v; })); }); c.appendChild(ts); box.appendChild(c); });
+      return box;
+    }));
+    const T = []; for (let i = R.teamMin; i <= R.teamMax; i++) T.push([i, String(i)]);
+    seg('minutes', R.minuteChoices.map(m => [m, m + '분']), 'minutes'); seg('teams', T, 'teams'); seg('assign', [['pick', '학생이 고르기'], ['auto', '자동으로 나누기']], 'assign');
+  }
+  mark();
+}
+Array.from(document.querySelectorAll('[data-term]')).forEach(function (b) { b.onclick = function () { const t = Number(b.dataset.term); if (!t) on = {}; units.filter(u => u.term === t).forEach(function (u) { u.topics.forEach(function (x) { on[x.id] = true; }); }); mark(); }; });
+$('#open').onclick = async function () {
+  this.disabled = true; const r = await api('/api/rooms', { topics: chosen(), minutes: set.minutes, teams: set.teams, assign: set.assign }); this.disabled = false;
+  if (r.error) { $('#msg').textContent = r.error; return; }
+  store.set('localStorage', 'mathland-teacher', { room: r.room, key: r.key }); enter(r.room, r.key);
+};
+
+/* ── 진행하기 ── */
+function enter(room, key) {
+  code = room; S = null; show('room'); window.scrollTo(0, 0); $('#code').textContent = room; $('#addr').textContent = location.host; $('#board').href = 'board?room=' + room;
+  if (!map) map = makeMap($('#map'));
+  const back = function (t) { store.set('localStorage', 'mathland-teacher', null); setup(t); };
+  link = connect(room, { role: 'teacher', key }, { state(s) { S = s; draw(); }, gone() { back('이 방을 조작할 수 없어요. 새로 열어 주세요'); }, closed() { back('방을 닫았어요. 기록은 모두 지워졌어요.'); } });
+}
+async function act(m) { const r = await link.send(m); $('#rmsg').textContent = r.error || ''; return r; }
+$('#copy').onclick = async function () {
+  const url = location.origin + '/?room=' + code, b = this;
+  try { await navigator.clipboard.writeText(url); b.textContent = '복사했어요'; } catch (e) { window.prompt('이 주소를 복사해 주세요', url); }
+  setTimeout(function () { b.textContent = '학생 링크 복사'; }, 2000);
+};
+const STATE = { lobby: '학생을 기다리는 중', play: '진행 중', pause: '잠깐 멈춤', end: '끝남' };
+function buttons() {
+  const b = (t, m, c) => button(t, 'btn ' + (c || ''), function () { act({ t: m }); }), k = [];
+  if (S.phase === 'lobby') { const s = b('시작', 'start', 'go'); s.disabled = !S.players.length; k.push(s); }
+  if (S.phase === 'play') k.push(b('잠깐 멈춤', 'pause')); if (S.phase === 'pause') k.push(b('이어서 하기', 'resume', 'go'));
+  if (S.phase === 'play' || S.phase === 'pause') { k.push(b('3분 더하기', 'extend')); k.push(button('끝내기', 'btn danger', function () { if (window.confirm('게임을 지금 끝낼까요?')) act({ t: 'end' }); })); }
+  if (S.phase !== 'play') k.push(button('방 닫기', 'btn danger', function () { if (window.confirm('방을 닫으면 기록이 모두 지워지고 되돌릴 수 없어요. 닫을까요?')) act({ t: 'close' }); }));
+  return k;
+}
+let key = '';
+function draw() {
+  map.draw(S); $('#state').textContent = STATE[S.phase]; const online = S.players.filter(p => p.on).length;
+  $('#who').textContent = '학생 ' + S.players.length + '명' + (online < S.players.length ? ' (접속 ' + online + '명)' : '');
+  const k = S.phase + !S.players.length; if (k !== key) { key = k; fill($('#acts'), buttons()); }
+  fill($('#groups'), S.teams.map(function (t, i) {
+    const g = el('div', 'grp'), top = el('div', 'top'); top.appendChild(tag(i)); top.appendChild(el('span', 'num', t.score + '칸')); g.appendChild(top);
+    S.players.filter(p => p.team === i).forEach(function (p) { const b = button(p.name, 'st' + (p.on ? '' : ' off'), function () { edit(p.pid); }); b.appendChild(el('small', 'num', p.on ? (p.right + p.wrong ? p.right + '/' + (p.right + p.wrong) : '') : '끊김')); g.appendChild(b); });
+    if (!t.size) g.appendChild(el('p', 'small muted', '아직 없어요')); return g;
+  }));
+  const done = S.topics.slice().sort((a, b) => b.wrong - a.wrong);
+  fill($('#topics'), done.map(function (t) { const r = el('div', 'tp'), n = t.right + t.wrong; r.appendChild(el('span', '', t.name)); r.appendChild(el('span', 'num', n ? t.right + '/' + n : '-')); return r; }));
+  if (editing && !S.players.some(p => p.pid === editing)) shut();
+  tick();
+}
+function tick() { if (S) $('#time').textContent = mmss(left(S)); }
+setInterval(function () { if (!S || $('#room').hidden) return; tick(); if (S.phase === 'play' && since(S) > 900) map.tick(); }, 500);
+
+/* 학생 한 명 고치기 */
+function edit(pid) {
+  const p = S.players.filter(x => x.pid === pid)[0]; if (!p) return; editing = pid; $('#ename').textContent = p.name; $('#enew').value = p.name;
+  fill($('#emove'), S.teams.map(function (_, i) { const b = button(teamName(i), 'tm tm' + i, async function () { const r = await act({ t: 'move', pid, team: i }); if (!r.error) shut(); }); b.disabled = i === p.team; return b; }));
+  $('#edit').hidden = false; $('#enew').focus();
+}
+function shut() { editing = null; $('#edit').hidden = true; }
+$('#esave').onclick = async function () { const r = await act({ t: 'rename', pid: editing, name: $('#enew').value }); if (!r.error) shut(); };
+$('#enew').onkeydown = function (e) { if (e.key === 'Enter' && !e.isComposing) $('#esave').click(); };
+$('#ekick').onclick = async function () { if (!window.confirm('이 학생을 내보낼까요?')) return; const r = await act({ t: 'kick', pid: editing }); if (!r.error) shut(); };
+$('#eclose').onclick = shut; $('#edit').onclick = function (e) { if (e.target === this) shut(); };
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
+
+const old = store.get('localStorage', 'mathland-teacher'); if (old && old.key) enter(old.room, old.key); else setup();
