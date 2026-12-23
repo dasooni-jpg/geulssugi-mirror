@@ -115,6 +115,7 @@
 | `cloudflare/chess-cloudflare.zip` | 체스 교실 (화면) |
 | `cloudflare/kart-cloudflare.zip` | 카트 그랑프리 (화면) |
 | `cloudflare/janggi-cloudflare.zip` | 장기 한판 |
+| `cloudflare/math-review-cloudflare.zip` | 다람 수학 마을 (6학년 2학기 수학 복습) |
 
 - **방법 A (권장)**: Pages → Upload assets 에 `방법A-페이지스에-올리기` 폴더를 끌어다 놓기
 - **방법 B**: Worker 편집기에 `방법B-워커에-붙여넣기/*.js` 내용을 붙여넣기
