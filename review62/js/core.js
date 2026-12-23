@@ -60,7 +60,7 @@ async function play(id) {
   let score = 0, combo = 0, first = 0; const miss = [];
   app.innerHTML = `<main class="play" style="background-image:url('${pic(id)}')"><header class="hud"><button class="ic" data-quit>그만하기</button><div class="bar" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="${R.length}"><i></i></div><div class="cnt"></div><div class="sc" aria-live="off"><b>0</b>점</div>${sndBtn()}</header><section class="panel"><div class="ask"><img class="dm" alt="" src="${pic('p_hi')}"><div class="bub"><span class="tg"></span><div class="qq"></div></div></div><div class="box"></div><div class="fb" role="status" aria-live="polite"></div></section></main>`;
   const $ = s => app.querySelector(s), face = n => { $('.dm').src = pic('p_' + n); };
-  $('[data-quit]').onclick = () => { token++; intro(id); };
+  $('[data-quit]').onclick = e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말요? 한 번 더'; setTimeout(() => { delete b.dataset.sure; b.textContent = '그만하기'; }, 3000); return; } token++; intro(id); }; // 실수로 눌러도 끝나지 않게 두 번 눌러야 나감
   scrollTo(0, 0);
   for (let i = 0; i < R.length; i++) {
     const r = R[i]; if (my !== token) return;
