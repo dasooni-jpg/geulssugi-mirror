@@ -23,6 +23,7 @@ const some = (a, n) => shuf(a).slice(0, n);
 /* ── 받침에 맞는 조사 ── */
 const bat = w => { const c = w.replace(/[^가-힣0-9]/g, '').slice(-1); if (/\d/.test(c)) return '013678'.includes(c); return c ? (c.charCodeAt(0) - 0xAC00) % 28 > 0 : false; };
 const J = (w, a, b) => w + (bat(w) ? a : b);
+const N = n => String(n).replace(/\B(?=(\d{3})+$)/g, ','); // 큰 수에 쉼표
 /* ── DOM ── */
 const h = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
 const app = document.getElementById('app');
@@ -96,5 +97,5 @@ async function play(id) {
   scrollTo(0, 0);
 }
 const stop = () => { token++; };
-G.CORE = { ORDER, SUBJ, GAMES, define, pic, conf, setConf, store, best, rnd, ri, pick, shuf, some, J, h, app, wait, sfx, sndBtn, stars, party, label, intro, play, stop, calm };
+G.CORE = { N, ORDER, SUBJ, GAMES, define, pic, conf, setConf, store, best, rnd, ri, pick, shuf, some, J, h, app, wait, sfx, sndBtn, stars, party, label, intro, play, stop, calm };
 })(window);

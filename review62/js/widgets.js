@@ -38,7 +38,7 @@ const num = (ans, o = {}) => (box, done) => {
   const frac = !!o.frac, val = frac ? ans[0] / ans[1] : +ans, F = frac ? ['w', 'n', 'd'] : ['v'], V = {}; F.forEach(k => V[k] = ''); let cur = frac ? 'n' : 'v';
   const cell = k => `<button class="nf" data-f="${k}" aria-label="${{ w: '자연수', n: '분자', d: '분모', v: '답' }[k]} 칸"></button>`;
   const el = h(`<div class="num">${o.pre ? `<div class="pre">${o.pre}</div>` : ''}<div class="disp ${frac ? 'fr3' : ''}">${o.eq ? `<span class="eq">${o.eq}</span>` : ''}${frac ? `${cell('w')}<span class="nfr">${cell('n')}<hr>${cell('d')}</span>` : cell('v')}${o.unit ? `<span class="un">${o.unit}</span>` : ''}</div><div class="pad">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '.', '0', '←'].map(k => `<button data-k="${k}" ${k === '.' && frac ? 'disabled' : ''} ${k === '←' ? 'aria-label="지우기"' : ''}>${k}</button>`).join('')}<button class="go" data-k="ok">확인</button></div></div>`); box.append(el);
-  const draw = () => el.querySelectorAll('.nf').forEach(b => { b.textContent = V[b.dataset.f]; b.classList.toggle('cur', b.dataset.f === cur); });
+  const draw = () => el.querySelectorAll('.nf').forEach(b => { b.textContent = o.unit === '원' ? G.CORE.N(V[b.dataset.f]) : V[b.dataset.f]; b.classList.toggle('cur', b.dataset.f === cur); });
   const press = k => {
     if (k === 'ok') {
       if (frac ? !V.w && !(V.n && V.d) : V.v === '' || V.v === '.') { done.note(frac ? '분자와 분모를 모두 쓰세요. 답이 자연수이면 앞 칸에만 쓰면 됩니다.' : '답을 먼저 쓰세요.'); return; }
