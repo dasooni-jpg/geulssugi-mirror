@@ -12,6 +12,7 @@
 
 - 폴더를 통째로 옮겨야 그림이 나옴.
 - 파일 하나로 쓰려면 `../cloudflare/review62-cloudflare.zip` 안의 「방법A」 `index.html` 을 씀.
+- 난이도 고르기는 처음에 꺼져 있음. 게임 첫 화면의 [선생님 설정]에서 「난이도 고르기」를 체크하고 [저장]을 누르면 켜짐. 모든 기기에서 켜려면 `config.js` 의 `난이도_고르기` 를 1로 바꿈.
 - 애매한 부분을 어떻게 정했는지는 `결정기록.md` 에 있음.
 
 ## 파일 구성
@@ -19,6 +20,7 @@
 |---|---|
 | `units/` | 단원별 문제와 정답 (활동지와 낱말 퀴즈가 함께 씀) |
 | `js/` | 게임. `g-` 로 시작하는 파일이 과목별 게임 |
+| `levels/` | 난이도(하·중·상)별 새 문항. 단원마다 단계별 8개, 모두 504개 |
 | `config.js` | 점수·별 기준 등 규칙값 |
 | `img/`, `art/` | 3D 그림과 그림을 만든 Blender 코드 |
 | `tools/` | 제작·검사 도구 |
@@ -26,7 +28,8 @@
 ## 검사와 다시 제작하기
 ```
 node tools/check.mjs         # 활동지 정답 검산
-node tools/test-games.mjs    # 게임 21개를 브라우저에서 끝까지 실행
+node tools/check-levels.mjs  # 난이도별 문항 504개 검산
+node tools/test-games.mjs    # 게임 21개를 브라우저에서 끝까지 실행 (난이도 시험은 --level 하)
 node tools/make-sheets.mjs   # 활동지와 정답 PDF
 node tools/make-guide.mjs && bash tools/make-guide-hwpx.sh   # 안내서
 cd .. && node build-cloudflare.mjs review62                  # 클라우드플레어용 묶음
