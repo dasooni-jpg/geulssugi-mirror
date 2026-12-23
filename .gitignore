@@ -142,3 +142,7 @@ data/
 
 # ↓ 설계서·작업 계획 (수학 땅따먹기 등)
 !/docs/
+# ↓ 수학 땅따먹기 (6학년 모둠 복습 게임, Worker + Durable Object)
+!/math-land/
+/math-land/node_modules/
+/math-land/.wrangler/
