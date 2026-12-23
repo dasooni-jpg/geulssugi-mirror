@@ -1,7 +1,13 @@
 // 세 화면이 함께 쓰는 도구. 옛 태블릿에서도 열리도록 ?. 와 ?? 를 쓰지 않음
 import qrcode from './qr.js';
 export function $(s, r) { return (r || document).querySelector(s); }
-export function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
+export const tr = t => (window.mathTr ? window.mathTr(t) : t); // 영어로 볼 때만 옮김 (lang.js, en.js)
+export const en = window.mathLang === 'en' ? '&lang=en' : ''; // 영어로 연 선생님의 학생·칠판 주소에도 영어를 이어 줌
+export function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = tr(text); return e; }
+export function own(e, name) { e.textContent = name; return e; } // 별명처럼 학생이 쓴 글은 옮기지 않음
+/* 서버가 보낸 글(문제·까닭·오류)을 받자마자 옮김. 별명(name)은 그대로 둠 */
+function put(v) { if (typeof v === 'string') return tr(v); if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { if (k !== 'name') v[k] = put(v[k]); }); return v; }
+const came = v => (window.mathTr ? put(v) : v);
 export function html(tag, cls, h) { const e = el(tag, cls); e.innerHTML = h; return e; } // 서버가 만든 문제 글에만 씀
 export function button(text, cls, fn) { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
 export function fill(box, kids) { box.textContent = ''; kids.forEach(function (k) { if (k) box.appendChild(k); }); return box; }
@@ -14,7 +20,7 @@ export function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return S
 export function qr(text) { // 학생 접속 주소를 QR코드 그림으로 만듦
   const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
-  const b = el('div'); b.innerHTML = '<svg class="qr" role="img" aria-label="학생 접속 QR코드" shape-rendering="crispEdges" viewBox="0 0 ' + n + ' ' + n + '"><path d="' + d + '"/></svg>'; return b.firstChild;
+  const b = el('div'); b.innerHTML = '<svg class="qr" role="img" aria-label="' + tr('학생 접속 QR코드') + '" shape-rendering="crispEdges" viewBox="0 0 ' + n + ' ' + n + '"><path d="' + d + '"/></svg>'; return b.firstChild;
 }
 export const store = {
   get(area, k) { try { return JSON.parse(window[area].getItem(k)); } catch (e) { return null; } },
@@ -23,8 +29,8 @@ export const store = {
 export async function api(path, body) {
   try {
     const r = await fetch(path, body ? { method: 'POST', body: JSON.stringify(body) } : undefined), v = await r.json();
-    if (!r.ok && !v.error) v.error = '서버에 문제가 생겼어요'; v.status = r.status; return v;
-  } catch (e) { return { error: '인터넷 연결을 확인해 주세요', status: 0 }; }
+    if (!r.ok && !v.error) v.error = '서버에 문제가 생겼어요'; v.status = r.status; return came(v);
+  } catch (e) { return { error: tr('인터넷 연결을 확인해 주세요'), status: 0 }; }
 }
 
 /* 서버가 준 남은 밀리초를 기기 안의 흐른 시간으로만 줄여 나감 (기기 시계가 틀려도 됨) */
@@ -35,7 +41,7 @@ export const left = s => Math.max(0, s.msLeft - since(s));
 export function connect(room, hello, on) {
   let ws = null, dead = false, tries = 0, heard = 0, timer = 0, n = 0; const wait = {};
   const banner = el('div', 'banner', '다시 연결하는 중이에요'); banner.hidden = true; banner.setAttribute('role', 'status'); document.body.appendChild(banner);
-  function lose() { Object.keys(wait).forEach(function (k) { const f = wait[k]; delete wait[k]; f({ error: '연결이 끊겼어요. 다시 해 주세요', lost: true }); }); } // 답을 기다리던 일을 모두 풀어 줌
+  function lose() { Object.keys(wait).forEach(function (k) { const f = wait[k]; delete wait[k]; f({ error: tr('연결이 끊겼어요. 다시 해 주세요'), lost: true }); }); } // 답을 기다리던 일을 모두 풀어 줌
   function stop() { dead = true; clearTimeout(timer); clearInterval(beat); banner.remove(); if (ws) ws.close(); lose(); }
   function open() {
     if (dead) return;
@@ -45,7 +51,7 @@ export function connect(room, hello, on) {
     w.onmessage = function (e) {
       if (w !== ws) return;
       heard = performance.now(); if (e.data === 'pong') return;
-      const m = JSON.parse(e.data);
+      const m = came(JSON.parse(e.data));
       if (m.t === 'state') { tries = 0; banner.hidden = true; m.got = performance.now(); on.state(m); }
       else if (m.t === 'reply') { const f = wait[m.id]; delete wait[m.id]; if (f) f(m); }
       else if (m.t === 'gone' || m.t === 'closed') { stop(); on[m.t](); }
@@ -64,7 +70,7 @@ export function connect(room, hello, on) {
   open();
   return {
     stop,
-    send(m) { return new Promise(function (ok) { if (!ws || ws.readyState !== 1) { ok({ error: '연결이 끊겼어요. 잠시만 기다려 주세요', lost: true }); return; } const id = ++n; wait[id] = ok; ws.send(JSON.stringify(Object.assign({}, m, { id }))); }); },
+    send(m) { return new Promise(function (ok) { if (!ws || ws.readyState !== 1) { ok({ error: tr('연결이 끊겼어요. 잠시만 기다려 주세요'), lost: true }); return; } const id = ++n; wait[id] = ok; ws.send(JSON.stringify(Object.assign({}, m, { id }))); }); },
   };
 }
 
@@ -92,8 +98,8 @@ export function makeMap(box, onPick) {
       const key = cls + '|' + lock + '|' + a.join() + '|' + (late[i] || '');
       if (key !== c.key) {
         c.key = key; c.e.className = cls + (c.pop ? ' pop' : '');
-        c.e.innerHTML = (star ? STAR : '') + (o >= 0 ? '<span class="no">' + (o + 1) + '</span>' : '') + a.slice(0, 3).map(function (t) { return '<span class="aim tm' + t + '"></span>'; }).join('') + (lock > 0 && !home ? '<span class="lock">' + lock + '</span>' : late[i] ? '<span class="lock">곧</span>' : '');
-        c.e.setAttribute('aria-label', (Math.floor(i / s.W) + 1) + '째 줄 ' + (i % s.W + 1) + '번 칸, ' + (star ? '별 칸, ' : '') + (home ? '본부, ' : '') + (o >= 0 ? teamName(o) + ' 땅' : '빈 칸') + (pick ? ', 노릴 수 있음' : ''));
+        c.e.innerHTML = (star ? STAR : '') + (o >= 0 ? '<span class="no">' + (o + 1) + '</span>' : '') + a.slice(0, 3).map(function (t) { return '<span class="aim tm' + t + '"></span>'; }).join('') + (lock > 0 && !home ? '<span class="lock">' + lock + '</span>' : late[i] ? '<span class="lock">' + tr('곧') + '</span>' : '');
+        c.e.setAttribute('aria-label', tr((Math.floor(i / s.W) + 1) + '째 줄 ' + (i % s.W + 1) + '번 칸, ' + (star ? '별 칸, ' : '') + (home ? '본부, ' : '') + (o >= 0 ? teamName(o) + ' 땅' : '빈 칸') + (pick ? ', 노릴 수 있음' : '')));
         if (onPick) c.e.tabIndex = pick ? 0 : -1;
       }
       if (fresh[i]) { c.e.classList.remove('pop'); void c.e.offsetWidth; c.e.classList.add('pop'); c.pop = true; setTimeout(function () { c.pop = false; c.e.classList.remove('pop'); }, 600); }
@@ -113,12 +119,31 @@ export function problemView(p) {
 export function answerText(p, a) {
   if (p.input.type === 'frac') return '<span class="fr"><span class="n">' + a.n + '</span><span class="d">' + a.d + '</span></span>';
   if (p.input.type === 'num') return Number(a.v).toLocaleString('en-US', { maximumFractionDigits: 6 });
-  if (p.input.type === 'choice') return (a.i + 1) + '번 ' + p.input.options[a.i];
-  return (a.line + 1) + '번째 줄';
+  if (p.input.type === 'choice') return tr((a.i + 1) + '번') + ' ' + p.input.options[a.i];
+  return tr((a.line + 1) + '번째 줄');
 }
-export function solutionView(p, a, steps) { return html('div', 'sol', '<p>정답 ' + answerText(p, a) + '</p>' + steps.map(function (t) { return '<p>' + t + '</p>'; }).join('')); }
+export function solutionView(p, a, steps) { return html('div', 'sol', '<p>' + tr('정답') + ' ' + answerText(p, a) + '</p>' + steps.map(function (t) { return '<p>' + t + '</p>'; }).join('')); }
 export function rankView(ranks) {
   const ul = el('ol', 'lines ranks');
   ranks.forEach(function (r) { const li = el('li', 'line rank' + (r.rank === 1 ? ' first' : '')); li.appendChild(el('b', 'i', r.rank + '위')); li.appendChild(castle(r.team)); li.appendChild(tag(r.team)); li.appendChild(el('span', 'pt num', r.score + '칸')); ul.appendChild(li); });
   return ul;
+}
+
+/* ── 구석 단추: 다람노트로 가기, 언어 바꾸기 (게임 화면에서는 common.css 가 숨김) ── */
+{
+  if (window.mathTr) window.mathTr.page();
+  const box = el('div', 'corner'), eng = !!en, home = el('a', '', '← 🐿️ 다람노트'), lang = button('', '', function () {
+    const q = location.search.replace(/[?&]lang=[a-z]*/g, '').replace(/^&/, '?'); location.href = location.pathname + (q ? q + '&' : '?') + 'lang=' + (eng ? 'ko' : 'en');
+  });
+  home.href = 'https://daramnote.com/' + (eng ? 'en' : ''); own(lang, eng ? '한국어' : 'English'); lang.lang = eng ? 'ko' : 'en'; box.appendChild(home); box.appendChild(lang);
+  const head = $('#setup .quick'); if (head) box.className = 'corner top'; (head || document.body).appendChild(box); // 교사 화면은 아래에 방 열기 칸이 붙어 있어 위에 둠
+}
+/* ── 다람노트 열람 집계: 기기마다 만든 무작위 번호와 주소만 보냄 (별명·방 번호는 보내지 않음). 실제 주소에서만 켜짐 ── */
+if (/\.(daramnote\.com|workers\.dev)$/.test(location.hostname) && !navigator.webdriver) {
+  const key = 'dn_open:' + location.pathname, from = (/^https?:\/\/([^/:]+)/.exec(document.referrer) || [])[1] || '';
+  if (!store.get('sessionStorage', key) && from !== location.hostname) {
+    store.set('sessionStorage', key, 1); let id = ''; try { id = localStorage.getItem('dn_vid') || ''; } catch (e) { /* 저장이 막힌 기기 */ }
+    if (!/^[a-z0-9]{12,40}$/.test(id)) { id = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => (b % 36).toString(36)).join(''); try { localStorage.setItem('dn_vid', id); } catch (e) { /* 저장이 막힌 기기 */ } }
+    fetch('/api/open', { method: 'POST', keepalive: true, body: JSON.stringify({ v: id, k: 'open', u: location.origin + location.pathname, r: /(^|\.)daramnote\.com$/.test(from) ? 'dn' : 'direct' }) }).catch(function () {});
+  }
 }

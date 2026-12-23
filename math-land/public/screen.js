@@ -1,5 +1,5 @@
 // 전체 화면과 가로 화면
-import { el, button, store } from './common.js';
+import { el, tr, button, store } from './common.js';
 const doc = document, root = doc.documentElement, now = () => doc.fullscreenElement || doc.webkitFullscreenElement;
 export const canFull = !!(root.requestFullscreen || root.webkitRequestFullscreen);
 export async function goFull() { // 전체 화면이 되면 가로로 고정함 (되는 기기만)
@@ -7,7 +7,7 @@ export async function goFull() { // 전체 화면이 되면 가로로 고정함 
 }
 export function fullButton(b) {
   if (!canFull) { b.hidden = true; return; } // 아이폰처럼 전체 화면이 없는 기기
-  const mark = function () { b.textContent = now() ? '전체 화면 끄기' : '전체 화면'; };
+  const mark = function () { b.textContent = tr(now() ? '전체 화면 끄기' : '전체 화면'); };
   b.onclick = function () { if (now()) (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc); else goFull(); };
   doc.addEventListener('fullscreenchange', mark); doc.addEventListener('webkitfullscreenchange', mark); mark();
 }

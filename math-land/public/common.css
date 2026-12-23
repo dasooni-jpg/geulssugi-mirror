@@ -80,3 +80,11 @@ button.line:hover { border-color: var(--soft); } .line.on { border-color: var(--
 @media (prefers-reduced-motion: reduce) { .cell.can, .cell.pop { animation: none; } }
 .tools { display: flex; } .tools > * + * { margin-left: 8px; }
 .qr { display: block; background: #fff; padding: 7%; border-radius: 12px; } .qr path { fill: #000; }
+
+/* 영어로 옮기는 동안 한국어가 잠깐 비치지 않게 함 */
+.wait-en body { visibility: hidden; }
+/* 구석의 다람노트·언어 단추. 방에 들어간 뒤에는 게임을 가리지 않게 숨김 */
+.corner { position: fixed; left: 10px; bottom: 10px; z-index: 5; display: flex; } .corner > * { margin-right: 6px; padding: 8px 12px; border: 1px solid rgba(20,48,74,.25); border-radius: 999px; background: rgba(255,255,255,.92); color: #14304a; font: inherit; font-size: 13px; line-height: 1; text-decoration: none; cursor: pointer; }
+#play:not([hidden]) ~ .corner, #room:not([hidden]) ~ .corner, #game:not([hidden]) ~ .corner, #award:not([hidden]) ~ .corner { display: none; }
+.corner.top { position: static; align-items: center; } #top .tag { flex: none; }
+@media (max-width: 520px) { .en #top > * { margin-right: 5px; } .en #top .tag { font-size: 14px; padding-left: 8px; padding-right: 8px; } .en #top .mini { padding-left: 6px; padding-right: 6px; font-size: 12px; } .en #top .time { font-size: 18px; margin-right: 0; } .bar#top #myScore { white-space: nowrap; } .en .bar#top #myScore { font-size: 15px; } }

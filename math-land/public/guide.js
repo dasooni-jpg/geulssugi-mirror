@@ -1,5 +1,5 @@
 // 화면 안내 — 실제 화면 위에 밝은 테두리로 네 곳을 차례로 알려 줌
-import { $, el, button } from './common.js';
+import { $, el, tr, button } from './common.js';
 const STEPS = [
   ['.cell.home.mybase', '여기가 우리 본부예요', '우리 땅과 맞닿은 칸이 빛나요. 빛나는 칸을 눌러 노려요.'],
   ['#panel', '여기에 문제가 나와요', '맞히면 그 칸이 우리 땅이 돼요. 틀려도 땅은 줄지 않아요.'],
@@ -10,7 +10,7 @@ let box = null, at = 0;
 export const guiding = () => !!box;
 export function closeGuide() { if (box) { box.remove(); box = null; } }
 export function openGuide() {
-  closeGuide(); at = 0; box = el('div', 'guide'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '화면 안내'); document.body.appendChild(box); draw();
+  closeGuide(); at = 0; box = el('div', 'guide'); box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', tr('화면 안내')); document.body.appendChild(box); draw();
 }
 function draw() {
   if (!box) return; const s = STEPS[at], t = $(s[0]); box.textContent = ''; if (!t) { closeGuide(); return; }

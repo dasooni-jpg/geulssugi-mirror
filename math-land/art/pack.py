@@ -36,12 +36,14 @@ for k, o in ((9, .85), (19, .4)):
     g = grow(k); ring = ImageChops.subtract(g, g.filter(ImageFilter.MinFilter(9))); f = Image.new('RGBA', b.size, (255, 255, 255, 0)); f.putalpha(ring.point(lambda v: int(v * o))); base.alpha_composite(f)
 base.alpha_composite(b); save(base, 'island', 80)
 # 제목: 흰 테두리와 짙은 그림자
-a = im('logo'); b = Image.new('RGBA', (a.width + 60, a.height + 60)); b.paste(a, (30, 30)); al = b.getchannel('A')
-fat = lambda k: al.filter(ImageFilter.GaussianBlur(k)).point(lambda v: max(0, min(255, (v - 22) * 12))).filter(ImageFilter.GaussianBlur(1))
-c = Image.new('RGBA', b.size)
-for dy, col, k in ((14, (20, 48, 74, 255), 15), (0, (20, 48, 74, 255), 15), (0, (255, 255, 255, 255), 11)):
-    l = Image.new('RGBA', b.size, col); l.putalpha(fat(k)); c.alpha_composite(l, (0, dy)) if dy else c.alpha_composite(l)
-c.alpha_composite(b); c = c.crop(c.getbbox()); save(small(c, 900), 'logo', 86)
+def title(n, name):
+    a = im(n); b = Image.new('RGBA', (a.width + 60, a.height + 60)); b.paste(a, (30, 30)); al = b.getchannel('A')
+    fat = lambda k: al.filter(ImageFilter.GaussianBlur(k)).point(lambda v: max(0, min(255, (v - 22) * 12))).filter(ImageFilter.GaussianBlur(1))
+    c = Image.new('RGBA', b.size)
+    for dy, col, k in ((14, (20, 48, 74, 255), 15), (0, (20, 48, 74, 255), 15), (0, (255, 255, 255, 255), 11)):
+        l = Image.new('RGBA', b.size, col); l.putalpha(fat(k)); c.alpha_composite(l, (0, dy)) if dy else c.alpha_composite(l)
+    c.alpha_composite(b); c = c.crop(c.getbbox()); save(small(c, 900), name, 86)
+title('logo', 'logo'); title('logo_en', 'logo-en')
 h = Image.open(src + '/hero.png').convert('RGB'); save(h.crop((0, 64, 1920, 1080)), 'hero', 80)   # 수평선 위 빈 띠는 잘라 냄
 # 바다: 이어 붙여도 티가 나지 않는 잔물결
 n = 384; R = np.random.default_rng(7); pts = R.random((26, 2)) * n; yy, xx = np.mgrid[0:n, 0:n].astype(float); u = 2 * np.pi / n; xx, yy = xx + 11 * np.sin(yy * u * 3) + 5 * np.sin(xx * u * 5 + yy * u * 2), yy + 9 * np.sin(xx * u * 3 + 1) + 5 * np.sin(yy * u * 6 + xx * u); xx %= n; yy %= n; d = []

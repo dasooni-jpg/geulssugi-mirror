@@ -10,7 +10,7 @@ const NO_ROOM = { error: '방을 찾을 수 없어요. 번호를 다시 확인�
 const readBody = async req => { const t = await req.text(); if (t.length > 4096) return null; try { const v = JSON.parse(t); return v && typeof v === 'object' ? v : null; } catch { return null; } };
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url), at = url.pathname, stub = r => env.MATH_ROOM.get(env.MATH_ROOM.idFromName(r));
     try {
       if (at === '/api/units') return json({ units: UNITS, rules: { minutes: RULES.minutes, minuteChoices: RULES.minuteChoices, teams: RULES.teams, teamMin: RULES.teamMin, teamMax: RULES.teamMax, comebackSec: RULES.comebackSec } });
@@ -33,6 +33,10 @@ export default {
         if (req.headers.get('Upgrade') !== 'websocket') return json({ error: '연결 방법이 달라요' }, 426);
         const origin = req.headers.get('Origin'); if (origin && new URL(origin).host !== url.host) return json({ error: '다른 사이트에서는 쓸 수 없어요' }, 403);
         return r ? stub(r).fetch(req) : json(NO_ROOM, 404);
+      }
+      if (at === '/api/open' && req.method === 'POST') { // 다람노트 열람 집계로 넘김 (무작위 기기 번호·주소만). 실패해도 게임과 상관없음
+        const b = await readBody(req); if (b) ctx.waitUntil(fetch('https://daramnote.com/api/hit', { method: 'POST', headers: { 'content-type': 'text/plain', 'user-agent': req.headers.get('user-agent') || '' }, body: JSON.stringify({ v: String(b.v).slice(0, 40), k: 'open', u: url.origin + (String(b.u).endsWith('/teacher') ? '/teacher' : String(b.u).endsWith('/board') ? '/board' : '/'), r: b.r === 'dn' ? 'dn' : 'direct' }) }).catch(() => {}));
+        return new Response(null, { status: 204 });
       }
       return json({ error: '없는 주소예요' }, 404);
     } catch (e) { console.error(e); return json({ error: '서버에 문제가 생겼어요. 잠시 뒤 다시 해 주세요' }, 500); }

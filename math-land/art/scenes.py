@@ -51,6 +51,13 @@ def logo():
     for i, ch in enumerate('땅따먹기'): text(ch, -1.92 + i * 1.28, -.9 + (.07 if i % 2 else 0), 1.2, (TEAM[0], '#f59a0c', TEAM[2], TEAM[1])[i])
     for i, ch in enumerate('수학'): text(ch, -.4 + i * .8, .45, .74, '#14304a')
     star(-1.12, 0, .72, .27, tilt=90); star(1.12, 0, .72, .27, tilt=90)
+def logo_en(): # 영어 제목
+    global FONT; front(1500, 700, 5.5, .06, 80); FONT = bpy.data.fonts.load(font); bpy.context.view_layer.update()
+    def word(w, z, size, colors): # 글자 너비대로 나란히 놓음
+        os_ = [text(ch, 0, z, size, colors[i % len(colors)]) for i, ch in enumerate(w)]; bpy.context.view_layer.update(); gap = size * .05; ws = [o.dimensions.x for o in os_]; x = -(sum(ws) + gap * (len(w) - 1)) / 2
+        for i, (o, d) in enumerate(zip(os_, ws)): c = [v[0] for v in o.bound_box]; o.location.x = x - min(c); o.location.z += .05 if i % 2 else 0; x += d + gap
+    word('Math', .42, .86, ('#14304a',)); word('LandGrab', -.86, 1.0, (TEAM[0], '#f59a0c', TEAM[2], TEAM[1]))
+    star(-1.62, 0, .72, .27, tilt=90); star(1.62, 0, .72, .27, tilt=90)
 def land(x, y, r, seed, color, extra=()):
     poly([(px * 1.0, py) for px, py in blob(r * 1.22, r * 1.22, 2, seed, .22)], .3, mat(SAND, .9), (x, y, .02), bev=.12); poly(blob(r, r, 2, seed, .22), .34, mat(CLIFF, .9), (x, y, .22), bev=.05); poly(blob(r * 1.01, r * 1.01, 2, seed, .22), .12, mat('#7cc95a', .85), (x, y, .42), bev=.05)
     if color: castle(color, r * 1.05, x, y + r * .12, .47)
@@ -79,6 +86,6 @@ def hero():
     palm(-4.3, -1.5, .15, 2.4); palm(8.4, -1.5, .15, 2.2); boat(-1.9, 4.5, .05, 1.3, TEAM[3], .3); boat(3.1, 7.5, .05, 1.3, TEAM[0], -.35); boat(-3.2, 10, .05, 1.2, TEAM[1], .1)
     sign('+', -4.05, -3.4, .32, .75, TEAM[3], .2); sign('/', 3.9, -3.5, .3, .75, TEAM[4], -.15); sign('x', 6.0, -4.2, .28, .55, TEAM[2], .1); sign('=', -6.2, -4.0, .28, .6, TEAM[5], -.1)
     for q in ((-13, 30, 12, 1.7), (12, 34, 14.5, 2), (-3, 40, 16.5, 1.6), (22, 30, 9, 1.4), (-24, 34, 9.5, 1.6)): cloud(*q)
-jobs = dict(island=island, hero=hero, logo=logo, m0=medal_a, m1=medal_b, m2=medal_c, **{'p%d' % n: step(n) for n in (1, 2, 3)}, a_ship=ship, **{'a%d' % t: pet(t) for t in range(6)}, **{'c%d' % t: big(t) for t in range(6)})
+jobs = dict(island=island, hero=hero, logo=logo, logo_en=logo_en, m0=medal_a, m1=medal_b, m2=medal_c, **{'p%d' % n: step(n) for n in (1, 2, 3)}, a_ship=ship, **{'a%d' % t: pet(t) for t in range(6)}, **{'c%d' % t: big(t) for t in range(6)})
 for n, f in jobs.items():
     if n.startswith(tuple(only.split(','))): f(); shot('%s/%s.png' % (out, n))

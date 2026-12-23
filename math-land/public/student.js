@@ -1,5 +1,5 @@
 // 학생 화면
-import { $, el, castle, pet, html, button, fill, teamName, mmss, store, api, since, left, connect, makeMap, problemView, solutionView, rankView } from './common.js';
+import { $, el, tr, own, castle, pet, html, button, fill, teamName, mmss, store, api, since, left, connect, makeMap, problemView, solutionView, rankView } from './common.js';
 import { unlock, sfx } from './audio.js';
 import { fullButton, goFull, touch, askLandscape } from './screen.js';
 import { openGuide, closeGuide, guiding } from './guide.js';
@@ -9,7 +9,7 @@ let team = null, info = null, link = null, S = null, busy = false, last = null, 
 const map = makeMap($('#map'), pick);
 
 /* ── 들어가기 ── */
-const say = t => { $('#joinMsg').textContent = t || ''; };
+const say = t => { $('#joinMsg').textContent = tr(t || ''); };
 let looked = '';
 async function look() { // 방 번호를 다 적으면 모둠 고르기를 보여 줌
   const room = $('#room').value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/\D/g, ''); $('#room').value = room;
@@ -55,7 +55,7 @@ const act = async function (m) { if (busy) return null; busy = true; const r = a
 async function pick(cell) {
   if (!S || S.phase !== 'play' || S.me.aim) return;
   if (S.me.can.indexOf(cell) < 0) {
-    const o = S.owner[cell]; msg = o === S.me.team ? '이미 우리 땅이에요' : S.base.indexOf(cell) >= 0 ? '본부는 빼앗을 수 없어요' : S.star.indexOf(cell) >= 0 && o >= 0 ? '주인이 정해진 별 칸이에요' : '빛나는 칸을 골라 주세요'; ring('no'); draw(true); return;
+    const o = S.owner[cell]; msg = tr(o === S.me.team ? '이미 우리 땅이에요' : S.base.indexOf(cell) >= 0 ? '본부는 빼앗을 수 없어요' : S.star.indexOf(cell) >= 0 && o >= 0 ? '주인이 정해진 별 칸이에요' : '빛나는 칸을 골라 주세요'); ring('no'); draw(true); return;
   }
   const r = await act({ t: 'target', cell }); if (!r) return;
   if (r.error) { msg = r.error; draw(true); } else { msg = ''; last = null; ring('pick'); }
@@ -70,9 +70,9 @@ async function submit() {
   msg = ''; last = r; last.star = star; last.until = performance.now() + (r.restMs || 0); ring(r.result === 'right' ? 'right' : 'wrong'); draw(true);
 }
 function rightText(r) {
-  let t = r.wait ? '맞았어요. 이제 모둠 친구에게 어디가 왜 틀렸는지 설명해 주세요.' : !r.got || r.got.cell === undefined ? '맞았어요. 지금은 더 얻을 땅이 없어요.'
-    : !r.got.now ? '맞았어요. 보호 시간이 끝나면 그 칸을 차지해요.' : r.got.swap ? '맞았어요. 그 칸은 주인이 바뀌어서 맞닿은 다른 칸을 얻었어요.' : r.star ? '맞았어요. 별 칸을 차지해서 3칸을 얻었어요.' : '맞았어요. 1칸을 얻었어요.';
-  if (r.comeback) t += r.comeback.now ? ' 역전 시간이라 1칸을 더 얻었어요.' : ' 역전 시간이라 보호가 끝나면 1칸을 더 차지해요.'; if (r.bonus !== undefined) t += ' 모둠원이 모두 맞혀서 1칸을 더 얻었어요.';
+  let t = tr(r.wait ? '맞았어요. 이제 모둠 친구에게 어디가 왜 틀렸는지 설명해 주세요.' : !r.got || r.got.cell === undefined ? '맞았어요. 지금은 더 얻을 땅이 없어요.'
+    : !r.got.now ? '맞았어요. 보호 시간이 끝나면 그 칸을 차지해요.' : r.got.swap ? '맞았어요. 그 칸은 주인이 바뀌어서 맞닿은 다른 칸을 얻었어요.' : r.star ? '맞았어요. 별 칸을 차지해서 3칸을 얻었어요.' : '맞았어요. 1칸을 얻었어요.');
+  if (r.comeback) t += ' ' + tr(r.comeback.now ? '역전 시간이라 1칸을 더 얻었어요.' : '역전 시간이라 보호가 끝나면 1칸을 더 차지해요.'); if (r.bonus !== undefined) t += ' ' + tr('모둠원이 모두 맞혀서 1칸을 더 얻었어요.');
   return t;
 }
 
@@ -89,9 +89,9 @@ function paint() { // 고른 것과 적은 것만 다시 그림
   Array.from(document.querySelectorAll('[data-g]')).forEach(function (b) { const on = entry[b.dataset.g] === Number(b.dataset.i); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   const m = $('#pmsg'); if (m) { m.textContent = msg; m.hidden = !msg; }
 }
-function slot(f, name) { const b = button('', 'slot', function () { focusOn(f); }); b.dataset.f = f; b.dataset.hint = name; b.setAttribute('aria-label', name); return b; }
+function slot(f, name) { const b = button('', 'slot', function () { focusOn(f); }); b.dataset.f = f; b.dataset.hint = tr(name); b.setAttribute('aria-label', tr(name)); return b; }
 function group(name, list, title) {
-  const box = el('div', 'lines'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', title);
+  const box = el('div', 'lines'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', tr(title));
   list.forEach(function (t, i) { const b = html('button', 'line', '<b class="i">' + (i + 1) + '</b>' + t); b.type = 'button'; b.dataset.g = name; b.dataset.i = i; b.onclick = function () { entry[name] = i; msg = ''; ring('key'); paint(); }; box.appendChild(b); }); return box;
 }
 function solveView() {
@@ -102,7 +102,7 @@ function solveView() {
   else if (p.input.type === 'choice') box.appendChild(group('i', p.input.options, '보기'));
   else {
     const e = el('div', 'entry'); if (p.input.type === 'num') e.appendChild(slot('v', '답')); else { const f = el('div', 'fracIn'); f.appendChild(slot('n', '분자')); f.appendChild(el('hr')); f.appendChild(slot('d', '분모')); e.appendChild(f); } box.appendChild(e);
-    const pad = el('div', 'pad'); ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '.', 'del'].forEach(function (k) { const b = button(k === 'del' ? '지움' : k, '', function () { press(k); }); if (k === '.') { b.setAttribute('aria-label', '소수점'); b.disabled = p.input.type === 'frac'; if (b.disabled) b.style.visibility = 'hidden'; } if (k === 'del') b.style.fontSize = '17px'; pad.appendChild(b); }); box.appendChild(pad);
+    const pad = el('div', 'pad'); ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '.', 'del'].forEach(function (k) { const b = button(k === 'del' ? '지움' : k, '', function () { press(k); }); if (k === '.') { b.setAttribute('aria-label', tr('소수점')); b.disabled = p.input.type === 'frac'; if (b.disabled) b.style.visibility = 'hidden'; } if (k === 'del') b.style.fontSize = '17px'; pad.appendChild(b); }); box.appendChild(pad);
   }
   const m = el('p', 'bad'); m.id = 'pmsg'; m.setAttribute('role', 'alert'); box.appendChild(m);
   const acts = el('div', 'acts'); acts.appendChild(button('다른 칸 고르기', 'btn', function () { tell({ t: 'cancel' }); })); acts.appendChild(button('확인', 'btn go', submit)); box.appendChild(acts);
@@ -134,7 +134,7 @@ function explainView(w) {
 }
 function matesView() {
   const box = el('div'), row = el('div', 'mates'); box.appendChild(el('p', 'small muted', S.phase === 'lobby' ? '우리 모둠' : '모둠원이 모두 1문제씩 맞히면 1칸을 더 얻어요'));
-  S.mates.forEach(function (m) { row.appendChild(el('span', 'mate' + (m.did ? ' did' : '') + (m.on ? '' : ' off'), m.name + (m.me ? ' (나)' : '') + (m.did ? ' ✓' : ''))); }); box.appendChild(row); return box;
+  S.mates.forEach(function (m) { row.appendChild(own(el('span', 'mate' + (m.did ? ' did' : '') + (m.on ? '' : ' off')), m.name + (m.me ? ' ' + tr('(나)') : '') + (m.did ? ' ✓' : ''))); }); box.appendChild(row); return box;
 }
 const PET = ['여우예요', '펭귄이에요', '개구리예요', '병아리예요', '토끼예요', '곰이에요'];
 function crest(title, text, party) { const c = el('div', 'crest'), d = el('div'); c.appendChild(pet(S.me.team, party ? 'party' : '')); d.appendChild(el('h2', '', title)); if (text) d.appendChild(el('p', 'muted', text)); c.appendChild(d); return c; }
@@ -146,7 +146,7 @@ function panel() {
     const win = !!mine && mine.rank === 1;
     return [crest(win ? '우리 모둠이 1위예요' : '게임이 끝났어요', '', win), rankView(S.ranks), el('p', '', '나는 ' + (me.right + me.wrong) + '문제를 풀어 ' + me.right + '문제를 맞혔어요.'), button('다른 방 들어가기', 'btn wide', function () { link.stop(); out(''); })];
   }
-  if (S.phase === 'lobby') return [crest('곧 시작해요', '우리 모둠 친구는 ' + PET[me.team]), matesView(), html('ul', 'rules', '<li>우리 땅과 맞닿은 빛나는 칸을 골라 문제를 맞히면 우리 땅이 돼요.</li><li>새로 얻은 칸은 20초 동안 빼앗기지 않아요.</li><li>별 칸은 틀린 풀이를 찾고 친구에게 설명하면 3칸이 돼요.</li><li>틀려도 땅은 줄지 않아요. 풀이를 읽고 다시 도전해요.</li>')];
+  if (S.phase === 'lobby') return [crest('곧 시작해요', '우리 모둠 친구는 ' + PET[me.team]), matesView(), fill(el('ul', 'rules'), ['우리 땅과 맞닿은 빛나는 칸을 골라 문제를 맞히면 우리 땅이 돼요.', '새로 얻은 칸은 20초 동안 빼앗기지 않아요.', '별 칸은 틀린 풀이를 찾고 친구에게 설명하면 3칸이 돼요.', '틀려도 땅은 줄지 않아요. 풀이를 읽고 다시 도전해요.'].map(t => el('li', '', t)))];
   if (S.phase === 'pause') return [el('h2', '', '잠깐 멈췄어요'), el('p', '', '선생님을 봐 주세요. 남은 시간은 그대로예요.'), matesView()];
   S.explain.forEach(function (w) { kids.push(explainView(w)); });
   if (me.problem) { kids.push(solveView()); return kids; }
@@ -160,7 +160,7 @@ function panel() {
 }
 function draw(force) {
   if (!S) return; const me = S.me;
-  const t = $('#myTeam'); t.className = 'tag tm tm' + me.team; t.textContent = teamName(me.team); $('#myScore').textContent = S.teams[me.team].score + '칸'; $('#myName').textContent = me.name;
+  const t = $('#myTeam'); t.className = 'tag tm tm' + me.team; t.textContent = tr(teamName(me.team)); $('#myScore').textContent = tr(S.teams[me.team].score + '칸'); $('#myName').textContent = me.name;
   map.draw(S);
   // 문제를 푸는 동안 다른 모둠 소식 때문에 적던 답이 지워지지 않도록, 내용이 바뀔 때만 다시 그림
   const key = JSON.stringify([S.phase, me.problem, me.aim, S.explain, me.problem ? 0 : [S.mates, last && last.id], S.ranks]);
@@ -174,7 +174,7 @@ function tick() {
   if (!S) return; const ms = left(S), t = $('#time'); t.textContent = mmss(ms); t.classList.toggle('hot', S.phase === 'play' && ms < 60000);
   const r = $('#rest'); if (!r) return;
   const rest = Math.max(0, S.me.restMs - since(S)); if (resting && rest <= 0 && S.phase === 'play') ring('rest'); resting = rest > 0; const gone = since(S), open = S.me.can.some(function (c) { return (S.safe[c] || 0) <= gone; });
-  r.hidden = !(rest > 0); r.textContent = Math.ceil(rest / 1000) + '초 뒤에 다시 고를 수 있어요';
+  r.hidden = !(rest > 0); r.textContent = tr(Math.ceil(rest / 1000) + '초 뒤에 다시 고를 수 있어요');
   $('#guide').hidden = rest > 0 || !open; const c = $('#charge'); c.hidden = rest > 0 || open;
   const m = $('#pmsg'); m.textContent = msg; m.hidden = !msg || rest > 0;
 }
@@ -182,7 +182,7 @@ setInterval(function () { if (!S || $('#play').hidden) return; tick(); if (S.pha
 
 /* ── 소리 (처음에는 꺼져 있음) ── */
 const ring = n => { if (soundOn) sfx(n); };
-$('#sound').onclick = function () { soundOn = !soundOn; if (soundOn) unlock(); this.textContent = soundOn ? '소리 켜짐' : '소리 꺼짐'; this.setAttribute('aria-pressed', soundOn); setTimeout(function () { ring('pick'); }, 80); };
+$('#sound').onclick = function () { soundOn = !soundOn; if (soundOn) unlock(); this.textContent = tr(soundOn ? '소리 켜짐' : '소리 꺼짐'); this.setAttribute('aria-pressed', soundOn); setTimeout(function () { ring('pick'); }, 80); };
 $('#help').onclick = openGuide; fullButton($('#full'));
 function sounds(a, b) { // 새 소식 가운데 우리 모둠 일만 소리로 알림
   if (!a) return; if (a.phase !== b.phase) { if (a.phase === 'lobby') { closeGuide(); ring('start'); } else ring({ end: 'end', pause: 'pause', play: 'resume' }[b.phase]); return; }
