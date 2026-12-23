@@ -26,7 +26,8 @@ async function look() { // 방 번호를 다 적으면 모둠 고르기를 보�
   }));
 }
 $('#room').oninput = look;
-setInterval(function () { if (!$('#join').hidden && info && !document.hidden) look(); }, 4000);
+let touched = Date.now(); ['pointerdown', 'keydown'].forEach(function (k) { document.addEventListener(k, function () { touched = Date.now(); }, true); });
+setInterval(function () { if (!$('#join').hidden && info && !document.hidden && Date.now() - touched < 600000) look(); }, 4000); // 10분 동안 만지지 않은 화면은 묻기를 멈춤
 $('#joinForm').onsubmit = async function (e) {
   e.preventDefault(); if (busy) return;
   const room = $('#room').value, name = $('#name').value.trim();

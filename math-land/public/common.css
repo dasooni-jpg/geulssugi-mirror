@@ -92,3 +92,5 @@ button.line:hover { border-color: var(--soft); } .line.on { border-color: var(--
 /* 보기 네 개가 모두 그림이면 두 줄로 놓아 한눈에 보이게 함 */
 .lines.pics { display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; gap: 8px; } .lines.pics .line { margin: 0; padding: 8px; text-align: center; position: relative; } .lines.pics .line .i { position: absolute; left: 10px; top: 6px; } .lines.pics .pic { display: block; } .lines.pics svg { max-width: 100%; max-height: 92px; }
 html[lang=en] .pic text { font-size: 11px; }
+
+.napbox{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:20px;background:#15242dcc}.napbox[hidden]{display:none}.napbox>div{background:#fff;color:#15242d;border-radius:16px;padding:28px 32px;text-align:center;display:grid;gap:18px;max-width:420px}.napbox p{margin:0;font-size:20px;font-weight:700;line-height:1.5;word-break:keep-all}

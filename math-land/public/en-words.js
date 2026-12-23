@@ -199,6 +199,8 @@ window.mathEnWords = {
     "역전 시간! 칸이 가장 적은 모둠은 정답마다 1칸 더": "Comeback time! The team with the fewest tiles gets 1 extra tile per correct answer",
     "방을 찾을 수 없어요": "Room not found",
     "방이 닫혔어요": "The room is closed",
+    "오랫동안 쓰지 않아 연결을 쉬고 있어요": "No one used this for a while, so the connection is resting",
+    "돌아가기": "Go back in",
     "서버에 문제가 생겼어요": "Something went wrong on the server",
     "인터넷 연결을 확인해 주세요": "Check your internet connection",
     "다시 연결하는 중이에요": "Reconnecting",

@@ -44,6 +44,7 @@ export default {
 };
 
 const QUIET = 20_000; // 같은 별명이 다시 들어올 때, 이만큼 조용한 기기는 꺼진 것으로 봄 (기기는 8초마다 신호를 보냄)
+const REST = RULES.restMinutes * 60_000; // 조작이 없을 때 화면을 내보내기까지. 접속 확인 신호와 저절로 다시 이은 것은 조작이 아님
 const STALE = 70_000; // 이 시간 동안 신호가 없으면 끊긴 기기로 봄
 export class MathRoom extends DurableObject {
   constructor(ctx, env) {
@@ -109,12 +110,16 @@ export class MathRoom extends DurableObject {
     if (!r.error) await this.done(); else if (this.phase !== g.phase) await this.done(false);
   }
   async hello(ws, who, m, now) {
+    // m.act: 사람이 화면을 열었거나 [돌아가기]를 누름. 저절로 다시 이은 연결에는 없음
+    if (!m.act && now - this.active >= REST) return this.bye(ws, m.rest);
+    who = { ...who, rest: !!m.rest };
     if (m.role === 'teacher') { if (m.key !== this.key) { this.send(ws, { t: 'gone' }); return; } ws.serializeAttachment({ ...who, role: 'teacher' }); }
     else if (m.role === 'student') {
       const p = typeof m.token === 'string' && this.game.byToken(m.token); if (!p) { this.send(ws, { t: 'gone' }); return; }
-      ws.serializeAttachment({ ...who, role: 'student', pid: p.pid }); this.game.connect(p.pid, true, now); return this.done();
+      ws.serializeAttachment({ ...who, role: 'student', pid: p.pid }); this.game.connect(p.pid, true, now); return this.done(!!m.act);
     } else ws.serializeAttachment({ ...who, role: 'board' });
-    this.push(ws, now);
+    if (m.act) this.active = now;
+    this.push(ws, now); await this.save();
   }
   async webSocketClose(ws, code) { try { ws.close(code === 1005 || code === 1006 ? 1000 : code); } catch { /* 이미 닫힘 */ } await this.left(ws); }
   async webSocketError(ws) { await this.left(ws); }
@@ -142,14 +147,17 @@ export class MathRoom extends DurableObject {
   }
   async save() {
     await this.ctx.storage.put('room', { game: this.game.toJSON(), key: this.key, active: this.active });
-    const now = Date.now(), wake = this.game.nextWake(now), at = Math.min(this.active + RULES.roomIdleHours * 3600_000, wake === null ? Infinity : now + wake + 20);
+    const now = Date.now(), wake = this.game.nextWake(now), at = Math.min(this.active + (this.sockets().length ? REST : RULES.roomIdleHours * 3600_000), wake === null ? Infinity : now + wake + 20);
     const cur = await this.ctx.storage.getAlarm(); if (cur === null || at < cur) await this.ctx.storage.setAlarm(at); // 먼저 울릴 알람이 있으면 그때 다시 잡음
   }
   async alarm() {
     if (!this.game) return;
     if (Date.now() - this.active >= RULES.roomIdleHours * 3600_000 - 1000) return this.shut();
+    if (Date.now() - this.active >= REST - 1000) for (const s of this.sockets()) this.bye(s, s.deserializeAttachment()?.rest);
     await this.done(false);
   }
+  /* 화면만 내보냄. 방 기록은 roomIdleHours 까지 남아 [돌아가기]로 이어 할 수 있음. 새로 고치지 않은 옛 화면(rest 를 모름)은 다시 붙지 않게 방 닫힘으로 알림 */
+  bye(ws, knows) { this.send(ws, { t: knows ? 'rest' : 'closed' }); try { ws.close(4003, 'rest'); } catch { /* 이미 닫힘 */ } }
   /* 방 기록을 모두 지움 */
   async shut() {
     for (const s of this.ctx.getWebSockets()) { this.send(s, { t: 'closed' }); try { s.close(4002, 'closed'); } catch { /* 이미 닫힘 */ } }

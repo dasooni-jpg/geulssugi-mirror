@@ -39,27 +39,33 @@ export const left = s => Math.max(0, s.msLeft - since(s));
 
 /* ── 연결: 끊기면 저절로 다시 이음 ── */
 export function connect(room, hello, on) {
-  let ws = null, dead = false, tries = 0, heard = 0, timer = 0, n = 0; const wait = {};
+  let ws = null, dead = false, resting = false, act = true, tries = 0, heard = 0, timer = 0, n = 0; const wait = {};
   const banner = el('div', 'banner', '다시 연결하는 중이에요'); banner.hidden = true; banner.setAttribute('role', 'status'); document.body.appendChild(banner);
+  // 오래 쓰지 않아 서버가 내보낸 화면. 저절로 다시 붙지 않고 [돌아가기]를 눌러야 이어짐
+  const rest = el('div', 'napbox'), card = el('div', 'card'); rest.hidden = true; rest.setAttribute('role', 'dialog'); rest.setAttribute('aria-modal', 'true');
+  const backBtn = button('돌아가기', 'btn go', function () { resting = false; rest.hidden = true; act = true; tries = 0; open(); });
+  card.appendChild(el('p', '', '오랫동안 쓰지 않아 연결을 쉬고 있어요')); card.appendChild(backBtn); rest.appendChild(card); document.body.appendChild(rest);
+  function sleep() { resting = true; clearTimeout(timer); const w = ws; ws = null; if (w) { w.onclose = null; w.close(); } lose(); banner.hidden = true; rest.hidden = false; backBtn.focus(); }
   function lose() { Object.keys(wait).forEach(function (k) { const f = wait[k]; delete wait[k]; f({ error: tr('연결이 끊겼어요. 다시 해 주세요'), lost: true }); }); } // 답을 기다리던 일을 모두 풀어 줌
-  function stop() { dead = true; clearTimeout(timer); clearInterval(beat); banner.remove(); if (ws) ws.close(); lose(); }
+  function stop() { dead = true; clearTimeout(timer); clearInterval(beat); banner.remove(); rest.remove(); if (ws) ws.close(); lose(); }
   function open() {
-    if (dead) return;
+    if (dead || resting) return;
     clearTimeout(timer);
     const w = ws = new WebSocket(location.origin.replace(/^http/, 'ws') + '/api/ws?room=' + room); heard = performance.now();
-    w.onopen = function () { w.send(JSON.stringify(Object.assign({ t: 'hello' }, hello))); };
+    w.onopen = function () { w.send(JSON.stringify(Object.assign({ t: 'hello', rest: 1, act: act ? 1 : 0 }, hello))); };
     w.onmessage = function (e) {
       if (w !== ws) return;
       heard = performance.now(); if (e.data === 'pong') return;
       const m = came(JSON.parse(e.data));
-      if (m.t === 'state') { tries = 0; banner.hidden = true; m.got = performance.now(); on.state(m); }
+      if (m.t === 'state') { tries = 0; act = false; banner.hidden = true; m.got = performance.now(); on.state(m); }
       else if (m.t === 'reply') { const f = wait[m.id]; delete wait[m.id]; if (f) f(m); }
+      else if (m.t === 'rest') sleep();
       else if (m.t === 'gone' || m.t === 'closed') { stop(); on[m.t](); }
     };
     w.onclose = function () { if (w === ws) again(); };
   }
   async function again() {
-    if (dead) return; ws = null;
+    if (dead || resting) return; ws = null;
     lose(); tries++; if (tries > 1) banner.hidden = false;
     if (tries % 3 === 2) { const r = await api('/api/room?room=' + room); if (dead) return; if (r.status === 404) { stop(); on.closed(); return; } }
     clearTimeout(timer); timer = setTimeout(open, Math.min(5000, 300 * Math.pow(2, tries)) * (.7 + Math.random() * .6));
