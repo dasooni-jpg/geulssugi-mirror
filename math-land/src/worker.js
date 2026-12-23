@@ -1,6 +1,6 @@
 // 방 서버 — 방 하나를 Durable Object 하나가 맡음. 게임 규칙은 game.js 에 있고, 여기서는 통신과 저장만 함
 import { DurableObject } from 'cloudflare:workers';
-import { Game } from './game.js';
+import { Game, cleanName } from './game.js';
 import { RULES } from './rules.js';
 import { UNITS } from './bank/index.js';
 
@@ -13,7 +13,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), at = url.pathname, stub = r => env.MATH_ROOM.get(env.MATH_ROOM.idFromName(r));
     try {
-      if (at === '/api/units') return json({ units: UNITS, rules: { minutes: RULES.minutes, minuteChoices: RULES.minuteChoices, teams: RULES.teams, teamMin: RULES.teamMin, teamMax: RULES.teamMax } });
+      if (at === '/api/units') return json({ units: UNITS, rules: { minutes: RULES.minutes, minuteChoices: RULES.minuteChoices, teams: RULES.teams, teamMin: RULES.teamMin, teamMax: RULES.teamMax, comebackSec: RULES.comebackSec } });
       if (at === '/api/rooms' && req.method === 'POST') {
         const cfg = await readBody(req); if (!cfg) return json({ error: '요청을 읽지 못했어요' }, 400);
         const bad = Game.create(cfg); if (bad.error) return json(bad, 400);
@@ -39,6 +39,7 @@ export default {
   },
 };
 
+const QUIET = 20_000; // 같은 별명이 다시 들어올 때, 이만큼 조용한 기기는 꺼진 것으로 봄 (기기는 8초마다 신호를 보냄)
 const STALE = 70_000; // 이 시간 동안 신호가 없으면 끊긴 기기로 봄
 export class MathRoom extends DurableObject {
   constructor(ctx, env) {
@@ -61,6 +62,11 @@ export class MathRoom extends DurableObject {
   }
   async join(name, team) {
     if (!this.game) return null;
+    // 꺼진 기기의 연결이 아직 남아 있으면 먼저 정리해서, 같은 별명으로 바로 이어 할 수 있게 함
+    for (const s of this.sockets()) {
+      const who = s.deserializeAttachment(); if (who?.role !== 'student' || this.game.byPid(who.pid)?.name !== cleanName(name)) continue;
+      if (Date.now() - this.seen(s, who) > QUIET) { s.close(4000, 'stale'); await this.left(s); if (!this.game) return null; }
+    }
     const r = this.game.join(name, team, Date.now());
     if (!r.error) await this.done();
     return r;
@@ -88,6 +94,7 @@ export class MathRoom extends DurableObject {
       else if (m.t === 'heard') r = g.heard(p, m.cell, now);
     } else if (who.role === 'teacher') {
       if (['start', 'pause', 'resume', 'extend', 'end'].includes(m.t)) r = g[m.t](now);
+      else if (m.t === 'bot') r = g.addBot(now);
       else if (m.t === 'rename') r = g.rename(m.pid, m.name);
       else if (m.t === 'move') r = g.move(m.pid, m.team);
       else if (m.t === 'kick') { r = g.kick(m.pid); if (!r.error) for (const s of this.sockets()) if (s.deserializeAttachment()?.pid === m.pid) { this.send(s, { t: 'gone' }); s.close(4001, 'gone'); } }
@@ -111,6 +118,7 @@ export class MathRoom extends DurableObject {
     if (this.sockets().some(s => s !== ws && s.deserializeAttachment()?.pid === who.pid)) return; // 같은 학생의 다른 창이 남아 있음
     this.game.connect(who.pid, false, Date.now()); await this.done(false);
   }
+  seen(s, who) { return Math.max(who?.at || 0, this.ctx.getWebSocketAutoResponseTimestamp(s)?.getTime() || 0); }
   sockets() { return this.ctx.getWebSockets().filter(s => s.readyState === WebSocket.OPEN); }
   send(ws, data) { try { ws.send(JSON.stringify(data)); } catch { /* 끊긴 기기 */ } }
   push(ws, now) {
@@ -122,7 +130,7 @@ export class MathRoom extends DurableObject {
   async done(active = true) {
     const now = Date.now(); this.game.tick(now); if (active) this.active = now;
     for (const s of this.sockets()) {
-      const who = s.deserializeAttachment(), seen = Math.max(who?.at || 0, this.ctx.getWebSocketAutoResponseTimestamp(s)?.getTime() || 0);
+      const who = s.deserializeAttachment(), seen = this.seen(s, who);
       if (who?.role === 'student' && now - seen > STALE) { s.close(4000, 'stale'); await this.left(s); if (!this.game) return; } else this.push(s, now);
     }
     this.phase = this.game.phase; await this.save();

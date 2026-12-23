@@ -1,4 +1,5 @@
 // 세 화면이 함께 쓰는 도구. 옛 태블릿에서도 열리도록 ?. 와 ?? 를 쓰지 않음
+import qrcode from './qr.js';
 export function $(s, r) { return (r || document).querySelector(s); }
 export function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined && text !== null) e.textContent = text; return e; }
 export function html(tag, cls, h) { const e = el(tag, cls); e.innerHTML = h; return e; } // 서버가 만든 문제 글에만 씀
@@ -7,6 +8,11 @@ export function fill(box, kids) { box.textContent = ''; kids.forEach(function (k
 export const teamName = t => (t + 1) + '모둠';
 export const tag = t => el('span', 'tag tm tm' + t, teamName(t));
 export function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+export function qr(text) { // 학생 접속 주소를 QR코드 그림으로 만듦
+  const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = '';
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+  const b = el('div'); b.innerHTML = '<svg class="qr" role="img" aria-label="학생 접속 QR코드" shape-rendering="crispEdges" viewBox="0 0 ' + n + ' ' + n + '"><path d="' + d + '"/></svg>'; return b.firstChild;
+}
 export const store = {
   get(area, k) { try { return JSON.parse(window[area].getItem(k)); } catch (e) { return null; } },
   set(area, k, v) { try { if (v === null) window[area].removeItem(k); else window[area].setItem(k, JSON.stringify(v)); } catch (e) { /* 저장이 막힌 기기 */ } },
@@ -77,7 +83,7 @@ export function makeMap(box, onPick) {
     lastLog = s.log.length ? s.log[s.log.length - 1].id : 0;
     cells.forEach(function (c, i) {
       const o = s.owner[i], star = s.star.indexOf(i) >= 0, home = s.base.indexOf(i) >= 0, lock = Math.ceil(((s.safe[i] || 0) - gone) / 1000), pick = can.indexOf(i) >= 0, mine = me && me.aim && me.aim.cell === i, a = aims[i] || [];
-      const cls = 'cell' + (o >= 0 ? ' own tm tm' + o : '') + (home ? ' home' : '') + (star ? ' star' : '') + (pick ? ' can' + (lock > 0 ? ' shut' : '') : '') + (mine ? ' mine' : '');
+      const cls = 'cell' + (o >= 0 ? ' own tm tm' + o : '') + (home ? ' home' + (me && s.base[me.team] === i ? ' mybase' : '') : '') + (star ? ' star' : '') + (pick ? ' can' + (lock > 0 ? ' shut' : '') : '') + (mine ? ' mine' : '');
       const key = cls + '|' + lock + '|' + a.join() + '|' + (late[i] || '');
       if (key !== c.key) {
         c.key = key; c.e.className = cls + (c.pop ? ' pop' : '');

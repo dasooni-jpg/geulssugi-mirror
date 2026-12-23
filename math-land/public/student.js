@@ -1,8 +1,11 @@
 // 학생 화면
 import { $, el, html, button, fill, teamName, mmss, store, api, since, left, connect, makeMap, problemView, solutionView, rankView } from './common.js';
+import { unlock, sfx } from './audio.js';
+import { fullButton, goFull, touch, askLandscape } from './screen.js';
+import { openGuide, closeGuide, guiding } from './guide.js';
 
 const KIND = { basic: '기본 문제', hard: '도전 문제', bug: '수상한 풀이' };
-let team = null, info = null, link = null, S = null, busy = false, last = null, entry = null, shown = '', msg = '', soundOn = false; const opened = {};
+let team = null, info = null, link = null, S = null, busy = false, last = null, entry = null, shown = '', msg = '', soundOn = false, resting = false; const opened = {};
 const map = makeMap($('#map'), pick);
 
 /* ── 들어가기 ── */
@@ -30,6 +33,7 @@ $('#joinForm').onsubmit = async function (e) {
   if (room.length !== 6) return say('방 번호 6자리를 적어 주세요');
   if (!name) return say('별명이나 번호를 적어 주세요');
   if (!$('#teamPick').hidden && team === null) return say('모둠을 골라 주세요');
+  if (touch()) goFull();
   busy = true; $('#enter').disabled = true; const r = await api('/api/join', { room, name, team }); busy = false; $('#enter').disabled = false;
   if (r.error) { say(r.error); look(); return; }
   enter({ room, token: r.token });
@@ -37,24 +41,24 @@ $('#joinForm').onsubmit = async function (e) {
 function enter(id) {
   store.set('sessionStorage', 'mathland', id); store.set('localStorage', 'mathland', id);
   $('#join').hidden = true; $('#play').hidden = false; S = null; last = null; shown = '';
-  fill($('#panel'), [el('p', 'muted', '방에 들어가는 중이에요')]);
+  fill($('#panel'), [el('p', 'muted', '방에 들어가는 중이에요')]); if (touch()) askLandscape();
   link = connect(id.room, { role: 'student', token: id.token }, {
-    state(s) { const before = S; S = s; sounds(before, s); draw(); },
+    state(s) { const before = S; S = s; sounds(before, s); draw(); if (s.phase === 'lobby' && store.get('sessionStorage', 'mathland-guide') !== id.room) { store.set('sessionStorage', 'mathland-guide', id.room); openGuide(); } },
     gone() { out('방에서 나왔어요. 다시 들어올 수 있어요'); },
     closed() { out('선생님이 방을 닫았어요'); },
   });
 }
-function out(text) { store.set('sessionStorage', 'mathland', null); store.set('localStorage', 'mathland', null); $('#play').hidden = true; $('#join').hidden = false; $('#resume').hidden = true; $('#room').value = ''; info = null; $('#teamPick').hidden = true; say(text); }
+function out(text) { closeGuide(); store.set('sessionStorage', 'mathland-guide', null); store.set('sessionStorage', 'mathland-tall', null); const turn = $('#rotate'); if (turn) turn.remove(); store.set('sessionStorage', 'mathland', null); store.set('localStorage', 'mathland', null); $('#play').hidden = true; $('#join').hidden = false; $('#resume').hidden = true; $('#room').value = ''; info = null; $('#teamPick').hidden = true; say(text); }
 
 /* ── 놀이 ── */
 const act = async function (m) { if (busy) return null; busy = true; const r = await link.send(m); busy = false; return r; };
 async function pick(cell) {
   if (!S || S.phase !== 'play' || S.me.aim) return;
   if (S.me.can.indexOf(cell) < 0) {
-    const o = S.owner[cell]; msg = o === S.me.team ? '이미 우리 땅이에요' : S.base.indexOf(cell) >= 0 ? '본부는 빼앗을 수 없어요' : S.star.indexOf(cell) >= 0 && o >= 0 ? '주인이 정해진 별 칸이에요' : '빛나는 칸을 골라 주세요'; draw(true); return;
+    const o = S.owner[cell]; msg = o === S.me.team ? '이미 우리 땅이에요' : S.base.indexOf(cell) >= 0 ? '본부는 빼앗을 수 없어요' : S.star.indexOf(cell) >= 0 && o >= 0 ? '주인이 정해진 별 칸이에요' : '빛나는 칸을 골라 주세요'; ring('no'); draw(true); return;
   }
   const r = await act({ t: 'target', cell }); if (!r) return;
-  if (r.error) { msg = r.error; draw(true); } else { msg = ''; last = null; }
+  if (r.error) { msg = r.error; draw(true); } else { msg = ''; last = null; ring('pick'); }
 }
 async function charge() { const r = await act({ t: 'target', cell: null }); if (r && r.error) { msg = r.error; draw(true); } else { msg = ''; last = null; } }
 async function submit() {
@@ -62,12 +66,12 @@ async function submit() {
   const v = p.input.type === 'num' ? { v: a.v } : p.input.type === 'frac' ? { n: a.n, d: a.d } : p.input.type === 'choice' ? { i: a.i } : { line: a.line, reason: a.reason };
   const star = S.me.aim.kind === 'bug', r = await act({ t: 'answer', answer: v }); if (!r) return;
   if (r.error) { msg = r.error; draw(true); return; }
-  msg = ''; last = r; last.star = star; last.until = performance.now() + (r.restMs || 0); beep(r.result === 'right' ? [660, 880] : [300, 220]); draw(true);
+  msg = ''; last = r; last.star = star; last.until = performance.now() + (r.restMs || 0); ring(r.result === 'right' ? 'right' : 'wrong'); draw(true);
 }
 function rightText(r) {
   let t = r.wait ? '맞았어요. 이제 모둠 친구에게 어디가 왜 틀렸는지 설명해 주세요.' : !r.got || r.got.cell === undefined ? '맞았어요. 지금은 더 얻을 땅이 없어요.'
     : !r.got.now ? '맞았어요. 보호 시간이 끝나면 그 칸을 차지해요.' : r.got.swap ? '맞았어요. 그 칸은 주인이 바뀌어서 맞닿은 다른 칸을 얻었어요.' : r.star ? '맞았어요. 별 칸을 차지해서 3칸을 얻었어요.' : '맞았어요. 1칸을 얻었어요.';
-  if (r.bonus !== undefined) t += ' 모둠원이 모두 맞혀서 1칸을 더 얻었어요.';
+  if (r.comeback) t += r.comeback.now ? ' 역전 시간이라 1칸을 더 얻었어요.' : ' 역전 시간이라 보호가 끝나면 1칸을 더 차지해요.'; if (r.bonus !== undefined) t += ' 모둠원이 모두 맞혀서 1칸을 더 얻었어요.';
   return t;
 }
 
@@ -76,7 +80,7 @@ function newEntry(p) { return p.input.type === 'num' ? { v: '', on: 'v' } : p.in
 function press(k) {
   if (!entry || !entry.on) return; const f = entry.on; let v = entry[f];
   if (k === 'del') v = v.slice(0, -1); else if (k === '.') { if (f === 'v' && v.indexOf('.') < 0) v += '.'; } else if (v.length < 10) v += k;
-  entry[f] = v; msg = ''; paint();
+  entry[f] = v; msg = ''; ring('key'); paint();
 }
 function focusOn(f) { entry.on = f; paint(); }
 function paint() { // 고른 것과 적은 것만 다시 그림
@@ -87,7 +91,7 @@ function paint() { // 고른 것과 적은 것만 다시 그림
 function slot(f, name) { const b = button('', 'slot', function () { focusOn(f); }); b.dataset.f = f; b.dataset.hint = name; b.setAttribute('aria-label', name); return b; }
 function group(name, list, title) {
   const box = el('div', 'lines'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', title);
-  list.forEach(function (t, i) { const b = html('button', 'line', '<b class="i">' + (i + 1) + '</b>' + t); b.type = 'button'; b.dataset.g = name; b.dataset.i = i; b.onclick = function () { entry[name] = i; msg = ''; paint(); }; box.appendChild(b); }); return box;
+  list.forEach(function (t, i) { const b = html('button', 'line', '<b class="i">' + (i + 1) + '</b>' + t); b.type = 'button'; b.dataset.g = name; b.dataset.i = i; b.onclick = function () { entry[name] = i; msg = ''; ring('key'); paint(); }; box.appendChild(b); }); return box;
 }
 function solveView() {
   const p = S.me.problem, aim = S.me.aim, box = el('div', 'solve'), meta = el('div', 'meta');
@@ -104,9 +108,9 @@ function solveView() {
   return box;
 }
 document.addEventListener('keydown', function (e) {
-  if ($('#play').hidden || !S || !S.me.problem || S.phase !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('#play').hidden || guiding() || !S || !S.me.problem || S.phase !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return;
   // 지도 칸이나 숫자판에 초점이 남아 있으면 Enter 를 '확인'으로 봄
-  const at = document.activeElement, own = at && at.closest && at.closest('.acts, .explain, .line, #sound');
+  const at = document.activeElement, own = at && at.closest && at.closest('.acts, .explain, .line, .bar');
   if (/^[0-9]$/.test(e.key)) { if (entry.on) press(e.key); }
   else if (e.key === '.') press('.');
   else if (e.key === 'Backspace') { e.preventDefault(); press('del'); }
@@ -164,7 +168,7 @@ function draw(force) {
 function tick() {
   if (!S) return; const ms = left(S), t = $('#time'); t.textContent = mmss(ms); t.classList.toggle('hot', S.phase === 'play' && ms < 60000);
   const r = $('#rest'); if (!r) return;
-  const rest = Math.max(0, S.me.restMs - since(S)), gone = since(S), open = S.me.can.some(function (c) { return (S.safe[c] || 0) <= gone; });
+  const rest = Math.max(0, S.me.restMs - since(S)); if (resting && rest <= 0 && S.phase === 'play') ring('rest'); resting = rest > 0; const gone = since(S), open = S.me.can.some(function (c) { return (S.safe[c] || 0) <= gone; });
   r.hidden = !(rest > 0); r.textContent = Math.ceil(rest / 1000) + '초 뒤에 다시 고를 수 있어요';
   $('#guide').hidden = rest > 0 || !open; const c = $('#charge'); c.hidden = rest > 0 || open;
   const m = $('#pmsg'); m.textContent = msg; m.hidden = !msg || rest > 0;
@@ -172,15 +176,21 @@ function tick() {
 setInterval(function () { if (!S || $('#play').hidden) return; tick(); if (S.phase === 'play' && Object.keys(S.safe).length) map.tick(); }, 250);
 
 /* ── 소리 (처음에는 꺼져 있음) ── */
-let ac = null;
-function beep(notes) { if (!soundOn || !ac) return; notes.forEach(function (f, i) { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .12; o.frequency.value = f; g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .2); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .22); }); }
-$('#sound').onclick = function () { soundOn = !soundOn; const A = window.AudioContext || window.webkitAudioContext; if (soundOn && !ac && A) ac = new A(); if (ac && ac.resume) ac.resume(); this.textContent = soundOn ? '소리 켜짐' : '소리 꺼짐'; this.setAttribute('aria-pressed', soundOn); beep([660]); };
-function sounds(a, b) { if (!a) return; if (a.phase === 'lobby' && b.phase === 'play') beep([523, 659, 784]); if (b.phase === 'end' && a.phase !== 'end') beep([784, 659, 523]); }
+const ring = n => { if (soundOn) sfx(n); };
+$('#sound').onclick = function () { soundOn = !soundOn; if (soundOn) unlock(); this.textContent = soundOn ? '소리 켜짐' : '소리 꺼짐'; this.setAttribute('aria-pressed', soundOn); setTimeout(function () { ring('pick'); }, 80); };
+$('#help').onclick = openGuide; fullButton($('#full'));
+function sounds(a, b) { // 새 소식 가운데 우리 모둠 일만 소리로 알림
+  if (!a) return; if (a.phase !== b.phase) { if (a.phase === 'lobby') { closeGuide(); ring('start'); } else ring({ end: 'end', pause: 'pause', play: 'resume' }[b.phase]); return; }
+  const old = a.log.length ? a.log[a.log.length - 1].id : 0, t = b.me.team;
+  if (b.explain.some(function (w) { return !w.mine && !a.explain.some(function (o) { return o.cell === w.cell; }); })) { ring('explain'); return; }
+  const n = b.log.filter(function (l) { return l.id > old; }), my = n.filter(function (l) { return l.team === t; });
+  if (my.some(l => l.kind === 'star')) ring('star'); else if (my.some(l => l.kind === 'bonus')) ring('bonus'); else if (n.some(l => l.from === t && l.team !== t)) ring('steal');
+}
 
 /* ── 처음 열 때 ── */
 const now = store.get('sessionStorage', 'mathland'), old = store.get('localStorage', 'mathland'), link0 = /[?&]room=(\d{6})/.exec(location.search);
 if (now && now.token && (!link0 || link0[1] === now.room)) enter(now); // 새로고침
 else {
   if (link0) { $('#room').value = link0[1]; look(); }
-  if (old && old.token) api('/api/room?room=' + old.room).then(function (r) { if (r.error || r.phase === 'end') { if (r.status === 404) store.set('localStorage', 'mathland', null); return; } fill($('#resume'), [button('하던 게임 이어서 하기 (방 ' + old.room + ')', 'btn go big wide', function () { enter(old); })]); $('#resume').hidden = false; });
+  if (old && old.token) api('/api/room?room=' + old.room).then(function (r) { if (r.error || r.phase === 'end') { if (r.status === 404) store.set('localStorage', 'mathland', null); return; } fill($('#resume'), [button('하던 게임 이어서 하기 (방 ' + old.room + ')', 'btn go big wide', function () { if (touch()) goFull(); enter(old); })]); $('#resume').hidden = false; });
 }

@@ -18,7 +18,7 @@ const sizes = [[820, 1180], [1180, 820], [1366, 768], [390, 844]], S = [];
 for (let i = 0; i < 4; i++) {
   const p = await open(...sizes[i], i ? `/?room=${room}` : '/'); if (!i) await p.locator('#room').fill(room); await p.locator('#teams button').first().waitFor();
   if (!i) { await p.locator('#enter').click(); assert.match(await p.locator('#joinMsg').textContent(), /별명/); await shot(p, '2-학생-입장'); }
-  await p.locator('#name').fill(['토끼', '7번', '구름', '바다'][i]); await p.locator('#teams button').nth(i < 2 ? 0 : 1).click(); await p.locator('#enter').click(); await p.locator('#play').waitFor(); await p.getByText('곧 시작해요').waitFor(); await fits(p, `학생${i} 대기`); S.push(p);
+  await p.locator('#name').fill(['토끼', '7번', '구름', '바다'][i]); await p.locator('#teams button').nth(i < 2 ? 0 : 1).click(); await p.locator('#enter').click(); await p.locator('#play').waitFor(); await p.getByText('곧 시작해요').waitFor(); await p.locator('.guide .ring').waitFor(); if (!i) for (let k = 0; k < 4; k++) await p.locator('.guide .go').click(); else await p.getByText('건너뛰기').click(); assert.equal(await p.locator('.guide').count(), 0); await fits(p, `학생${i} 대기`); S.push(p);
 }
 await T.getByText('학생 4명').waitFor(); await B.waitForFunction(() => document.querySelector('#lteams').textContent.includes('2명')); await shot(B, '3-칠판-대기'); await T.locator('#acts').getByText('시작').click();
 const cellOf = (p, i) => p.locator('#map .cell').nth(i), type = async (p, s) => { for (const c of String(s)) await p.locator('.pad button', { hasText: new RegExp(`^${c}$`) }).click(); };
@@ -47,6 +47,6 @@ await T.locator('#acts').getByText('잠깐 멈춤').click(); await S[1].getByTex
 await T.locator('.st', { hasText: '바다' }).click(); await T.locator('#enew').fill('파도'); await T.locator('#esave').click(); await T.locator('.st', { hasText: '파도' }).click(); await shot(T, '12-교사-학생고치기'); await T.locator('#ekick').click(); await S[3].getByText('방에서 나왔어요').waitFor();
 await T.reload(); await T.locator('#acts').getByText('끝내기').waitFor(); assert.equal(await T.locator('#code').textContent(), room, '교사 새로고침 복귀');
 await T.locator('#acts').getByText('끝내기').click(); await S[0].getByText('우리 모둠이 1위예요').waitFor(); await S[2].getByText('게임이 끝났어요').waitFor(); await shot(S[0], '13-학생-결과');
-await B.locator('#review article').waitFor(); assert.ok(!await B.locator('#review .sol').isVisible()); await B.getByText('풀이 보기').click(); assert.ok(await B.locator('#review .sol').isVisible()); assert.doesNotMatch(await B.locator('body').textContent(), /토끼|구름|7번/); await shot(B, '14-칠판-결과');
+await B.getByText('시상식').first().waitFor(); await B.locator('#skip').click(); await B.locator('#review article').waitFor(); assert.ok(!await B.locator('#review .sol').isVisible()); await B.getByText('풀이 보기').click(); assert.ok(await B.locator('#review .sol').isVisible()); assert.doesNotMatch(await B.locator('body').textContent(), /토끼|구름|7번/); await shot(B, '14-칠판-결과');
 await T.locator('#acts').getByText('방 닫기').click(); await T.getByText('방을 닫았어요').waitFor(); await S[1].getByText('선생님이 방을 닫았어요').waitFor(); assert.equal(await S[1].evaluate(() => localStorage.length + sessionStorage.length), 0, '기기에 남은 기록');
 assert.deepEqual(errs, []); console.log('브라우저 검사 통과'); await b.close();

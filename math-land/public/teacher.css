@@ -18,3 +18,4 @@ fieldset { border: 0; padding: 0; margin: 0; } legend { font-weight: 700; paddin
 #rmsg:empty { display: none; } #rmsg { margin-bottom: 10px; }
 @media (max-width: 860px) { .units, .cols { grid-template-columns: minmax(0, 1fr); } .units { grid-gap: 4px; gap: 4px; padding-bottom: 290px; } }
 @media (max-width: 480px) { .unit .ts { grid-template-columns: 1fr; } .seg button { padding: 0 9px; } }
+.qrCard { max-width: min(82vh, 720px); text-align: center; } .qrCard .qr { width: 100%; max-height: 66vh; } .qrCard p { font-size: 34px; margin: 6px 0 12px; }

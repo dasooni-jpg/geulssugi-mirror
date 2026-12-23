@@ -14,6 +14,7 @@
     <fieldset><legend>시간</legend><div id="minutes" class="seg"></div></fieldset>
     <fieldset><legend>모둠 수</legend><div id="teams" class="seg"></div></fieldset>
     <fieldset><legend>모둠 정하기</legend><div id="assign" class="seg"></div></fieldset>
+    <fieldset><legend>역전 시간</legend><div id="comeback" class="seg"></div></fieldset>
     <div class="go"><p id="count" class="small muted"></p><button type="button" id="open" class="btn go big wide">방 열기</button></div>
     <p id="msg" class="bad" role="alert"></p>
   </div>
@@ -22,8 +23,7 @@
   <header class="head">
     <div class="code"><span class="muted">방 번호</span><b id="code" class="num"></b></div>
     <div class="addr"><span class="muted">학생 접속 주소</span><b id="addr"></b></div>
-    <div class="quick"><button type="button" class="btn" id="copy">학생 링크 복사</button><a class="btn" id="board" target="mathland-board" rel="opener">칠판 화면 열기</a></div>
-  </header>
+    <div class="quick"><button type="button" class="btn" id="qrBig">QR 크게 보기</button><button type="button" class="btn" id="copy">학생 링크 복사</button><a class="btn" id="board" target="mathland-board" rel="opener">칠판 화면 열기</a><button type="button" class="btn" id="full">전체 화면</button></div></header>
   <div class="ctrl card"><b id="time" class="time num"></b><span id="state" class="muted"></span><span class="sp"></span><div id="acts" class="quick"></div></div>
   <p id="rmsg" class="bad" role="alert"></p>
   <div class="cols">
@@ -32,6 +32,7 @@
   </div>
   <div id="edit" class="shade" hidden><div class="card stack box" role="dialog" aria-modal="true" aria-labelledby="ename"><h2 id="ename"></h2><label class="lab">별명<input id="enew" maxlength="8"></label><b>모둠 옮기기</b><div id="emove" class="moves"></div><div class="quick"><button type="button" class="btn go" id="esave">별명 바꾸기</button><button type="button" class="btn danger" id="ekick">내보내기</button><button type="button" class="btn" id="eclose">닫기</button></div></div></div>
 </main>
+<div id="qrBox" class="shade" hidden><div class="card box qrCard" role="dialog" aria-modal="true" aria-label="학생 접속 QR코드"><div id="qrPic"></div><p class="num"><b id="qrCode"></b></p><button type="button" class="btn go wide" id="qrClose">닫기</button></div></div>
 <script type="module" src="teacher.js"></script>
 </body>
 </html>

@@ -10,6 +10,8 @@ export const RULES = {
   awaySec: 15,                                   // 연결이 끊긴 학생의 자리를 비워 주기까지
   nameMax: 8,                                    // 별명 글자 수
   roomIdleHours: 2,                              // 마지막 활동 뒤 방을 지우기까지
+  comebackSec: 180,                              // '역전 시간'을 켰을 때, 끝나기 전 이만큼 동안 칸이 가장 적은 모둠은 정답마다 1칸 더
+  botSec: [16, 30], botRight: .75,               // 연습 로봇이 한 문제를 푸는 시간과 맞힐 확률
   reviewTopics: 3,                               // 끝나고 다시 볼 주제 수
 };
 export const W = 12, H = 9;                       // 지도 크기

@@ -153,3 +153,26 @@ test('맞닿은 상대 칸을 친구들이 모두 노리는 중이어도 힘 모
   for (let i = 0; i < 4; i++) ok(g.target(P[0][i], g.open(0, null, 1)[0], 1));
   ok(g.target(P[0][4], null, 1)); assert.equal(g.byPid(P[0][4]).aim.kind, 'hard'); assert.ok(ok(g.answer(P[0][4], rightOf(cur(g, P[0][4])), 2)).got.now); assert.equal(g.score(0), 2);
 });
+
+test('다시 들어오기: 끊긴 학생만 같은 별명으로 하던 자리를 이어받음', () => {
+  const g = Game.create({ topics: ['c1u1'], teams: 2 }), a = ok(g.join('토끼', 0, 0)); g.connect(a.pid, true, 0); g.start(0);
+  assert.equal(g.join('토끼', 0, 1).name, '토끼2', '접속 중이면 새 학생'); g.connect(a.pid, false, 2);
+  const b = ok(g.join('토끼', 1, 3)); assert.equal(b.pid, a.pid); assert.equal(b.team, 0); assert.equal(b.back, true); assert.equal(g.players.length, 2);
+});
+test('연습 로봇: 시간이 지나면 땅을 얻고, 모둠 덤과 별 설명에서는 사람으로 세지 않음', () => {
+  const { g, P } = room([1, 1]); for (let i = 0; i < 4; i++) ok(g.addBot(0)); assert.equal(g.humans(0), 1); const me = P[0][0];
+  const r = solve(g, me, free(g, 0)[0], 1); assert.equal(r.bonus, undefined);
+  for (let t = 1000; t < 300000; t += Math.max(1, g.nextWake(t))) g.tick(t);
+  assert.ok(g.score(0) + g.score(1) > 12); assert.equal(Object.values(g.stats).reduce((s, v) => s + v.right + v.wrong, 0), 1);
+  const w = g.teacherView(300000); assert.equal(w.players.filter(p => p.bot).length, 4);
+});
+test('역전 시간: 처음엔 꺼져 있고, 켜면 마지막 3분에 칸이 가장 적은 모둠만 1칸 더', () => {
+  const late = RULES.minutes * 60000 - RULES.comebackSec * 1000 + 1000;
+  const run = (cfg, now, team) => { const { g, P } = room([1, 1], cfg); g.owner[LAYOUT[2].star[0]] = 1; const n = g.score(team); solve(g, P[team][0], free(g, team)[0], now); return g.score(team) - n; };
+  assert.equal(run({}, late, 0), 1); assert.equal(run({ comeback: true }, 1000, 0), 1); assert.equal(run({ comeback: true }, late, 0), 2); assert.equal(run({ comeback: true }, late, 1), 1);
+});
+test('특별상: 기록이 있는 상만, 학생이 있는 모둠에게', () => {
+  const { g, P } = room([2, 1]); solve(g, P[0][0], free(g, 0)[0], 1); g.tally[0].explain = 2; ok(g.end(5));
+  const a = g.boardView(5).awards; assert.deepEqual(a.map(x => x.name), ['꼼꼼상', '설명 나눔상']); assert.deepEqual(a[0].teams, [0]);
+  const old = Game.from(JSON.stringify({ ...g, tally: undefined })); assert.equal(old.tally.length, 2, '고치기 전에 열린 방도 이어짐');
+});
