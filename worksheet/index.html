@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>다람 학습지</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="side">
+  <h1>다람 학습지</h1>
+
+  <section>
+    <h2>1. 단원 고르기</h2>
+    <div class="tabs" id="grades" role="group" aria-label="학년"></div>
+    <div class="tabs" id="terms" role="group" aria-label="학기"></div>
+    <div id="units"></div>
+    <p class="note" id="picked"></p>
+  </section>
+
+  <section>
+    <h2>2. 문항 수</h2>
+    <div class="presets" id="presets"></div>
+    <div class="count"><label for="n-basic">기본 문제</label><div class="step"><button type="button" data-step="basic,-1" aria-label="기본 문제 줄이기">−</button><input id="n-basic" type="number" inputmode="numeric" min="0" max="60"><button type="button" data-step="basic,1" aria-label="기본 문제 늘리기">+</button></div></div>
+    <div class="count"><label for="n-hard">심화 문제</label><div class="step"><button type="button" data-step="hard,-1" aria-label="심화 문제 줄이기">−</button><input id="n-hard" type="number" inputmode="numeric" min="0" max="60"><button type="button" data-step="hard,1" aria-label="심화 문제 늘리기">+</button></div></div>
+    <div class="count"><label for="n-bug">틀린 풀이 찾기</label><div class="step"><button type="button" data-step="bug,-1" aria-label="틀린 풀이 찾기 줄이기">−</button><input id="n-bug" type="number" inputmode="numeric" min="0" max="20"><button type="button" data-step="bug,1" aria-label="틀린 풀이 찾기 늘리기">+</button></div></div>
+    <p class="note" id="total"></p>
+  </section>
+
+  <button type="button" class="main" id="make">학습지 만들기</button>
+
+  <section>
+    <h2>3. 모양</h2>
+    <label class="field">제목<input id="title" type="text" maxlength="40" placeholder="비워 두면 단원 이름으로 정함"></label>
+    <label class="field">풀이 공간<select id="space"><option value="s">좁게</option><option value="m">보통</option><option value="l">넓게</option></select></label>
+    <label class="field">단 나누기<select id="cols"><option value="2">두 단</option><option value="1">한 단</option></select></label>
+    <label class="field">글자 크기<select id="size"><option value="s">작게</option><option value="m">보통</option><option value="l">크게</option></select></label>
+    <label class="field">문제 순서<select id="order"><option value="unit">단원 순서</option><option value="mix">섞기</option></select></label>
+    <label class="check"><input type="checkbox" id="showTopic"> 문제마다 주제 이름 보이기</label>
+    <label class="check"><input type="checkbox" id="showSol"> 정답지에 풀이 넣기</label>
+  </section>
+
+  <section>
+    <h2>4. 저장한 학습지</h2>
+    <ul id="saved"></ul>
+  </section>
+</aside>
+
+<main>
+  <div id="bar">
+    <div class="tabs" role="group" aria-label="보기"><button type="button" id="view-q" aria-pressed="true">문제지</button><button type="button" id="view-a" aria-pressed="false">정답지</button></div>
+    <span id="info" role="status"></span>
+    <button type="button" id="undo" hidden>되돌리기</button>
+    <button type="button" id="save">저장</button>
+    <button type="button" id="print-q">문제지 인쇄</button>
+    <button type="button" id="print-a">정답지 인쇄</button>
+    <button type="button" id="print-all" class="main">모두 인쇄</button>
+  </div>
+  <p id="empty">왼쪽에서 단원과 문항 수를 고르고 <b>학습지 만들기</b>를 누르면 여기에 학습지가 나옵니다.</p>
+  <div id="pages-q" class="pages"></div>
+  <div id="pages-a" class="pages" hidden></div>
+</main>
+<div id="measure" aria-hidden="true"></div>
+<script src="bank.bundle.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
