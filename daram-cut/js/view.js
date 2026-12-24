@@ -15,7 +15,7 @@ const V = DC.view = {
     this.st.addEventListener('pointermove', (e) => { if (e.buttons || this.playing) return; this.st.style.cursor = this.hit(e) ? 'move' : 'default'; });
     this.st.addEventListener('contextmenu', (e) => { e.preventDefault(); const c = this.hit(e); if (c) { if (!A.sel.has(c.id)) A.select(c.id); DC.menu(e.clientX, e.clientY, A.menuItems(c)); } });
     this.st.addEventListener('wheel', (e) => { const c = A.one(); if (!c || c.type === 'audio' || !A.hasBox(c) || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); const lt = A.T - c.start; DC.setVal(c, 'scale', lt, DC.clamp(DC.val(c, 'scale', lt) * Math.exp(-e.deltaY * .002), .02, 20)); A.live(); clearTimeout(this.wt); this.wt = setTimeout(() => A.commit(), 350); }, { passive: false });
-    const tick = () => { requestAnimationFrame(tick); if (this.playing) this.step(); }; tick();
+    this.tick = () => { if (!this.playing) { this.ticking = false; return; } this.ticking = true; requestAnimationFrame(this.tick); this.step(); };
     document.addEventListener('visibilitychange', () => { if (document.hidden && this.playing) this.stop(); });
   },
   fit() {
@@ -32,7 +32,7 @@ const V = DC.view = {
   clock() { const P = A.P, s = DC.tc(A.T, P.fps); if (this.ct !== s + P.fps + DC.total(P)) { this.ct = s + P.fps + DC.total(P); $('#tm').innerHTML = `${s}<span> / ${DC.tc(DC.total(P), P.fps)}</span>`; } },
   /* ── 재생 ── */
   async toggle() { this.playing ? this.stop() : this.play(); },
-  async play(from) { const P = A.P, tot = DC.total(P); if (!tot) return; this.closeEdit(); DC.panels.hush(); let t = from == null ? A.T : from; if (t >= tot - 1.5 / P.fps) t = 0; this.playing = true; A.T = t; this.ui(); this.giz(); try { await this.pl.start(() => A.P, t); } catch (e) { console.warn(e); this.stop(); DC.toast('소리 장치를 켜지 못해 재생하지 못함', { bad: true }); } },
+  async play(from) { const P = A.P, tot = DC.total(P); if (!tot) return; this.closeEdit(); DC.panels.hush(); let t = from == null ? A.T : from; if (t >= tot - 1.5 / P.fps) t = 0; this.playing = true; A.T = t; if (!this.ticking) this.tick(); this.ui(); this.giz(); try { await this.pl.start(() => A.P, t); } catch (e) { console.warn(e); this.stop(); DC.toast('소리 장치를 켜지 못해 재생하지 못함', { bad: true }); } },
   playRange(a, b) { this.stop(); this.stopAt = b; this.play(Math.max(0, a)); },
   stop() { if (!this.playing) return; this.playing = false; this.stopAt = null; this.pl.stop(); A.T = DC.clamp(DC.q(A.P, A.T), 0, DC.total(A.P)); this.ui(); this.changed(); DC.tl.head(); DC.insp.sync(); $('#lev i').style.transform = 'scaleX(0)'; },
   seek() { if (this.playing) { const r = this.stopAt; this.play(A.T); this.stopAt = r; } else this.changed(); this.closeEdit(); },

@@ -75,7 +75,7 @@ DC.place = (P, clip, trackId) => {
   }
   t.clips.push(clip); sortT(t); return t;
 };
-DC.cleanTracks = (P) => { P.tracks = P.tracks.filter((t) => t.kind === 'main' || t.clips.length); };
+DC.cleanTracks = (P) => { for (const t of P.tracks) { sortT(t); let e = 0; for (const c of t.clips) { if (c.start < e - 1e-4) c.start = e; e = end(c); } } P.tracks = P.tracks.filter((t) => t.kind === 'main' || t.clips.length); };
 
 /* ── 메인 트랙 자석 ── */
 DC.packMain = (P) => { if (!P.magnet) return; let t = 0; for (const c of DC.main(P).clips) { c.start = t; t = Math.round((t + c.dur) * 1e6) / 1e6; } };
@@ -283,4 +283,22 @@ DC.History = class {
   get canUndo() { return this.i > 0; } get canRedo() { return this.i < this.a.length - 1; }
 };
 if (typeof module !== 'undefined') module.exports = DC;
+/* ── 자동 자막: 말소리 구간 나누기 (a: 16kHz 소리) → [[시작, 끝] 표본 번호] ── */
+DC.capCuts = (a, SR = 16000) => {
+  const F = Math.round(SR * .03), n = Math.floor(a.length / F), r = new Float32Array(n); if (!n) return [];
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = i * F, e = j + F; j < e; j += 2) s += a[j] * a[j]; r[i] = Math.sqrt(s / (F / 2)); }
+  const o = Float32Array.from(r).sort(), noise = o[Math.floor(n * .1)], peak = o[Math.min(n - 1, Math.floor(n * .95))]; if (peak < .003) return [];
+  const th = Math.max(.002, noise + (peak - noise) * .1), fr = (s) => Math.round(s / .03); let seg = [];
+  for (let i = 0; i < n; i++) if (r[i] > th) { const l = seg[seg.length - 1]; if (l && i - l[1] < fr(.3)) l[1] = i + 1; else seg.push([i, i + 1]); }
+  seg = seg.filter(([x, y]) => y - x >= fr(.12)); const out = [];
+  for (const [x, y] of seg) { const l = out[out.length - 1]; if (l && x - l[1] < fr(1.2) && y - l[0] <= fr(14)) l[1] = y; else out.push([x, y]); }
+  const fin = []; for (let [x, y] of out) { while (y - x > fr(26)) { let b = x + fr(26), m = 1e9; for (let i = x + fr(15); i < x + fr(26); i++) { let s = 0; for (let k = -3; k <= 3; k++) s += r[i + k] || 0; if (s < m) { m = s; b = i; } } fin.push([x, b]); x = b; } fin.push([x, y]); }
+  const pad = fr(.2); return fin.map(([x, y], i) => [Math.max(i ? fin[i - 1][1] : 0, x - pad) * F, Math.min(i < fin.length - 1 ? fin[i + 1][0] : n, y + pad) * F]);
+};
+/* 받아쓴 낱말 다듬기: 깨진 글자·되풀이 헛글자를 빼고 시간을 차례대로 맞춤 (ws: [[글, 시작, 끝]]) */
+DC.capClean = (ws) => {
+  let w = ws.map(([t, a, b]) => [t.replace(/\uFFFD/g, ''), a, b]).filter((x) => x[0].trim()); const key = (x) => x[0].replace(/[\s.,!?~]/g, '').toLowerCase();
+  for (let n = 1; n <= 6; n++) for (let i = 0; i + n * 2 <= w.length; i++) { let k = 1; while (i + (k + 1) * n <= w.length && w.slice(i, i + n).every((x, j) => key(x) === key(w[i + k * n + j]))) k++; if (k >= (n === 1 ? 4 : 3)) w.splice(i + (k > 4 ? 0 : n), n * (k > 4 ? k : k - 1)); }
+  let p = 0; return w.map(([t, a, b]) => { a = Math.max(a, p); b = Math.max(b, a + .05); p = b; return [t, a, b]; });
+};
 })(globalThis);
