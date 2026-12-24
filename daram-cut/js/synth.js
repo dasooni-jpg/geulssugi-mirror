@@ -74,6 +74,30 @@ DC.SFX = [
 const rend = async (len, wet, f, tail = 0) => { const x = new OfflineAudioContext(2, Math.ceil((len + tail) * SR), SR), c = x.createDynamicsCompressor(); c.threshold.value = -12; c.ratio.value = 4; c.connect(x.destination); const g = x.createGain(); g.connect(c); const r = x.createGain(); r.connect(g); r.connect(room(x, 1.8, 1)); const o = x.createGain(); o.connect(g); if (wet) { const w = x.createGain(); w.gain.value = wet; o.connect(w).connect(room(x, 1.3, 1)); } f(x, o, r); return x.startRendering(); };
 const fin = (b, n, peak) => { const L = b.getChannelData(0).slice(0, n), R = b.getChannelData(1).slice(0, n); for (let c = 0; c < 2; c++) { const s = b.getChannelData(c), d = c ? R : L; for (let i = n; i < s.length; i++) if (i - n < n) d[i - n] += s[i]; } let m = 1e-6; for (let i = 0; i < n; i++) m = Math.max(m, Math.abs(L[i]), Math.abs(R[i])); const k = peak / m; for (let i = 0; i < n; i++) { L[i] *= k; R[i] *= k; } return DC.toWav(L, R, SR); };
 /* 만들어진 소리를 WAV 파일로 돌려줌. 배경음악은 끝과 처음이 이어짐 */
+/* 목록에 보여 줄 파형: 각 소리를 실제로 연주해 64칸으로 잰 크기(0~z). 곡을 고치면 다시 잴 것 */
+DC.PK = {
+  morning: 'feslterlseumsduhseslsewlrewmshwhujvnvjsovjxpvixhvjvpuiyntjzpvnxh', walk: 'antlyordwotmzprfwntmznrdymvnzfjfrfpfuildsgofuhlfrfphvildsfogvfjf',
+  lofi: 'laoevklcvbpdvklduaoeukldvbpdzkpduaqevlldvbrexklduaqfulmdverfzkpd', sports: 'puwsxtwswuvrxuwsxuwsxtvswswuvtvsxvxuyvzwyvwuxwzvxvxtyvywytxwyuxw',
+  pop: 'bznga75322112111111111222211111111111111111111111111111111111101', think: '6dvuzdickdvuwdicicwwxdhdjdtsudjdkdvuzdickdywydicvwxuxdxdvdjdidjd',
+  tension: 'hgpktonkxhlquormzknrwptpxilmtnmhygpktonkxhlquormzknrwptpxilmtnmh', detect: '92fes2feu3fes2e3u2fes2eet3fes243z2mmw3mez2jmy3e3welezem3z2eeu243',
+  star: 'jsqxytuqmmurqqqnnpwywvxroqyzwxtpjrqxztypmmurqromkqwywvzrpryzwwtp', piano: 'ocaorajsvdampdabrcpnsbanrkmmrb9rxssuvpzvxnouyrppuouqyssuusupwppr',
+  correct: 'bgjjigyyuqnkyzvroljgecba9876554333222211111111000000000000000000', ding: '9ehiiitzwtqomkigedcaa9876655443332222211111111110000000000000000',
+  wrong: 'ryztwzywojddddb8644444321111111110000000000000000000000000000000', buzz: '99522211001101rzg63211000101101001000000000000000000000000000000',
+  tada: '64100zuqmkheca98755433322211111110000000000000000000000000000000', level: '985job5vj9ttd6yi8vqc5zh73211111111111110000000000000000000000000',
+  coin: 'a5210zzupmifda87654332211111110111111111000000000000000000000000', winter: 'easarbrbrbqbuasasbubtbrbrbqbrbqbwixavkwbujuhwbsawjzbwhwcvgtkubub',
+  whoosh: '0123479begkqqyzslfa743211111110000000000000000000000000000000000', swish: '136aflqzxkhf9753322111111111111111110110101000000000000000000000',
+  slide: 'hvyzyvsplifdb986554432222111111111111110111011000000000000000000', boing: 'nvyzxurnkhec9975543322221111111111111110110000000000000000000000',
+  thud: 'rvzyxtpkhfba8744333212211111111110000110000000000000000000000000', fall: 'ityzywtpmjhecb98765443322211111111110000000000000000000000000000',
+  dudung: '8631000kzsnifc97654332211111100000000000000000000000000000000000', hit: 'ozywrmidda876554433222211111110000000000000000000000000000000000',
+  rise: '01123334555677888aabcbceeehhijijmllnopqssvuvvxxzxyh2111111000000', credit: 'ksrptsuswuupuqtnvsrptsuststmustpwturwsuvzvxsyqtnztuowsuwwstmustp',
+  roll: '23456656776887687a98888a9a9ab899aacb97abdcbbbarzd521110000000000', shutter: 'c610000000ze3111000100000000000000000000000000000000000000000000',
+  cymbal: 'lwzyvtqmjgeca876554332221111111100000000000000000000000000000000', type: '8000pq00o00000p00x60000z00p50000t00000t300o000000000000000000000',
+  whistle: 'btxzxvrpligeca87654433222111111111110000000000000000000000000000', drop: 'uzrlgb8533322221211111111111111111111111211111001111111011000000',
+  bell: 'ejigdaazsmiebjwpkgc9lrlgda8quojfcatwpkgdattnieb97643322111110000', tick: '9000000p000000yr000000p000000x3000000o000000z1000000p00000000000',
+  laser: 'pzyxusolhec98654333323222112211111111111111111111111111111010110', beep: '9fkortvwxyyzzzyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzt11111111111111',
+  jump: 'ozxwvsolhfca8754433222222111121211111212111111111111111111010101', magic: '5cgmorsuvvwuwvwyvyzxwwyvrpnkihedbaa87766544433322222111111111000',
+  over: '9742100pn931111ud521111mzqkfc97543221111000000000000000000000000', clap: 'chsldmlmsruakunndkleqxmtsxnnkotszvuwqisiikmiefgbkh90000000000000',
+};
 const memo = new Map();
 DC.makeSound = (kind, id) => { const k = kind + id; if (!memo.has(k)) memo.set(k, (async () => { if (kind === 'bgm') { const t = DC.BGM.find((x) => x.id === id), s = 60 / t.bpm, len = t.bars * 4 * s, n = Math.round(len * SR), b = await song(t, s, len, 3); return new File([fin(b, n, .72)], t.name + '.wav', { type: 'audio/wav' }); } const e = DC.SFX.find((x) => x.id === id), b = await rend(e.dur + .3, .06, e.f), n = b.length; return new File([fin(b, n, .8)], e.name + '.wav', { type: 'audio/wav' }); })()); return memo.get(k); };
 })(globalThis);

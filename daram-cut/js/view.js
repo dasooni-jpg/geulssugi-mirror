@@ -28,7 +28,11 @@ const V = DC.view = {
   async paint() { this.busy = true; while (this.want && !this.playing && A.P) { this.want = false; const T = Math.max(0, Math.min(A.T, DC.total(A.P) - .5 / A.P.fps)); try { await this.en.exact(A.P, T); this.keep(); } catch (e) { console.warn(e); } } this.busy = false; },
   keep() { const n = performance.now(); if (n - (this.kt || 0) < 250) { clearTimeout(this.k2); this.k2 = setTimeout(() => !this.playing && this.keep(), 300); return; } this.kt = n; const s = this.small, k = 360 / Math.max(this.cv.width, this.cv.height); s.width = Math.max(1, this.cv.width * k); s.height = Math.max(1, this.cv.height * k); s.getContext('2d').drawImage(this.cv, 0, 0, s.width, s.height); this.onframe && this.onframe(); },
   snapshot() { return this.small && this.small.width > 2 ? this.small.toDataURL('image/webp', .75) : null; },
-  blank() { const e = DC.all(A.P).length === 0; let b = $('#vempty'); if (e && !b) { b = h('div', { id: 'vempty' }, h('h2', {}, '영상이나 사진을 끌어다 놓기'), DC.btn('파일 고르기', () => DC.panels.pickFiles(), { cls: 'pri', icon: 'upload' })); this.st.append(b); } if (!e && b) b.remove(); this.cv.style.visibility = e ? 'hidden' : ''; },
+  blank() {
+    const e = DC.all(A.P).length === 0; let b = $('#vempty'); this.cv.style.visibility = e ? 'hidden' : ''; if (!e) { if (b) b.remove(); return; }
+    if (!b) { const lk = (t, k) => h('button.lk', { type: 'button', onclick: () => DC.dlg.record(k) }, t); b = h('div', { id: 'vempty' }, h('h2', {}, '영상이나 사진을 여기에 놓기'), DC.btn('파일 고르기', () => DC.panels.pickFiles(), { cls: 'pri', icon: 'upload' }), h('p', {}, lk('카메라로 찍기', 'cam'), lk('화면 녹화', 'screen'))); this.st.append(b); }
+    const r = this.rect; if (r) { Object.assign(b.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); b.classList.toggle('slim', r.w < 300 || r.h < 190); }
+  },
   clock() { const P = A.P, s = DC.tc(A.T, P.fps); if (this.ct !== s + P.fps + DC.total(P)) { this.ct = s + P.fps + DC.total(P); $('#tm').innerHTML = `${s}<span> / ${DC.tc(DC.total(P), P.fps)}</span>`; } },
   /* ── 재생 ── */
   async toggle() { this.playing ? this.stop() : this.play(); },
