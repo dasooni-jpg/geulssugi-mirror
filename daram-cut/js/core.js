@@ -8,6 +8,7 @@ const clamp = DC.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const lerp = DC.lerp = (a, b, t) => a + (b - a) * t;
 DC.clone = (o) => JSON.parse(JSON.stringify(o));
 DC.EPS = 1e-4;
+DC.en = G.DC_LANG === 'en'; // 영어판인지. 두 말 표는 배포 파일을 만들 때 들어감(tools/i18n.mjs)
 
 /* ── 화면 비율 ── */
 DC.RATIOS = [

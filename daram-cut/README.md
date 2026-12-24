@@ -66,3 +66,17 @@ node daram-cut/test/core.test.cjs
 node daram-cut/test/audio.test.cjs
 node build-cloudflare.mjs daram-cut
 ```
+
+## 영어판
+- 주소 뒤에 `?lang=en` 을 붙이면 영어로 열림. 첫 화면 오른쪽 위 `English` / `한국어` 로 바꿈.
+- 소스는 한국어로만 씀. 배포 파일을 만들 때 `tools/i18n.mjs` 가 `js/` 의 한국어 글을 찾아 `tools/en.txt` 의 영어 글과 함께 넣음. 실행 중에 번역하지 않으므로 느려지지 않음.
+- 화면 글을 고치거나 더하면 `tools/en.txt` 에도 한 줄을 넣음. 빠지면 `node build-cloudflare.mjs daram-cut` 이 멈추고 어느 글인지 알려 줌. 미리 보려면 `node tools/i18n.mjs`.
+- `index.html` 을 그대로 열면 한국어만 나옴(영어 표는 배포 파일에만 들어감).
+- 영어 글은 길어서, 견본 작품의 글자 크기는 `js/sample.js` 의 `z(한국어 크기, 영어 크기)` 로 따로 정함.
+
+## 실주소 배포 (cut.daramnote.com)
+1. `node tools/build-live.mjs <결과 파일.js>` 로 워커 파일을 만듦.
+2. 워커 `daram-cut` 에 올림. `cut.daramnote.com/*` 경로가 이 워커로 이어져 있음.
+- 편집 엔진·화면 코드·그림은 이름에 내용 번호가 붙어 브라우저가 한 번만 받음. 다시 열면 화면 틀(약 3KB)만 받음.
+- 서버에 저장하는 것이 없어 비밀키·데이터베이스가 없음. 학생 앱이라 광고와 방문 통계 코드도 넣지 않음(`no-transform`).
+- `og.jpg`·`og-en.jpg` 는 주소를 공유할 때 보이는 그림, `sample.webp`·`sample-en.webp` 는 첫 화면 견본 그림임.

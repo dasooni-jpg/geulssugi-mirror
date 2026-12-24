@@ -3,11 +3,12 @@
 'use strict';
 const DC = G.DC, INK = '#120a12', hard = (x = 8, y = 10) => ({ on: true, color: INK, op: 1, x, y, blur: 0 }), line = (w) => ({ on: true, color: INK, w });
 DC.SAMPLE = { name: '포도주스 맛의 비밀', len: 34.8 };
+const z = (k, e) => DC.en ? e : k; // 글자 크기: 영어는 글이 길어 조금 작게
 /* 글자 모양 */
 const Y = {
   big: (color, size) => ({ font: 'Bagel Fat One', size, color, stroke: line(26), shadow: hard(10, 14), ls: 2 }),
-  tag: (color = '#ffffff', bg = INK) => ({ font: 'Jua', size: 66, color, box: { on: true, color: bg, op: 1, pad: 24, r: 18 } }),
-  note: { font: 'Jua', size: 76, color: INK },
+  tag: (color = '#ffffff', bg = INK) => ({ font: 'Jua', size: z(66, 56), color, box: { on: true, color: bg, op: 1, pad: 24, r: 18 } }),
+  note: { font: 'Jua', size: z(76, 58), color: INK },
   cap: { font: 'Jua', size: 60, color: '#ffffff', stroke: line(12) },
 };
 DC.sample = async (A, home, b, im) => {
@@ -30,8 +31,8 @@ DC.sample = async (A, home, b, im) => {
   /* 1. 제목 */
   pic(me, 'me', .3, 4.5, 1510, 600, 870, { kf: kf('y', [0, 1.15, 'back'], [.75, 600 / 1080 - .5]), rot: 3, anim: an(null, ['down', .3]) });
   pic(obj, 'grape', 1.2, 4.5, 215, 850, 390, { rot: -14, anim: an(['pop', .45], ['zoomout', .25], ['sway', .5]) });
-  say(t1, '포도주스', .6, 4.5, 620, 320, Y.big('#dda6ff', 280), { rot: -4, anim: an(['t-drop', .9], ['up', .3]) });
-  say(t2, '맛의 비밀', 1.2, 4.5, 632, 590, Y.big('#ffffff', 215), { rot: -4, anim: an(['t-pop', .7], ['up', .3]) });
+  say(t1, '포도주스', .6, 4.5, 620, 320, Y.big('#dda6ff', z(280, 192)), { rot: -4, anim: an(['t-drop', .9], ['up', .3]) });
+  say(t2, '맛의 비밀', 1.2, 4.5, 632, 590, Y.big('#ffffff', z(215, 240)), { rot: -4, anim: an(['t-pop', .7], ['up', .3]) });
   say(t3, '6학년 수학 · 비와 비율', 2.4, 4.5, 700, 835, { ...Y.tag(INK, '#ffd84a'), size: 72 }, { rot: -4, anim: an(['wipe', .35], ['fade', .25]) });
 
   /* 2. 두 주스 비교 */
@@ -58,7 +59,7 @@ DC.sample = async (A, home, b, im) => {
   /* 6. 정리 */
   pic(me, 'me', 30.3, 34.8, 1465, 640, 800, { anim: an(['up', .5], null, ['jump', 1.3]) });
   say(t3, '오늘의 정리', 30.6, 34.8, 620, 235, { ...Y.tag(INK, '#ffd84a'), size: 76 }, { rot: -3, anim: an(['pop', .35]) });
-  say(t1, '양이 달라도', 31.2, 34.8, 620, 450, Y.big('#ffffff', 170), { rot: -3, anim: an(['t-pop', .6]) }); say(t2, '비율로 비교!', 31.8, 34.8, 630, 680, Y.big('#ffd84a', 195), { rot: -3, anim: an(['t-pop', .6]) });
+  say(t1, '양이 달라도', 31.2, 34.8, 620, 450, Y.big('#ffffff', z(170, 112)), { rot: -3, anim: an(['t-pop', .6]) }); say(t2, '비율로 비교!', 31.8, 34.8, 630, 680, Y.big('#ffd84a', z(195, 138)), { rot: -3, anim: an(['t-pop', .6]) });
   on(top, DC.newClip('fx', { fx: { id: 'confetti' }, start: 31.8, dur: 3, rw: .5, rh: .5 }));
 
   /* 자막 */
