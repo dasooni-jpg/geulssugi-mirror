@@ -1,0 +1,21 @@
+/* 핵심 로직 시험: node daram-cut/test/core.test.cjs */
+const DC = require('../js/core.js'); const assert = require('assert'); let n = 0;
+const T = (name, f) => { try { f(); n++; } catch (e) { console.error('실패:', name, '\n', e.message); process.exitCode = 1; } };
+const near = (a, b, m) => assert(Math.abs(a - b) < 2e-3, `${m || ''} ${a} != ${b}`);
+const mk = () => { const P = DC.newProject(); for (let i = 0; i < 3; i++) DC.insertMain(P, DC.newClip('video', { media: 'm', in: 0, dur: 4 }), 99); return P; };
+T('메인 자석', () => { const P = mk(); assert.deepEqual(DC.main(P).clips.map((c) => c.start), [0, 4, 8]); assert.equal(DC.total(P), 12); });
+T('자르기', () => { const P = mk(), id = DC.main(P).clips[1].id; const [r] = DC.split(P, [id], 5.5); const cs = DC.main(P).clips; assert.equal(cs.length, 4); near(cs[1].dur, 1.5); near(r.in, 1.5); near(r.start, 5.5); near(DC.total(P), 12); });
+T('자르기 (배속)', () => { const P = mk(), c = DC.main(P).clips[0]; DC.setSpeed(c, 2); DC.packMain(P); near(c.dur, 2); const [r] = DC.split(P, [c.id], 1); near(r.in, 2); });
+T('지우면 뒤가 당겨지고 자막이 따라감', () => { const P = mk(); DC.place(P, DC.newClip('text', { start: 9, dur: 1 })); DC.remove(P, [DC.main(P).clips[0].id]); near(DC.total(P), 8); near(P.tracks[1].clips[0].start, 5); });
+T('앞을 다듬으면 얹힌 자막도 당겨짐', () => { const P = mk(); DC.place(P, DC.newClip('text', { start: 6, dur: 1 })); DC.edit(P, () => DC.trim(P, DC.main(P).clips[1].id, 'l', 5, 10)); near(DC.main(P).clips[1].dur, 3); near(DC.main(P).clips[1].in, 1); near(P.tracks[1].clips[0].start, 5); });
+T('겹치면 새 트랙', () => { const P = mk(); DC.place(P, DC.newClip('text', { start: 0, dur: 3 })); DC.place(P, DC.newClip('text', { start: 1, dur: 3 })); DC.place(P, DC.newClip('text', { start: 3, dur: 1 })); assert.equal(P.tracks.length, 3); });
+T('원본 길이를 넘지 않음', () => { const P = mk(), c = DC.main(P).clips[2]; DC.trim(P, c.id, 'r', 99, 6); near(c.dur, 6); DC.trim(P, c.id, 'l', -5, 6); near(c.in, 0); });
+T('키프레임', () => { const c = DC.newClip('image', { dur: 4 }); DC.setKf(c, 'scale', 0, 1, 'linear'); DC.setKf(c, 'scale', 4, 3, 'linear'); near(DC.val(c, 'scale', 2), 2); const P = DC.newProject(); DC.insertMain(P, c, 0); const [r] = DC.split(P, [c.id], 1); near(DC.val(c, 'scale', 1), 1.5); near(DC.val(r, 'scale', 0), 1.5); near(DC.val(r, 'scale', 3), 3); });
+T('전환 모으기', () => { const P = mk(), cs = DC.main(P).clips; cs[0].trans = { id: 'fade', dur: 1 }; let o = DC.collect(P, 3.75); assert.equal(o[0].k, 'trans'); near(o[0].p, .25); o = DC.collect(P, 5); assert.equal(o[0].k, 'clip'); });
+T('무음 찾기', () => { const p = new Uint8Array(1000).fill(100); p.fill(2, 300, 500); const s = DC.silence(p, 0, 10); assert.equal(s.length, 1); near(s[0][0], 3.15); near(s[0][1], 4.85); });
+T('무음 자르기', () => { const P = mk(); DC.place(P, DC.newClip('text', { start: 3.5, dur: .4 })); DC.cutRanges(P, DC.main(P).clips[0].id, [[1, 2], [2.5, 3]]); near(DC.total(P), 10.5); assert.equal(DC.main(P).clips.length, 5); near(DC.main(P).clips[1].in, 2); near(P.tracks[1].clips[0].start, 2); });
+T('SRT 왕복', () => { const L = [{ start: 1.5, dur: 2, text: '안녕하세요' }, { start: 4, dur: 1.25, text: '두 줄\n자막' }]; const b = DC.parseSRT(DC.toSRT(L)); assert.equal(b.length, 2); near(b[1].dur, 1.25); assert.equal(b[1].text, '두 줄\n자막'); assert.equal(DC.parseSRT(DC.toVTT(L)).length, 2); });
+T('대본 나누기', () => { const L = DC.splitScript('오늘은 비와 비율을 배워요. 먼저 비가 무엇인지 알아볼까요? 두 양을 나눗셈으로 비교하는 방법을 함께 살펴봅시다.', 18); assert(L.length >= 4 && L.every((x) => x.length <= 18)); const c = DC.layoutScript(L, [[1, 4], [6, 10]]); assert.equal(c.length, L.length); near(c[0].start, 1); for (let i = 1; i < c.length; i++) assert(c[i].start >= c[i - 1].start + c[i - 1].dur - 1e-6); });
+T('실행 취소', () => { let s = { a: 1 }; const h = new DC.History(() => s, (x) => { s = x; }); h.reset(); s.a = 2; h.push(); s.a = 3; h.push(); h.undo(); assert.equal(s.a, 2); h.undo(); assert.equal(s.a, 1); h.redo(); assert.equal(s.a, 2); assert(h.canRedo); });
+T('시간 표시', () => { assert.equal(DC.tc(61.5, 30), '01:01:15'); assert.equal(DC.clock(3661), '1:01:01'); });
+console.log(`핵심 로직 시험 ${n}개 통과`);
