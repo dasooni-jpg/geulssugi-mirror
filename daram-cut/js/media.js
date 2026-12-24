@@ -62,10 +62,10 @@ async function openImage(m, mime, ext) {
     const url = URL.createObjectURL(m.file), im = new Image(); im.src = url; await im.decode(); const k = Math.max(1, 1600 / Math.max(im.naturalWidth || 800, im.naturalHeight || 800));
     const c = new OffscreenCanvas(Math.round((im.naturalWidth || 800) * k), Math.round((im.naturalHeight || 800) * k)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); bmp = await createImageBitmap(c);
   } else {
-    if ((mime === 'image/gif' || mime === 'image/webp') && G.ImageDecoder) { // 움직이는 그림
+    if ((mime === 'image/gif' || mime === 'image/webp' || (mime === 'image/png' && new TextDecoder('latin1').decode(await m.file.slice(0, 4096).arrayBuffer()).includes('acTL'))) && G.ImageDecoder) { // 움직이는 그림
       try {
         const d = new ImageDecoder({ data: await m.file.arrayBuffer(), type: mime }); await d.tracks.ready; const n = d.tracks.selectedTrack.frameCount;
-        if (n > 1) { let t = 0; m.frames = []; for (let i = 0; i < Math.min(n, 400); i++) { const { image } = await d.decode({ frameIndex: i }); const s = Math.min(1, 720 / Math.max(image.displayWidth, image.displayHeight)); const b = await createImageBitmap(image, { resizeWidth: Math.max(1, Math.round(image.displayWidth * s)), resizeHeight: Math.max(1, Math.round(image.displayHeight * s)) }); const du = (image.duration || 100000) / 1e6; m.frames.push({ t, bmp: b }); t += du; image.close(); } m.loopDur = t; }
+        if (n > 1) { let t = 0; m.frames = []; for (let i = 0; i < Math.min(n, 400); i++) { const { image } = await d.decode({ frameIndex: i }); const s = Math.min(1, (n < 13 ? 1280 : 720) / Math.max(image.displayWidth, image.displayHeight)); const b = await createImageBitmap(image, { resizeWidth: Math.max(1, Math.round(image.displayWidth * s)), resizeHeight: Math.max(1, Math.round(image.displayHeight * s)) }); const du = (image.duration || 100000) / 1e6; m.frames.push({ t, bmp: b }); t += du; image.close(); } m.loopDur = t; }
         d.close();
       } catch (e) { m.frames = null; }
     }
