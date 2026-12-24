@@ -4587,6 +4587,72 @@ function boot() {
   console.log('[카트] 준비 완료 — 즐겁게 달리세요! 🏎️');
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   11. 수업시간 잠금
+   · 선생님이 다람연산에서 "수업시간"을 켜면 그 반의 카트가 몇 초 안에 닫힙니다.
+   · 어느 반인지는 주소로 압니다.
+       ?dpass=kartGP.끝시각.서명.반표시  → 그 반 (다람노트 교사 코드 QR)
+       ?dpass=kartGP.끝시각.서명, ?lock=1 → 원래 반(다람쌤 반)
+     둘 다 없으면 누구 반인지 모르므로 잠그지 않습니다(다른 학교 사람까지 닫히지 않게).
+   · 다람연산 안에서 연 카트는 다람연산이 직접 닫으므로 여기서는 확인하지 않습니다.
+   · 보내는 것은 반 표시뿐입니다. 서버에 연결되지 않으면 지금 상태를 그대로 둡니다.
+   ══════════════════════════════════════════════════════════════════ */
+const classLock = { url: '', on: false, el: null, busy: false };
+function classLockUrl() {
+  const q = new URLSearchParams(location.search);
+  const base = 'https://darammath2.daramnote.com/api/game-lock';
+  const m = /^kartGP\.\d{9,11}\.[0-9a-f]{64}(?:\.(c[a-z0-9]{10}|t[0-9a-f]{12}))?$/.exec(q.get('dpass') || '');
+  if (m) return base + (m[1] ? '?c=' + m[1] : '');
+  return q.get('lock') === '1' ? base : '';
+}
+function classLockSet(on) {
+  if (on === classLock.on) return;
+  classLock.on = on;
+  if (on) {
+    for (const k in keys) keys[k] = false;
+    setPaused(true);                                   // 온라인 경기는 멈출 수 없어 화면만 가림
+    if (audio.ctx) audio.ctx.suspend().catch(() => {});
+    const en = window.__dnLang === 'en';
+    const el = document.createElement('div');
+    el.id = 'classLock';
+    el.setAttribute('role', 'alertdialog');
+    el.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#fff4f2;color:#3b1f1a;display:flex;'
+      + 'flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;touch-action:none;'
+      + 'font-family:"Pretendard Variable",Pretendard,system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    el.innerHTML = '<div style="font-size:60px">📚</div>'
+      + '<h1 style="font-size:25px;margin:12px 0;color:#c0392b">' + (en ? 'It’s class time now' : '지금은 수업시간이에요') + '</h1>'
+      + '<p style="font-size:16px;line-height:1.65;margin:0">'
+      + (en ? 'Your teacher has paused the game.<br>See you at break time!' : '선생님이 게임을 잠시 막아 두었어요.<br>쉬는 시간에 다시 만나요!') + '</p>';
+    document.body.appendChild(el);
+    classLock.el = el;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  } else {
+    if (classLock.el) classLock.el.remove();
+    classLock.el = null;
+    if (audio.on && audio.ctx) audio.ctx.resume().catch(() => {});
+  }
+}
+async function classLockCheck() {
+  if (classLock.busy || document.hidden) return;
+  classLock.busy = true;
+  try {
+    const r = await fetch(classLock.url, { cache: 'no-store', credentials: 'omit' });
+    const d = r.ok ? await r.json() : null;
+    if (d && typeof d.locked === 'boolean') classLockSet(d.locked);
+  } catch (e) { /* 연결이 끊기면 그대로 둠 */ }
+  classLock.busy = false;
+}
+classLock.url = classLockUrl();
+if (classLock.url) {
+  // 잠긴 동안에는 키보드로도 조작할 수 없게 먼저 가로챔
+  for (const t of ['keydown', 'keyup']) document.addEventListener(t, (e) => {
+    if (classLock.on) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) classLockCheck(); });
+  setInterval(classLockCheck, 5000);
+  classLockCheck();
+}
+
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
 else boot();
 </script>
