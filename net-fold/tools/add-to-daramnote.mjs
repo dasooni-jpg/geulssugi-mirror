@@ -12,6 +12,6 @@ function put(name, has, anchor, text) {
 }
 put('영어 소개', `  ${I.id}: { path:`, `  ${I.after}: { path:`, `  ${I.id}: ${JSON.stringify(I.en).replace(/^\{"path":/, '{ path: ')},${nl}`);
 put('영어 이름', `  ${I.id}: "${I.enName}"`, `  ${I.after}: "`, `  ${I.id}: "${I.enName}",${nl}`);
-if (s.includes('KO_APPS')) put('한국어 소개', `KO_APPS.${I.id} = `, `KO_APPS.${I.after} = `, `KO_APPS.${I.id} = ${JSON.stringify(I.ko)};${nl}`);
+if (s.includes('KO_APPS.')) put('한국어 소개', `KO_APPS.${I.id} = `, `KO_APPS.${I.after} = `, `KO_APPS.${I.id} = ${JSON.stringify(I.ko)};${nl}`);
 if (s.includes('const KO_EXTRA')) put('수업 활용', `  "${I.id}": {`, `  "${I.after}": {${nl}    "why"`, `  "${I.id}": ${JSON.stringify(I.extra, null, 2).replace(/\n/g, `${nl}  `)},${nl}`);
 writeFileSync(to, s); console.log(add.length ? '넣음: ' + add.join(', ') : '이미 들어 있음');
