@@ -1,0 +1,16 @@
+/* 아무 그림이나 넣어도 사진 읽기가 멈추지 않는지 확인: node net-fold/test/scan-junk.test.mjs [장수] [from=번호] [그림 폴더] */
+import { createRequire } from 'node:module';
+import { readFileSync, readdirSync } from 'node:fs';
+const { chromium } = (() => { try { return createRequire(import.meta.url)('playwright'); } catch { return createRequire('/opt/')('playwright'); } })();
+const D = new URL('..', import.meta.url), A = process.argv.slice(2), n = +(A.find((a) => /^\d+$/.test(a)) || 24), from = +(A.find((a) => a.startsWith('from=')) || 'from=1').slice(5), dir = A.find((a) => a.includes('/'));
+const b = await chromium.launch(), p = await b.newPage(); for (const f of ['js/core.js', 'js/solid.js', 'js/scan.js']) await p.addScriptTag({ content: readFileSync(new URL(f, D), 'utf8') });
+await p.evaluate(() => { window.read = (c) => { const t = performance.now(), P = NetScan.prepare(c.getContext('2d').getImageData(0, 0, c.width, c.height)), a = NetScan.findAll(P); return { ms: performance.now() - t, a: a.map((q) => { const s = q.solid, k = s ? NetSolid.check(s) : NetCore.check(q.faces); return `${s ? s.kind : '네모' + q.n}:${k.ok ? '돼요' : k.problems[0].type}@${q.quads[0][0].map(Math.round)}`; }) }; }; });
+let bad = 0, slow = 0, found = 0;
+if (dir) for (const f of readdirSync(dir).filter((f) => /\.(png|jpe?g)$/i.test(f)).sort()) { try { const r = await p.evaluate(async (u) => { const i = new Image(); i.src = u; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return read(c); }, 'data:image/png;base64,' + readFileSync(dir + '/' + f).toString('base64')); console.log(f, Math.round(r.ms) + 'ms', r.a.join('  ') || '없음'); } catch (e) { bad++; console.log('X', f, e.message.split('\n').slice(0, 5).join(' ')); } }
+else for (let i = 0; i < n; i++) try {
+  const r = await p.evaluate((s) => { const R = () => ((s = (s * 16807) % 2147483647) / 2147483647), r = (a, b) => a + R() * (b - a), c = document.createElement('canvas'), x = c.getContext('2d'); for (let k = 0; k < 9; k++) R(); c.width = 1000; c.height = 750; x.fillStyle = '#f3efe6'; x.fillRect(0, 0, 1000, 750); x.strokeStyle = '#222'; x.lineWidth = r(1.5, 4);
+    // 네모 줄 하나에 아무 모양이나 아무 데나 붙임 (전개도와 비슷하지만 대부분 말이 안 되는 그림)
+    for (let g = 0; g < 2; g++) { let X = r(40, 120) + g * 480; const Y = r(240, 320), h = r(60, 180), m = 2 + ((R() * 6) | 0), w = Array.from({ length: m }, () => r(28, 80)), at = []; for (const v of w) { x.strokeRect(X, Y, v, h); at.push([X, v]); X += v; } for (let k = 0; k < 2 + ((R() * 3) | 0); k++) { const [q, v] = at[(R() * m) | 0], up = R() < 0.5, y = up ? Y : Y + h, d = (up ? -1 : 1) * r(30, 130), t = (R() * 4) | 0; x.beginPath(); if (t === 3) x.arc(q + v / 2, y + d / 2, Math.abs(d / 2), 0, 7); else { x.moveTo(q, y); if (t) x.lineTo(q + r(-40, 30), y + d); if (t > 1) x.lineTo(q + v / 2, y + d * 1.3); x.lineTo(q + v + r(-30, 40), y + d); x.lineTo(q + v, y); x.closePath(); } x.stroke(); } }
+    return read(c); }, 7919 * (from + i)); slow = Math.max(slow, r.ms); found += r.a.length; } catch (e) { bad++; console.log('X', from + i, e.message.split('\n').slice(0, 5).join(' ')); }
+if (!dir) console.log(`아무 그림 ${n}장: 멈춤 ${bad}, 찾은 것 ${found}, 최대 ${Math.round(slow)}ms`);
+await b.close(); process.exit(bad ? 1 : 0);

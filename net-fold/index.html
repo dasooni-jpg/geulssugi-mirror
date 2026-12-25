@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>다람 전개도</title>
-<meta name="description" content="문제집에 있는 전개도를 사진으로 찍어 바로 접어 보는 수학 도구. 상자가 안 되는 전개도는 까닭도 알려 줌.">
-<meta name="claude:search" content="문제집의 직육면체·정육면체 전개도를 사진으로 찍으면 3D로 접어 보는 수학 도구. 노란 책상 위에서 흰 종이 상자가 접히고, 상자가 안 되면 겹치는 면과 길이가 다른 모서리를 보여 줌. 모눈종이에 직접 그리고 고칠 수 있음. Cube and cuboid net folding simulator with photo recognition.">
+<meta name="description" content="문제집에 있는 전개도를 사진으로 찍어 바로 접어 보는 수학 도구. 직육면체, 각기둥, 원기둥 전개도를 읽고, 안 되는 전개도는 까닭도 알려 줌.">
+<meta name="claude:search" content="문제집의 직육면체·정육면체·각기둥·원기둥 전개도를 사진으로 찍으면 3D로 접어 보는 수학 도구. 노란 책상 위에서 흰 종이 상자가 접히고, 안 되는 전개도면 겹치는 면과 길이가 다른 모서리를 보여 줌. 모눈종이에 직접 그리고 고칠 수 있음. Cube, cuboid, prism and cylinder net folding simulator with photo recognition.">
 <meta name="theme-color" content="#ffcb2e">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
@@ -27,7 +27,7 @@
     <div class="bar">
       <div class="seg" role="group" aria-label="펼친 그림 도구"><button id="mView" aria-pressed="true">보기</button><button id="mEdit" aria-pressed="false">고치기</button></div>
       <div id="viewTools" class="tools">
-        <button data-find="pair" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h6v12H4zM14 6h6v12h-6z"/></svg>마주 보는 면</button><button data-find="edge" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 19 19 5" stroke-width="3.5"/></svg>만나는 모서리</button><button data-find="dot" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/></svg>만나는 점</button>
+        <button data-find="pair" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h6v12H4zM14 6h6v12h-6z"/></svg><span id="nPair">마주 보는 면</span></button><button data-find="edge" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M5 19 19 5" stroke-width="3.5"/></svg>만나는 모서리</button><button data-find="dot" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/></svg>만나는 점</button>
       </div>
       <div id="editTools" class="tools" hidden>
         <button id="eUndo" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4.5 9H14a5 5 0 0 1 0 10h-4"/></svg></button><button id="eRedo" aria-label="다시 하기"><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M19.5 9H10a5 5 0 0 0 0 10h4"/></svg></button><button id="eDel">면 지우기</button><button id="eClear">새로 그리기</button>
@@ -76,11 +76,13 @@
 <dialog id="dSet" class="mini"><div class="top"><h2>설정</h2><button data-close aria-label="닫기"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <label class="opt"><span><b>접기 전에 예상 묻기</b>상자가 될지 먼저 생각한 뒤 접어요.</span><input type="checkbox" id="oAsk"></label>
   <label class="opt"><span><b>면에 이름 쓰기</b>가, 나, 다… 를 면에 써요.</span><input type="checkbox" id="oName"></label>
+  <fieldset class="opt"><legend>문제에 나올 모양</legend><label><input type="checkbox" data-kind="box">정육면체·직육면체</label><label><input type="checkbox" data-kind="prism">각기둥</label><label><input type="checkbox" data-kind="cyl">원기둥</label></fieldset>
   <div class="acts"><button id="oFull">전체 화면으로 보기</button><a id="oLang" href="?lang=en" lang="en">English</a></div>
 </dialog>
 <div id="toast" role="status"></div>
 
 <script src="js/core.js"></script>
+<script src="js/solid.js"></script>
 <script src="js/scan.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/lang.js"></script>
