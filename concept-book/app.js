@@ -1,7 +1,7 @@
 /* 화면 전환, 재생기, 펜, QR. 주소 뒤 이름: #home · #u3 · #u3-2 · #u3-base */
 {
   // 인쇄한 QR 이 가리킬 주소. 실제로 올린 곳에서 열면 그 주소를 저절로 씀.
-  const SITE = 'https://concept-book.daramnote.com/';
+  const SITE = 'https://concept-study.daramnote.com/';
   const inClaude = /claude/.test(location.hostname), local = !/^https?:$/.test(location.protocol) || inClaude || /localhost|127\.0\.0\.1/.test(location.hostname);
   const KEY = 'conceptbook.v2';
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}

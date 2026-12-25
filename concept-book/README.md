@@ -9,7 +9,9 @@
 ## 여는 방법
 - `index.html` 을 더블클릭하면 책장이 열림. 표지 여섯 개가 보이면 성공임.
 - 바로 뽑을 때는 `개념북_6-1_기초.pdf`, `_기본.pdf`, `_심화.pdf` (각 38쪽, A4)를 씀. 양면, 왼쪽 제본.
-- 인쇄한 QR은 `https://concept-book.daramnote.com/` 을 가리킴. **그 주소에 올리기 전에는 열리지 않음.**
+- 실제 주소: https://concept-study.daramnote.com/ (2026-12-25 배포, 워커 이름 `concept-study`). 인쇄한 QR도 이 주소를 가리킴.
+- 앱을 고치면 `node build-cloudflare.mjs concept-book` 으로 만든 워커 파일을 `concept-study` 에 다시 올려야 실제 주소가 바뀜.
+- 이미 뽑은 책의 QR이 죽으니 이 주소와 `#u4-2` 같은 뒤 이름은 바꾸지 않음.
 - 다른 주소에 올리면 그 주소에서 책을 열어 뽑음. QR이 저절로 그 주소로 바뀜.
 
 ## 수업에서 쓰는 단추
