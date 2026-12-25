@@ -23,20 +23,25 @@ function dec(v, d = 2) {
 const hasEnd = (n) => '013678'.includes(String(n).slice(-1));
 const wa = (n) => n + (hasEnd(n) ? "" : "");
 const i_ = (n) => n + (hasEnd(n) ? "" : "");
+const eul = (n) => n + (hasEnd(n) ? "" : "");
+const eun = (n) => n + (hasEnd(n) ? "" : "");
 const ro = (n) => n + ('036'.includes(String(n).slice(-1)) ? "" : "");
+
+const gcd = (a, b) => b ? gcd(b, a % b) : a, lcm = (a, b) => a / gcd(a, b) * b;
+const num = (v) => String(+v.toFixed(4));   // 0.1 + 0.2 같은 꼬리를 없앰
 
 // ── 그리기 도우미 ──
 const R = (x, y, w, h, f, o = {}) => `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="${f}"${o.s ? ` stroke="${o.s}" stroke-width="${o.sw || 2}"` : ''}${o.r ? ` rx="${o.r}"` : ''}${o.d ? ` stroke-dasharray="${o.d}"` : ''}${o.o != null ? ` opacity="${o.o.toFixed(3)}"` : ''}/>`;
 const L = (x1, y1, x2, y2, c = INK, sw = 2, d = '') => `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${c}" stroke-width="${sw}"${d ? ` stroke-dasharray="${d}"` : ''}/>`;
 const T = (x, y, t, o = {}) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.z || 26}" font-weight="${o.w || 600}" fill="${o.f || INK}" text-anchor="${o.a || 'middle'}">${t}</text>`;
 const G = (o, ...c) => o <= 0 ? '' : `<g${o < 1 ? ` opacity="${o.toFixed(3)}"` : ''}>${c.join('')}</g>`;
-const tw = (t, z) => [...String(t)].reduce((n, c) => n + (/[가-힣]/.test(c) ? .89 : c === ' ' ? .25 : /[.,:']/.test(c) ? .32 : /[%m]/.test(c) ? .95 : /[a-z]/.test(c) ? .55 : .64), 0) * z;
+const tw = (t, z) => [...String(t)].reduce((n, c) => n + (/[가-힣]/.test(c) ? .89 : c === ' ' ? .25 : /[.,:']/.test(c) ? .32 : /[%m…]/.test(c) ? .95 : /[a-z]/.test(c) ? .55 : .64), 0) * z;
+const widths = (z, items) => items.map((q) => typeof q !== 'object' ? tw(q, z) : q.n != null ? Math.max(tw(q.n, z * .86), tw(q.d, z * .86)) + z * .2 : tw(q.t, q.z || z));
+const rowW = (z, items) => widths(z, items).reduce((a, b) => a + b, 0) + z * .28 * (items.length - 1);
 // 글과 분수를 한 줄로 늘어놓기. 항목: '글' | {t,f,w} | {n,d,fn,fd}
 function row(x, y, z, items, o = {}) {
   items = items.map((q) => typeof q === 'number' ? String(q) : q);
-  const gap = z * .28, fz = z * .86;
-  const size = items.map((q) => typeof q === 'string' ? tw(q, z) : q.n != null ? Math.max(tw(q.n, fz), tw(q.d, fz)) + z * .2 : tw(q.t, q.z || z));
-  const all = size.reduce((a, b) => a + b, 0) + gap * (items.length - 1);
+  const gap = z * .28, fz = z * .86, size = widths(z, items), all = rowW(z, items);
   let cx = o.a === 'middle' ? x - all / 2 : o.a === 'end' ? x - all : x, out = '';
   items.forEach((q, i) => {
     const m = cx + size[i] / 2;
@@ -46,6 +51,15 @@ function row(x, y, z, items, o = {}) {
     cx += size[i] + gap;
   });
   return out;
+}
+// 길면 max 에 맞게 줄여 가운데에 놓기
+const fit = (x, y, z, items, max, o = {}) => row(x, y, Math.min(z, z * max / rowW(z, items)), items, { a: 'middle', ...o });
+// 나눗셈의 몫을 차례로: 6 ÷ 4 → 6/4 = 3/2 = 1과 1/2
+function quo(a, b, short) {
+  if (a % b === 0) return [String(a / b)];
+  const g = gcd(a, b), A = a / g, B = b / g, mixed = A > B ? [String(Math.floor(A / B)), { n: A % B, d: B }] : null, out = [{ n: a, d: b }];
+  if (short) return mixed || [{ n: A, d: B }];
+  if (g > 1) out.push('=', { n: A, d: B }); if (mixed) out.push('=', ...mixed); return out;
 }
 // 위쪽 묶음 표시
 const brace = (x1, x2, y, c = INK) => `<path d="M${x1.toFixed(1)} ${y + 10}v-10H${x2.toFixed(1)}v10" fill="none" stroke="${c}" stroke-width="2.5"/>`;
@@ -84,7 +98,7 @@ function cube(x, y, z, w, h, d, c, cx, cy, f, o = {}) {
 // ── 단원 등록 ──
 const UNITS = [], MOTIONS = [];
 function unit(u) {
-  u.id = 'u' + u.n; UNITS.push(u);
+  u.sem ||= 1; u.id = 'uv'[u.sem - 1] + u.n; UNITS.push(u);   // 1학기 u1~u6, 2학기 v1~v6
   u.motions.forEach((m, i) => { m.id = `${u.id}-${i + 1}`; m.unit = u; m.page = u.pages.findIndex((p) => p.m.includes(i + 1)) + 2; MOTIONS.push(m); });
 }
 const use = (u) => { ({ a: CMP, b: BASE, al: CMP_L, bl: BASE_L } = u.pal); };

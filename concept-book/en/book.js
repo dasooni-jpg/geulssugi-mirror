@@ -55,6 +55,6 @@ const coverArt = (u) => `<svg class="cv-art" viewBox="0 0 210 297" preserveAspec
 function bookHtml(u, lv) {
   use(u); const keys = [], list = u.pages.map((p) => { const v = VIEW[lv](u, p); if (typeof v === 'string') return v; keys.push([p.t, v.key]); return v.html; });
   list.push(lv === 'base' ? lastPage(u) : keyPage(keys));
-  const wrap = (html, i) => `<article class="page ${lv} ${u.id} p${i} ${i % 2 ? 'right' : 'left'}" style="${paint(u)}">${html}<footer><span>Grade 6 · ${u.t} <em>${LEVELS[lv][0]}</em></span><b>${i}</b></footer></article>`;
-  return `<article class="page cover ${u.id}" style="${paint(u)}">${coverArt(u)}<p class="cv-top">Grade 6 Math · Unit ${u.n}</p><h1>${u.t}</h1><p class="cv-sub pen">${u.sub}</p><p class="cv-lv">${LEVELS[lv][0]}<span>${LEVELS[lv][1]}</span></p></article>` + list.map((h, i) => wrap(h, i + 2)).join('');
+  const wrap = (html, i) => `<article class="page ${lv} ${u.id} p${i} ${i % 2 ? 'right' : 'left'}" style="${paint(u)}">${html}<footer><span>Grade 6-${u.sem} · ${u.t} <em>${LEVELS[lv][0]}</em></span><b>${i}</b></footer></article>`;
+  return `<article class="page cover ${u.id}" style="${paint(u)}">${coverArt(u)}<p class="cv-top">Grade 6 Math · Semester ${u.sem} · Unit ${u.n}</p><h1>${u.t}</h1><p class="cv-sub pen">${u.sub}</p><p class="cv-lv">${LEVELS[lv][0]}<span>${LEVELS[lv][1]}</span></p></article>` + list.map((h, i) => wrap(h, i + 2)).join('');
 }

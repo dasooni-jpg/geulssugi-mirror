@@ -1,4 +1,4 @@
-/* 화면 전환, 재생기, 펜, QR. 주소 뒤 이름: #home · #u3 · #u3-2 · #u3-base */
+/* 화면 전환, 재생기, 펜, QR. 주소 뒤 이름: #home · #u3 · #u3-2 · #u3-base (2학기는 u 대신 v) */
 {
   // 인쇄한 QR 이 가리킬 주소. 실제로 올린 곳에서 열면 그 주소를 저절로 씀.
   const SITE = 'https://concept-study.daramnote.com/';
@@ -14,13 +14,14 @@
   const thumb = (m) => svg(m, m.steps, m.base);
 
   // ── 책장 ──
-  $('shelf').innerHTML = UNITS.map((u) => { use(u); return `<a class="cov ${u.id}" href="#${u.id}" style="${paint(u)}">${coverArt(u)}<span class="cn">${u.n}</span><b>${u.t}</b></a>`; }).join('');
+  const spine = (u) => { use(u); return `<a class="cov ${u.id}" href="#${u.id}" style="${paint(u)}">${coverArt(u)}<span class="cn">${u.n}</span><b>${u.t}</b></a>`; };
+  $('shelf').innerHTML = [1, 2].map((n) => `<section class="shelf s${n}">${UNITS.filter((u) => u.sem === n).map(spine).join('')}<h2>${n}학기</h2></section>`).join('');
 
   // ── 단원 ──
   let unitNow = null;
   function openUnit(u) {
     unitNow = u; use(u);
-    $('un').textContent = `6학년 1학기 ${u.n}단원`; $('ut').textContent = u.t; $('us').textContent = u.sub; $('uart').innerHTML = `<div class="cov ${u.id}">${coverArt(u)}</div>`;
+    $('un').textContent = `6학년 ${u.sem}학기 ${u.n}단원`; $('ut').textContent = u.t; $('us').textContent = u.sub; $('uart').innerHTML = `<div class="cov ${u.id}">${coverArt(u)}</div>`;
     $('ulist').innerHTML = u.motions.map((m) => `<a href="#${m.id}">${thumb(m)}<b>${m.title}</b><span>${m.sub}</span></a>`).join('');
     $('ulv').innerHTML = Object.entries(LEVELS).map(([k, [n, d]]) => `<a href="#${u.id}-${k}"><div class="peek"><div>${bookPage(u, k)}</div></div><b>${n}</b><span>${d}</span></a>`).join('');
     qrs($('ulv'));
@@ -53,7 +54,8 @@
   function stop() { playing = false; if (raf) cancelAnimationFrame(raf); raf = 0; if (m) icon(); }
   const toggle = () => { if (playing) stop(); else { if (s >= m.steps) { s = 0; clearInk(); } run(m.steps); } };
   // 다음: 한 장면만 움직이고 멈춤(설명하며 넘기기)
-  const next = () => { const from = Math.floor(s + .001); if (from >= m.steps) return; s = from; run(from + 1); };
+  // 움직이는 중에 또 누르면 이 장면을 끝내고 다음 장면으로 넘어감
+  const next = () => { const from = playing ? Math.ceil(s) || 1 : Math.floor(s + .001); if (from >= m.steps) { if (playing) { stop(); s = m.steps; draw(); icon(); } return; } s = from; run(from + 1); };
   const prev = () => { stop(); s = Math.max(1, Math.ceil(s - .001) - 1); shown = -1; draw(); icon(); };
   const jump = (i) => { stop(); s = i; shown = -1; run(i + 1); };
 
@@ -127,7 +129,7 @@
 
   // ── 주소 뒤 이름으로 화면 고르기 ──
   function show() {
-    const id = location.hash.slice(1), hit = byId(id), bk = id.match(/^(u\d)-(easy|base|hard)$/), u = UNITS.find((q) => q.id === (bk ? bk[1] : id)); stop();
+    const id = location.hash.slice(1), hit = byId(id), bk = id.match(/^([uv]\d)-(easy|base|hard)$/), u = UNITS.find((q) => q.id === (bk ? bk[1] : id)); stop();
     if (id === 'book') { location.replace('#u4-base'); return; }
     if (body.classList.contains('bigview') && !hit) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); small(); }
     document.title = '움직이는 수학 개념북';

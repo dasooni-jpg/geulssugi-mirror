@@ -17,7 +17,7 @@ const PATCH = {   // 파일: [[원본 코드, 바꿀 코드], …] 원본에 없
   core: [[': .64), 0) * z', ': /[a-z]/.test(c) ? .55 : .64), 0) * z'], ["'ko-KR'", "'en-US'"],
     ["const NM = [", "const NP = ['', '', '', 'triangle', 'square', 'pentagon', 'hexagon', 'heptagon', 'octagon', 'nonagon'];\nconst n_ = (v, one, many) => `${v} ${+v === 1 ? one : many}`, c_ = (v, one, many) => +v === 1 ? one : many, l_ = (v) => v.replace(/(^|>)([A-Z])/, (_, a, b) => a + b.toLowerCase());\nconst NM = ["]],
   app: [["' ' + q.unit", "(q.unit === '%' ? '' : ' ') + q.unit"]],
-  book: [['<span>6-1 ${u.t}', '<span>Grade 6 · ${u.t}']],
+  book: [['<span>6-${u.sem} ${u.t}', '<span>Grade 6-${u.sem} · ${u.t}']],
   u2: [['NM[p.n]}각형', 'NP[p.n]}각형'], ['NM[n]}각형', 'NP[n]}각형'], ["`${NM[p.n]}각기둥`, { a: 'start', z: 58", "NM[p.n][0].toUpperCase() + NM[p.n].slice(1) + ' prism', { a: 'start', z: 33"], ["172, '직사각형'", "172, 'rectangles'"],
     ["'1개', '삼각형'", "'1', 'Triangles'"], ["T(462, 106, '밑면'", "T(462, 106, 'Base'"], ["T(462, 156, '옆면'", "T(462, 156, 'Sides'"], ['T(560, 106,', 'T(584, 106,'], ['T(560, 156,', 'T(584, 156,'], ['T(560, 206,', 'T(584, 206,']],
   u4: [["[[`${p.a} 대 `, p.b, ''], [`${wa(p.a)} `, p.b, '의 비'], ['', p.b, `에 대한 ${p.a}의 비`], [`${p.a}의 `, p.b, '에 대한 비']]", "[[`${p.a} to `, p.b, ''], [`the ratio of ${p.a} to `, p.b, ''], [`${p.a} for every `, p.b, ''], [`${p.a} compared with `, p.b, '']]"],
@@ -26,6 +26,9 @@ const PATCH = {   // 파일: [[원본 코드, 바꿀 코드], …] 원본에 없
     ["T(150, 60, '비교하는 양'", "T(150, 60, 'Compared'"], ["T(150, 118, '기준량'", "T(150, 118, 'Base'"], ["n: '비교하는 양', d: '기준량'", "n: 'compared', d: 'base'"],
     ["[{ t: '100칸', f: BASE }, '중', { t: `${Math.round(n * k(s, 2.1, 2.9))}칸`, f: CMP, z: 40, w: 800 }]", "[{ t: Math.round(n * k(s, 2.1, 2.9)), f: CMP, z: 40, w: 800 }, 'out of', { t: '100', f: BASE }]"],
     ['<b>비</b>라고', '<b>ratio</b>라고'], ['<b>비율</b>이라고', '<b>value of the ratio</b>이라고'], ['<b>백분율</b>이라고', '<b>percentage</b>이라고']],
+  v1: [["T(22, y2 + 8, '시간'", "T(22, y2 + 8, 'Time'"]],
+  v3: [["`${l + 1}층`, { a: 'start', z: 30", "`${l + 1}층`, { a: 'start', z: 22"]],
+  v6: [["T(X, y + 9, n, { a: 'start', z: 28", "T(X, y + 9, n, { a: 'start', z: 24"]],
   index: [['<html lang="ko">', '<html lang="en">'], [LANG, LANG.replace('en/index.html', '../index.html').replaceAll('"en"', '"ko"').replace('English', 'Korean-link')]],
 };
 const T = { '': new Map() }, used = new Set(), missing = new Map();
@@ -77,7 +80,7 @@ function js(src, file) {
 }
 
 const patched = (f, src) => (PATCH[f] || []).reduce((s, [a, b]) => { if (!s.includes(a)) throw new Error(`PATCH ${f}: 원본에서 찾지 못함 → ${a}`); return s.replaceAll(a, b); }, src);
-const files = ['core', 'book', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'app'], made = {};
+const files = ['core', 'book', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'app'], made = {};
 for (const f of files) made[f + '.js'] = js(patched(f, rd(f + '.js')), f);
 made['index.html'] = words(patched('index', rd('index.html')), 'index').replaceAll('Korean-link', '한국어');
 if (missing.size) {
