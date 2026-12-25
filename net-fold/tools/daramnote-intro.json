@@ -3,40 +3,91 @@
   "id": "netfold",
   "enName": "Daram Nets",
   "en": {
-    "path": "net-fold", "cat": "study", "en": true, "grades": "Grades 5-6 (Math)",
-    "tag": "Take a photo of a printed net and fold it into a 3D box",
-    "intro": "Daram Nets reads a cube or cuboid net from a photo of a workbook page and folds it on screen. Students guess first whether the net makes a box, then fold it with a slider and turn it around. When a net does not work, the app marks the faces or edges that cause the problem and explains why.",
-    "features": ["Finds several nets in one photo; draw a frame around a net if the app misses it", "Fold all at once or one face at a time, and turn the box from any side", "Clear reasons when a net fails: overlapping faces, edges of different lengths, or a face in the wrong place", "Find opposite faces, matching edges and points that meet", "All 11 cube nets, cuboid nets, random quiz nets and a grid to draw your own", "Photos are read on the device and are never uploaded or saved"],
-    "classroom": "Show a workbook problem on the board, let students vote yes or no, then fold it together. Works well for the net lessons in a cuboid unit and for checking homework answers."
+    "path": "net-fold",
+    "cat": "study",
+    "en": true,
+    "grades": "Grades 5-6 (Math)",
+    "tag": "Take a photo of a printed net and fold it into a 3D solid",
+    "intro": "Daram Nets reads the net of a cuboid, prism, cylinder, pyramid or cone from a photo of a workbook page and folds it on screen. Students guess first whether the net works, then fold it with a slider and turn it around. When a net does not work, the app marks the faces or edges that cause the problem and explains why.",
+    "features": [
+      "Finds several nets in one photo; draw a frame around a net if the app misses it",
+      "Fold all at once or one face at a time, and turn the solid from any side",
+      "Clear reasons when a net fails, such as overlapping faces, edges of different lengths, or a base in the wrong place",
+      "Find opposite faces, matching edges and points that meet",
+      "All 11 cube nets, examples of prisms, cylinders, pyramids and cones, random quiz nets, and a grid to draw your own cuboid nets",
+      "Photos are read on the device and are never uploaded or saved"
+    ],
+    "classroom": "Show a workbook problem on the board, let students vote yes or no, then fold it together. Works well for lessons on nets of cuboids, prisms, cylinders, pyramids and cones, and for checking homework answers."
   },
   "ko": {
     "grades": "5~6학년 (수학)",
-    "tag": "문제집 전개도를 사진으로 찍어 상자로 접어 보는 앱",
-    "intro": "다람 전개도는 문제집에 있는 정육면체·직육면체 전개도를 사진으로 찍으면 화면에서 상자로 접어 주는 앱입니다. 접기 전에 상자가 될지 먼저 예상하고, 막대를 밀어 천천히 접으며 확인합니다. 상자가 되지 않는 전개도는 어느 면과 모서리가 문제인지 색으로 표시하고 까닭을 알려 줍니다.",
-    "features": ["한 장에 있는 여러 전개도를 찾아 눌러서 고르기. 못 찾으면 손으로 네모를 그려 감싸기", "한꺼번에 접기와 한 면씩 접기, 상자를 끌어서 돌려 보기", "안 되는 까닭 알려 주기. 겹치는 면, 길이가 다른 모서리, 어긋난 자리", "마주 보는 면, 만나는 모서리, 만나는 점 찾기", "정육면체 전개도 11가지와 무작위 문제, 모눈에 직접 그리기", "사진은 기기 안에서만 읽고 보내거나 저장하지 않음. 한국어·영어 화면"],
-    "classroom": "직육면체 단원에서 전개도를 배울 때 씁니다. 전자칠판에 문제집 전개도를 띄워 될지 안 될지 손을 들게 한 다음 함께 접어 봅니다. 학생이 태블릿으로 자기 문제집을 찍어 답을 확인할 때도 좋습니다."
+    "tag": "문제집 전개도를 사진으로 찍어 입체로 접어 보는 앱",
+    "intro": "다람 전개도는 문제집에 있는 전개도를 사진으로 찍으면 화면에서 입체로 접어 주는 앱입니다. 정육면체와 직육면체는 물론 각기둥, 원기둥, 각뿔, 원뿔 전개도도 읽습니다. 접기 전에 될지 안 될지 먼저 예상하고, 막대를 밀어 천천히 접으며 확인합니다. 안 되는 전개도는 어느 면과 모서리가 문제인지 색으로 표시하고 까닭을 알려 줍니다.",
+    "features": [
+      "한 장에 있는 여러 전개도를 찾아 눌러서 고르기. 못 찾으면 손으로 네모를 그려 감싸기",
+      "한꺼번에 접기와 한 면씩 접기, 접은 입체를 끌어서 돌려 보기",
+      "안 되는 까닭 알려 주기. 겹치는 면, 길이가 다른 모서리, 잘못 놓인 밑면",
+      "마주 보는 면, 만나는 모서리, 만나는 점 찾기",
+      "정육면체 전개도 11가지, 각기둥·원기둥·각뿔·원뿔 예시와 무작위 문제, 모눈에 직육면체 전개도 직접 그리기",
+      "사진은 기기 안에서만 읽고 보내거나 저장하지 않음. 한국어·영어 화면"
+    ],
+    "classroom": "5학년 직육면체 단원과 6학년 각기둥과 각뿔, 원기둥·원뿔·구 단원에서 씁니다. 전자칠판에 문제집 전개도를 띄워 될지 안 될지 손을 들게 한 다음 함께 접어 봅니다. 학생이 태블릿으로 자기 문제집을 찍어 답을 확인할 때도 좋습니다."
   },
   "extra": {
-    "why": ["전개도 문제는 답만 알려 주면 왜 그런지 알기 어렵습니다. 종이를 하나하나 오려 접어 보기에는 시간이 모자랍니다. 다람 전개도는 풀던 문제를 그대로 찍어 접어 보게 해서, 머릿속으로 접은 모양과 실제 모양을 바로 견줄 수 있게 만들었습니다."],
-    "details": [
-      ["먼저 예상하기", "전개도가 나오면 상자가 될지 묻습니다. 예, 아니요를 고른 뒤 접히므로 생각할 틈이 생깁니다. 설정에서 끌 수 있습니다."],
-      ["천천히 접기", "막대를 밀면 접힌 정도가 바뀝니다. 한 면씩 접기를 켜면 어느 면이 어디로 가는지 차례로 볼 수 있습니다."],
-      ["안 되는 까닭", "겹치는 면이나 길이가 맞지 않는 모서리를 빨간색으로 보여 주고, 몇 칸과 몇 칸이 만나서 안 되는지 글로 알려 줍니다."],
-      ["마주 보는 면과 만나는 모서리", "상자가 된 다음 면, 모서리, 점을 누르면 짝을 찾아 줍니다. 문제집에서 자주 묻는 내용입니다."],
-      ["직접 그리기", "모눈에 면을 그리거나 찍은 전개도를 고쳐서 다시 접을 수 있습니다. 안 되는 전개도를 되는 전개도로 고치는 활동에 알맞습니다."]
+    "why": [
+      "전개도 문제는 답만 알려 주면 왜 그런지 알기 어렵습니다. 종이를 하나하나 오려 접어 보기에는 시간이 모자랍니다. 다람 전개도는 풀던 문제를 그대로 찍어 접어 보게 해서, 머릿속으로 접은 모양과 실제 모양을 바로 견줄 수 있게 만들었습니다."
     ],
-    "prep": ["카메라가 있는 태블릿이나 휴대전화, 또는 전자칠판에 연결한 컴퓨터", "전개도 문제가 있는 문제집이나 학습지", "모눈종이와 가위(직접 접어 견주어 볼 때)"],
+    "details": [
+      [
+        "먼저 예상하기",
+        "전개도가 나오면 접어서 입체가 될지 묻습니다. 예, 아니요를 고른 뒤 접히므로 생각할 틈이 생깁니다. 설정에서 끌 수 있습니다."
+      ],
+      [
+        "천천히 접기",
+        "막대를 밀면 접힌 정도가 바뀝니다. 한 면씩 접기를 켜면 어느 면이 어디로 가는지 차례로 볼 수 있습니다."
+      ],
+      [
+        "안 되는 까닭",
+        "겹치는 면이나 길이가 맞지 않는 모서리를 빨간색으로 보여 주고 까닭을 글로 알려 줍니다. 원기둥은 원의 둘레와 옆면의 가로를, 원뿔은 원의 둘레와 부채꼴의 둥근 선을 견주어 줍니다."
+      ],
+      [
+        "마주 보는 면과 만나는 모서리",
+        "다 접은 다음 면, 모서리, 점을 누르면 짝을 찾아 줍니다. 문제집에서 자주 묻는 내용입니다."
+      ],
+      [
+        "직접 그리기",
+        "모눈에 면을 그리거나 찍은 전개도를 고쳐서 다시 접을 수 있습니다. 직육면체 전개도만 그리고 고칠 수 있습니다. 안 되는 전개도를 되는 전개도로 고치는 활동에 알맞습니다."
+      ]
+    ],
+    "prep": [
+      "카메라가 있는 태블릿이나 휴대전화, 또는 전자칠판에 연결한 컴퓨터",
+      "전개도 문제가 있는 문제집이나 학습지",
+      "모눈종이와 가위(직접 접어 견주어 볼 때)"
+    ],
     "flowTitle": "전개도 수업 40분 흐름 예시",
     "flow": [
-      ["예상하기(7분)", "전자칠판에 전개도를 하나씩 띄우고 될지 안 될지 손으로 표시합니다. 접어서 확인합니다."],
-      ["까닭 말하기(10분)", "안 되는 전개도를 보고 왜 안 되는지 짝에게 설명합니다. 그다음 앱의 설명과 견줍니다."],
-      ["찍어서 확인하기(13분)", "문제집을 먼저 풀고, 헷갈린 문제만 찍어 접어 봅니다."],
-      ["고쳐 그리기(10분)", "안 되는 전개도의 면 하나를 옮겨 되는 전개도로 고칩니다. 방법이 여러 가지인지 나눕니다."]
+      [
+        "예상하기(7분)",
+        "전자칠판에 전개도를 하나씩 띄우고 될지 안 될지 손으로 표시합니다. 접어서 확인합니다."
+      ],
+      [
+        "까닭 말하기(10분)",
+        "안 되는 전개도를 보고 왜 안 되는지 짝에게 설명합니다. 그다음 앱의 설명과 견줍니다."
+      ],
+      [
+        "찍어서 확인하기(13분)",
+        "문제집을 먼저 풀고, 헷갈린 문제만 찍어 접어 봅니다."
+      ],
+      [
+        "고쳐 그리기(10분)",
+        "안 되는 전개도의 면 하나를 옮겨 되는 전개도로 고칩니다. 방법이 여러 가지인지 나눕니다."
+      ]
     ],
     "tips": [
       "종이를 똑바로 내려다보고 전개도가 크게 나오도록 찍으면 잘 찾습니다. 흐리거나 어두우면 못 찾을 수 있습니다.",
       "길이나 모양을 잘못 읽을 때가 있습니다. 접기 전에 문제집 그림과 같은지 보고, 다르면 고치기를 누르세요.",
-      "정육면체와 직육면체 전개도만 다룹니다. 각기둥, 각뿔, 원기둥 전개도는 읽지 못합니다.",
+      "정육면체, 직육면체, 각기둥, 원기둥, 각뿔, 원뿔 전개도를 읽습니다. 직접 그리기와 고치기는 직육면체만 됩니다.",
+      "무작위 문제는 처음에 직육면체만 나옵니다. 각기둥, 원기둥, 각뿔, 원뿔은 설정에서 켜세요.",
       "접을 때 종이 소리가 납니다. 조용히 쓰려면 위쪽 스피커 단추를 누르세요."
     ]
   }

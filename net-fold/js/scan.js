@@ -1,6 +1,7 @@
 /*
  * 사진에서 전개도 찾기 (모두 이 기기 안에서 계산함. 서버·AI 호출 없음)
  *  1) 어두운 선만 남김  2) 기울기·원근을 바로 폄  3) 가로선·세로선을 찾음
+ *  각뿔·원뿔은 scan-horn.js 가 따로 읽음
  *  4) 선으로 둘러싸인 네모를 면으로 봄  5) 모눈 칸 길이로 맞춤
  */
 (function (g) {
@@ -50,8 +51,11 @@
     return { list, at: (x, y) => lab[((y / r) | 0) * cw + ((x / r) | 0)] };
   }
 
+  // 비스듬하게 놓인 가는 토막인지
+  const thin = (px, W) => { let x = 0, y = 0, a = 0, b = 0, c = 0; const n = px.length; for (const k of px) { x += k % W; y += (k / W) | 0; } x /= n; y /= n; for (const k of px) { const u = (k % W) - x, v = ((k / W) | 0) - y; a += u * u; b += u * v; c += v * v; } const t = (a + c) / 2, d = Math.hypot((a - c) / 2, b); return Math.sqrt(Math.max(0, t - d) / (t + d)) < 0.5 && n > Math.PI * 4 * Math.sqrt(Math.max(0, t * t - d * d)) / n * 0.7; };
   // 면 안의 글자처럼 작고 뭉툭한 덩어리를 지움 (점선 토막은 가늘어서 남음)
-  function dropText(R, W, H, S) {
+  function dropText(R, W, H, S, slant) { // slant: 비스듬한 점선 토막도 남김
+    const least = slant ? 0.018 : 0.012;
     const seen = new Uint8Array(W * H), st = [];
     for (let s = 0; s < R.length; s++) {
       if (!R[s] || seen[s]) continue;
@@ -61,7 +65,7 @@
         for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const X = x + u, Y = y + v; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const k = Y * W + X; if (R[k] && !seen[k]) { seen[k] = 1; st.push(k); px.push(k); } }
       }
       const w = x1 - x0 + 1, h = y1 - y0 + 1, big = Math.max(w, h), small = Math.min(w, h);
-      if (big < S * 0.1 && small > S * 0.012 && small > big * 0.45) for (const k of px) R[k] = 0;
+      if (big < S * 0.1 && small > S * least && small > big * 0.45 && !(slant && thin(px, W))) for (const k of px) R[k] = 0;
     }
   }
 
@@ -252,7 +256,7 @@
       if (leak || n < T * T * 0.004) continue;
       const ys = [...L.keys()], lo = Math.min(...ys), hi = Math.max(...ys); if (top ? y1 - hi > d + T * 0.025 : lo - y2 > d + T * 0.025) continue; // 띠에 닿아 있어야 함
       const pts = []; for (const [y, [a, b]] of L) pts.push([a, y], [b, y]); const h = hull(pts); let ar = 0, pe = 0; h.forEach((p, i) => { const q = h[(i + 1) % h.length]; ar += (p[0] * q[1] - q[0] * p[1]) / 2; pe += span(p, q); });
-      if (n < ar * 0.6) continue; const wide = Math.max(...h.map((p) => p[0])) - Math.min(...h.map((p) => p[0])), g = d + Math.max(1, T / 380); // g: 벽 두께의 반
+      if (n < ar * 0.6 || [...L.values()].reduce((s, [a, b]) => s + b - a, 0) < ar * 0.94 /* 귀퉁이가 팬 모양은 밑면이 아님 */) continue; const wide = Math.max(...h.map((p) => p[0])) - Math.min(...h.map((p) => p[0])), g = d + Math.max(1, T / 380); // g: 벽 두께의 반
       const round = 4 * Math.PI * ar / pe / pe;
       out.push({ top, n, hull: h, grow: g, round, wide, tall: hi - lo, c: [(Math.min(...h.map((p) => p[0])) + Math.max(...h.map((p) => p[0]))) / 2, (lo + hi) / 2], rad: Math.sqrt(ar / Math.PI) + g });
     }
@@ -265,9 +269,9 @@
     const n = v.length; if (n > 8) return null; const L = v.map((i, k) => {
       const a = h[i], b = h[v[(k + 1) % n]], l = span(a, b), u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], q = []; for (let j = 0; j < h.length; j++) { const p = h[j], r = h[(j + 1) % h.length], m = Math.max(1, Math.ceil(span(p, r) / 2)); for (let z = 0; z < m; z++) { const x = [p[0] + (r[0] - p[0]) * z / m, p[1] + (r[1] - p[1]) * z / m], t = (x[0] - a[0]) * u[0] + (x[1] - a[1]) * u[1]; if (t > l * 0.15 && t < l * 0.85 && dist(x, a, b) < T * 0.02) q.push(x); } }
       if (q.length < 3) return { p: a, u }; const m = [avg(q.map((p) => p[0])), avg(q.map((p) => p[1]))]; let xx = 0, xy = 0, yy = 0; for (const p of q) { xx += (p[0] - m[0]) ** 2; xy += (p[0] - m[0]) * (p[1] - m[1]); yy += (p[1] - m[1]) ** 2; } const t = Math.atan2(2 * xy, xx - yy) / 2, w = [Math.cos(t), Math.sin(t)]; return { p: m, u: w[0] * u[0] + w[1] * u[1] < 0 ? [-w[0], -w[1]] : w }; });
-    for (const l of L) l.p = [l.p[0] + l.u[1] * cap.grow, l.p[1] - l.u[0] * cap.grow]; // 선 두께의 반만큼 밖으로
+    for (const l of L) { const k = cap.grow ?? cap.d * (Math.abs(l.u[0]) + Math.abs(l.u[1])) + cap.lw; l.p = [l.p[0] + l.u[1] * k, l.p[1] - l.u[0] * k]; } // 선 두께의 반만큼 밖으로
     const P = L.map((b, k) => { const a = L[(k + n - 1) % n], z = a.u[0] * b.u[1] - a.u[1] * b.u[0]; if (Math.abs(z) < 0.1) return null; const t = ((b.p[0] - a.p[0]) * b.u[1] - (b.p[1] - a.p[1]) * b.u[0]) / z; return [a.p[0] + a.u[0] * t, a.p[1] + a.u[1] * t]; });
-    return P.some((p, i) => !p || span(p, h[v[i]]) > T * 0.05) ? null : P;
+    return P.some((p, i) => !p || span(p, h[v[i]]) > T * (cap.d == null ? 0.05 : 0.11)) ? null : P;
   }
   // 선으로 둘러싸인 넓이의 비율
   function closed(R, W, H) {
@@ -361,10 +365,20 @@
       }
       tries.push(flat);
     }
+    // 비스듬한 선이 많은 각뿔·원뿔: 펴지 않은 그림에서 둘러싸인 면들로 읽음
+    if (g.NetHorn && (!best || best.n !== 6 || best.score < 0.74)) {
+      const S = Math.min(560, Math.max(half * 2, 420)) / (half * 2), W = Math.round(box.w * S) + 12, H = Math.round(box.h * S) + 12, back = (x, y) => [(x - 6) / S + box.x, (y - 6) / S + box.y]; let horn = null;
+      for (const th of opt.levels) {
+        const R = new Uint8Array(W * H); let ink = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const [fx, fy] = back(x + 0.5, y + 0.5), a = Math.floor(fx), b = Math.floor(fy); if (a < box.x || b < box.y || a >= box.x + box.w - 1 || b >= box.y + box.h - 1 || (opt.only && !opt.only(Math.round(fx), Math.round(fy)))) continue; const p = fx - a, q = fy - b, o = b * sw + a; if ((dark[o] * (1 - p) + dark[o + 1] * p) * (1 - q) + (dark[o + sw] * (1 - p) + dark[o + sw + 1] * p) * q > th) { R[y * W + x] = 1; ink++; } }
+        if (ink < W * 2 || ink > W * H * 0.4) continue; // 뾰족한 면 안의 글자는 선에 붙기 쉬워 먼저 지움
+        const T = Math.max(W, H), raw = R.slice(); dropText(R, W, H, T, true); for (const q of opt.quick && !opt.noText ? [R] : [R, raw]) { const r = g.NetHorn.read({ R: q, W, H, T, back }, { thick, hull, polygon, unit, tidy }); if (r && (!horn || r.score > horn.score)) horn = r; if (horn && horn.sure > 0.8) break; } if (horn && horn.sure > 0.84) break;
+      }
+      if (horn && horn.score > 0.6 && (!best || horn.score > best.score - 0.05)) { best = horn; if (horn.sure > 0.82) return best; }
+    }
     // 밑면이 네모가 아니면 각기둥·원기둥으로도 읽어 봄
     // 글줄처럼 둘러싸인 넓은 곳이 없으면 전개도가 아니므로 건너뜀
     const row = (F) => ['x', 'y'].some((a) => F.every((f) => f[a] === F[0][a])); // 네모가 한 줄로만 늘어섬 → 각기둥의 옆면일 수 있음
-    if (!best || best.n !== 6 || best.score < 0.74 || row(best.faces)) {
+    if (!best || best.n !== 6 || best.score < 0.74 || (best.faces && row(best.faces))) {
       const tune = opt.quick ? [[0.004, 0.035, 0.06]] : [[0.004, 0.035, 0.06], [0.008, 0.035, 0.06]], ok = opt.quick ? tries : tries.filter((_, i) => i < 3);
       for (const k of [null, false, true]) for (const t of ok) { if ((t.hole ??= closed(t.R, t.W, t.H)) < 0.16) continue; const f = k == null ? t : t.again(k), s = f && readSolid(f, tune); if (s && (!best || (!best.solid && (best.n !== 6 || best.score < 0.6 || row(best.faces) || s.score > 0.74)) || (best.solid && s.score > best.score))) best = s; if (best && best.solid && best.sure > 0.85) return best; }
     }
@@ -390,7 +404,7 @@
         const B = blobs(ink, w, h, r);
         const cand = B.list.filter((b) => Math.max(b.w, b.h) > big * 0.09 && Math.min(b.w, b.h) > big * 0.05 && Math.max(b.w, b.h) < Math.min(b.w, b.h) * 5.5 /* 글줄 빼기 */).map((b) => ({ ...b, page: b.w * b.h > w * h * 0.62 && b.w > w * 0.8 && b.h > h * 0.8 })).sort((a, b) => a.page - b.page || b.w * b.h - a.w * a.h).slice(0, 14);
         for (const b of cand) {
-          if (found.some((f) => f.n === 6 && (iou(f.box, b) > 0.7 || b.page))) continue; // 종이 테두리는 다른 것을 못 찾았을 때만
+          if (found.some((f) => (f.n === 6 || (f.solid && f.score > 0.8)) && (iou(f.box, b) > 0.7 || b.page))) continue; // 종이 테두리는 다른 것을 못 찾았을 때만
           const pad = Math.round(r / 2), box = clip({ x: b.x - pad, y: b.y - pad, w: b.w + pad * 2, h: b.h + pad * 2 }, w, h);
           // 접는 점선은 겉선과 떨어져 있어 따로 떨어진 작은 조각으로 잡힘 → 이웃한 큰 덩어리만 빼고 함께 읽음
           const only = (x, y) => { const q = B.at(x, y); if (q === b.id || q < 0) return true; const o = B.list[q]; return o.x >= b.x && o.y >= b.y && o.x + o.w <= b.x + b.w && o.y + o.h <= b.y + b.h; };

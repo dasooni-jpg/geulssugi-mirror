@@ -2,6 +2,7 @@ const KINDS = ['page', 'close', 'tabs', 'dims', 'dark', 'note'];
 // 시험용 가짜 문제집 사진 (정답을 알고 있어 자동으로 채점할 수 있음)
 function rng(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return ((s >>> 8) & 0xffffff) / 0x1000000; }; }
 function sameNet(a, b) { // 배율만 다른 것은 같은 것으로 봄
+  if (!a || !b) return false; // 다른 입체로 읽음
   a = NetCore.normalize(a); b = NetCore.normalize(b); if (a.length !== b.length) return false;
   const k = NetCore.extent(a).w / NetCore.extent(b).w;
   return a.every((f, i) => ['x', 'y', 'w', 'h'].every((q) => Math.abs(f[q] - b[i][q] * k) < 0.01 * k + 1e-6));
@@ -13,7 +14,7 @@ function makePhoto(style, seed, solid) {
   g.fillStyle = '#222'; g.font = '30px sans-serif'; g.fillText('활동 3  직육면체의 전개도를 모두 찾아 기호를 써 보세요.', 90, 90);
   const nets = [], count = 1 + Math.floor(R() * 3), slot = (W - 160) / count;
   for (let k = 0; k < count; k++) {
-    if (solid) { nets.push(drawSolid(g, R, 80 + slot * k, 200, slot, 640, 80, { ink: style === 'pencil' ? '#55565c' : '#1b1b1b', lw: style === 'pencil' ? 3.4 : 2.6, dash: style === 'solid' || style === 'pencil' ? [] : [9, 7], col: style === 'fill' ? '#ffe2b8' : null, wob: style === 'pencil' ? 3 : 0, max: 95 })); continue; }
+    if (solid) { nets.push(drawSolid(g, R, 80 + slot * k, 200, slot, 640, 80, { ink: style === 'pencil' ? '#55565c' : '#1b1b1b', lw: style === 'pencil' ? 3.4 : 2.6, dash: style === 'solid' || style === 'pencil' ? [] : [9, 7], col: style === 'fill' ? '#ffe2b8' : null, wob: style === 'pencil' ? 3 : 0, max: 95 }, solid)); continue; }
     const dim = [0, 0, 0].map(() => 1 + Math.floor(R() * 4)), cube = R() < 0.25, d = cube ? [1, 1, 1] : dim;
     const faces = R() < 0.6 ? NetCore.randomNet(...d, R) : NetCore.randomWrong(...(cube ? [2, 2, 2] : d), R);
     const e = NetCore.extent(faces), u = Math.min((slot - 90) / e.w, 620 / e.h, cube ? 95 : 70), ox = 80 + slot * k + (slot - e.w * u) / 2, oy = 200 + (640 - e.h * u) / 2;
@@ -61,16 +62,16 @@ function drawResult(style, seed) {
   return s.canvas.toDataURL('image/png');
 }
 
-// 각기둥·원기둥 전개도 하나를 문제집처럼 그림
-function drawSolid(g, R, X0, Y0, sw, sh, m, o) {
-  const N = NetSolid, ok = R() < 0.6, net = R() < 0.35 ? N.randomCyl(R, ok) : (() => { for (;;) { const q = N.randomPrism(R, ok); if (q.links.filter((l) => l[2] === Math.PI / 2).length === 2) return q; } })(), e = N.extent(net), u = Math.min((sw - m) / e.w, (sh - m) / e.h, o.max), ox = X0 + (sw - e.w * u) / 2, oy = Y0 + (sh - e.h * u) / 2, P = (p) => [ox + p[0] * u, oy + p[1] * u], w = () => (R() - 0.5) * 2 * o.wob, chk = N.check(net);
+// 각기둥·원기둥·각뿔·원뿔 전개도 하나를 문제집처럼 그림
+function drawSolid(g, R, X0, Y0, sw, sh, m, o, shape) { // shape: 'horn' 이면 각뿔·원뿔
+  const N = NetSolid, ok = R() < 0.6, net = shape === 'horn' ? (R() < 0.35 ? N.randomCone(R, ok) : N.randomPyr(R, ok)) : R() < 0.35 ? N.randomCyl(R, ok) : (() => { for (;;) { const q = N.randomPrism(R, ok); if (q.links.filter((l) => l[2] === Math.PI / 2).length === 2) return q; } })(), e = N.extent(net), u = Math.min((sw - m) / e.w, (sh - m) / e.h, o.max), ox = X0 + (sw - e.w * u) / 2, oy = Y0 + (sh - e.h * u) / 2, P = (p) => [ox + p[0] * u, oy + p[1] * u], w = () => (R() - 0.5) * 2 * o.wob, chk = N.check(net);
   const line = (a, b) => { g.beginPath(); g.moveTo(a[0] + w(), a[1] + w()); g.lineTo(b[0] + w(), b[1] + w()); g.stroke(); };
   net.faces.forEach((f) => { const pts = N.out(f).map(P); if (o.col) { g.fillStyle = o.col; g.beginPath(); pts.forEach((p) => g.lineTo(...p)); g.fill(); } });
   g.strokeStyle = o.ink; g.lineWidth = o.lw; const fold = (a, b) => chk.folds.some((q) => (N.len(a, q) + N.len(b, q.slice(2)) < 0.03) || (N.len(b, q) + N.len(a, q.slice(2)) < 0.03));
-  net.faces.forEach((f) => { if (f.c) { const [x, y] = P(f.c); g.beginPath(); g.arc(x, y, f.rad * u, 0, 7); g.stroke(); } else f.p.forEach((_, k) => { const [a, b] = N.edge(f.p, k); if (!fold(a, b)) line(P(a), P(b)); }); });
+  net.faces.forEach((f) => { if (f.c) { const [x, y] = P(f.c); g.beginPath(); g.arc(x, y, f.rad * u, 0, 7); g.stroke(); } else if (f.arc) { g.beginPath(); f.p.map(P).forEach((p) => g.lineTo(...p)); g.closePath(); g.stroke(); } else f.p.forEach((_, k) => { const [a, b] = N.edge(f.p, k); if (!fold(a, b)) line(P(a), P(b)); }); });
   g.setLineDash(o.dash); for (const q of chk.folds) line(P(q), P(q.slice(2))); g.setLineDash([]);
-  if (R() < 0.5) { g.fillStyle = '#333'; g.font = '22px sans-serif'; net.faces.forEach((f, i) => { const [x, y] = P(f.c || N.mid(f.p)); g.fillText('가나다라마바사아자차'[i], x - 11, y + 8); }); }
-  if (o.dims) { g.fillStyle = '#333'; g.font = '20px sans-serif'; const s = net.faces[0].p, [x, y] = P(s[3]); g.fillText('7 cm', x - 60, y - 30); }
+  if (R() < 0.5) { g.fillStyle = '#333'; g.font = '22px sans-serif'; net.faces.forEach((f, i) => { const [x, y] = P(N.center(f)); g.fillText('가나다라마바사아자차'[i], x - 11, y + 8); }); }
+  if (o.dims) { g.fillStyle = '#333'; g.font = '20px sans-serif'; const s = net.faces[0].p, [x, y] = P(s[s.length > 3 ? 3 : 0]); g.fillText('7 cm', x - 60, y - 30); }
   return { solid: net, pts: net.faces.flatMap((f) => N.out(f).map(P)) };
 }
 // 읽은 것이 맞는지: 입체 종류, 옆면 수, 되는지, 안 되는 까닭, 길이 비율(12% 안)
@@ -95,7 +96,7 @@ function makeReal(kind, seed, solid) {
     g.strokeStyle = '#8b8b8b'; g.lineWidth = 2; if (R() < 0.6) { g.strokeRect(70, H - 150, W - 140, 90); text('까닭', 92, H - 96, 26); } g.lineWidth = 1.4; for (let i = 0; i < 2; i++) line(110, H - 40 + i * 22, W - 120, H - 40 + i * 22); }
   const nets = [], count = kind === 'page' ? 2 + Math.floor(R() * 3) : kind === 'dims' || kind === 'tabs' ? 1 + Math.floor(R() * 2) : 1, two = count === 4, cols = two ? 2 : count, sw = (W - 140) / cols, sh = two ? 400 : 780;
   for (let k = 0; k < count; k++) {
-    if (solid) { nets.push(drawSolid(g, R, 70 + sw * (k % cols), 150 + sh * Math.floor(k / cols), sw, sh, kind === 'close' ? 40 : 120, { ink: kind === 'note' ? '#5a5b62' : pick(['#1d1d1d', '#1d1d1d', '#2b5da8', '#5b4a3a']), lw: kind === 'note' ? 3.6 : 1.8 + R() * 2, dash: kind === 'note' ? [] : pick([[9, 6], [6, 5], [12, 7], [4, 4], []]), col: pick([null, null, '#ffe9c9', '#dcefff']), wob: kind === 'note' ? 3 : 0, max: kind === 'close' ? 300 : 90, dims: kind === 'dims' })); continue; }
+    if (solid) { nets.push(drawSolid(g, R, 70 + sw * (k % cols), 150 + sh * Math.floor(k / cols), sw, sh, kind === 'close' ? 40 : 120, { ink: kind === 'note' ? '#5a5b62' : pick(['#1d1d1d', '#1d1d1d', '#2b5da8', '#5b4a3a']), lw: kind === 'note' ? 3.6 : 1.8 + R() * 2, dash: kind === 'note' ? [] : pick([[9, 6], [6, 5], [12, 7], [4, 4], []]), col: pick([null, null, '#ffe9c9', '#dcefff']), wob: kind === 'note' ? 3 : 0, max: kind === 'close' ? 300 : 90, dims: kind === 'dims' }, solid)); continue; }
     const cube = R() < 0.25, d = cube ? [2, 2, 2] : [1, 2, 3].map(() => 1 + Math.floor(R() * 5)), faces = R() < 0.6 ? NetCore.randomNet(...d, R) : NetCore.randomWrong(...d, R), e = NetCore.extent(faces), m = kind === 'close' ? 30 : 110;
     const X0 = 70 + sw * (k % cols), Y0 = 150 + sh * Math.floor(k / cols), u = kind === 'note' ? 46 * Math.max(1, Math.floor(Math.min(sw / e.w, sh / e.h) / 46 * 0.8)) : Math.min((sw - m) / e.w, (sh - m) / e.h, kind === 'close' ? 300 : 90) * (kind === 'close' ? 1 : 0.8 + R() * 0.2);
     let ox = X0 + (sw - e.w * u) / 2, oy = Y0 + (sh - e.h * u) / 2; if (kind === 'note') { ox = 20 + Math.round((ox - 20) / 46) * 46; oy = 14 + Math.round((oy - 14) / 46) * 46; }

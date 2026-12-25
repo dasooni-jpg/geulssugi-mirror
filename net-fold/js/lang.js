@@ -30,15 +30,21 @@
     '감싼 곳을 읽고 있어요…': 'Reading that area…', '여기서는 전개도를 찾지 못했어요. 전개도 하나만 넉넉하게 감싸거나, 더 가까이에서 똑바로 찍어 보세요.': 'No net was found here. Leave a little space around just one net, or take a closer, straighter photo.', '접을 전개도를 누르거나, 손가락으로 네모를 그려 감싸세요.': 'Tap a net to fold, or drag a box around one.',
   };
   Object.assign(EN, {
-    '각기둥': 'Prisms', '원기둥': 'Cylinders', '밑면과 옆면': 'Bases and sides', '문제에 나올 모양': 'Shapes in the quiz', '정육면체·직육면체': 'Cubes and cuboids', '각기둥과 원기둥은 고칠 수 없어요. 예시에서 직육면체를 고르면 고칠 수 있어요.': 'Prisms and cylinders cannot be edited. Pick a cuboid from Examples to edit.', '하나는 켜 두어야 해요.': 'Keep at least one on.',
+    '각기둥': 'Prisms', '원기둥': 'Cylinders', '밑면과 옆면': 'Bases and sides', '문제에 나올 모양': 'Shapes in the quiz', '정육면체·직육면체': 'Cubes and cuboids', '이 전개도는 고칠 수 없어요. 예시에서 직육면체를 고르면 고칠 수 있어요.': 'This net cannot be edited. Pick a cuboid from Examples to edit.', '하나는 켜 두어야 해요.': 'Keep at least one on.',
     '접으면 각기둥이 될까요?': 'Will it fold into a prism?', '접으면 원기둥이 될까요?': 'Will it fold into a cylinder?', '{0}이 돼요': 'It makes {0}', '각기둥이 되지 않아요': 'It does not make a prism', '원기둥이 되지 않아요': 'It does not make a cylinder',
     '삼각형': 'triangles', '사각형': 'quadrilaterals', '오각형': 'pentagons', '육각형': 'hexagons', '칠각형': 'heptagons', '팔각형': 'octagons',
     '밑면은 {0} 2개, 옆면은 직사각형 {1}개예요. 높이는 {2}칸이에요.': 'It has 2 {0} as bases and {1} rectangles as sides. The height is {2} squares.', '반지름은 {0}칸, 높이는 {1}칸이에요. 옆면의 가로는 원의 둘레와 같아요.': 'The radius is {0} and the height is {1} squares. The side is as wide as the distance around the circle.',
     '빨간 두 면이 밑면이에요. 합동이고 서로 평행해요. 파란 면은 옆면이에요.': 'The two red faces are the bases. They are congruent and parallel. The blue faces are the sides.', '빨간 두 면이 밑면이에요. 합동인 원이고 서로 평행해요. 파란 면은 굽은 옆면이에요.': 'The two red faces are the bases. They are congruent, parallel circles. The blue face is the curved side.',
     '원의 둘레와 옆면의 가로는 길이가 같아요.': 'The distance around the circle equals the width of the side.', '원기둥은 옆면을 둥글게 말아서 만들어요': 'Roll the side to make a cylinder', '{0}% 접음': '{0}%', '원기둥 전개도를 찾았어요. 파란 선이 사진과 맞으면 접어 보세요.': 'Found the net of a cylinder. If the blue lines match the photo, fold it.', '각기둥 전개도를 찾았어요. 옆면이 {0}개예요. 파란 선이 사진과 맞으면 접어 보세요.': 'Found the net of a prism with {0} sides. If the blue lines match the photo, fold it.', '바른 전개도': 'Fix it',
   });
+  Object.assign(EN, {
+    '각뿔': 'Pyramids', '원뿔': 'Cones', '각뿔·원뿔이 될까, 안 될까?': 'Pyramid or cone, or not?', '접으면 각뿔이 될까요?': 'Will it fold into a pyramid?', '접으면 원뿔이 될까요?': 'Will it fold into a cone?', '각뿔이 되지 않아요': 'It does not make a pyramid', '원뿔이 되지 않아요': 'It does not make a cone',
+    '밑면은 {0} 1개, 옆면은 삼각형 {1}개예요. 꼭짓점은 {2}개, 모서리는 {3}개예요.': 'It has 1 {0} as its base and {1} triangles as sides. It has {2} corners and {3} edges.', '반지름은 {0}칸, 모선은 {1}칸이에요. 옆면의 둥근 선은 원의 둘레와 같아요.': 'The radius is {0} and the slant height is {1} squares. The curved line is as long as the distance around the circle.',
+    '빨간 면이 밑면이에요. 밑면은 1개예요. 파란 면은 옆면이고 모두 삼각형이에요.': 'The red face is the base. There is only one. The blue faces are the sides, and they are all triangles.', '빨간 면이 밑면이에요. 밑면은 원 1개예요. 파란 면은 굽은 옆면이에요.': 'The red face is the base. It is one circle. The blue face is the curved side.',
+    '원의 둘레와 옆면의 둥근 선은 길이가 같아요.': 'The distance around the circle equals the curved line of the side.', '원뿔은 옆면을 둥글게 말아서 만들어요': 'Roll the side to make a cone', '각뿔 전개도를 찾았어요. 옆면이 {0}개예요. 파란 선이 사진과 맞으면 접어 보세요.': 'Found the net of a pyramid with {0} sides. If the blue lines match the photo, fold it.', '원뿔 전개도를 찾았어요. 파란 선이 사진과 맞으면 접어 보세요.': 'Found the net of a cone. If the blue lines match the photo, fold it.',
+  });
   // 문장 속에서 쓰는 도형 이름 ('각기둥' 처럼 제목으로 쓰는 말과 다름)
-  const NAME = { '원기둥': 'a cylinder', '삼각기둥': 'a triangular prism', '사각기둥': 'a quadrilateral prism', '오각기둥': 'a pentagonal prism', '육각기둥': 'a hexagonal prism', '칠각기둥': 'a heptagonal prism', '팔각기둥': 'an octagonal prism' };
+  const NAME = { '원기둥': 'a cylinder', '삼각기둥': 'a triangular prism', '사각기둥': 'a quadrilateral prism', '오각기둥': 'a pentagonal prism', '육각기둥': 'a hexagonal prism', '칠각기둥': 'a heptagonal prism', '팔각기둥': 'an octagonal prism', '원뿔': 'a cone', '삼각뿔': 'a triangular pyramid', '사각뿔': 'a quadrilateral pyramid', '오각뿔': 'a pentagonal pyramid', '육각뿔': 'a hexagonal pyramid', '칠각뿔': 'a heptagonal pyramid', '팔각뿔': 'an octagonal pyramid' };
   const SHAPE = ['', '', '', 'triangle', 'quadrilateral', 'pentagon', 'hexagon', 'heptagon', 'octagon'];
   const en = /[?&]lang=en\b/.test(g.location ? g.location.search : ''), miss = new Set();
   const fill = (s, v) => s.replace(/\{(\d)\}/g, (_, i) => v[i]);
@@ -50,6 +56,7 @@
     return { loose: () => `Face${n.length > 1 ? 's' : ''} ${and(n)} ${n.length > 1 ? 'are' : 'is'} not connected. Every face must be joined to fold it.`, count: () => `There ${p.at[0] === 1 ? 'is 1 face' : `are ${p.at[0]} faces`}. A box needs 6 faces.`,
       overlap: () => `Faces ${and(n)} fold onto the same side.${p.six ? ' So another side is left open.' : ''}`, length: () => `Faces ${and(n)} meet at an edge, but the lengths are different. (${p.len.join(' and ')} squares)`, shift: () => `Faces ${and(n)} do not line up where they meet.`,
       same: () => `Faces ${and(n)} close the same end, so they overlap. The other end is left open.`, sides: () => `There are ${p.at[0]} sides. A ${SHAPE[p.at[1]]} base needs ${p.at[1]} sides.`, flip: () => `Face ${n[0]} is attached flipped over, so its edges do not match the sides.`, shape: () => `The two bases ${and(n)} have different shapes or sizes.`,
+      bases: () => `There are 2 bases. This shape has only 1 base.`, short: () => 'The sides are too short to meet at the top, so a hole is left open.', bend: () => `The curved line is ${p.len[0]} squares long, but the distance around the circle is ${p.len[1]} squares. ${p.more ? 'The side overlaps itself.' : 'The side is too short and leaves a gap.'}`,
       size: () => `Circles ${and(n)} are different sizes. The two bases must be congruent.`, wrap: () => `The side is ${p.len[0]} squares wide, but the distance around the circle is ${p.len[1]} squares. ${p.more ? 'The side overlaps itself.' : 'The side is too short and leaves a gap.'}` }[p.type]();
   }
   // 화면에 미리 적힌 글 바꾸기
@@ -60,5 +67,5 @@
     for (const e of l) { const s = e.nodeValue.trim(); if (/[가-힣]/.test(s) && !e.parentNode.closest('script,style')) e.nodeValue = e.nodeValue.replace(s, t(s)); }
     for (const e of document.querySelectorAll('[aria-label]')) if (/[가-힣]/.test(e.getAttribute('aria-label'))) e.setAttribute('aria-label', t(e.getAttribute('aria-label')));
   }
-  g.NetLang = { en, t, named, why, page, miss, EN };
+  g.NetLang = { SHAPE, en, t, named, why, page, miss, EN };
 })(typeof window !== 'undefined' ? window : globalThis);
