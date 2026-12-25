@@ -31,6 +31,7 @@
 | `tools/make-pdf.cjs` | PDF 다시 만들기 (`sem2` 는 2학기만, `en` 을 붙이면 영어판) |
 | `tools/en.txt` | 영어 번역표 (`한국어 ⇒ 영어`) |
 | `tools/build-en.mjs` | 번역표로 `en/` 폴더 만들기. `en/` 안은 직접 고치지 않음 |
+| `tools/daramnote-sync.mjs` | 선생님 PC에서 다람노트 저장소를 실서버와 맞추고 소개 문구(`다람노트-소개문구.md`)를 넣는 도구 |
 
 한국어 글을 고치면 `tools/en.txt` 도 고치고 `node tools/build-en.mjs` → `make-font.py` → `node build-cloudflare.mjs concept-book` 차례로 실행함. 번역이 빠진 글이 있으면 build-en 이 알려 줌.
 
