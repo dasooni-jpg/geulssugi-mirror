@@ -20,7 +20,7 @@ import { deflateRawSync } from 'node:zlib';
 
 const root = dirname(fileURLToPath(import.meta.url));
 
-// dir: 앱 폴더 · title: 앱 이름 · worker: 워커 이름(영문 소문자) · enDir: 영어판 폴더(있으면 ?lang=en 으로 엶) · inlineDir: JS가 경로로 부르는 그림 폴더
+// dir: 앱 폴더 · title: 앱 이름 · worker: 워커 이름(영문 소문자) · enDir: 영어판 폴더(있으면 ?lang=en 으로 엶) · noTransform: 클라우드플레어가 방문 통계 코드를 끼워 넣지 못하게 함 · inlineDir: JS가 경로로 부르는 그림 폴더
 const APPS = [
   { dir: 'merge',       title: '다람 머지 카페',        worker: 'daram-merge', inlineDir: 'assets', inlineVar: 'MERGE_INLINE' },
   { dir: 'typing-rain', title: '타자 연습 (낱말 비)',     worker: 'typing-rain' },
@@ -28,7 +28,7 @@ const APPS = [
   { dir: 'chess',       title: '어린이 체스 교실',        worker: 'kids-chess',  note: '온라인 대국 서버(chess-online-worker.js)는 따로 배포해야 함' },
   { dir: 'kart',        title: '우리 반 카트 그랑프리',   worker: 'kart-game',   note: '친구들과 달리기 서버(kart-online-worker.js)는 따로 배포해야 함. 이 워커 이름을 kart 로 하면 서버와 겹치니 다른 이름을 쓸 것' },
   { dir: 'janggi',      title: '다람쌤 장기 한판',        worker: 'janggi' },
-  { dir: 'concept-book', title: '움직이는 수학 개념북',  worker: 'concept-study', enDir: 'concept-book/en', note: '영어판은 주소 뒤에 ?lang=en 을 붙여 엶(방법A 는 /en/). 인쇄용 책의 QR은 올린 주소에서 단원의 인쇄용 책을 열어 뽑으면 그 주소로 저절로 맞춰짐' },
+  { dir: 'concept-book', title: '움직이는 수학 개념북',  worker: 'concept-study', enDir: 'concept-book/en', noTransform: true, note: '영어판은 주소 뒤에 ?lang=en 을 붙여 엶(방법A 는 /en/). 인쇄용 책의 QR은 올린 주소에서 단원의 인쇄용 책을 열어 뽑으면 그 주소로 저절로 맞춰짐' },
 ];
 
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif',
@@ -105,7 +105,7 @@ ${en ? `    // 영어판: ?lang=en. 화면의 언어 바꾸기 링크(en/index.h
     if (url.pathname === '/index.html') return Response.redirect(url.origin + '/' + url.search, 302);
     const english = url.searchParams.get('lang') === 'en';
 ` : ''}    return new Response(${en ? 'english ? EN_HTML : APP_HTML' : 'APP_HTML'}, {
-      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' }
+      headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': '${app.noTransform ? 'no-cache, no-transform' : 'no-cache'}', 'x-content-type-options': 'nosniff' }
     });
   }
 };
