@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>다람 전개도</title>
+<meta name="description" content="문제집에 있는 전개도를 사진으로 찍어 바로 접어 보는 수학 도구. 상자가 안 되는 전개도는 까닭도 알려 줌.">
+<meta name="claude:search" content="문제집의 직육면체·정육면체 전개도를 사진으로 찍으면 3D로 접어 보는 수학 도구. 상자가 안 되는 전개도는 어느 면이 겹치고 어느 모서리 길이가 다른지 보여 줌. 모눈종이에 직접 그리고 고칠 수 있음. Cube and cuboid net folding simulator with photo recognition.">
+<meta name="theme-color" content="#1d5a4a">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>다람 전개도</h1>
+  <nav>
+    <button id="bPhoto" class="main"><svg viewBox="0 0 24 24"><path d="M4 7.5h3.6L9 5h6l1.4 2.5H20V19H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span>사진으로 가져오기</span></button>
+    <button id="bBook"><span>예시</span></button>
+    <button id="bQuiz"><span>문제 내기</span></button>
+    <button id="bSet" aria-label="설정"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  </nav>
+</header>
+
+<main>
+  <section id="paper" aria-label="펼친 그림">
+    <div class="bar">
+      <div class="seg" role="group" aria-label="펼친 그림 도구"><button id="mView" aria-pressed="true">살펴보기</button><button id="mEdit" aria-pressed="false">고치기</button></div>
+      <div id="viewTools" class="tools">
+        <button data-find="pair" aria-pressed="false">마주 보는 면</button><button data-find="edge" aria-pressed="false">만나는 모서리</button><button data-find="dot" aria-pressed="false">만나는 점</button>
+      </div>
+      <div id="editTools" class="tools" hidden>
+        <button id="eUndo">되돌리기</button><button id="eRedo">다시</button><button id="eDel">면 지우기</button><button id="eClear">새로 그리기</button>
+      </div>
+    </div>
+    <svg id="net" aria-label="전개도"></svg>
+    <p id="tip"></p>
+  </section>
+  <section id="mat" aria-label="접은 모양">
+    <div id="stage"><div id="space"></div></div>
+    <div class="matTools"><button id="bFront">처음 방향</button></div>
+  </section>
+</main>
+
+<footer>
+  <div id="say" aria-live="polite"></div>
+  <div id="fold">
+    <button id="bPlay" class="main">접기</button>
+    <div class="slide"><input id="t" type="range" min="0" max="1000" value="0" aria-label="접은 정도"><div class="ends"><span>펼침</span><label><input type="checkbox" id="step"> 한 면씩 접기</label><span>다 접음</span></div></div>
+  </div>
+</footer>
+
+<dialog id="dPhoto">
+  <div class="top"><h2>사진에서 전개도 고르기</h2><button data-close>닫기</button></div>
+  <div id="shotArea"><div id="pick">
+      <p class="big">문제집의 전개도를 찍어 주세요</p>
+      <p>전개도가 화면에 크게 나오고, 종이가 되도록 똑바로 보이게 찍으면 잘 찾아요.</p>
+      <div class="row"><label class="btn main">카메라로 찍기<input type="file" id="fCam" accept="image/*" capture="environment"></label><label class="btn">사진 고르기<input type="file" id="fPic" accept="image/*"></label></div>
+      <p class="small">사진은 이 기기 안에서만 읽어요. 어디에도 보내거나 저장하지 않아요.</p>
+    </div>
+    <div id="shot" hidden><canvas id="cv"></canvas><svg id="ov"></svg></div></div>
+  <div class="bottom" id="shotBar" hidden><p id="shotSay" aria-live="polite"></p><div class="row"><button id="sTurn">90도 돌리기</button><button id="sAgain">다른 사진</button><button id="sUse" class="main" disabled>이 전개도 접기</button></div></div>
+</dialog>
+
+<dialog id="dBook"><div class="top"><h2>전개도 예시</h2><button data-close>닫기</button></div><div id="book"></div></dialog>
+
+<dialog id="dSet" class="mini"><div class="top"><h2>설정</h2><button data-close>닫기</button></div>
+  <label class="opt"><input type="checkbox" id="oAsk"> <span><b>접기 전에 예상 묻기</b>상자가 될지 먼저 생각한 뒤 접어요.</span></label>
+  <label class="opt"><input type="checkbox" id="oName"> <span><b>면에 이름 쓰기</b>가, 나, 다… 를 면에 써요.</span></label>
+  <button id="oFull">전체 화면</button>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script src="js/core.js"></script>
+<script src="js/scan.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
