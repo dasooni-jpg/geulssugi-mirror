@@ -19,6 +19,7 @@ button{cursor:pointer}
 .intro h1{font-size:clamp(44px,6.6vw,96px);line-height:1.02;font-weight:850;letter-spacing:-.045em}
 .intro p{font-size:19px;max-width:20em;padding-bottom:10px}
 .intro .side{position:absolute;left:clamp(230px,31vw,470px);top:clamp(20px,5vh,58px);font-size:clamp(26px,2.6vw,40px);color:#c93a16;transform:rotate(-5deg);padding:0;line-height:1}
+:lang(en) .intro .side{left:calc(clamp(20px,4.5vw,72px) + clamp(44px,6.6vw,96px)*6)}@media(min-width:1081px){:lang(en) .shelf .cov b{font-size:clamp(17px,1.6vw,28px)}}
 .shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 clamp(8px,1vw,16px);align-items:end;padding:clamp(28px,5vh,60px) clamp(20px,4.5vw,72px) 0;perspective:1800px}
 .shelf::after{content:"";grid-column:1/-1;height:clamp(26px,5vh,48px);margin:0 calc(-1*clamp(20px,4.5vw,72px));background:#1b2230}
 .cov{position:relative;display:block;aspect-ratio:210/297;background:var(--deep);color:var(--on);overflow:hidden;border-radius:3px 8px 8px 3px;transform-origin:0 100%;transition:transform .35s cubic-bezier(.2,.8,.25,1),box-shadow .35s}
@@ -28,6 +29,10 @@ button{cursor:pointer}
 .cov .cn{position:absolute;left:13%;top:6.5%;font-size:clamp(14px,1.2vw,19px);font-weight:700;z-index:1}
 .shelf .cov:nth-child(2){height:auto;width:95%}.shelf .cov:nth-child(3){width:98%}.shelf .cov:nth-child(5){width:93%}
 .shelf .cov:hover,.shelf .cov:focus-visible{transform:translateY(-16px) rotateY(-16deg);box-shadow:7px 0 0 #f7f5f1,9px 0 0 #cfcac1,26px 18px 34px rgba(27,34,48,.28)}
+.lang{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:650;white-space:nowrap}
+.lang:hover{text-decoration:underline;text-underline-offset:4px}
+.intro .lang{position:absolute;right:clamp(20px,4.5vw,72px);top:clamp(10px,2.4vh,26px)}
+.utop{display:flex;justify-content:space-between}
 /* 단원 */
 .back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;white-space:nowrap}
 .back::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);flex:none}
@@ -149,6 +154,8 @@ mark{color:inherit;font-weight:800;background:linear-gradient(177deg,transparent
 .stagebox{position:relative}
 .base .stagebox figure svg{width:86%;margin:0 auto 0 0}
 .base.u6 .stagebox figure svg{width:80%}.base.u1.p4 .stagebox figure svg{width:79%}.base.u4.p4 figure svg{width:86%}
+/* 영어판은 글이 길어 조금 작게 */
+:lang(en) .page{font-size:10.6pt;line-height:1.45}:lang(en) .page h2{font-size:25pt}:lang(en) .page header p{font-size:12pt;line-height:1.35}:lang(en) .page h3{font-size:12.5pt}:lang(en) .def{font-size:11.5pt}:lang(en) .fill{font-size:12pt}:lang(en) .ox div{font-size:12pt}:lang(en) .sense .big{font-size:15pt}:lang(en) .tb th:first-child{width:31mm}:lang(en) .four.big p>b{font-size:11.5pt}
 .memo{position:absolute;right:-3mm;bottom:3mm;width:35mm;font-size:18pt;line-height:1.02;color:var(--at);transform:rotate(-4deg);text-align:center}
 .memo svg{display:block;width:12mm;height:9mm;fill:none;stroke:var(--at);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:.5mm}
 .qrs{display:flex;gap:3mm;flex:none}
@@ -245,7 +252,7 @@ mark{color:inherit;font-weight:800;background:linear-gradient(177deg,transparent
 @media(max-width:1080px) and (min-width:761px){.shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 20px}.shelf .cov{width:100%!important}.shelf::after{margin-top:-26px}.cov b{font-size:27px}.cov .cn{font-size:18px}}
 @media(max-width:760px){
 .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-bottom:36px}.shelf .cov{width:100%!important}.shelf::after{display:none}.cov b{font-size:23px}.cov .cn{font-size:17px}
-.intro{gap:12px}.intro .side{left:auto;right:22px;top:24px}
+.intro{gap:12px}.intro .side,:lang(en) .intro .side{left:auto;right:22px;top:88px}
 .uhin{grid-template-columns:minmax(0,1fr) 34%;gap:10px}#ulist{gap:24px 14px}#ulist a>svg{padding:5px}#ulist b{font-size:17px}#ulv{grid-template-columns:minmax(0,1fr);gap:34px}.peek{aspect-ratio:210/150}
 .mh{gap:10px;flex-wrap:wrap;padding-bottom:8px}.mh nav{order:9;flex-basis:100%}.mh .back{flex:1}
 aside{grid-template-columns:minmax(0,1fr)}.ctl{justify-content:center}.ctl #play{order:-1;width:56px;height:56px}#prev{order:-2}#next{order:0}#count{margin:0;order:1}.ctl label,.ctl #pen,.ctl #big,.ctl #qr{order:2}.ctl label span{display:none}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Moving Math Concept Book</title>
+<meta name="claude:search" content="A concept book for six units of Grade 6 math. Choose a unit from the shelf to open 28 moving pictures and printable A4 books at three levels: Basic, Core and Challenge. Pause at any scene, change the numbers, and write on the picture with a pen while you explain. Each unit has its own colors and cover.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="alternate" hreflang="ko" href="https://concept-study.daramnote.com/">
+<link rel="alternate" hreflang="en" href="https://concept-study.daramnote.com/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://concept-study.daramnote.com/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="home">
+<main class="home">
+  <header class="intro"><h1>Moving Math<br>Concept Book</h1><p>Pictures that stand still in the book move on the screen.<br>Choose a unit and open it.</p><p class="pen side">Grade 6</p><a class="lang" href="../index.html" lang="ko" hreflang="ko">한국어</a></header>
+  <div class="shelf" id="shelf"></div>
+</main>
+
+<main class="unit">
+  <section class="uh"><div class="utop"><a class="back" href="#home">Shelf</a><a class="lang" href="../index.html" lang="ko" hreflang="ko">한국어</a></div><div class="uhin"><div><p id="un"></p><h1 id="ut"></h1><p class="pen" id="us"></p></div><div id="uart"></div></div></section>
+  <section class="ub"><h2>Moving pictures</h2><div id="ulist"></div></section>
+  <section class="ub lv"><h2>Printable books</h2><div id="ulv"></div></section>
+</main>
+
+<main class="motion">
+  <header class="mh"><a class="back" id="mback"></a><nav id="tabs" aria-label="Pictures in this unit"></nav><a class="lang" href="../index.html" lang="ko" hreflang="ko">한국어</a><a class="mbook" id="mbook">Open the book</a></header>
+  <div class="work">
+    <section class="play">
+      <div class="mt"><h1 id="mt"></h1><p id="ms"></p></div>
+      <div class="sheet"><div id="stage"></div><canvas id="ink"></canvas>
+        <div class="pens" id="pens" hidden><button type="button" data-c="#e0312e" aria-label="Red pen"></button><button type="button" data-c="#1f5fd0" aria-label="Blue pen"></button><button type="button" data-c="#1b2230" aria-label="Black pen"></button><button type="button" id="undo">Undo</button><button type="button" id="wipe">Erase all</button></div></div>
+      <p id="say" aria-live="polite"></p>
+      <div class="track"><input id="seek" type="range" min="0" step="0.01" value="0" aria-label="Scene position"><div id="ticks"></div></div>
+      <div class="ctl">
+        <button type="button" id="prev"><svg viewBox="0 0 20 20"><path d="M12.500 4L6.500 10l6 6"/></svg><span>Back</span></button>
+        <button type="button" id="play" aria-label="Play"><svg viewBox="0 0 20 20"><path class="a" d="M6 3.500l10.500 6.500L6 16.500z"/><path class="b" d="M5 3.500h3.600v13H5zM11.400 3.500H15v13h-3.600z"/></svg></button>
+        <button type="button" id="next"><span>Next</span><svg viewBox="0 0 20 20"><path d="M7.500 4l6 6-6 6"/></svg></button>
+        <span id="count"></span>
+        <label><span>Speed</span><select id="speed"><option value="0.6">Slow</option><option value="1" selected>Normal</option><option value="1.6">Fast</option></select></label>
+        <button type="button" id="pen" aria-pressed="false"><svg viewBox="0 0 20 20"><path d="M3.500 16.500l1-4L13 4l3 3-8.500 8.500zM11.500 5.500l3 3"/></svg><span>Pen</span></button>
+        <button type="button" id="big"><svg viewBox="0 0 20 20"><path d="M3.500 8V3.500H8M12 3.500h4.500V8M16.500 12v4.500H12M8 16.500H3.500V12"/></svg><span id="bigt">Full</span></button>
+        <button type="button" id="qr"><svg viewBox="0 0 20 20"><path d="M3.500 3.500h5v5h-5zM11.500 3.500h5v5h-5zM3.500 11.500h5v5h-5zM11.500 11.500h2v2M16.500 11.500v5h-5"/></svg><span>QR</span></button>
+      </div>
+    </section>
+    <aside>
+      <section><h2>Questions to ask</h2><ul id="ask" class="pen"></ul></section>
+      <section><h2>Change the numbers</h2><div id="nums"></div><button type="button" id="reset">Numbers from the book</button></section>
+    </aside>
+  </div>
+</main>
+
+<main class="book">
+  <header class="mh"><a class="back" id="bback"></a><nav id="lvs" aria-label="Level"></nav><a class="lang" href="../index.html" lang="ko" hreflang="ko">한국어</a><button type="button" class="mbook" id="print">Print</button></header>
+  <div class="tools"><p><b id="btitle"></b> <span id="bdesc"></span> <span id="printhow">Print on both sides and bind on the left. Turn on ‘Background graphics’ in the print window.</span></p>
+    <label>Address the QR codes open<input id="site" type="url" spellcheck="false"></label><p id="sitemsg" role="status"></p></div>
+  <div id="pages"></div>
+</main>
+
+<dialog id="qrbox"><div id="qrimg"></div><p id="qraddr"></p><button type="button" id="qrclose">Close</button></dialog>
+<script src="qrcode.js"></script>
+<script src="core.js"></script>
+<script src="book.js"></script>
+<script src="u1.js"></script>
+<script src="u2.js"></script>
+<script src="u3.js"></script>
+<script src="u4.js"></script>
+<script src="u5.js"></script>
+<script src="u6.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -3,11 +3,12 @@
   // 인쇄한 QR 이 가리킬 주소. 실제로 올린 곳에서 열면 그 주소를 저절로 씀.
   const SITE = 'https://concept-study.daramnote.com/';
   const inClaude = /claude/.test(location.hostname), local = !/^https?:$/.test(location.protocol) || inClaude || /localhost|127\.0\.0\.1/.test(location.hostname);
-  const KEY = 'conceptbook.v2';
+  const EN = document.documentElement.lang === 'en', KEY = EN ? 'conceptbook.v2.en' : 'conceptbook.v2', Q = '?lang=en';
   let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch {} };
   const $ = (id) => document.getElementById(id), body = document.body;
-  const site = () => saved.site || (local ? SITE : location.origin + location.pathname);
+  const site = () => saved.site || (local ? SITE + (EN ? Q : '') : location.origin + location.pathname + (location.search.includes('lang=en') ? Q : ''));
+  document.querySelectorAll('.lang').forEach((a) => { a.onclick = () => { a.hash = location.hash; }; });   // 보던 그림 그대로 다른 말로
   const qrSvg = (text) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`; return `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges" role="img" aria-label="QR 코드"><path fill="#fff" d="M-2-2h${n + 4}v${n + 4}h-${n + 4}z"/><path fill="#1b2230" d="${d}"/></svg>`; };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const thumb = (m) => svg(m, m.steps, m.base);
@@ -117,7 +118,7 @@
   }
   $('site').onchange = (e) => {
     let v = e.target.value.trim(); if (v && !/^https?:\/\//.test(v)) v = 'https://' + v;
-    if (v) { try { const u = new URL(v); v = u.origin + u.pathname; } catch { $('sitemsg').textContent = '주소를 읽지 못했습니다. https://로 시작하는 주소를 넣어 주세요.'; return; } }
+    if (v) { try { const u = new URL(v); v = u.origin + u.pathname + (u.search.includes('lang=en') ? Q : ''); } catch { $('sitemsg').textContent = '주소를 읽지 못했습니다. https://로 시작하는 주소를 넣어 주세요.'; return; } }
     saved.site = v; save(); $('sitemsg').textContent = 'QR을 새 주소로 바꾸었습니다.'; $('site').value = site(); qrs($('pages'));
   };
   // 클로드 미리보기 안에서는 인쇄 창이 열리지 않음
