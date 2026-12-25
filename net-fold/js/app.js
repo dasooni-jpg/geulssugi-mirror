@@ -1,9 +1,9 @@
 /* 화면 동작: 펼친 그림(SVG) · 접은 모양(CSS 3D) · 사진 고르기 */
 {
-  const C = window.NetCore, $ = (id) => document.getElementById(id), KEY = 'daram-net-fold-v1';
-  PAIR = ['#ff9c86', '#8ecbff', '#9fe2b6'], esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const C = window.NetCore, $ = (id) => document.getElementById(id), KEY = 'daram-net-fold-v1', X = window.NetSound, L = window.NetLang, T = L.t;
+  const PAIR = ['#ff9c86', '#8ecbff', '#9fe2b6'], esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const S = { faces: [], t: 0, step: false, guess: null, shown: false, find: '', hot: null, edit: false, sel: -1, undo: [], redo: [], quiz: false, score: [0, 0], intro: false,
-    opt: { ask: true, name: true }, recent: [], R: null, zoom: 1, free: false };
+    opt: { ask: true, name: true, sound: true }, recent: [], R: null, zoom: 1, free: false };
   let chk = C.check([]);
 
   // ── 저장 (이 기기 브라우저에만) ──
@@ -118,7 +118,7 @@
     const i = S.faces.findIndex((f) => p[0] >= f.x && p[0] < f.x + f.w && p[1] >= f.y && p[1] < f.y + f.h);
     if (i >= 0) { S.sel = i; drag = { kind: 'move', before, p, o: { ...S.faces[i] } }; }
     else {
-      if (S.faces.length >= 12) return toast('면은 12개까지 그릴 수 있어요.');
+      if (S.faces.length >= 12) return toast(T('면은 12개까지 그릴 수 있어요.'));
       S.faces.push({ x: Math.floor(p[0]), y: Math.floor(p[1]), w: 1, h: 1 }); S.sel = S.faces.length - 1; drag = { kind: 'draw', before, p: [Math.floor(p[0]), Math.floor(p[1])] };
     }
     chk = C.check(S.faces); drawNet(); drawBar();
@@ -136,7 +136,7 @@
   });
   const drop = () => {
     if (!drag) return; const d = drag; drag = null;
-    if (clash()) { S.faces = d.before; S.sel = Math.min(S.sel, S.faces.length - 1); chk = C.check(S.faces); drawNet(); toast('면끼리 겹치게 놓을 수 없어요.'); drawBar(); return; }
+    if (clash()) { S.faces = d.before; S.sel = Math.min(S.sel, S.faces.length - 1); chk = C.check(S.faces); drawNet(); toast(T('면끼리 겹치게 놓을 수 없어요.')); drawBar(); return; }
     if (JSON.stringify(d.before) !== JSON.stringify(S.faces)) { box = null; commit(d.before); } else { drawNet(); drawBar(); }
   };
   net.addEventListener('pointerup', drop); net.addEventListener('pointercancel', drop);
@@ -188,17 +188,17 @@
     const rad = Math.max(...P.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]))), k = 0.47 * Math.min(stage.clientWidth, stage.clientHeight) / rad * S.zoom;
     if (!S.free) S.R = swing(S.t);
     const V = S.R.map((v, i) => (i < 9 ? v * k : 0)), off = C.mul(V, [1, 0, 0, 0, 1, 0, 0, 0, 1, -c[0], -c[1], -c[2]]);
-    const qs = S.faces.map((f, i) => { const T = C.mul(off, M[i]); return C.corners(f).map(([x, y]) => C.apply(T, x, y, 0)); });
+    const qs = S.faces.map((f, i) => { const Q = C.mul(off, M[i]); return C.corners(f).map(([x, y]) => C.apply(Q, x, y, 0)); });
     drawShade(qs, Math.min(...qs.flat().map((p) => p[2])) - rad * k * 0.16);
     S.faces.forEach((f, i) => {
-      const T = C.mul(off, M[i]), lift = chk.ok ? 0 : i * 0.006, o = C.apply(T, f.x, f.y, lift), q = 1 / U, [el, out, inn] = els[i];
-      const m = [T[0] * q, T[3] * q, T[6] * q, 0, T[1] * q, T[4] * q, T[7] * q, 0, T[2] * q, T[5] * q, T[8] * q, 0, o[0], o[1], o[2], 1];
+      const Q = C.mul(off, M[i]), lift = chk.ok ? 0 : i * 0.006, o = C.apply(Q, f.x, f.y, lift), q = 1 / U, [el, out, inn] = els[i];
+      const m = [Q[0] * q, Q[3] * q, Q[6] * q, 0, Q[1] * q, Q[4] * q, Q[7] * q, 0, Q[2] * q, Q[5] * q, Q[8] * q, 0, o[0], o[1], o[2], 1];
       el.style.transform = `matrix3d(${m.map((v) => +v.toFixed(5)).join(',')})`;
-      const n = [T[2] / k, T[5] / k, T[8] / k], li = n[0] * -0.42 + n[1] * -0.52 + n[2] * 0.74;
+      const n = [Q[2] / k, Q[5] / k, Q[8] / k], li = n[0] * -0.42 + n[1] * -0.52 + n[2] * 0.74;
       out.style.backgroundColor = tone(paint(i) === '#fff3c4' ? '#ffffff' : paint(i), Math.max(0, li)); inn.style.backgroundColor = tone(S.find === 'pair' ? paint(i) : '#ff8a5c', 0.35 + 0.5 * Math.max(0, -li));
     });
-    const T = $('t'); T.value = Math.round(S.t * 1000); T.style.setProperty('--p', S.t * 100 + '%');
-    const kids = S.faces.length - 1, on = Math.min(kids, Math.floor(S.t * kids + 1e-6)); $('deg').textContent = S.step ? `${on}/${kids}면 접음` : `${Math.round(S.t * 90)}° 접음`; $('bFront').hidden = !S.free;
+    const bar = $('t'); bar.value = Math.round(S.t * 1000); bar.style.setProperty('--p', S.t * 100 + '%');
+    const kids = S.faces.length - 1, on = Math.min(kids, Math.floor(S.t * kids + 1e-6)); $('deg').textContent = S.step ? T('{0}/{1}면 접음', on, kids) : T('{0}° 접음', Math.round(S.t * 90)); $('bFront').hidden = !S.free;
   }
   // 돌리기·확대
   const ptr = new Map(); let pinch = 0;
@@ -218,14 +218,20 @@
 
   // ── 접기 ──
   let anim = 0;
-  function stop() { cancelAnimationFrame(anim); anim = 0; space.className = ''; }
+  function stop() { cancelAnimationFrame(anim); anim = 0; space.className = ''; X.hush(); }
+  let heard = 0;
+  // 접은 정도가 바뀐 만큼 종이 소리를 내고, 면 하나가 다 접힐 때 '딱' 소리를 냄
+  function rustle(a, b) {
+    if (a === b) return; const n = performance.now(), dt = Math.max(8, Math.min(120, n - heard)) / 1000, kids = Math.max(1, S.faces.length - 1), at = (t) => (S.step ? Math.floor(t * kids + 1e-6) : t >= 0.999 ? 1 : 0); heard = n;
+    X.fold(Math.abs(b - a) / dt); if (at(a) !== at(b) && (at(b) > at(a) || S.step)) X.play('crease');
+  }
   function setT(v) {
-    S.t = Math.max(0, Math.min(1, v)); draw3d();
+    const was = S.t; S.t = Math.max(0, Math.min(1, v)); rustle(was, S.t); draw3d();
     if (S.t >= 0.995 && !S.shown && S.guess) {
       S.shown = true; remember();
       if (S.quiz && S.guess !== 'skip') { S.score[1]++; if ((S.guess === 'yes') === chk.ok) S.score[0]++; }
       S.intro = false; drawNet(); build3d(); draw3d(); drawSay(); save();
-      space.className = ''; void space.offsetWidth; space.className = chk.ok ? 'yes' : 'no';
+      space.className = ''; void space.offsetWidth; space.className = chk.ok ? 'yes' : 'no'; X.play(chk.ok ? 'yes' : 'no');
     }
     drawBar();
   }
@@ -244,27 +250,27 @@
   let said = '';
   function drawSay() {
     let a = '', b = '';
-    if (S.edit) { a = '면을 그려 보세요'; b = '모눈을 끌면 새 면이 생겨요. 면을 끌어 옮기고, 둥근 손잡이로 크기를 바꿔요.'; }
-    else if (!S.faces.length) { a = '아직 전개도가 없어요'; b = '문제집을 찍거나 모눈에 직접 그려 보세요.'; }
-    else if (S.intro) { a = '찍으면 접혀요'; b = '문제집 전개도를 사진으로 찍어 보세요. 상자는 끌어서 돌릴 수 있어요.'; }
-    else if (!S.guess) { a = '접으면 상자가 될까요?'; b = S.quiz && S.score[1] ? `머릿속으로 먼저 접어 보세요. 지금까지 ${S.score[1]}문제 가운데 ${S.score[0]}문제 맞힘` : '머릿속으로 먼저 접어 보세요.'; }
-    else if (!S.shown) { a = { yes: '상자가 될까요…', no: '정말 안 될까요…', skip: '접어 보세요' }[S.guess]; b = '끝까지 접으면 결과가 나와요.'; }
+    if (S.edit) { a = T('면을 그려 보세요'); b = T('모눈을 끌면 새 면이 생겨요. 면을 끌어 옮기고, 둥근 손잡이로 크기를 바꿔요.'); }
+    else if (!S.faces.length) { a = T('아직 전개도가 없어요'); b = T('문제집을 찍거나 모눈에 직접 그려 보세요.'); }
+    else if (S.intro) { a = T('찍으면 접혀요'); b = T('문제집 전개도를 사진으로 찍어 보세요. 상자는 끌어서 돌릴 수 있어요.'); }
+    else if (!S.guess) { a = T('접으면 상자가 될까요?'); b = T('머릿속으로 먼저 접어 보세요.') + (S.quiz && S.score[1] ? ' ' + T('지금까지 {0}문제 가운데 {1}문제 맞힘', S.score[1], S.score[0]) : ''); }
+    else if (!S.shown) { a = T({ yes: '상자가 될까요…', no: '정말 안 될까요…', skip: '접어 보세요' }[S.guess]); b = T('끝까지 접으면 결과가 나와요.'); }
     else {
-      const d = chk.dims, g = S.guess === 'skip' || S.find ? '' : (S.guess === 'yes') === chk.ok ? '예상이 맞았어요. ' : '예상과 달랐어요. ';
-      if (chk.ok) { a = OO + (chk.kind === 'cube' ? '정육면체가 돼요' : '직육면체가 돼요'); b = g + (findSay() || (chk.kind === 'cube' ? '모든 모서리의 길이가 같아요.' : `모서리 길이는 ${d[0]}칸, ${d[1]}칸, ${d[2]}칸이에요.`)); }
-      else { const p = chk.problems; a = XX + '상자가 되지 않아요'; b = g + p.filter((q) => q.type === p[0].type).slice(0, 2).map((q, i) => (i ? `<span class="more">${esc(q.text)}</span>` : esc(q.text))).join(' '); }
+      const d = chk.dims, g = S.guess === 'skip' || S.find ? '' : T((S.guess === 'yes') === chk.ok ? '예상이 맞았어요.' : '예상과 달랐어요.') + ' ';
+      if (chk.ok) { a = OO + T(chk.kind === 'cube' ? '정육면체가 돼요' : '직육면체가 돼요'); b = g + (findSay() || (chk.kind === 'cube' ? T('모든 모서리의 길이가 같아요.') : T('모서리 길이는 {0}칸, {1}칸, {2}칸이에요.', ...d))); }
+      else { const p = chk.problems; a = XX + T('상자가 되지 않아요'); b = g + p.filter((q) => q.type === p[0].type).slice(0, 2).map((q, i) => (i ? `<span class="more">${esc(L.why(q))}</span>` : esc(L.why(q)))).join(' '); }
     }
     const el = $('say'); if (a !== said) { el.innerHTML = `<h2>${a}</h2><p></p>`; said = a; } el.lastChild.innerHTML = b; drawTip();
   }
   function findSay() {
-    if (S.find === 'pair') return '같은 색 두 면이 서로 마주 보고, 크기가 같아요.';
-    if (S.find === 'edge') return S.hot ? (S.hot.edges.length > 1 ? '파란 두 선이 접으면 만나서 한 모서리가 돼요.' : '') : '펼친 그림에서 선을 하나 눌러 보세요.';
-    if (S.find === 'dot') return S.hot ? `파란 점 ${new Set(S.hot.dots.map((k) => { const [i, c] = k.split(':').map(Number); return C.corners(S.faces[i])[c].join(); })).size}개가 접으면 한 꼭짓점에서 만나요.` : '펼친 그림에서 점을 하나 눌러 보세요.';
+    if (S.find === 'pair') return T('같은 색 두 면이 서로 마주 보고, 크기가 같아요.');
+    if (S.find === 'edge') return S.hot ? (S.hot.edges.length > 1 ? T('파란 두 선이 접으면 만나서 한 모서리가 돼요.') : '') : T('펼친 그림에서 선을 하나 눌러 보세요.');
+    if (S.find === 'dot') return S.hot ? T('파란 점 {0}개가 접으면 한 꼭짓점에서 만나요.', new Set(S.hot.dots.map((k) => { const [i, c] = k.split(':').map(Number); return C.corners(S.faces[i])[c].join(); })).size) : T('펼친 그림에서 점을 하나 눌러 보세요.');
     return '';
   }
   function drawTip() {
     const f = S.edit && S.faces[S.sel];
-    $('tip').textContent = f ? `고른 면: 가로 ${f.w}칸, 세로 ${f.h}칸` : S.edit ? '' : S.faces.length ? '실선은 자르는 선, 점선은 접는 선' : '';
+    $('tip').textContent = f ? T('고른 면: 가로 {0}칸, 세로 {1}칸', f.w, f.h) : S.edit ? '' : S.faces.length ? T('실선은 자르는 선, 점선은 접는 선') : '';
   }
   function drawBar() {
     const can = !S.edit && S.shown && chk.ok;
@@ -273,9 +279,9 @@
     $('eUndo').disabled = !S.undo.length; $('eRedo').disabled = !S.redo.length; $('eDel').disabled = !S.faces[S.sel]; $('eClear').disabled = !S.faces.length;
     const none = !S.edit && !S.faces.length, ask = !S.edit && !none && !S.guess && !S.intro;
     $('done').hidden = !S.edit; $('none').hidden = !none; $('ask').hidden = !ask; $('fold').hidden = S.edit || none || ask; $('done').firstElementChild.disabled = !S.faces.length;
-    const back = S.t > 0.5 && !anim && !S.intro; $('pName').textContent = back ? '펼치기' : '접기';
+    const back = S.t > 0.5 && !anim && !S.intro; $('pName').textContent = T(back ? '펼치기' : '접기');
     $('pIcon').setAttribute('d', back ? 'M9 3.5h6V9h5.5v6H15v5.5H9V15H3.5V9H9zM9 9h6v6H9z' : 'M12 3 20 7.4v9.2L12 21l-8-4.4V7.4zM4.2 7.5 12 11.8l7.8-4.3M12 11.8V21'); $('step').checked = S.step;
-    const act = S.shown && !S.edit ? (S.quiz ? '다음 문제' : chk.ok ? '' : '고쳐 보기') : ''; $('bAct').hidden = !act; $('bAct').textContent = act; $('bAct').dataset.do = S.quiz ? 'quiz' : 'edit';
+    const act = S.shown && !S.edit ? (S.quiz ? T('다음 문제') : chk.ok ? '' : T('고쳐 보기')) : ''; $('bAct').hidden = !act; $('bAct').textContent = act; $('bAct').dataset.do = S.quiz ? 'quiz' : 'edit';
   }
   $('dock').onclick = (e) => {
     const d = e.target.closest('[data-do]')?.dataset.do; if (!d) return;
@@ -295,9 +301,9 @@
   function openBook() {
     const boxes = [[4, 3, 2, 3], [5, 2, 2, 8], [3, 3, 1, 21], [4, 2, 1, 5], [5, 3, 2, 77], [4, 4, 2, 9]].map(([a, b, c, s]) => C.randomNet(a, b, c, seeded(s * 7919)));
     const mix = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const r = seeded((i + 3) * 104729), d = [[3, 2, 2], [2, 2, 2], [4, 3, 1], [3, 2, 1]][i % 4]; return (i * 5 + 1) % 8 < 3 ? C.randomNet(...d, r) : C.randomWrong(...d, r); });
-    const list = [['정육면체 전개도 11가지', C.CUBES.map((s) => C.normalize(C.fromText(s)))], ['직육면체', boxes], ['될까, 안 될까?', mix]]; if (S.recent.length) list.unshift(['최근에 접은 것', S.recent]);
+    const list = [[T('정육면체 전개도 11가지'), C.CUBES.map((s) => C.normalize(C.fromText(s)))], [T('직육면체'), boxes], [T('될까, 안 될까?'), mix]]; if (S.recent.length) list.unshift([T('최근에 접은 것'), S.recent]);
     shelf = list.flatMap((l) => l[1]); let n = 0;
-    $('book').innerHTML = list.map(([t, l]) => `<h3>${t}</h3><div class="grid">${l.map((f, i) => `<button data-n="${n++}" aria-label="${t} ${i + 1}번">${thumb(f)}</button>`).join('')}</div>`).join('');
+    $('book').innerHTML = list.map(([t, l]) => `<h3>${t}</h3><div class="grid">${l.map((f, i) => `<button data-n="${n++}" aria-label="${t} ${i + 1}">${thumb(f)}</button>`).join('')}</div>`).join('');
     $('dBook').showModal(); $('book').scrollTop = 0;
   }
   $('bBook').onclick = openBook;
@@ -311,28 +317,28 @@
   const say = (t) => ($('shotSay').textContent = t), rest = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 20)));
   async function readFile(file) {
     if (!file) return; const url = URL.createObjectURL(file), im = new Image();
-    try { im.src = url; await im.decode(); } catch { URL.revokeObjectURL(url); return toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'); }
-    URL.revokeObjectURL(url); pic = im; turn = 0; await scan();
+    try { im.src = url; await im.decode(); } catch { URL.revokeObjectURL(url); return toast(T('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.')); }
+    URL.revokeObjectURL(url); X.play('shot'); pic = im; turn = 0; await scan();
   }
   $('fCam').onchange = $('fPic').onchange = (e) => readFile(e.target.files[0]);
   $('sTurn').onclick = () => { turn = (turn + 1) % 4; scan(); };
   async function scan() {
     const s = Math.min(1, 1300 / Math.max(pic.naturalWidth, pic.naturalHeight)), w = Math.round(pic.naturalWidth * s), h = Math.round(pic.naturalHeight * s), side = turn % 2;
     cv.width = side ? h : w; cv.height = side ? w : h; cx.setTransform(1, 0, 0, 1, cv.width / 2, cv.height / 2); cx.rotate(turn * Math.PI / 2); cx.drawImage(pic, -w / 2, -h / 2, w, h); cx.setTransform(1, 0, 0, 1, 0, 0);
-    $('pick').hidden = true; $('shot').hidden = false; $('shotBar').hidden = false; ready = null; cands = []; choose(null); size(); say('전개도를 찾고 있어요…'); await rest();
+    $('pick').hidden = true; $('shot').hidden = false; $('shotBar').hidden = false; ready = null; cands = []; choose(null); size(); say(T('전개도를 찾고 있어요…')); await rest();
     ready = NetScan.prepare(cx.getImageData(0, 0, cv.width, cv.height)); cands = NetScan.findAll(ready);
-    if (cands.length === 1) return take(cands[0]);
-    say(cands.length ? `전개도 ${cands.length}개를 찾았어요. 접을 것을 누르세요. 빠진 것은 손가락으로 네모를 그려 감싸세요.` : '저절로 찾지 못했어요. 전개도 하나를 손가락으로 네모를 그려 감싸 주세요.'); drawOv();
+    if (cands.length === 1) return take(cands[0]); if (cands.length) X.play('found');
+    say(cands.length ? T('전개도 {0}개를 찾았어요. 접을 것을 누르세요. 빠진 것은 손가락으로 네모를 그려 감싸세요.', cands.length) : T('저절로 찾지 못했어요. 전개도 하나를 손가락으로 네모를 그려 감싸 주세요.')); drawOv();
   }
   function size() {
     if (!cv.width) return; const r = $('shotArea').getBoundingClientRect(); k = Math.min(r.width / cv.width, r.height / cv.height);
     for (const e of [cv, ov]) { e.style.width = cv.width * k + 'px'; e.style.height = cv.height * k + 'px'; } ov.setAttribute('viewBox', `0 0 ${cv.width} ${cv.height}`); drawOv();
   }
-  async function take(c) { say('꼼꼼하게 보고 있어요…'); await rest(); choose(NetScan.refine(ready, c)); }
+  async function take(c) { say(T('꼼꼼하게 보고 있어요…')); await rest(); choose(NetScan.refine(ready, c)); X.play('found'); }
   function choose(r) {
     pickd = r; $('sUse').disabled = !r;
     if (r) { const l = C.normalize(r.faces); r.name = r.faces.map((f) => { const m = r.faces.map((q) => q), x = Math.min(...m.map((q) => q.x)), y = Math.min(...m.map((q) => q.y)); return l.findIndex((q) => q.x === f.x - x && q.y === f.y - y); });
-      say(r.n === 6 ? '면 6개를 찾았어요. 파란 선이 사진과 맞으면 접어 보세요.' : `면 ${r.n}개를 찾았어요. 사진과 다르면 네모로 다시 감싸거나, 접은 뒤 '고치기'에서 바로잡으세요.`); }
+      say(r.n === 6 ? T('면 6개를 찾았어요. 파란 선이 사진과 맞으면 접어 보세요.') : T('면 {0}개를 찾았어요. 사진과 다르면 네모로 다시 감싸거나, 접은 뒤 ‘고치기’에서 바로잡으세요.', r.n)); }
     drawOv();
   }
   function drawOv() {
@@ -348,10 +354,10 @@
   ov.addEventListener('pointerup', async () => {
     if (!from) return; const f = from, a = area; from = null; area = null;
     if (a && a.w * k > 40 && a.h * k > 40) {
-      choose(null); say('감싼 곳을 읽고 있어요…'); await rest(); const r = NetScan.readArea(ready, a);
-      if (r && r.n >= 3) choose(r); else { say('여기서는 전개도를 찾지 못했어요. 전개도 하나만 넉넉하게 감싸거나, 더 가까이에서 똑바로 찍어 보세요.'); drawOv(); }
+      choose(null); say(T('감싼 곳을 읽고 있어요…')); await rest(); const r = NetScan.readArea(ready, a);
+      if (r && r.n >= 3) { choose(r); X.play('found'); } else { say(T('여기서는 전개도를 찾지 못했어요. 전개도 하나만 넉넉하게 감싸거나, 더 가까이에서 똑바로 찍어 보세요.')); drawOv(); }
     } else if (f.n != null) take(cands[+f.n]);
-    else if (pickd) { choose(null); say('접을 전개도를 누르거나, 손가락으로 네모를 그려 감싸세요.'); } else drawOv();
+    else if (pickd) { choose(null); say(T('접을 전개도를 누르거나, 손가락으로 네모를 그려 감싸세요.')); } else drawOv();
   });
   ov.addEventListener('pointercancel', () => { from = null; area = null; drawOv(); });
   $('sUse').onclick = () => { if (!pickd) return; const f = pickd.faces; $('dPhoto').close(); put(f); reset(); };
@@ -363,7 +369,12 @@
   $('bSet').onclick = () => { $('oAsk').checked = S.opt.ask; $('oName').checked = S.opt.name; $('oFull').hidden = !document.fullscreenEnabled; $('dSet').showModal(); };
   $('oAsk').onchange = (e) => { S.opt.ask = e.target.checked; if (!S.opt.ask && !S.guess) S.guess = 'skip'; drawSay(); drawBar(); save(); };
   $('oName').onchange = (e) => { S.opt.name = e.target.checked; drawNet(); build3d(); draw3d(); save(); };
+  const sound = (v) => { S.opt.sound = v; X.set(v); $('bMute').setAttribute('aria-pressed', v); $('bMute').setAttribute('aria-label', T(v ? '소리 끄기' : '소리 켜기')); $('waves').setAttribute('d', v ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.3a8 8 0 0 1 0 11.4' : 'm16 9.5 5 5M21 9.5l-5 5'); };
+  $('bMute').onclick = () => { sound(!S.opt.sound); if (S.opt.sound) X.play('crease'); save(); };
+  // 처음 누를 때 소리를 깨워 둠 (단추 소리는 단추에서만)
+  document.addEventListener('pointerdown', () => X.wake(), true);
+  document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled && !['bPlay', 'bMute'].includes(b.id) && !['yes', 'no', 'skip'].includes(b.dataset.do)) X.play('tap'); });
   $('oFull').onclick = () => { $('dSet').close(); (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); };
   const ro = new ResizeObserver(() => { if (!drag) box = null; drawNet(); draw3d(); if (!$('shot').hidden) size(); }); ro.observe(net); ro.observe(stage); ro.observe($('shotArea'));
-  load(); front(); refresh();
+  L.page(); if (L.en) { $('oLang').textContent = '한국어로 보기'; $('oLang').lang = 'ko'; $('oLang').setAttribute('href', location.pathname); } load(); sound(S.opt.sound !== false); front(); refresh();
 }

@@ -67,9 +67,9 @@
 
   // 선 방향 찾기: 점들을 한쪽으로 눌러 모았을 때 가장 뾰족해지는 기울기·원근 값
   const BINS = 420, hist = new Float32Array(BINS + 4);
-  function sharp(P, Q, n, a, k) { // P: 누를 방향 좌표, Q: 다른 좌표
+  function sharp(P, Q, n, a, k, c = 0) { // P: 누를 방향 좌표, Q: 다른 좌표, c: 종이가 휜 정도
     hist.fill(0);
-    for (let i = 0; i < n; i++) { const v = (P[i] + a * Q[i]) / (1 + k * Q[i]), b = (v + 1.5) * (BINS / 3); if (b >= 0 && b < BINS) { const f = b | 0, t = b - f; hist[f] += 1 - t; hist[f + 1] += t; } }
+    for (let i = 0; i < n; i++) { const q = Q[i], v = (P[i] + (a + c * q) * q) / (1 + k * q), b = (v + 1.5) * (BINS / 3); if (b >= 0 && b < BINS) { const f = b | 0, t = b - f; hist[f] += 1 - t; hist[f + 1] += t; } }
     let s = 0; for (let i = 1; i < BINS; i++) { const v = hist[i - 1] * 0.5 + hist[i] + hist[i + 1] * 0.5; s += v * v; }
     return s;
   }
@@ -77,16 +77,20 @@
     let best = -1, a0 = 0;
     for (let a = -0.42; a <= 0.42; a += 0.012) { const s = Math.sqrt(sharp(py, px, n, a, 0)) + Math.sqrt(sharp(px, py, n, -a, 0)); if (s > best) { best = s; a0 = a; } }
     const refine = (P, Q, a) => {
-      let k = 0, b = -1, A = a;
+      let k = 0, b = -1, A = a, C = 0;
       for (let da = -0.16; da <= 0.161; da += 0.016) for (let kk = -0.2; kk <= 0.201; kk += 0.04) { const s = sharp(P, Q, n, a + da, kk); if (s > b * 1.0001) { b = s; A = a + da; k = kk; } }
-      for (let st = 0.008, sk = 0.02; st > 0.0008; st /= 2, sk /= 2) for (let r = 0; r < 2; r++) {
+      const fine = (st0, sk0) => { for (let st = st0, sk = sk0; st > 0.0008; st /= 2, sk /= 2) for (let r = 0; r < 2; r++) {
         const ca = A, ck = k;
-        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const s = sharp(P, Q, n, ca + i * st, ck + j * sk); if (s > b) { b = s; A = ca + i * st; k = ck + j * sk; } }
-      }
-      return [A, k];
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const s = sharp(P, Q, n, ca + i * st, ck + j * sk, C); if (s > b) { b = s; A = ca + i * st; k = ck + j * sk; } }
+      } };
+      fine(0.008, 0.02);
+      // 책장이 불룩하게 휘면 곧은 선이 활처럼 보임 → 휜 만큼 펴 줌 (뚜렷이 나아질 때만)
+      const flat = b; for (let c = -0.05; c <= 0.0501; c += 0.01) { const s = sharp(P, Q, n, A, k, c); if (s > b * 1.03) { b = s; C = c; } }
+      if (C) { fine(0.004, 0.01); for (let st = 0.005; st > 0.001; st /= 2) { const cc = C; for (const i of [-1, 1]) { const s = sharp(P, Q, n, A, k, cc + i * st); if (s > b) { b = s; C = cc + i * st; } } } fine(0.002, 0.005); if (b < flat * 1.05) C = 0; }
+      return [A, k, C];
     };
-    const [a, gx] = refine(py, px, a0), [b, hy] = refine(px, py, -a0);
-    return [1, b, 0, a, 1, 0, gx, hy, 1]; // (x,y) → 바로 편 좌표
+    const [a, gx, cy] = refine(py, px, a0), [b, hy, cx] = refine(px, py, -a0);
+    return { M: [1, b, 0, a, 1, 0, gx, hy, 1], cx, cy }; // (x,y) → 바로 편 좌표
   }
   function inv3(m) {
     const [a, b, c, d, e, f, p, q, r] = m, A = e * r - f * q, B = c * q - b * r, C = b * f - c * e, D = f * p - d * r, E = a * r - c * p, F = c * d - a * f, G = d * q - e * p, H = b * p - a * q, I = a * e - b * d;
@@ -102,7 +106,7 @@
     end(); return out;
   }
   // 가로(또는 세로) 선 목록 [{p, segs}]
-  function lines(R, W, H, vert, band, gap, minLen) {
+  function lines(R, W, H, vert, band, gap, minLen, close) {
     const N = vert ? H : W, L = vert ? W : H, at = vert ? (p, i) => R[i * W + p] : (p, i) => R[p * W + i];
     const score = new Float32Array(L), segs = new Array(L), buf = new Uint8Array(N);
     for (let p = 0; p < L; p++) {
@@ -113,15 +117,36 @@
       score[p] = core;
     }
     const idx = [...score.keys()].filter((p) => score[p] > 0).sort((a, b) => score[b] - score[a]), keep = [];
-    const sep = Math.max(band * 2 + 1, minLen * 0.3);
-    for (const p of idx) { if (score[p] < minLen * 0.4) break; if (keep.every((k) => Math.abs(k.p - p) > sep)) keep.push({ p, segs: segs[p] }); }
+    const sep = close ? band * 2 + 1 : Math.max(band * 2 + 1, minLen * 0.3);
+    for (const p of idx) { if (score[p] < minLen * 0.4) break; if (keep.every((k) => Math.abs(k.p - p) > sep)) keep.push({ p, segs: segs[p], ink: score[p], len: segs[p].reduce((a, [x, y]) => a + y - x + 1, 0) }); }
     return keep.sort((a, b) => a.p - b.p);
   }
 
   // 바로 편 그림에서 네모(면) 찾기
-  function boxes(R, W, H, band, gapK, minK) {
+  function boxes(R, W, H, band, gapK, minK, close) {
     const S = Math.max(W, H), gap = Math.round(S * gapK), minLen = Math.round(S * minK);
-    const hs = lines(R, W, H, false, band, gap, minLen), vs = lines(R, W, H, true, band, gap, minLen);
+    return cells(lines(R, W, H, false, band, gap, minLen, close), lines(R, W, H, true, band, gap, minLen, close), W, H, minLen);
+  }
+  // 읽은 결과 점수: 면이 6개에 가깝고, 벽이 또렷하고, 네모 아닌 칸이 적고, 모눈에 잘 맞을수록 높음
+  const grade = (r, u) => -Math.abs(r.faces.length - 6) * 1.0 + r.support * 0.8 - r.odd * 0.35 - Math.min(0.6, u.cost) - (r.faces.length > 9 ? 3 : 0);
+  /*
+   * 군더더기 선 빼기: 치수선 화살표, 풀칠 날개, 글자 획처럼 전개도가 아닌 선이 섞이면 면이 쪼개짐.
+   * 선을 하나씩 빼 보고 점수가 오르면 뺌. 길고 또렷한 선을 빼면 벌점이 커서 진짜 접는 선은 남음
+   */
+  function prune(hs, vs, W, H, minLen) {
+    const S = Math.max(W, H), all = [...hs.map((l) => ({ l, v: 0 })), ...vs.map((l) => ({ l, v: 1 }))]; if (all.length > 44) return null; let on = all.map(() => true);
+    const look = () => { const r = cells(hs.filter((_, i) => on[i]), vs.filter((_, i) => on[hs.length + i]), W, H, minLen); if (!r || r.faces.length < 2) return null; const u = toUnits(r.faces); return u && { r, u, score: grade(r, u) }; };
+    const fine = (i) => { // 가까이에 나란한 더 긴 선이 있으면 군더더기로 보고 벌점을 줄임
+      const a = all[i], near = all.some((b, j) => j !== i && on[j] && b.v === a.v && Math.abs(b.l.p - a.l.p) < S * 0.05 && b.l.len >= a.l.len * 0.8); return a.l.len / S * (near ? 0.35 : 4.5); };
+    let cur = look(), pay = 0;
+    for (let round = 0; round < 14; round++) {
+      let best = null; for (let i = 0; i < all.length; i++) if (on[i]) { on[i] = false; const c = look(), f = fine(i); on[i] = true; if (c && (!best || c.score - f > best.v)) best = { i, c, f, v: c.score - f }; }
+      if (!best || (cur && best.v <= cur.score + 0.02)) break; on[best.i] = false; cur = best.c; pay += best.f;
+      if (cur.score > 0.76) break;
+    }
+    return cur && { ...cur, score: cur.score - Math.min(0.5, pay * 0.15) };
+  }
+  function cells(hs, vs, W, H, minLen) {
     if (hs.length < 3 || vs.length < 3 || hs.length > 40 || vs.length > 40) return null;
     const nx = vs.length + 1, ny = hs.length + 1; // 바깥 칸 포함
     const cover = (l, a, b) => { let s = 0; for (const [p, q] of l.segs) s += Math.max(0, Math.min(q, b) - Math.max(p, a)); return s / (b - a); };
@@ -186,37 +211,38 @@
   // 네모 하나(box: 화소 좌표) 안의 전개도 읽기
   function readBox(src, dark, box, opt) {
     const { w: sw } = src, cx = box.x + box.w / 2, cy = box.y + box.h / 2, half = Math.max(box.w, box.h) / 2;
-    let best = null;
+    let best = null; const tries = [], keep = (c, back) => { if (!best || c.score > best.score) best = { score: c.score, n: c.r.faces.length, faces: c.u.faces, fit: c.u.rel, quads: c.r.faces.map((f) => [back(f.x, f.y), back(f.x + f.w, f.y), back(f.x + f.w, f.y + f.h), back(f.x, f.y + f.h)]) }; };
     for (const th of opt.levels) {
       const X = [], Y = [];
       for (let y = box.y; y < box.y + box.h; y++) for (let x = box.x; x < box.x + box.w; x++) if (dark[y * sw + x] > th && (!opt.only || opt.only(x, y))) { X.push((x - cx) / half); Y.push((y - cy) / half); }
       if (X.length < half * 2 || X.length > box.w * box.h * 0.45) continue;
       const step = Math.max(1, X.length / 5000), n = Math.floor(X.length / step), px = new Float32Array(n), py = new Float32Array(n);
       for (let i = 0; i < n; i++) { const k = Math.floor(i * step); px[i] = X[k]; py[i] = Y[k]; }
-      const M = straighten(px, py, n), I = inv3(M);
+      const { M, cx: bx, cy: by } = straighten(px, py, n), I = inv3(M);
+      const fwd = (x, y) => map3(M, x + bx * y * y, y + by * x * x), bwd = (X, Y) => { const [u, v] = map3(I, X, Y); let x = u, y = v; if (bx || by) for (let r = 0; r < 4; r++) { const q = u - bx * y * y; y = v - by * x * x; x = q; } return [x, y]; };
       // 편 그림의 크기 정하기
-      const cs = [[-box.w / 2 / half, -box.h / 2 / half], [box.w / 2 / half, -box.h / 2 / half], [box.w / 2 / half, box.h / 2 / half], [-box.w / 2 / half, box.h / 2 / half]].map(([x, y]) => map3(M, x, y));
+      const cs = [[-box.w / 2 / half, -box.h / 2 / half], [box.w / 2 / half, -box.h / 2 / half], [box.w / 2 / half, box.h / 2 / half], [-box.w / 2 / half, box.h / 2 / half]].map(([x, y]) => fwd(x, y));
       const x0 = Math.min(...cs.map((c) => c[0])) - 0.03, x1 = Math.max(...cs.map((c) => c[0])) + 0.03, y0 = Math.min(...cs.map((c) => c[1])) - 0.03, y1 = Math.max(...cs.map((c) => c[1])) + 0.03;
-      const S = Math.min(620, half * 2.1) / Math.max(x1 - x0, y1 - y0), W = Math.round((x1 - x0) * S), H = Math.round((y1 - y0) * S), R = new Uint8Array(W * H);
+      const S = Math.min(620, Math.max(half * 2.1, 440)) / Math.max(x1 - x0, y1 - y0), W = Math.round((x1 - x0) * S), H = Math.round((y1 - y0) * S), R = new Uint8Array(W * H);
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-        const [u, v] = map3(I, x0 + (x + 0.5) / S, y0 + (y + 0.5) / S), a = Math.round(u * half + cx), b = Math.round(v * half + cy);
-        if (a < box.x || b < box.y || a >= box.x + box.w || b >= box.y + box.h) continue;
-        if (dark[b * sw + a] > th && (!opt.only || opt.only(a, b))) R[y * W + x] = 1;
+        const [u, v] = bwd(x0 + (x + 0.5) / S, y0 + (y + 0.5) / S), fx = u * half + cx, fy = v * half + cy, a = Math.floor(fx), b = Math.floor(fy);
+        if (a < box.x || b < box.y || a >= box.x + box.w - 1 || b >= box.y + box.h - 1 || (opt.only && !opt.only(Math.round(fx), Math.round(fy)))) continue;
+        const p = fx - a, q = fy - b, o = b * sw + a; if ((dark[o] * (1 - p) + dark[o + 1] * p) * (1 - q) + (dark[o + sw] * (1 - p) + dark[o + sw + 1] * p) * q > th) R[y * W + x] = 1;
       }
-      const T = Math.max(W, H);
+      const T = Math.max(W, H), back = (x, y) => { const [a, b] = bwd(x0 + x / S, y0 + y / S); return [a * half + cx, b * half + cy]; };
       if (opt.noText) dropText(R, W, H, T);
       for (const [band, gap, min] of opt.quick ? [[0.004, 0.035, 0.075], [0.008, 0.035, 0.09], [0.004, 0.02, 0.05]] : [[0.004, 0.035, 0.075], [0.008, 0.035, 0.09], [0.013, 0.045, 0.1], [0.004, 0.02, 0.05]]) {
         if (best && opt.quick && best.score > 0.7) break;
         const r = boxes(R, W, H, Math.max(1, Math.round(T * band)), gap, min);
         if (!r || r.faces.length < 2) continue;
         const u = toUnits(r.faces); if (!u) continue;
-        const score = -Math.abs(r.faces.length - 6) * 1.0 + r.support * 0.8 - r.odd * 0.35 - Math.min(0.6, u.cost) - (r.faces.length > 9 ? 3 : 0);
-        if (!best || score > best.score) {
-          const back = (x, y) => { const [a, b] = map3(I, x0 + x / S, y0 + y / S); return [a * half + cx, b * half + cy]; };
-          best = { score, n: r.faces.length, faces: u.faces, fit: u.rel,
-            quads: r.faces.map((f) => [back(f.x, f.y), back(f.x + f.w, f.y), back(f.x + f.w, f.y + f.h), back(f.x, f.y + f.h)]) };
-        }
+        keep({ r, u, score: grade(r, u) }, back);
       }
+      tries.push({ R, W, H, T, back });
+    }
+    if (opt.prune && (!best || best.score < 0.6)) for (const t of tries) for (const [band, gap, min] of opt.quick ? [[0.004, 0.035, 0.06]] : [[0.004, 0.035, 0.06], [0.008, 0.035, 0.075]]) {
+      const b = Math.max(1, Math.round(t.T * band)), g = Math.round(t.T * gap), m = Math.round(t.T * min), c = prune(lines(t.R, t.W, t.H, false, b, g, m, true), lines(t.R, t.W, t.H, true, b, g, m, true), t.W, t.H, m);
+      if (c) keep(c, t.back); if (best && best.score > 0.7) return best;
     }
     return best;
   }
@@ -228,30 +254,31 @@
   }
   // 사진 전체에서 전개도 후보를 모두 찾음
   function findAll(P) {
-    const { gr, dark } = P, { w, h } = gr, big = Math.max(w, h), found = [];
+    const { gr, dark } = P, { w, h } = gr, big = Math.max(w, h), found = [], t0 = Date.now();
     for (const th of [17, 30]) {
       const ink = new Uint8Array(w * h); for (let i = 0; i < ink.length; i++) ink[i] = dark[i] > th ? 1 : 0;
       for (const r of [Math.max(3, Math.round(big / 260)), Math.max(5, Math.round(big / 130))]) {
         const B = blobs(ink, w, h, r);
-        const cand = B.list.filter((b) => Math.max(b.w, b.h) > big * 0.09 && Math.min(b.w, b.h) > big * 0.05).sort((a, b) => b.w * b.h - a.w * a.h).slice(0, 14);
+        const cand = B.list.filter((b) => Math.max(b.w, b.h) > big * 0.09 && Math.min(b.w, b.h) > big * 0.05 && Math.max(b.w, b.h) < Math.min(b.w, b.h) * 5.5 /* 글줄 빼기 */).map((b) => ({ ...b, page: b.w * b.h > w * h * 0.62 && b.w > w * 0.8 && b.h > h * 0.8 })).sort((a, b) => a.page - b.page || b.w * b.h - a.w * a.h).slice(0, 14);
         for (const b of cand) {
-          if (found.some((f) => f.n === 6 && iou(f.box, b) > 0.7)) continue;
+          if (found.some((f) => f.n === 6 && (iou(f.box, b) > 0.7 || b.page))) continue; // 종이 테두리는 다른 것을 못 찾았을 때만
           const pad = Math.round(r / 2), box = clip({ x: b.x - pad, y: b.y - pad, w: b.w + pad * 2, h: b.h + pad * 2 }, w, h);
-          let res = readBox(gr, dark, box, { levels: [th], quick: true, only: (x, y) => B.at(x, y) === b.id });
+          // 접는 점선은 겉선과 떨어져 있어 따로 떨어진 작은 조각으로 잡힘 → 이웃한 큰 덩어리만 빼고 함께 읽음
+          const only = (x, y) => { const q = B.at(x, y); if (q === b.id || q < 0) return true; const o = B.list[q]; return o.x >= b.x && o.y >= b.y && o.x + o.w <= b.x + b.w && o.y + o.h <= b.y + b.h; };
+          let res = readBox(gr, dark, box, { levels: [th], quick: true, only });
+          // 확실하지 않으면 글자와 군더더기 선을 뺀 그림으로 다시 읽어 봄 (느린 기기에서 너무 오래 걸리지 않게 시간을 정해 둠)
+          if ((!res || res.score < 0.35) && Date.now() - t0 < 1800 && !found.some((f) => f.score > 0.35 && iou(f.box, b) > 0.7)) { const r2 = readBox(gr, dark, box, { levels: [th], only, noText: true, prune: true, quick: true }); if (r2 && (!res || r2.score > res.score)) res = r2; }
           if (!res || res.n < 4 || res.n > 9) continue;
           if (found.some((f) => f.score > 0.7 && iou(f.box, b) > 0.7)) continue;
           const q = res.quads.flat(), qb = { x: Math.min(...q.map((p) => p[0])), y: Math.min(...q.map((p) => p[1])) }; qb.w = Math.max(...q.map((p) => p[0])) - qb.x; qb.h = Math.max(...q.map((p) => p[1])) - qb.y;
-          // 확실하지 않으면 글자를 뺀 그림으로 다시 읽어 봄
-          if (res.score < 0.3) for (const more of [{ levels: [th], only: (x, y) => B.at(x, y) === b.id, noText: true }]) {
-            const r2 = readBox(gr, dark, box, more); if (r2 && r2.score > res.score) res = r2;
-          }
           found.push({ ...res, box: qb, blob: box });
         }
       }
     }
     found.sort((a, b) => b.score - a.score);
     const out = [];
-    for (const f of found) if (f.score > -2.2 && out.every((o) => !same(o, f))) out.push(f);
+    // 면이 5개도 안 되고 어수선하면 글자나 표를 잘못 본 것
+    for (const f of found) if (f.score > (f.n < 5 ? -1.15 : -0.9) && out.every((o) => !same(o, f))) out.push(f);
     return out.sort((a, b) => (Math.abs(a.box.y - b.box.y) > Math.min(a.box.h, b.box.h) * 0.5 ? a.box.y - b.box.y : a.box.x - b.box.x));
   }
   // 같은 전개도를 두 번 찾았는지: 한쪽 면의 가운데가 다른 쪽 면 안에 들어 있음
@@ -264,7 +291,7 @@
   function readArea(P, box) {
     const { gr, dark } = P; box = clip(box, gr.w, gr.h);
     const a = readBox(gr, dark, box, { levels: LEVELS }); if (a && a.score > 0.72) return a;
-    const b = readBox(gr, dark, box, { levels: LEVELS, noText: true }); return !a || (b && b.score > a.score) ? b : a;
+    const b = readBox(gr, dark, box, { levels: LEVELS, noText: true, prune: true }); return !a || (b && b.score > a.score) ? b : a;
   }
   const clip = (b, w, h) => { const x = Math.max(0, Math.floor(b.x)), y = Math.max(0, Math.floor(b.y)); return { x, y, w: Math.min(w, Math.ceil(b.x + b.w)) - x, h: Math.min(h, Math.ceil(b.y + b.h)) - y }; };
   const iou = (a, b) => { const x = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), y = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)); return x * y / Math.min(a.w * a.h, b.w * b.h); };

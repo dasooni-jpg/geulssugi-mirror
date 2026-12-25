@@ -3,7 +3,7 @@
  * 면 하나 = {x, y, w, h}  (모눈 칸 단위 정수, y 는 아래로 갈수록 커짐)
  */
 (function (g) {
-  const NAMES = '가나다라마바사아자차카타파하'.split('');
+  const NAMES = '가나다라마바사아자차카타파하'.split(''); // 영어 화면에서는 lang.js 가 A, B, C… 로 바꿈
   const EPS = 1e-6;
   const SIDES = ['l', 'r', 't', 'b'];
 
@@ -105,7 +105,7 @@
     const res = { ok: false, tree, problems, pairs: [], edgeMate: {}, corner: {} };
     if (!n) { problems.push({ type: 'empty', text: '아직 면이 없어요.', faces: [], edges: [] }); return res; }
     if (tree.loose.length) {
-      problems.push({ type: 'loose', text: `${tree.loose.map(nm).join(', ')}가 떨어져 있어요. 모든 면이 이어져야 접을 수 있어요.`, faces: tree.loose, edges: [] });
+      problems.push({ type: 'loose', at: tree.loose, text: `${tree.loose.map(nm).join(', ')}가 떨어져 있어요. 모든 면이 이어져야 접을 수 있어요.`, faces: tree.loose, edges: [] });
       return res;
     }
     const M = pose(faces, tree, 1), normal = M.map((m) => [m[2], m[5], m[8]].map(Math.round));
@@ -113,10 +113,10 @@
     normal.forEach((v, i) => (by[key(v)] = by[key(v)] || []).push(i));
     const dup = Object.values(by).filter((l) => l.length > 1);
     if (n !== 6) {
-      problems.push({ type: 'count', text: `면이 ${n}개예요. 상자가 되려면 면이 6개 있어야 해요.`, faces: [], edges: [] });
+      problems.push({ type: 'count', at: [n], text: `면이 ${n}개예요. 상자가 되려면 면이 6개 있어야 해요.`, faces: [], edges: [] });
     }
     for (const l of dup) {
-      problems.push({ type: 'overlap', text: `${l.map(nm).join('와 ')}가 같은 쪽으로 접혀서 겹쳐요.${n === 6 ? ' 그래서 다른 한쪽이 뚫려요.' : ''}`, faces: l, edges: [] });
+      problems.push({ type: 'overlap', at: l, six: n === 6, text: `${l.map(nm).join('와 ')}가 같은 쪽으로 접혀서 겹쳐요.${n === 6 ? ' 그래서 다른 한쪽이 뚫려요.' : ''}`, faces: l, edges: [] });
     }
     // 맞닿아야 하는 변끼리 비교
     const at = {}; // 바깥 방향이 v 인 변: 면마다
@@ -138,10 +138,10 @@
       }
       const diff = bad.filter((e) => Math.abs(e.la - e.lb) > EPS);
       for (const e of diff) problems.push({
-        type: 'length', text: `${nm(e.i)}와 ${nm(e.j)}가 만나는 모서리의 길이가 달라요. (${fmt(e.la)}칸, ${fmt(e.lb)}칸)`,
+        type: 'length', at: [e.i, e.j], len: [fmt(e.la), fmt(e.lb)], text: `${nm(e.i)}와 ${nm(e.j)}가 만나는 모서리의 길이가 달라요. (${fmt(e.la)}칸, ${fmt(e.lb)}칸)`,
         faces: [], edges: [e.i + ':' + e.si, e.j + ':' + e.sj] });
       if (!diff.length) for (const e of bad) problems.push({
-        type: 'shift', text: `${nm(e.i)}와 ${nm(e.j)}가 만나는 자리가 서로 어긋나요.`, faces: [], edges: [e.i + ':' + e.si, e.j + ':' + e.sj] });
+        type: 'shift', at: [e.i, e.j], text: `${nm(e.i)}와 ${nm(e.j)}가 만나는 자리가 서로 어긋나요.`, faces: [], edges: [e.i + ':' + e.si, e.j + ':' + e.sj] });
     }
     if (n === 6 && !dup.length) for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (key(normal[i]) === key(normal[j].map((v) => -v))) res.pairs.push([i, j]);
     res.ok = n === 6 && !problems.length && Object.keys(res.edgeMate).length === 24;

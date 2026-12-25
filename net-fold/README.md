@@ -27,3 +27,10 @@ node net-fold/test/scan.test.mjs 12   # 가짜 문제집 사진 60장 읽기 (Pl
 
 ## 배포 파일
 `node build-cloudflare.mjs net-fold` → `cloudflare/net-fold-cloudflare.zip`
+
+## 실제 주소에 올리기 (shape.daramnote.com)
+- 워커 이름 `shape` (Dasooni 계정), 경로 `shape.daramnote.com/*`
+- `node net-fold/tools/build-live.mjs 결과.js` 로 만든 파일을 워커 `shape` 에 올림. 저장소만 고치면 실제 주소는 바뀌지 않음
+- 영어 화면은 `?lang=en`. 화면 글을 바꾸면 `js/lang.js` 표도 고치고 `node net-fold/test/lang.test.mjs` 로 확인
+- 소리는 `js/sound.js` 가 그 자리에서 만듦(소리 파일 없음). 머리줄의 스피커 단추로 끔
+- 사진 인식 시험: `node net-fold/test/scan.test.mjs 8` (쉬운 사진), `... 8 hard only=page,note from=201` (진짜 문제집에 가까운 사진)
