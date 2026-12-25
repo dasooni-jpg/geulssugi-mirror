@@ -34,3 +34,4 @@ node net-fold/test/scan.test.mjs 12   # 가짜 문제집 사진 60장 읽기 (Pl
 - 영어 화면은 `?lang=en`. 화면 글을 바꾸면 `js/lang.js` 표도 고치고 `node net-fold/test/lang.test.mjs` 로 확인
 - 소리는 `js/sound.js` 가 그 자리에서 만듦(소리 파일 없음). 머리줄의 스피커 단추로 끔
 - 사진 인식 시험: `node net-fold/test/scan.test.mjs 8` (쉬운 사진), `... 8 hard only=page,note from=201` (진짜 문제집에 가까운 사진)
+- 다람노트 소개 글: `tools/daramnote-intro.json`. `node net-fold/tools/add-to-daramnote.mjs <다람노트 워커 파일> <결과>` 로 실서버 코드에 더함
