@@ -1,9 +1,9 @@
 /* 화면 동작: 펼친 그림(SVG) · 접은 모양(CSS 3D) · 사진 고르기 */
 {
   const C = window.NetCore, $ = (id) => document.getElementById(id), KEY = 'daram-net-fold-v1';
-  const PAIR = ['#ffd257', '#f6a6b2', '#93c9ef'], esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  PAIR = ['#ff9c86', '#8ecbff', '#9fe2b6'], esc = (s) => String(s).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const S = { faces: [], t: 0, step: false, guess: null, shown: false, find: '', hot: null, edit: false, sel: -1, undo: [], redo: [], quiz: false, score: [0, 0], intro: false,
-    opt: { ask: true, name: true }, recent: [], R: null, zoom: 1 };
+    opt: { ask: true, name: true }, recent: [], R: null, zoom: 1, free: false };
   let chk = C.check([]);
 
   // ── 저장 (이 기기 브라우저에만) ──
@@ -36,7 +36,7 @@
   const probFaces = () => (S.shown ? new Set(chk.problems.flatMap((p) => p.faces)) : new Set());
   const probEdges = () => (S.shown ? new Set(chk.problems.flatMap((p) => p.edges)) : new Set());
   const pairOf = (i) => chk.pairs.findIndex((p) => p.includes(i));
-  const paint = (i) => (S.find === 'pair' && pairOf(i) >= 0 ? PAIR[pairOf(i)] : S.edit ? '#fff6d6' : '#ffffff');
+  const paint = (i) => (S.find === 'pair' && pairOf(i) >= 0 ? PAIR[pairOf(i)] : S.edit ? '#fff3c4' : '#ffffff');
   function frame() {
     const r = net.getBoundingClientRect(), W = r.width || 500, H = r.height || 400, f = S.faces;
     const x0 = f.length ? Math.min(...f.map((q) => q.x)) : 0, y0 = f.length ? Math.min(...f.map((q) => q.y)) : 0, e = f.length ? C.extent(f) : { w: 0, h: 0 };
@@ -54,7 +54,7 @@
     for (let x = Math.ceil(b.x / st) * st; x <= b.x + b.w; x += st) o.push(ln([x, b.y, x, b.y + b.h], 'gl'));
     for (let y = Math.ceil(b.y / st) * st; y <= b.y + b.h; y += st) o.push(ln([b.x, y, b.x + b.w, y], 'gl'));
     const pf = probFaces(), pe = probEdges();
-    o.push(`<defs><pattern id="hz" width="${12 * px}" height="${12 * px}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${5 * px}" height="${12 * px}" fill="#d8341a" stroke="none" opacity=".55"/></pattern></defs>`);
+    o.push(`<defs><pattern id="hz" width="${12 * px}" height="${12 * px}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="${5 * px}" height="${12 * px}" fill="#e5341d" stroke="none" opacity=".55"/></pattern></defs>`);
     S.faces.forEach((f, i) => {
       o.push(`<rect data-i="${i}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${paint(i)}" stroke="none" style="cursor:${S.edit ? 'move' : 'default'}"/>`);
       if (pf.has(i)) o.push(`<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="url(#hz)" stroke="none" pointer-events="none"/>`);
@@ -72,10 +72,10 @@
       const z = Math.min(Math.min(f.w, f.h) * 0.46, 46 * px);
       o.push(`<text x="${f.x + f.w / 2}" y="${f.y + f.h / 2}" font-size="${z}">${C.NAMES[i]}</text>`);
     });
-    if (S.hot) for (const k of S.hot.dots) { const [i, c] = k.split(':').map(Number), p = C.corners(S.faces[i])[c]; o.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${9 * px}" fill="#1f55d6" stroke="#fff" stroke-width="${2 * px}" pointer-events="none"/>`); }
+    if (S.hot) for (const k of S.hot.dots) { const [i, c] = k.split(':').map(Number), p = C.corners(S.faces[i])[c]; o.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${9 * px}" fill="#2457ff" stroke="#fff" stroke-width="${2 * px}" pointer-events="none"/>`); }
     if (!S.edit && S.find === 'edge') S.faces.forEach((f, i) => { for (const s of C.SIDES) o.push(ln(seg(f, s), 'hit', `data-e="${i}:${s}"`)); });
     if (!S.edit && S.find === 'dot') S.faces.forEach((f, i) => C.corners(f).forEach((p, c) => o.push(`<circle data-c="${i}:${c}" cx="${p[0]}" cy="${p[1]}" r="${22 * px}" fill="transparent" stroke="none" style="cursor:pointer"/>`)));
-    if (!S.edit && S.find === 'dot') S.faces.forEach((f) => C.corners(f).forEach((p) => o.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${4.5 * px}" fill="#1b201e" stroke="none" pointer-events="none"/>`)));
+    if (!S.edit && S.find === 'dot') S.faces.forEach((f) => C.corners(f).forEach((p) => o.push(`<circle cx="${p[0]}" cy="${p[1]}" r="${4.5 * px}" fill="#1b1a17" stroke="none" pointer-events="none"/>`)));
     const s = S.edit && S.faces[S.sel];
     if (s) {
       o.push(`<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" class="sel"/>`);
@@ -157,7 +157,15 @@
   // ── 접은 모양 (CSS 3D) ──
   const space = $('space'), stage = $('stage'), U = 80; let els = [];
   const Rx = (a) => [1, 0, 0, 0, Math.cos(a), Math.sin(a), 0, -Math.sin(a), Math.cos(a), 0, 0, 0], Ry = (a) => [Math.cos(a), 0, Math.sin(a), 0, 1, 0, -Math.sin(a), 0, Math.cos(a), 0, 0, 0];
-  function front() { S.R = C.mul(Rx(0.5), Ry(-0.52)); S.zoom = 1; }
+  const swing = (t) => C.mul(Rx(0.1 + 0.42 * t), Ry(-0.1 - 0.46 * t));
+  function front() { S.free = false; S.zoom = 1; }
+  // 그림자: 뒤쪽 책상 면에 비친 모양을 작은 그림으로 그리고 흐리게 보여 줌
+  const shade = $('shade'), sc = shade.getContext('2d'), SM = 90, SD = 6, EYE = 1500;
+  function drawShade(quads, z0) {
+    const w = Math.ceil((stage.clientWidth + SM * 2) / SD), h = Math.ceil((stage.clientHeight + SM * 2) / SD); if (shade.width !== w || shade.height !== h) { shade.width = w; shade.height = h; }
+    sc.clearRect(0, 0, w, h); sc.fillStyle = '#7a4300'; const f = EYE / (EYE - z0) / SD;
+    for (const q of quads) { sc.beginPath(); q.forEach(([x, y, z], i) => { const u = z - z0; sc[i ? 'lineTo' : 'moveTo'](w / 2 + (x + u * 0.3) * f, h / 2 + (y + u * 0.42) * f); }); sc.closePath(); sc.fill(); }
+  }
   function build3d() {
     lift();
     const pf = probFaces(), pe = probEdges();
@@ -171,32 +179,38 @@
     els = [...space.children].map((e) => [e, e.children[0], e.children[1]]);
   }
   const rgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
-  const tone = (h, k) => `rgb(${rgb(h).map((v) => Math.round(v * k)).join(',')})`;
+  // 그늘진 면은 책상 빛을 받아 노르스름해짐
+  const DARK = [0.88, 0.79, 0.62], tone = (h, li) => { const q = Math.min(1, li * 1.42); return `rgb(${rgb(h).map((v, c) => Math.round(v * (DARK[c] + (1 - DARK[c]) * q))).join(',')})`; };
   function draw3d() {
     if (!S.faces.length) return;
     const M = C.pose(S.faces, chk.tree, S.t, S.step, ajar), P = S.faces.flatMap((f, i) => C.corners(f).map(([x, y]) => C.apply(M[i], x, y, 0)));
     const lo = [0, 1, 2].map((a) => Math.min(...P.map((p) => p[a]))), hi = [0, 1, 2].map((a) => Math.max(...P.map((p) => p[a]))), c = lo.map((v, a) => (v + hi[a]) / 2);
-    const rad = Math.max(...P.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]))), k = 0.43 * Math.min(stage.clientWidth, stage.clientHeight * 1.05) / rad * S.zoom;
+    const rad = Math.max(...P.map((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]))), k = 0.47 * Math.min(stage.clientWidth, stage.clientHeight) / rad * S.zoom;
+    if (!S.free) S.R = swing(S.t);
     const V = S.R.map((v, i) => (i < 9 ? v * k : 0)), off = C.mul(V, [1, 0, 0, 0, 1, 0, 0, 0, 1, -c[0], -c[1], -c[2]]);
+    const qs = S.faces.map((f, i) => { const T = C.mul(off, M[i]); return C.corners(f).map(([x, y]) => C.apply(T, x, y, 0)); });
+    drawShade(qs, Math.min(...qs.flat().map((p) => p[2])) - rad * k * 0.16);
     S.faces.forEach((f, i) => {
       const T = C.mul(off, M[i]), lift = chk.ok ? 0 : i * 0.006, o = C.apply(T, f.x, f.y, lift), q = 1 / U, [el, out, inn] = els[i];
       const m = [T[0] * q, T[3] * q, T[6] * q, 0, T[1] * q, T[4] * q, T[7] * q, 0, T[2] * q, T[5] * q, T[8] * q, 0, o[0], o[1], o[2], 1];
       el.style.transform = `matrix3d(${m.map((v) => +v.toFixed(5)).join(',')})`;
-      const n = [T[2] / k, T[5] / k, T[8] / k], li = n[0] * -0.38 + n[1] * -0.62 + n[2] * 0.69;
-      out.style.backgroundColor = tone(paint(i) === '#fff6d6' ? '#ffffff' : paint(i), 0.8 + 0.2 * Math.max(0, li)); inn.style.backgroundColor = tone(S.find === 'pair' ? paint(i) : '#e9e2d0', 0.66 + 0.2 * Math.max(0, -li));
+      const n = [T[2] / k, T[5] / k, T[8] / k], li = n[0] * -0.42 + n[1] * -0.52 + n[2] * 0.74;
+      out.style.backgroundColor = tone(paint(i) === '#fff3c4' ? '#ffffff' : paint(i), Math.max(0, li)); inn.style.backgroundColor = tone(S.find === 'pair' ? paint(i) : '#ff8a5c', 0.35 + 0.5 * Math.max(0, -li));
     });
     const T = $('t'); T.value = Math.round(S.t * 1000); T.style.setProperty('--p', S.t * 100 + '%');
+    const kids = S.faces.length - 1, on = Math.min(kids, Math.floor(S.t * kids + 1e-6)); $('deg').textContent = S.step ? `${on}/${kids}면 접음` : `${Math.round(S.t * 90)}° 접음`; $('bFront').hidden = !S.free;
   }
   // 돌리기·확대
   const ptr = new Map(); let pinch = 0;
   stage.addEventListener('pointerdown', (e) => { stage.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); pinch = 0; });
   stage.addEventListener('pointermove', (e) => {
     const o = ptr.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY]; ptr.set(e.pointerId, n);
+    S.free = true;
     if (ptr.size === 1) S.R = C.mul(C.mul(Ry((n[0] - o[0]) * 0.009), Rx((n[1] - o[1]) * 0.009)), S.R);
     else { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(d / pinch); pinch = d; }
     later();
   });
-  const zoom = (k) => { S.zoom = Math.max(0.5, Math.min(2.4, S.zoom * k)); };
+  const zoom = (k) => { S.free = true; S.zoom = Math.max(0.5, Math.min(2.4, S.zoom * k)); };
   const up = (e) => { ptr.delete(e.pointerId); pinch = 0; }; stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
   stage.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0012)); later(); }, { passive: false });
   let wait = 0; const later = () => { if (!wait) wait = requestAnimationFrame(() => { wait = 0; draw3d(); }); };
@@ -204,13 +218,14 @@
 
   // ── 접기 ──
   let anim = 0;
-  function stop() { cancelAnimationFrame(anim); anim = 0; }
+  function stop() { cancelAnimationFrame(anim); anim = 0; space.className = ''; }
   function setT(v) {
     S.t = Math.max(0, Math.min(1, v)); draw3d();
     if (S.t >= 0.995 && !S.shown && S.guess) {
       S.shown = true; remember();
       if (S.quiz && S.guess !== 'skip') { S.score[1]++; if ((S.guess === 'yes') === chk.ok) S.score[0]++; }
       S.intro = false; drawNet(); build3d(); draw3d(); drawSay(); save();
+      space.className = ''; void space.offsetWidth; space.className = chk.ok ? 'yes' : 'no';
     }
     drawBar();
   }
@@ -225,23 +240,21 @@
   $('step').onchange = (e) => { S.step = e.target.checked; draw3d(); save(); };
 
   // ── 말해 주는 칸 ──
+  const OO = '<svg class="o" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/></svg>', XX = '<svg class="x" viewBox="0 0 48 48" aria-hidden="true"><path d="m9 9 30 30M39 9 9 39"/></svg>';
+  let said = '';
   function drawSay() {
-    const el = $('say'); let h = '';
-    if (S.edit) h = `<strong>모눈에 면을 그려 보세요</strong><p>빈칸을 끌면 새 면이 생겨요. 면을 끌어 옮기고, 둥근 손잡이로 크기를 바꿔요.</p><div class="row"><button class="main" data-do="done">다 고쳤어요</button><small>지금 면 ${S.faces.length}개</small></div>`;
-    else if (!S.faces.length) h = `<strong>아직 전개도가 없어요</strong><div class="row"><button class="main" data-do="photo">사진으로 가져오기</button><button data-do="edit">직접 그리기</button></div>`;
-    else if (S.intro) h = `<strong>문제집 전개도를 찍으면 이렇게 접어 볼 수 있어요</strong><p>아래 막대를 밀어 접고, 상자를 끌어 돌려 보세요.</p>`;
-    else if (!S.guess) h = `<strong>접으면 상자가 될까요?</strong><p>머릿속으로 먼저 접어 보세요.${S.quiz && S.score[1] ? ` <small>지금까지 ${S.score[1]}문제 가운데 ${S.score[0]}문제 맞힘</small>` : ''}</p><div class="row"><button data-do="yes">상자가 돼요</button><button data-do="no">안 돼요</button><button data-do="skip">그냥 접기</button></div>`;
-    else if (!S.shown) h = `<strong>${{ yes: '상자가 된다고 생각했어요', no: '안 된다고 생각했어요', skip: '접어 보세요' }[S.guess]}</strong><p>끝까지 접으면 결과가 나와요.</p>`;
+    let a = '', b = '';
+    if (S.edit) { a = '면을 그려 보세요'; b = '모눈을 끌면 새 면이 생겨요. 면을 끌어 옮기고, 둥근 손잡이로 크기를 바꿔요.'; }
+    else if (!S.faces.length) { a = '아직 전개도가 없어요'; b = '문제집을 찍거나 모눈에 직접 그려 보세요.'; }
+    else if (S.intro) { a = '찍으면 접혀요'; b = '문제집 전개도를 사진으로 찍어 보세요. 상자는 끌어서 돌릴 수 있어요.'; }
+    else if (!S.guess) { a = '접으면 상자가 될까요?'; b = S.quiz && S.score[1] ? `머릿속으로 먼저 접어 보세요. 지금까지 ${S.score[1]}문제 가운데 ${S.score[0]}문제 맞힘` : '머릿속으로 먼저 접어 보세요.'; }
+    else if (!S.shown) { a = { yes: '상자가 될까요…', no: '정말 안 될까요…', skip: '접어 보세요' }[S.guess]; b = '끝까지 접으면 결과가 나와요.'; }
     else {
       const d = chk.dims, g = S.guess === 'skip' || S.find ? '' : (S.guess === 'yes') === chk.ok ? '예상이 맞았어요. ' : '예상과 달랐어요. ';
-      const next = S.quiz ? '<div class="row"><button class="main" data-do="quiz">다음 문제</button></div>' : '';
-      if (chk.ok) h = `<strong class="good">${chk.kind === 'cube' ? '정육면체가 돼요' : '직육면체가 돼요'}</strong><p>${g}${findSay() || (chk.kind === 'cube' ? '모든 모서리의 길이가 같아요.' : `모서리 길이는 ${d[0]}칸, ${d[1]}칸, ${d[2]}칸이에요.`)}</p>${next}`;
-      else {
-        const p = chk.problems, one = p.filter((q) => q.type === p[0].type).slice(0, 2);
-        h = `<strong class="no">상자가 되지 않아요</strong><p>${g}${one.map((q) => esc(q.text)).join('<br>')}</p>${next || '<div class="row"><button data-do="edit">고쳐 보기</button></div>'}`;
-      }
+      if (chk.ok) { a = OO + (chk.kind === 'cube' ? '정육면체가 돼요' : '직육면체가 돼요'); b = g + (findSay() || (chk.kind === 'cube' ? '모든 모서리의 길이가 같아요.' : `모서리 길이는 ${d[0]}칸, ${d[1]}칸, ${d[2]}칸이에요.`)); }
+      else { const p = chk.problems; a = XX + '상자가 되지 않아요'; b = g + p.filter((q) => q.type === p[0].type).slice(0, 2).map((q, i) => (i ? `<span class="more">${esc(q.text)}</span>` : esc(q.text))).join(' '); }
     }
-    el.innerHTML = h; drawTip();
+    const el = $('say'); if (a !== said) { el.innerHTML = `<h2>${a}</h2><p></p>`; said = a; } el.lastChild.innerHTML = b; drawTip();
   }
   function findSay() {
     if (S.find === 'pair') return '같은 색 두 면이 서로 마주 보고, 크기가 같아요.';
@@ -258,11 +271,14 @@
     $('mView').setAttribute('aria-pressed', !S.edit); $('mEdit').setAttribute('aria-pressed', S.edit); $('viewTools').hidden = S.edit || !can; $('editTools').hidden = !S.edit; if (S.edit) net.setAttribute('tabindex', '0'); else net.removeAttribute('tabindex');
     document.querySelectorAll('[data-find]').forEach((b) => b.setAttribute('aria-pressed', S.find === b.dataset.find));
     $('eUndo').disabled = !S.undo.length; $('eRedo').disabled = !S.redo.length; $('eDel').disabled = !S.faces[S.sel]; $('eClear').disabled = !S.faces.length;
-    const lock = S.edit || !S.guess || !S.faces.length || (chk.tree && chk.tree.loose.length > 0 && S.faces.length < 2);
-    $('t').disabled = lock; $('bPlay').disabled = lock; $('bPlay').textContent = S.t > 0.5 && !anim && !S.intro ? '펼치기' : '접기'; $('step').checked = S.step;
+    const none = !S.edit && !S.faces.length, ask = !S.edit && !none && !S.guess && !S.intro;
+    $('done').hidden = !S.edit; $('none').hidden = !none; $('ask').hidden = !ask; $('fold').hidden = S.edit || none || ask; $('done').firstElementChild.disabled = !S.faces.length;
+    const back = S.t > 0.5 && !anim && !S.intro; $('pName').textContent = back ? '펼치기' : '접기';
+    $('pIcon').setAttribute('d', back ? 'M9 3.5h6V9h5.5v6H15v5.5H9V15H3.5V9H9zM9 9h6v6H9z' : 'M12 3 20 7.4v9.2L12 21l-8-4.4V7.4zM4.2 7.5 12 11.8l7.8-4.3M12 11.8V21'); $('step').checked = S.step;
+    const act = S.shown && !S.edit ? (S.quiz ? '다음 문제' : chk.ok ? '' : '고쳐 보기') : ''; $('bAct').hidden = !act; $('bAct').textContent = act; $('bAct').dataset.do = S.quiz ? 'quiz' : 'edit';
   }
-  $('say').onclick = (e) => {
-    const d = e.target.dataset.do; if (!d) return;
+  $('dock').onclick = (e) => {
+    const d = e.target.closest('[data-do]')?.dataset.do; if (!d) return;
     if (d === 'yes' || d === 'no' || d === 'skip') { S.guess = d; drawSay(); drawBar(); save(); play(1); }
     if (d === 'quiz') quiz(); if (d === 'edit') mode(true); if (d === 'photo') openPhoto(); if (d === 'done') mode(false);
   };
