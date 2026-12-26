@@ -83,7 +83,7 @@
 | `janggi/` | 다람쌤 장기 한판 (한국 장기, AI 4단계 + 묘수풀이) | 정적 페이지 · `janggi/janggi-cloudflare.zip` 으로 Cloudflare 업로드 |
 | `typing-rain/` | 타자 연습 (낱말 비) | 정적 페이지 |
 | `hub/` | 다람쌤 앱 허브 (모든 앱을 한곳에서 열기, 교사 모드에서 추가·삭제) | `hub/hub-worker.js`를 Worker 편집기에 붙여넣기 · KV `HUB` + Secret `TEACHER_CODE` ([안내](hub/README.md)) |
-| `explore/` | 다람 탐험대 (에너지 탐험 게임) | 정적 페이지 (`explore/README.md` 참고) |
+| (옮김) | 다람 탐험대 — 2026-12-26 새 게임으로 다시 제작. 이 저장소의 옛 판은 삭제함 | 원본은 `daramnote-apps` 저장소의 `apps/daram-explore` |
 | `merge/` | 다람 머지 카페 (같은 아이템 합성 + 손님 주문 퍼즐) | 정적 페이지 (`merge/index.html` 한 파일) |
 | `kart/` | 우리 반 카트 그랑프리 (3D 레이싱) | 정적 페이지 + `kart-online-worker.js` 붙여넣기 |
 | `ebook/` | 다람쌤 e북 공방 (무료 e북 제작: EPUB·PDF·웹 책) | 정적 페이지 · `ebook/ebook-cloudflare.zip` 으로 Cloudflare 업로드 |
