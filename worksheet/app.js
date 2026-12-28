@@ -218,12 +218,12 @@
   const KAKAO = /KAKAOTALK/i.test(UA);
   const INAPP = KAKAO || /NAVER\(|DaumApps|Instagram|FBAN|FBAV|BAND\/|everytimeApp|\bLine\//i.test(UA) || (ANDROID && /; wv\)/.test(UA));
   const PICK = { space: ['s', 'm', 'l'], cols: ['1', '2'], size: ['s', 'm', 'l'] }, SHOW = ['showTopic', 'showSol', 'showPic'];
-  let job = [true, true], timer = 0;
+  let job = [true, true, false], timer = 0; // 문제지, 정답지, PDF 로 만들지
 
   /* 학습지를 주소에 담음. 문제 글 대신 주제·유형·씨앗값만 담아 짧음. 예전에 저장한 학습지는 씨앗값이 없어 담지 못함 */
   function link() {
     if (!/^http/.test(location.protocol) || !sheet.items.every(p => p.s != null)) return '';
-    const q = new URLSearchParams({ p: (job[0] ? 'q' : '') + (job[1] ? 'a' : ''), id: sheet.id, t: sheet.title, u: sheet.auto, w: sheet.when, o: Object.keys(PICK).map(k => set[k]).join('') + SHOW.map(k => +set[k]).join(''), n: sheet.items.map(p => [p.topic, KINDS.indexOf(p.kind), p.y, p.s.toString(36)].join('.')).join('_') });
+    const q = new URLSearchParams({ p: (job[0] ? 'q' : '') + (job[1] ? 'a' : '') + (job[2] ? 'f' : ''), id: sheet.id, t: sheet.title, u: sheet.auto, w: sheet.when, o: Object.keys(PICK).map(k => set[k]).join('') + SHOW.map(k => +set[k]).join(''), n: sheet.items.map(p => [p.topic, KINDS.indexOf(p.kind), p.y, p.s.toString(36)].join('.')).join('_') });
     return `${location.origin}/?${q}`;
   }
   /* 주소에 담겨 온 학습지를 다시 만들고 인쇄 창을 띄움 */
@@ -242,17 +242,19 @@
       sheet = { id: q.get('id'), when: Number(q.get('w')) || Date.now(), auto: (q.get('u') || '').slice(0, 80), title: (q.get('t') || '').slice(0, 40), items };
       set.title = $('title').value = sheet.title; keep();
     } catch (e) { sheet = null; return say('학습지를 옮기지 못했습니다. 다시 만들어 주세요.'); }
-    const p = q.get('p') || 'qa'; view(p === 'a' ? 'a' : 'q'); render(); $('bar').scrollIntoView();
-    const go = () => { render(); print(p.includes('q'), p.includes('a')); };
+    const p = q.get('p') || 'qa'; view(p.includes('q') ? 'q' : 'a'); render(); $('bar').scrollIntoView();
+    const go = () => { render(); if (p.includes('f')) { save(); openPdf(p.replace('f', '')); makePdf(); } else print(p.includes('q'), p.includes('a')); };
     document.fonts.load('700 16px Pretendard').then(go, go);
   }
 
   function help() {
     clearTimeout(timer);
     const url = link(), can = url && (KAKAO || ANDROID || IOS);
-    $('out-text').textContent = can ? '지금 화면에서는 인쇄 창이 열리지 않습니다. 휴대전화의 인터넷 앱(크롬·삼성 인터넷·사파리)으로 이 학습지를 옮기면 인쇄 창이 바로 뜹니다.'
-      : url ? '지금 화면에서는 인쇄 창이 열리지 않습니다. 주소를 복사해 크롬이나 사파리에 붙여 넣으면 인쇄 창이 뜹니다.'
-      : '지금 화면에서는 인쇄 창이 열리지 않습니다. 크롬이나 사파리에서 worksheet.daramnote.com 을 열고 학습지를 새로 만들어 인쇄해 주세요.';
+    const what = job[2] ? 'PDF를 저장할 수 없습니다' : '인쇄 창이 열리지 않습니다', then = job[2] ? 'PDF가 바로 만들어집니다' : '인쇄 창이 바로 뜹니다';
+    $('out-title').textContent = job[2] ? '인터넷 앱에서 PDF 만들기' : '인터넷 앱에서 인쇄하기'; $('out-go').textContent = job[2] ? '인터넷 앱으로 열기' : '인터넷 앱으로 열어 인쇄';
+    $('out-text').textContent = `지금 화면에서는 ${what}. ` + (can ? `휴대전화의 인터넷 앱(크롬·삼성 인터넷·사파리)으로 이 학습지를 옮기면 ${then}.`
+      : url ? `주소를 복사해 크롬이나 사파리에 붙여 넣으면 ${then}.`
+      : '크롬이나 사파리에서 worksheet.daramnote.com 을 열고 학습지를 새로 만들어 주세요.');
     $('out-go').hidden = !can; $('out-copy').hidden = !url;
     if (!$('out').open) $('out').showModal();
   }
@@ -266,17 +268,95 @@
     const url = link(); let ok = true;
     try { await navigator.clipboard.writeText(url); }
     catch (e) { const t = el('textarea'); t.value = url; $('out').append(t); t.select(); ok = document.execCommand('copy'); t.remove(); }
-    $('out-text').textContent = ok ? '주소를 복사했습니다. 크롬이나 사파리의 주소창에 붙여 넣으면 인쇄 창이 뜹니다.' : '주소를 복사하지 못했습니다. 화면 메뉴에서 [다른 브라우저로 열기]를 눌러 주세요.';
+    $('out-text').textContent = ok ? '주소를 복사했습니다. 크롬이나 사파리의 주소창에 붙여 넣으세요.' : '주소를 복사하지 못했습니다. 화면 메뉴에서 [다른 브라우저로 열기]를 눌러 주세요.';
   }
 
   function print(q, a) {
     if (!sheet) return say('먼저 학습지를 만드세요.');
     if (!sheet.items.length) return say('문제가 없습니다. 학습지를 다시 만드세요.');
-    save(); job = [q, a]; document.body.classList.toggle('print-q', q); document.body.classList.toggle('print-a', a);
+    save(); job = [q, a, false]; document.body.classList.toggle('print-q', q); document.body.classList.toggle('print-a', a);
     if (INAPP) { help(); return outside(); }
     /* 인쇄 창이 뜨면 beforeprint 가 옴. 휴대전화에서 오지 않으면 인쇄를 못 하는 화면이므로 옮기는 방법을 알려 줌 */
     clearTimeout(timer); if (ANDROID || IOS) timer = setTimeout(() => { if (!document.hidden) help(); }, 1500);
     try { window.print(); } catch (e) { help(); }
+  }
+
+  /* ── PDF 저장·공유 ── 종이를 한 쪽씩 그림으로 바꿔 A4 PDF 로 묶음. 이 기기 안에서만 만들고 어디로도 보내지 않음 */
+  const PW = 794, PH = 1123, DPI = 2.1; // A4 를 화면 점으로 센 크기, 200dpi 쯤으로 키우는 배율
+  let part = 'qa', file = null, turn = 0;
+  const dataUrl = async u => { const b = await (await fetch(u)).blob(); return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); }); };
+  async function pageCss() {
+    let css = [...document.styleSheets].flatMap(s => [...s.cssRules].filter(r => !(r instanceof CSSMediaRule)).map(r => r.cssText)).join('\n');
+    const m = css.match(/url\("?([^")]+\.woff2)"?\)/); if (m) css = css.replace(m[0], `url("${await dataUrl(m[1])}")`);
+    return css;
+  }
+  async function pageImage(page, css) {
+    const c = page.cloneNode(true); c.querySelectorAll('.tools').forEach(x => x.remove()); c.style.margin = '0'; c.style.boxShadow = 'none';
+    for (const i of c.querySelectorAll('img')) if (!i.src.startsWith('data:')) i.src = await dataUrl(i.src);
+    const style = el('style'); style.textContent = css;
+    const box = el('div'); box.style.cssText = 'font-family:Pretendard,sans-serif;font-size:16px;word-break:keep-all;overflow-wrap:break-word;background:#fff'; box.append(style, c);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PW}" height="${PH}" viewBox="0 0 ${PW} ${PH}"><foreignObject width="100%" height="100%">${new XMLSerializer().serializeToString(box)}</foreignObject></svg>`;
+    const img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('그림 실패')); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+    return img;
+  }
+  async function pageJpeg(page, css, canvas) {
+    const img = await pageImage(page, css), g = canvas.getContext('2d', { willReadFrequently: true });
+    const paint = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, canvas.width, canvas.height); g.drawImage(img, 0, 0, canvas.width, canvas.height); };
+    paint();
+    /* 사파리는 글꼴과 그림을 늦게 읽어 첫 그림에서 빠질 수 있으므로 잠시 뒤 다시 그림 */
+    if (IOS || !/Chrome|Firefox/.test(UA)) for (let i = 0; i < 2; i++) { await new Promise(ok => setTimeout(ok, 250)); paint(); }
+    const d = g.getImageData(0, 0, canvas.width, canvas.height).data; let ink = 0;
+    for (let i = 0; i < d.length; i += 28) if (d[i] < 128) ink++;
+    if (ink < 50) throw new Error('빈 쪽');
+    const b = await new Promise(ok => canvas.toBlob(ok, 'image/jpeg', .92)); return new Uint8Array(await b.arrayBuffer());
+  }
+  function pdfBlob(jpegs, w, h) {
+    const out = [], at = []; let size = 0;
+    const put = x => { const b = typeof x === 'string' ? new TextEncoder().encode(x) : x; out.push(b); size += b.length; };
+    const obj = (n, head, data) => { at[n] = size; put(`${n} 0 obj\n${head}\n`); if (data) { put('stream\n'); put(data); put('\nendstream\n'); } put('endobj\n'); };
+    put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>'); obj(2, `<< /Type /Pages /Count ${jpegs.length} /Kids [${jpegs.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}] >>`);
+    jpegs.forEach((j, i) => {
+      const n = 3 + i * 3, draw = new TextEncoder().encode('q 595.28 0 0 841.89 0 0 cm /P Do Q');
+      obj(n, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /P ${n + 1} 0 R >> >> /Contents ${n + 2} 0 R >>`);
+      obj(n + 1, `<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>`, j);
+      obj(n + 2, `<< /Length ${draw.length} >>`, draw);
+    });
+    const start = size; put(`xref\n0 ${at.length}\n0000000000 65535 f \n${at.slice(1).map(x => String(x).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${at.length} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`);
+    return new Blob(out, { type: 'application/pdf' });
+  }
+  function drawPdf(text) {
+    document.querySelectorAll('#pdf-part button').forEach(b => b.setAttribute('aria-pressed', b.dataset.part === part));
+    $('pdf-make').hidden = !!file; $('pdf-save').hidden = !file; $('pdf-save').classList.toggle('main', !!file);
+    const can = !!(file && navigator.canShare && navigator.canShare({ files: [file] })); $('pdf-share').hidden = !can; if (can) $('pdf-save').classList.remove('main');
+    $('pdf-text').textContent = text;
+  }
+  function openPdf(p) { part = p; file = null; turn++; $('pdf-make').disabled = false; drawPdf('무엇을 넣을지 고르고 [PDF 만들기]를 누르세요.'); if (!$('pdf-box').open) $('pdf-box').showModal(); }
+  async function makePdf() {
+    const me = ++turn, list = [...document.querySelectorAll(part === 'qa' ? '.pages .page' : `#pages-${part} .page`)], canvas = document.createElement('canvas'), jpegs = [];
+    canvas.width = Math.round(PW * DPI); canvas.height = Math.round(PH * DPI); $('pdf-make').disabled = true;
+    try {
+      const css = await pageCss();
+      for (const page of list) { drawPdf(`만드는 중입니다. ${jpegs.length + 1} / ${list.length}쪽`); const j = await pageJpeg(page, css, canvas); if (me !== turn) return; jpegs.push(j); }
+      const name = `${(sheet.title || sheet.auto).replace(/[\\/:*?"<>|#%&\s]+/g, ' ').trim() || '학습지'}${part === 'q' ? ' 문제지' : part === 'a' ? ' 정답지' : ''} ${sheet.id}.pdf`;
+      file = new File([pdfBlob(jpegs, canvas.width, canvas.height)], name, { type: 'application/pdf' });
+      drawPdf(`다 만들었습니다. ${list.length}쪽, ${(file.size / 1048576).toFixed(1)}MB`);
+    } catch (e) { if (me === turn) drawPdf('이 브라우저에서는 PDF를 만들지 못했습니다. [모두 인쇄]를 누르고 프린터 고르는 곳에서 [PDF로 저장]을 골라 주세요.'); }
+    finally { if (me === turn) $('pdf-make').disabled = false; canvas.width = canvas.height = 0; }
+  }
+  function pdf() {
+    if (!sheet) return say('먼저 학습지를 만드세요.');
+    if (!sheet.items.length) return say('문제가 없습니다. 학습지를 다시 만드세요.');
+    save(); if (INAPP) { job = [true, true, true]; help(); return outside(); }
+    openPdf('qa');
+  }
+  async function sharePdf() {
+    try { await navigator.share({ files: [file] }); }
+    catch (e) { if (e.name !== 'AbortError') $('pdf-text').textContent = '공유 창을 열지 못했습니다. [기기에 저장]을 눌러 주세요.'; }
+  }
+  function savePdf() {
+    const u = URL.createObjectURL(file), l = el('a'); l.href = u; l.download = file.name; $('pdf-box').append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
+    $('pdf-text').textContent = '저장했습니다. 휴대전화에서는 [다운로드]나 [파일]에 있습니다.';
   }
 
   /* ── 연결 ── */
@@ -292,6 +372,9 @@
   document.body.classList.add('print-q'); window.addEventListener('resize', fit);
   window.addEventListener('beforeprint', () => { clearTimeout(timer); if ($('out').open) $('out').close(); });
   $('out-go').onclick = outside; $('out-copy').onclick = copy; $('out-close').onclick = () => $('out').close();
+  $('pdf').onclick = pdf; $('pdf-make').onclick = makePdf; $('pdf-share').onclick = sharePdf; $('pdf-save').onclick = savePdf;
+  $('pdf-close').onclick = () => $('pdf-box').close(); $('pdf-box').onclose = () => { turn++; file = null; };
+  document.querySelectorAll('#pdf-part button').forEach(b => { b.onclick = () => openPdf(b.dataset.part); });
   drawUnits(); drawCounts(); drawSaved(); fit(); receive();
   document.fonts.load('700 16px Pretendard').then(() => { if (sheet) render(); });
 })();

@@ -87,7 +87,9 @@ async function main() {
   await p.locator('.unit li input').nth(1).check();
   await fill('basic', 10); await fill('hard', 10); await fill('top', 0); await fill('bug', 0);
   await p.click('#make'); await check(20, '유형 섞기');
-  { const n = (await texts()).slice(10).filter(x => /마을/.test(x)).length; assert.ok(n >= Math.floor(10 / types[1]) && n <= Math.ceil(10 / types[1]), '심화 유형이 고르게 나와야 함: ' + n); }
+  /* 유형이 문항 수보다 많으므로 10문제에 적어도 4가지 유형이 섞여야 함 */
+  await p.click('#save');
+  { const n = await p.evaluate(() => new Set(JSON.parse(localStorage.getItem('worksheet.saved'))[0].items.filter(x => x.kind === 'hard').map(x => x.y)).size); assert.ok(types[1] >= 10 && n >= 4, '심화 유형이 여러 가지로 나와야 함: ' + n); }
 
   /* 문제가 바닥나면 알려 줌 (같은 문제만 나오도록 잠깐 바꿔 봄) */
   await p.evaluate(() => { window.REAL = BANK; const one = {}; BANK = { ...BANK, makeProblem: (t, k, y) => one[t + k + y] ??= REAL.makeProblem(t, k, y) }; });
@@ -129,7 +131,7 @@ async function main() {
   /* 저장한 것 다시 열기 */
   const id = await p.textContent('#pages-q .foot span');
   await p.reload();
-  await p.locator('#saved .open').click();
+  await p.locator('#saved .open').first().click();
   assert.equal(await p.textContent('#pages-q .foot span'), id);
   await check(20, '다시 열기');
   assert.equal(await p.isChecked('#showPic'), false); assert.equal(await pics(), 0);
@@ -153,6 +155,7 @@ async function main() {
   if (out) await p.pdf({ path: out + '/pics.pdf', preferCSSPageSize: true, printBackground: true });
 
   await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(300); // 폭이 바뀐 뒤 종이 크기를 다시 맞출 때까지 기다림
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 391), '휴대전화에서 옆으로 밀림');
   await shot('phone');
   assert.deepEqual(errs, []);

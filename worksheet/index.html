@@ -56,6 +56,7 @@
     <span id="info" role="status"></span>
     <button type="button" id="undo" hidden>되돌리기</button>
     <button type="button" id="save">저장</button>
+    <button type="button" id="pdf" aria-label="PDF 저장·공유">PDF</button>
     <button type="button" id="print-q">문제지 인쇄</button>
     <button type="button" id="print-a">정답지 인쇄</button>
     <button type="button" id="print-all" class="main">모두 인쇄</button>
@@ -70,6 +71,15 @@
   <button type="button" class="main" id="out-go">인터넷 앱으로 열어 인쇄</button>
   <button type="button" id="out-copy">주소 복사</button>
   <button type="button" id="out-close">닫기</button>
+</dialog>
+<dialog id="pdf-box" aria-labelledby="pdf-title">
+  <h2 id="pdf-title">PDF 저장·공유</h2>
+  <div class="tabs" id="pdf-part" role="group" aria-label="PDF에 넣을 것"><button type="button" data-part="qa">모두</button><button type="button" data-part="q">문제지</button><button type="button" data-part="a">정답지</button></div>
+  <p id="pdf-text" role="status"></p>
+  <button type="button" class="main" id="pdf-make">PDF 만들기</button>
+  <button type="button" class="main" id="pdf-share" hidden>공유하기</button>
+  <button type="button" id="pdf-save" hidden>기기에 저장</button>
+  <button type="button" id="pdf-close">닫기</button>
 </dialog>
 <div id="measure" aria-hidden="true"></div>
 <script src="bank.bundle.js"></script>

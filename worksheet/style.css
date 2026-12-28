@@ -95,8 +95,8 @@ main { flex: 1; min-width: 0; overflow: auto; }
 .tools button { font-size: 12px; padding: 3px 7px; line-height: 1.3; color: var(--soft); }
 #measure .tools { display: none; }
 
-#out { width: min(340px, calc(100vw - 32px)); border: 0; border-radius: 10px; padding: 20px; color: var(--ink); } #out::backdrop { background: rgba(20,30,50,.45); }
-#out h2 { margin: 0 0 8px; font-size: 18px; } #out p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; } #out button { width: 100%; padding: 12px; margin-top: 8px; }
+dialog { width: min(340px, calc(100vw - 32px)); border: 0; border-radius: 10px; padding: 20px; color: var(--ink); } dialog::backdrop { background: rgba(20,30,50,.45); }
+dialog h2 { margin: 0 0 8px; font-size: 18px; } dialog p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; } dialog > button { width: 100%; padding: 12px; margin-top: 8px; }
 @media (max-width: 860px) {
   body { display: block; height: auto; } #side { width: auto; border-right: 0; } main { overflow: visible; }
   #bar { padding: 8px 10px; } #bar button { padding: 9px 10px; } #info { flex-basis: 100%; order: -1; }
@@ -105,7 +105,7 @@ main { flex: 1; min-width: 0; overflow: auto; }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { display: block; height: auto; background: #fff; } main { overflow: visible; }
-  #side, #bar, #empty, .tools, #measure, #out { display: none !important; }
+  #side, #bar, #empty, .tools, #measure, dialog { display: none !important; }
   .pages { padding: 0; zoom: 1; display: none !important; }
   .print-q #pages-q, .print-a #pages-a { display: block !important; }
   .page { margin: 0; box-shadow: none; break-after: page; }
