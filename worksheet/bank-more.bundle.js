@@ -28,12 +28,22 @@
       const x = pad + i * (cw + gap), y = pad;
       b += `<rect x="${x + 2}" y="${y + 3}" width="${cw}" height="${ch}" rx="7" fill="#d8e3ee"/>`;
       b += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="7" fill="${i % 2 ? '#fff' : CREAM}" stroke="${INK}" stroke-width="2"/>`;
-      b += `<text x="${x + cw / 2}" y="${y + ch / 2 + 7}" text-anchor="middle" font-size="20" font-weight="800" fill="${INK}">${esc(c)}</text>`;
+      b += `<text x="${x + cw / 2}" y="${y + ch / 2 + 7}" text-anchor="middle" font-size="${Math.min(20, (cw - 6) / textLen(c)).toFixed(1)}" font-weight="800" fill="${INK}">${esc(c)}</text>`;
     });
     return wrap(w, h, b);
   }
 
   // 막대 칸보다 긴 이름은 글자를 줄여 칸 안에 넣음 (가장 작게 9)
+  const textLen = label => [...String(label)].reduce((s, ch) => s + (/[가-힣→]/.test(ch) ? .92 : ch === ' ' ? .28 : /[%㎏㎝]/.test(ch) ? .85 : .62), 0);
+  /* 칸(x~x+pw, y~y+h) 안에 이름을 넣음. 한 줄로 작아지면 두 줄로, 그래도 안 되면 칸 아래에 적고 선으로 이음 */
+  function cellText(parts, x, y, pw, h, W) {
+    const one = parts.join(parts.glue ?? ' '), room = pw - 6, cx = x + pw / 2, t = (s, ty, size, c = cx) => `<text x="${c.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" style="font-size:${size.toFixed(1)}px" fill="${INK}">${esc(s)}</text>`;
+    const s1 = Math.min(14, room / textLen(one)); if (s1 >= 10) return { b: t(one, y + h / 2 + s1 * .36, s1), below: 0 };
+    if (parts.length > 1) { const s2 = Math.min(11.5, room / Math.max(...parts.map(textLen))); if (s2 >= 8.4) return { b: t(parts[0], y + h / 2 - 2.5, s2) + t(parts[1], y + h / 2 + s2 * .95 - .5, s2), below: 0 }; }
+    const half = textLen(one) * 11 / 2 + 2, c = Math.max(half, Math.min(W - half, cx));
+    return { b: `<line x1="${cx.toFixed(1)}" y1="${y + h - 7}" x2="${cx.toFixed(1)}" y2="${y + h + 7}" stroke="${INK}" stroke-width="1.2"/>` + t(one, y + h + 18, 11, c), below: 1 };
+  }
+  const words = s => { s = String(s); const i = s.lastIndexOf(' '); return i > 0 ? [s.slice(0, i), s.slice(i + 1)] : [s]; };
   const fit = (label, pw) => { const len = [...String(label)].reduce((s, ch) => s + (/[가-힣]/.test(ch) ? .92 : ch === ' ' ? .28 : /[%㎏㎝]/.test(ch) ? .85 : .62), 0); return Math.max(9, Math.min(14, (pw - 5) / len)).toFixed(1); };
 
   /* 2. 테이프 다이어그램 (막대 모델) */
@@ -43,7 +53,7 @@
     const weights = parts.map(p => Math.max(0.2, Math.abs(Number(p.w) || 1)));
     const sum = weights.reduce((s, w) => s + w, 0);
     let b = '', x = pad;
-    const usable = W - pad * 2;
+    const usable = W - pad * 2; let below = 0;
     if (totalLabel) {
       b += `<path d="M${pad} ${barY - 4} Q${pad} ${barY - 12} ${pad + 10} ${barY - 12} L${W / 2 - 6} ${barY - 12} L${W / 2} ${barY - 18} L${W / 2 + 6} ${barY - 12} L${W - pad - 10} ${barY - 12} Q${W - pad} ${barY - 12} ${W - pad} ${barY - 4}" fill="none" stroke="${INK}" stroke-width="1.5"/>`;
       b += `<text x="${W / 2}" y="${barY - 20}" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${esc(totalLabel)}</text>`;
@@ -52,10 +62,10 @@
       const pw = (usable * weights[i]) / sum;
       const fill = p.fill || (i === 0 ? CREAM : i === 1 ? SKY : MINT);
       b += `<rect x="${x.toFixed(1)}" y="${barY}" width="${pw.toFixed(1)}" height="${barH}" fill="${fill}" stroke="${INK}" stroke-width="1.8"/>`;
-      b += `<text x="${(x + pw / 2).toFixed(1)}" y="${barY + barH / 2 + 5}" text-anchor="middle" style="font-size:${fit(p.label, pw)}px" fill="${INK}">${esc(p.label)}</text>`;
+      const c = cellText(words(p.label), x, barY, pw, barH, W); b += c.b; below = Math.max(below, c.below);
       x += pw;
     });
-    return wrap(W, barY + barH + 12, b);
+    return wrap(W, barY + barH + 12 + below * 12, b);
   }
 
   /* 3. 묶음 그림 (나눗셈·곱셈) */
@@ -76,15 +86,15 @@
       const r = Math.floor(g / cols), c = g % cols;
       const x = pad + c * (gw + gap), y = pad + r * (gh + gap);
       b += `<rect x="${x}" y="${y}" width="${gw}" height="${gh}" rx="8" fill="${SKY}" stroke="${BLUE}" stroke-width="1.5" stroke-dasharray="4 2"/>`;
-      const show = Math.min(perGroup, 8);
-      const dc = Math.min(show, 4), dr = Math.ceil(show / dc);
+      const many = perGroup > 8, show = perGroup > 10 ? 0 : perGroup, area = many ? 32 : gh;
+      const dc = many ? 5 : Math.min(show, 4), dr = Math.ceil(show / dc);
       for (let k = 0; k < show; k++) {
         const kx = x + (gw / (dc + 1)) * ((k % dc) + 1);
-        const ky = y + (gh / (dr + 1)) * (Math.floor(k / dc) + 1);
+        const ky = y + (area / (dr + 1)) * (Math.floor(k / dc) + 1);
         b += drawDot(kx.toFixed(1), ky.toFixed(1), GOLD);
       }
-      if (perGroup > 8) {
-        b += `<text x="${x + gw / 2}" y="${y + gh - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${perGroup}개</text>`;
+      if (many) {
+        b += `<text x="${x + gw / 2}" y="${show ? y + gh - 4 : y + gh / 2 + 5}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${perGroup}개</text>`;
       }
     }
     if (rem > 0) {
@@ -190,11 +200,11 @@
     });
     const ha = (((hour % 12) + min / 60) * 30 - 90) * Math.PI / 180;
     const ma = ((min + (sec || 0) / 60) * 6 - 90) * Math.PI / 180;
-    b += `<line x1="${cx}" y1="${cy}" x2="${(cx + 23 * Math.cos(ha)).toFixed(1)}" y2="${(cy + 23 * Math.sin(ha)).toFixed(1)}" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`;
-    b += `<line x1="${cx}" y1="${cy}" x2="${(cx + 34 * Math.cos(ma)).toFixed(1)}" y2="${(cy + 34 * Math.sin(ma)).toFixed(1)}" stroke="${BLUE}" stroke-width="2.4" stroke-linecap="round"/>`;
+    b += `<line x1="${cx}" y1="${cy}" x2="${(cx + 23 * Math.cos(ha)).toFixed(1)}" y2="${(cy + 23 * Math.sin(ha)).toFixed(1)}" stroke="${INK}" stroke-width="3.4" stroke-linecap="round" data-hand="1"/>`;
+    b += `<line x1="${cx}" y1="${cy}" x2="${(cx + 34 * Math.cos(ma)).toFixed(1)}" y2="${(cy + 34 * Math.sin(ma)).toFixed(1)}" stroke="${BLUE}" stroke-width="2.4" stroke-linecap="round" data-hand="1"/>`;
     if (sec !== null) {
       const sa = (sec * 6 - 90) * Math.PI / 180;
-      b += `<line x1="${cx}" y1="${cy}" x2="${(cx + 37 * Math.cos(sa)).toFixed(1)}" y2="${(cy + 37 * Math.sin(sa)).toFixed(1)}" stroke="#d94f3d" stroke-width="1.3" stroke-linecap="round"/>`;
+      b += `<line x1="${cx}" y1="${cy}" x2="${(cx + 37 * Math.cos(sa)).toFixed(1)}" y2="${(cy + 37 * Math.sin(sa)).toFixed(1)}" stroke="#d94f3d" stroke-width="1.3" stroke-linecap="round" data-hand="1"/>`;
     }
     b += `<circle cx="${cx}" cy="${cy}" r="3" fill="${INK}"/>`;
     return wrap(W, H, b);
@@ -214,7 +224,7 @@
     b += `<line x1="${x0.toFixed(1)}" y1="26" x2="${x0.toFixed(1)}" y2="34" stroke="${BLUE}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
     b += `<line x1="${(x0 + lenPx).toFixed(1)}" y1="18" x2="${(x0 + lenPx).toFixed(1)}" y2="34" stroke="${BLUE}" stroke-width="1.2" stroke-dasharray="2 2"/>`;
     // 자 본체
-    b += `<rect x="${pad - 6}" y="34" width="${totalCm * pxPerCm + 12}" height="32" rx="3" fill="${SKY}" stroke="${INK}" stroke-width="1.8"/>`;
+    b += `<rect x="${pad - 10}" y="34" width="${totalCm * pxPerCm + 20}" height="32" rx="3" fill="${SKY}" stroke="${INK}" stroke-width="1.8"/>`;
     const labelStep = pxPerCm < 16 ? 2 : 1;
     for (let i = 0; i <= totalCm * 10; i++) {
       const x = pad + (i * pxPerCm) / 10;
@@ -230,25 +240,25 @@
 
   /* 8. 눈금 비커 (들이) */
   function beaker(maxMl, valMl, label = '') {
-    const W = 128, H = 112;
-    const bx = 26, by = 14, bw = 68, bh = 84;
+    const wide = label ? textLen(label) * 11.5 : 0, inside = wide <= 48, W = Math.max(128, inside ? 0 : Math.ceil(wide) + 10), H = inside ? 112 : 126;
+    const bx = 26 + (W - 128) / 2, by = 14, bw = 68, bh = 84;
     const fillH = Math.max(4, Math.min(bh - 4, (valMl / maxMl) * (bh - 10)));
     let b = `<rect x="${bx + 2}" y="${by + bh - fillH}" width="${bw - 4}" height="${fillH}" fill="#9ad0f5" opacity="0.8"/>`;
     b += `<path d="M${bx - 5} ${by} L${bx} ${by + 6} L${bx} ${by + bh} L${bx + bw} ${by + bh} L${bx + bw} ${by}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`;
-    const steps = 4;
+    const steps = maxMl === 250 ? 5 : 4;
     for (let i = 1; i <= steps; i++) {
       const ly = by + bh - (i / steps) * (bh - 10);
       const mv = Math.round((maxMl * i) / steps);
       b += `<line x1="${bx}" y1="${ly.toFixed(1)}" x2="${bx + 14}" y2="${ly.toFixed(1)}" stroke="${INK}" stroke-width="1.4"/>`;
       b += `<text x="${bx + bw + 5}" y="${(ly + 4).toFixed(1)}" font-size="10" fill="${INK}">${mv}mL</text>`;
     }
-    if (label) b += `<text x="${bx + bw / 2}" y="${by + bh - fillH / 2 + 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${esc(label)}</text>`;
+    if (label) b += `<text x="${inside ? bx + 41 : W / 2}" y="${inside ? by + bh - Math.max(8, fillH / 2) + 4 : by + bh + 19}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${esc(label)}</text>`;
     return wrap(W, H, b);
   }
 
   /* 9. 저울 (무게) */
   function scale(maxKg, valG, label = '') {
-    const W = 120, H = 112, cx = 60, cy = 66, r = 36;
+    const W = 120, H = label ? 122 : 112, cx = 60, cy = 66, r = 36;
     const deg = ((valG / (maxKg * 1000)) * 360 - 90) * Math.PI / 180;
     let b = `<rect x="34" y="10" width="52" height="8" rx="3" fill="${GOLD}" stroke="${INK}" stroke-width="1.8"/>`;
     b += `<rect x="55" y="18" width="10" height="12" fill="${GRID}" stroke="${INK}" stroke-width="1.5"/>`;
@@ -258,11 +268,11 @@
       const major = i % 4 === 0;
       b += `<line x1="${(cx + (r - (major ? 8 : 4)) * Math.cos(a)).toFixed(1)}" y1="${(cy + (r - (major ? 8 : 4)) * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 1) * Math.cos(a)).toFixed(1)}" y2="${(cy + (r - 1) * Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="${major ? 1.7 : 0.9}"/>`;
       if (major && i > 0) {
-        b += `<text x="${(cx + (r - 15) * Math.cos(a)).toFixed(1)}" y="${(cy + (r - 15) * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="${INK}">${i / 4}kg</text>`;
+        b += `<text x="${(cx + (r - 18) * Math.cos(a)).toFixed(1)}" y="${(cy + (r - 15) * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" style="font-size:8.5px" font-weight="700" fill="${INK}">${i / 4}kg</text>`;
       }
     }
     b += `<text x="${cx}" y="${cy - r + 16}" text-anchor="middle" font-size="10" font-weight="700" fill="${INK}">0</text>`;
-    b += `<line x1="${cx}" y1="${cy}" x2="${(cx + 24 * Math.cos(deg)).toFixed(1)}" y2="${(cy + 24 * Math.sin(deg)).toFixed(1)}" stroke="#d94f3d" stroke-width="2.4" stroke-linecap="round"/>`;
+    b += `<line x1="${cx}" y1="${cy}" x2="${(cx + 24 * Math.cos(deg)).toFixed(1)}" y2="${(cy + 24 * Math.sin(deg)).toFixed(1)}" stroke="#d94f3d" stroke-width="2.4" stroke-linecap="round" data-hand="1"/>`;
     b += `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${INK}"/>`;
     if (label) b += `<text x="${cx}" y="${H - 2}" text-anchor="middle" font-size="11" font-weight="700" fill="${BLUE}">${esc(label)}</text>`;
     return wrap(W, H, b);
@@ -272,7 +282,7 @@
   function circle(opts = {}) {
     // opts: { mode: 'r'|'d'|'two'|'sqIn'|'donut'|'semi', rLabel, dLabel, r2Label }
     const mode = opts.mode || 'r';
-    const W = mode === 'two' ? 210 : 140, H = 124;
+    const W = mode === 'two' ? 210 : mode === 'donut' && opts.rLabel ? 126 + Math.ceil(textLen(opts.rLabel) * 11.5) : 140, H = 124;
     let b = '';
     if (mode === 'two') {
       const r1 = 40, r2 = 28, c1x = 56, c2x = c1x + r1 + r2, cy = 62;
@@ -281,8 +291,8 @@
       b += `<circle cx="${c1x}" cy="${cy}" r="2.8" fill="${INK}"/><circle cx="${c2x}" cy="${cy}" r="2.8" fill="${INK}"/>`;
       b += `<line x1="${c1x}" y1="${cy}" x2="${c1x + r1}" y2="${cy}" stroke="${BLUE}" stroke-width="2"/>`;
       b += `<line x1="${c2x}" y1="${cy}" x2="${c2x + r2}" y2="${cy}" stroke="#d94f3d" stroke-width="2"/>`;
-      if (opts.rLabel) b += `<text x="${c1x + r1 / 2}" y="${cy - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${esc(opts.rLabel)}</text>`;
-      if (opts.r2Label) b += `<text x="${c2x + r2 / 2}" y="${cy - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${esc(opts.r2Label)}</text>`;
+      if (opts.rLabel) b += `<text x="${c1x + 17}" y="${cy - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${esc(opts.rLabel)}</text>`;
+      if (opts.r2Label) b += `<text x="${c2x + 8}" y="${cy - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${esc(opts.r2Label)}</text>`;
       return wrap(W, H, b);
     }
     const cx = 70, cy = 62, r = 44;
@@ -292,8 +302,8 @@
       b += `<circle cx="${cx}" cy="${cy}" r="2.5" fill="${INK}"/>`;
       b += `<line x1="${cx}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="${INK}" stroke-width="1.6"/>`;
       b += `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - 24}" stroke="${BLUE}" stroke-width="1.6"/>`;
-      if (opts.rLabel) b += `<text x="${cx + r / 2 + 8}" y="${cy + 15}" text-anchor="middle" font-size="11" font-weight="700">${esc(opts.rLabel)}</text>`;
-      if (opts.r2Label) b += `<text x="${cx - 16}" y="${cy - 8}" text-anchor="middle" font-size="11" font-weight="700" fill="${BLUE}">${esc(opts.r2Label)}</text>`;
+      if (opts.rLabel) b += `<text x="${cx + r + 6}" y="${cy + 4}" font-size="11" font-weight="700">${esc(opts.rLabel)}</text>`;
+      if (opts.r2Label) b += `<text x="${cx}" y="${cy + 15}" text-anchor="middle" font-size="11" font-weight="700" fill="${BLUE}">${esc(opts.r2Label)}</text>`;
       return wrap(W, H, b);
     }
     if (mode === 'semi') {
@@ -313,7 +323,7 @@
       if (opts.dLabel) b += `<text x="${cx}" y="${cy - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${esc(opts.dLabel)}</text>`;
     } else {
       b += `<line x1="${cx}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="${BLUE}" stroke-width="2"/>`;
-      if (opts.rLabel) b += `<text x="${cx + r / 2}" y="${cy - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${esc(opts.rLabel)}</text>`;
+      if (opts.rLabel) b += `<text x="${textLen(opts.rLabel) * 12 > 40 ? cx : cx + r / 2 - 2}" y="${cy - 7}" text-anchor="middle" font-size="12" font-weight="700" fill="${INK}">${esc(opts.rLabel)}</text>`;
     }
     return wrap(W, H, b);
   }
@@ -334,8 +344,8 @@
   function triangle(opts = {}) {
     // opts: { kind: 'iso'|'eq'|'right'|'obtuse'|'area', base, height, side, angA, angB, angC }
     const W = 196, H = 118;
-    const k = opts.kind || 'iso';
-    let pts, hx, hy, bx = 34, by = 92, bw = 118;
+    const k = opts.kind || 'iso', sideW = k === 'right' && opts.side ? Math.ceil(textLen(opts.side) * 12.5) + 12 : 0;
+    let pts, hx, hy, bx = Math.max(34, sideW), by = 92, bw = 118; if (textLen(opts.height || '') > 3.2 && k !== 'right' && k !== 'obtuse') { bx = 23; bw = 150; }
     if (k === 'right') { pts = [[bx, 22], [bx, by], [bx + bw, by]]; hx = bx; hy = 22; }
     else if (k === 'obtuse') { pts = [[bx + 92, 22], [bx, by], [bx + 76, by]]; hx = bx + 92; hy = 22; }
     else { pts = [[bx + bw / 2, 20], [bx, by], [bx + bw, by]]; hx = bx + bw / 2; hy = 20; }
@@ -346,19 +356,22 @@
     } else if (opts.height) {
       b += `<line x1="${hx}" y1="${hy}" x2="${hx}" y2="${by}" stroke="${BLUE}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
       b += `<polyline points="${hx},${by - 9} ${hx + 9},${by - 9} ${hx + 9},${by}" fill="none" stroke="${BLUE}" stroke-width="1.2"/>`;
-      b += `<text x="${hx + 6}" y="${(hy + by) / 2 + 4}" font-size="12" font-weight="700" fill="${BLUE}">${esc(opts.height)}</text>`;
+      b += `<text x="${hx + 6}" y="${by - 13}" font-size="12" font-weight="700" fill="${BLUE}">${esc(opts.height)}</text>`;
     }
-    if (k === 'iso' || k === 'eq') {
+    /* 같은 변 표시는 적힌 각도가 이등변삼각형과 맞을 때만 */
+    const deg = v => /^\d+°$/.test(v || '') ? parseInt(v, 10) : null, dA = deg(opts.angA), dB = deg(opts.angB), dC = deg(opts.angC), equal = !(dB && dC && dB !== dC) && !(dA && (dB || dC) && dA + 2 * (dB || dC) !== 180);
+    if ((k === 'iso' || k === 'eq') && equal) {
       const m1x = (pts[0][0] + pts[1][0]) / 2, m1y = (pts[0][1] + pts[1][1]) / 2;
       const m2x = (pts[0][0] + pts[2][0]) / 2, m2y = (pts[0][1] + pts[2][1]) / 2;
       b += `<line x1="${m1x - 5}" y1="${m1y - 2}" x2="${m1x + 5}" y2="${m1y + 2}" stroke="${INK}" stroke-width="1.8"/>`;
       b += `<line x1="${m2x - 5}" y1="${m2y + 2}" x2="${m2x + 5}" y2="${m2y - 2}" stroke="${INK}" stroke-width="1.8"/>`;
     }
     if (opts.base) b += `<text x="${(pts[1][0] + pts[2][0]) / 2}" y="${by + 18}" text-anchor="middle" font-size="12" font-weight="700">${esc(opts.base)}</text>`;
-    if (opts.side) b += `<text x="${(pts[0][0] + pts[1][0]) / 2 - 22}" y="${(pts[0][1] + pts[1][1]) / 2}" text-anchor="middle" font-size="12" font-weight="700">${esc(opts.side)}</text>`;
-    if (opts.angA) b += `<text x="${pts[0][0]}" y="${pts[0][1] + 22}" text-anchor="middle" font-size="12" font-weight="800" fill="${BLUE}">${esc(opts.angA)}</text>`;
-    if (opts.angB) b += `<text x="${pts[1][0] + 20}" y="${pts[1][1] - 7}" text-anchor="middle" font-size="11" font-weight="700">${esc(opts.angB)}</text>`;
-    if (opts.angC) b += `<text x="${pts[2][0] - 20}" y="${pts[2][1] - 7}" text-anchor="middle" font-size="11" font-weight="700">${esc(opts.angC)}</text>`;
+    if (opts.side) b += `<text x="${(pts[0][0] + pts[1][0]) / 2 - (sideW ? 6 : 10)}" y="${(pts[0][1] + pts[1][1]) / 2}" text-anchor="end" font-size="12" font-weight="700">${esc(opts.side)}</text>`;
+    // 각도: 변에 닿지 않게 꼭짓점에서 안쪽으로 들여 놓음
+    const at = k === 'right' ? { A: [bx + 5, 50, 'start'], B: [bx + 16, by - 7, 'start'], C: [bx + bw - 28, by - 6, 'end'] } : k === 'obtuse' ? { A: [102, 62, 'middle'], B: [bx + 23, by - 6, 'start'], C: [bx + 74, by - 6, 'end'] } : { A: [pts[0][0], pts[0][1] + 34, 'middle'], B: [bx + 16, by - 6, 'start'], C: [bx + bw - 16, by - 6, 'end'] };
+    const ang = (v, [x, y, end], extra) => v ? `<text x="${x}" y="${y}" text-anchor="${end}" ${extra}>${esc(v)}</text>` : '';
+    b += ang(opts.angA, at.A, `font-size="12" font-weight="800" fill="${BLUE}"`) + ang(opts.angB, at.B, 'font-size="11" font-weight="700"') + ang(opts.angC, at.C, 'font-size="11" font-weight="700"');
     return wrap(W, H, b);
   }
 
@@ -389,9 +402,9 @@
       b += `<line x1="32" y1="58" x2="168" y2="58" stroke="${BLUE}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
       b += `<line x1="100" y1="16" x2="100" y2="100" stroke="${BLUE}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
       b += `<polyline points="100,49 109,49 109,58" fill="none" stroke="${BLUE}" stroke-width="1.2"/>`;
-      if (opts.d1) b += `<text x="134" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="${BLUE}">${esc(opts.d1)}</text>`;
-      if (opts.d2) b += `<text x="106" y="84" font-size="11" font-weight="700" fill="${BLUE}">${esc(opts.d2)}</text>`;
-      if (opts.side) b += `<text x="52" y="34" font-size="11" font-weight="700">${esc(opts.side)}</text>`;
+      if (opts.d1) b += `<text x="127" y="53" text-anchor="middle" font-size="11" font-weight="700" fill="${BLUE}">${esc(opts.d1)}</text>`;
+      if (opts.d2) b += `<text x="105" y="75" font-size="11" font-weight="700" fill="${BLUE}">${esc(opts.d2)}</text>`;
+      if (opts.side) b += `<text x="62" y="34" text-anchor="end" font-size="11" font-weight="700">${esc(opts.side)}</text>`;
     }
     return wrap(W, H, b);
   }
@@ -424,15 +437,15 @@
       b += `<polygon points="93,18 144,44 130,96 56,96 42,44" fill="${MINT}" stroke="${INK}" stroke-width="2"/>`;
       b += `<line x1="93" y1="6" x2="93" y2="108" stroke="#d94f3d" stroke-width="1.8" stroke-dasharray="5 3"/>`;
       b += `<text x="102" y="15" font-size="10" font-weight="700" fill="#d94f3d">대칭축</text>`;
-      if (labels.left) b += `<text x="32" y="74" text-anchor="middle" font-size="11" font-weight="700">${esc(labels.left)}</text>`;
-      if (labels.right) b += `<text x="154" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="${BLUE}">${esc(labels.right)}</text>`;
+      if (labels.left) b += `<text x="40" y="74" text-anchor="end" font-size="11" font-weight="700">${esc(labels.left)}</text>`;
+      if (labels.right) b += `<text x="147" y="74" font-size="11" font-weight="700" fill="${BLUE}">${esc(labels.right)}</text>`;
     } else {
       // 점대칭 평행사변형 + 대칭의 중심
       b += `<polygon points="56,20 156,20 130,94 30,94" fill="${CREAM}" stroke="${INK}" stroke-width="2"/>`;
       b += `<line x1="56" y1="20" x2="130" y2="94" stroke="${GRID}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
       b += `<line x1="156" y1="20" x2="30" y2="94" stroke="${GRID}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
       b += `<circle cx="93" cy="57" r="4" fill="#d94f3d"/>`;
-      b += `<text x="104" y="54" font-size="11" font-weight="800" fill="#d94f3d">ㅇ</text>`;
+      b += `<text x="93" y="77" text-anchor="middle" font-size="11" font-weight="800" fill="#d94f3d">ㅇ</text>`;
       if (labels.top) b += `<text x="106" y="15" text-anchor="middle" font-size="11" font-weight="700">${esc(labels.top)}</text>`;
       if (labels.bottom) b += `<text x="80" y="109" text-anchor="middle" font-size="11" font-weight="700" fill="${BLUE}">${esc(labels.bottom)}</text>`;
     }
@@ -454,7 +467,7 @@
     b += `<line x1="${x}" y1="${y + fh}" x2="${x + dx}" y2="${y + fh - dy}" stroke="${GRAY}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
     b += `<line x1="${x + dx}" y1="${y + fh - dy}" x2="${x + fw + dx}" y2="${y + fh - dy}" stroke="${GRAY}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
     if (wLabel) b += `<text x="${x + fw / 2}" y="${y + fh + 17}" text-anchor="middle" font-size="12" font-weight="700">${esc(wLabel)}</text>`;
-    if (dLabel) b += `<text x="${x + fw + dx / 2 + 16}" y="${y + fh - dy / 2 + 12}" text-anchor="middle" font-size="12" font-weight="700">${esc(dLabel)}</text>`;
+    if (dLabel) b += `<text x="${x + fw + dx / 2 + 6}" y="${y + fh - dy / 2 + 14}" font-size="12" font-weight="700">${esc(dLabel)}</text>`;
     if (hLabel) b += `<text x="${x + fw + dx + 8}" y="${y + fh / 2 - dy / 2 + 4}" font-size="12" font-weight="700" fill="${BLUE}">${esc(hLabel)}</text>`;
     return wrap(W, H, b);
   }
@@ -503,16 +516,16 @@
 
   /* 16. 원기둥·원뿔·구·원기둥 전개도 */
   function solidRound(kind, opts = {}) {
-    const W = kind === 'cylNet' ? 210 : 168, H = 128;
+    const W = kind === 'cylNet' ? 210 : kind === 'cone' && opts.h ? 192 : 168, H = 128;
     let b = '';
     if (kind === 'cylinder') {
-      const cx = 74, rx = 38, ry = 12, ty = 26, by = 92;
+      const cx = 74, rx = 38, ry = 12, ty = 32, by = 98;
       b += `<path d="M${cx - rx} ${ty} L${cx - rx} ${by} A${rx} ${ry} 0 0 0 ${cx + rx} ${by} L${cx + rx} ${ty}" fill="${SKY}" stroke="${INK}" stroke-width="2"/>`;
       b += `<path d="M${cx - rx} ${by} A${rx} ${ry} 0 0 1 ${cx + rx} ${by}" fill="none" stroke="${GRAY}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
       b += `<ellipse cx="${cx}" cy="${ty}" rx="${rx}" ry="${ry}" fill="${CREAM}" stroke="${INK}" stroke-width="2"/>`;
       b += `<circle cx="${cx}" cy="${ty}" r="2.2" fill="${INK}"/>`;
       b += `<line x1="${cx}" y1="${ty}" x2="${cx + rx}" y2="${ty}" stroke="${BLUE}" stroke-width="1.6"/>`;
-      if (opts.r) b += `<text x="${cx + rx / 2}" y="${ty - 14}" text-anchor="middle" font-size="11" font-weight="700">${esc(opts.r)}</text>`;
+      if (opts.r) b += `<text x="${cx + rx / 2 + 4}" y="${ty - 15}" text-anchor="middle" font-size="11" font-weight="700">${esc(opts.r)}</text>`;
       if (opts.h) b += `<text x="${cx + rx + 8}" y="${(ty + by) / 2 + 4}" font-size="12" font-weight="700" fill="${BLUE}">${esc(opts.h)}</text>`;
     } else if (kind === 'cylNet') {
       const rx = 20, rw = 104, rh = 44, x = 52, y = 42;
@@ -523,13 +536,13 @@
       if (opts.h) b += `<text x="${x + rw + 8}" y="${y + rh / 2 + 4}" font-size="12" font-weight="700">${esc(opts.h)}</text>`;
       if (opts.r) b += `<text x="${x + 26}" y="${y - rx + 4}" text-anchor="middle" font-size="10" font-weight="700">${esc(opts.r)}</text>`;
     } else if (kind === 'cone') {
-      const cx = 76, rx = 40, ry = 12, ay = 18, by = 96;
+      const cx = opts.h ? 100 : 76, rx = 40, ry = 12, ay = 18, by = 96;
       b += `<path d="M${cx - rx} ${by} A${rx} ${ry} 0 0 0 ${cx + rx} ${by} L${cx} ${ay} Z" fill="${SKY}" stroke="${INK}" stroke-width="2"/>`;
       b += `<path d="M${cx - rx} ${by} A${rx} ${ry} 0 0 1 ${cx + rx} ${by}" fill="none" stroke="${GRAY}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
       b += `<line x1="${cx}" y1="${ay}" x2="${cx}" y2="${by}" stroke="${BLUE}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
       b += `<line x1="${cx}" y1="${by}" x2="${cx + rx}" y2="${by}" stroke="${INK}" stroke-width="1.5"/>`;
-      if (opts.h) b += `<text x="${cx - 18}" y="${(ay + by) / 2 + 6}" text-anchor="middle" font-size="11" font-weight="700" fill="${BLUE}">${esc(opts.h)}</text>`;
-      if (opts.r) b += `<text x="${cx + rx / 2}" y="${by + 18}" text-anchor="middle" font-size="11" font-weight="700">${esc(opts.r)}</text>`;
+      if (opts.h) b += `<path d="M${cx - rx - 13} ${ay} h8 M${cx - rx - 9} ${ay} V${by} M${cx - rx - 13} ${by} h8" fill="none" stroke="${BLUE}" stroke-width="1.3"/><text x="${cx - rx - 14}" y="${(ay + by) / 2 + 4}" text-anchor="end" font-size="11" font-weight="700" fill="${BLUE}">${esc(opts.h)}</text>`;
+      if (opts.r) b += `<text x="${cx + rx / 2}" y="${by + 26}" text-anchor="middle" font-size="11" font-weight="700">${esc(opts.r)}</text>`;
       if (opts.l) b += `<text x="${cx + rx / 2 + 18}" y="${(ay + by) / 2}" font-size="11" font-weight="700">${esc(opts.l)}</text>`;
     } else {
       // 구
@@ -538,7 +551,7 @@
       b += `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="13" fill="none" stroke="${GRAY}" stroke-width="1.3" stroke-dasharray="4 3"/>`;
       b += `<circle cx="${cx}" cy="${cy}" r="3" fill="${INK}"/>`;
       b += `<line x1="${cx}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="${BLUE}" stroke-width="2"/>`;
-      if (opts.r) b += `<text x="${cx + r / 2}" y="${cy - 7}" text-anchor="middle" font-size="12" font-weight="700">${esc(opts.r)}</text>`;
+      if (opts.r) b += `<text x="${cx + 13}" y="${cy - 17}" fill="${BLUE}" text-anchor="middle" font-size="12" font-weight="700">${esc(opts.r)}</text>`;
     }
     return wrap(W, H, b);
   }
@@ -573,8 +586,7 @@
   /* 18. 회전판 (가능성) & 평균 막대 */
   function spinner(slices) {
     // slices: [{label, fill?}]
-    const r = 42, cx = 54, cy = 54, W = 108, H = 108;
-    const n = slices.length;
+    const n = slices.length, big = n > 6, r = big ? 54 : 42, cx = r + 12, cy = cx, W = cx * 2, H = W, at = big ? .7 : .62;
     let b = '';
     for (let i = 0; i < n; i++) {
       const a1 = -Math.PI / 2 + (2 * Math.PI * i) / n;
@@ -585,7 +597,7 @@
       const large = (a2 - a1) > Math.PI ? 1 : 0;
       const fill = slices[i].fill || PAL[i % PAL.length];
       b += `<path d="M${cx} ${cy} L${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${large} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${fill}" stroke="${INK}" stroke-width="1.6"/>`;
-      b += `<text x="${(cx + r * 0.62 * Math.cos(am)).toFixed(1)}" y="${(cy + r * 0.62 * Math.sin(am) + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700">${esc(slices[i].label)}</text>`;
+      b += `<text x="${(cx + r * at * Math.cos(am)).toFixed(1)}" y="${(cy + r * at * Math.sin(am) + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700">${esc(slices[i].label)}</text>`;
     }
     b += `<circle cx="${cx}" cy="${cy}" r="4" fill="${INK}"/>`;
     b += `<polygon points="${cx},4 ${cx - 5},14 ${cx + 5},14" fill="#d94f3d"/>`;
@@ -596,14 +608,14 @@
     // items: [{label, v}]
     const maxV = Math.max(...items.map(i => i.v), 1);
     const W = 230, H = 106, padL = 24, padB = 24, chartH = 66;
-    const bw = Math.min(34, Math.floor((W - padL - 16) / items.length) - 8);
+    const slot = (W - padL - 16) / items.length, bw = Math.min(34, Math.floor(slot) - 8), lineY = avgLine == null ? -99 : H - padB - (avgLine / maxV) * chartH;
     let b = `<line x1="${padL}" y1="${H - padB}" x2="${W - 10}" y2="${H - padB}" stroke="${INK}" stroke-width="1.8"/>`;
     items.forEach((it, idx) => {
-      const x = padL + 10 + idx * (bw + 10);
+      const x = +(padL + 5 + idx * slot + (slot - bw) / 2).toFixed(1);
       const bh = (it.v / maxV) * chartH;
       const y = H - padB - bh;
       b += `<rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" fill="${PAL[idx % PAL.length]}" stroke="${INK}" stroke-width="1.5"/>`;
-      b += `<text x="${x + bw / 2}" y="${(y - 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700">${it.v}</text>`;
+      b += `<text x="${x + bw / 2}" y="${(lineY > y - 17 && lineY < y - 1 ? y + 14 : y - 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700">${it.v}</text>`;
       b += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11">${esc(it.label)}</text>`;
     });
     if (avgLine != null) {
@@ -693,7 +705,7 @@
     items.forEach((it, i) => {
       const pw = (bw * it.pct) / 100;
       b += `<rect x="${x.toFixed(1)}" y="6" width="${pw.toFixed(1)}" height="28" fill="${PAL[i % PAL.length]}" stroke="${INK}" stroke-width="1.6"/>`;
-      if (pw >= 34) b += `<text x="${(x + pw / 2).toFixed(1)}" y="24" text-anchor="middle" style="font-size:${fit(`${it.label}(${it.pct}%)`, pw)}px">${esc(it.label)}(${it.pct}%)</text>`;
+      if (pw >= 34) { const parts = /%/.test(it.label) ? String(it.label).split(/(?=\()/) : [String(it.label), `(${it.pct}%)`]; parts.glue = ''; b += cellText(parts, x, 6, pw, 28, W).b; }
       x += pw;
     });
     for (let p = 0; p <= 100; p += 20) {

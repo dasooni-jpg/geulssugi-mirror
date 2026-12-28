@@ -55,7 +55,7 @@ node --test tests/bank.test.mjs tests/more.test.mjs tests/top.test.mjs tests/rou
 node tests/browser.cjs                       # 화면·인쇄 넘침 검사
 node tests/phone-print.cjs                   # 휴대전화 인쇄 검사
 node tests/fit.cjs                           # 문제 구성·쪽수 맞추기 검사
-node tests/pics.cjs                          # 모든 삽화에서 글자가 잘리는지 검사
+node tests/pics.cjs                          # 모든 삽화의 글자 잘림·겹침·선 걸림 검사
 node tests/pdf.cjs                           # PDF 저장·공유 검사 (먼저 build-cloudflare 로 묶고 방법A 파일 주소를 줘도 됨)
 cd .. && node build-cloudflare.mjs worksheet # 배포 묶음. 방법B 파일을 워커 worksheet 에 다시 올려야 실제 주소가 바뀜
 ```

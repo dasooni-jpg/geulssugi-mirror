@@ -82,7 +82,9 @@ main { flex: 1; min-width: 0; overflow: auto; }
 .opts.pics { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; } .opts.pics li { display: flex; gap: 1mm; }
 .lines { border: 1px solid #888; border-radius: 3px; padding: 1.5mm 3mm; }
 .ask { margin: 2mm 0 0; }
-.pic { display: block; margin: 0 0 1mm; line-height: 0; } .pic svg { max-width: 100%; height: auto; } .pic text { font: 600 14px Pretendard, sans-serif; fill: #111; }
+.pic { display: block; margin: 0 0 1mm; line-height: 0; } .pic svg { max-width: 100%; height: auto; } .pic text { font-family: Pretendard, sans-serif; font-weight: 600; } .pic text:not([font-size]) { font-size: 14px; } .pic text:not([fill]) { fill: #111; }
+/* 그림이 정한 글자 크기를 따르되 인쇄해서 읽기 좋게 조금 키움 */
+.pic text[font-size="10"] { font-size: 10.5px; } .pic text[font-size="11"] { font-size: 12px; } .pic text[font-size="12"] { font-size: 12.5px; }
 .cubeBox { display: block; margin: 1mm 0; } .tvWrap { display: inline-block; text-align: center; } .tvLab { display: block; font-size: 9pt; }
 .topv { border-collapse: collapse; } .topv td { width: 8mm; height: 8mm; border: 1.3px solid #111; background: #fff3d6; text-align: center; padding: 0; } .topv td.e { border: 0; background: none; }
 .gbox { display: block; margin: 0 0 1.5mm; } .band { display: flex; height: 8mm; border: 1.3px solid #111; overflow: hidden; } .band span + span { border-left: 1.3px solid #111; }
