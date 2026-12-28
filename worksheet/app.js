@@ -76,6 +76,8 @@
   /* ── 문제 뽑기 ── */
   /* 같은 문제인지 가리는 글. 보기 차례만 다른 것은 같은 문제로 봄 */
   const same = p => p.topic + p.kind + p.text + (p.input.options ? p.input.options[p.answer.i] : '') + (p.input.lines ? p.input.lines.join() : '');
+  /* 숫자만 바꾼 같은 문제인지 가리는 글. 다른 주제에 같은 문제가 들어 있기도 해서 유형 번호만으로는 가릴 수 없음 */
+  const shape = p => '#' + p.text.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/[\d.,]+/g, '0').replace(/\s+/g, ' ').trim();
   /* 한 주제의 여러 유형 중 이 학습지에서 덜 나온 것부터 뽑음. cnt: 주제·종류·유형마다 나온 횟수 */
   const tkey = (topic, kind, type) => `${topic}/${kind}/${type || 0}`;
   const pCat = (topic, kind, i) => BANK.isSuneungType && BANK.isSuneungType(topic, kind, i) ? 'suneung' : BANK.isStoryType && BANK.isStoryType(topic, kind, i) ? 'story' : BANK.isExtVisualType && BANK.isExtVisualType(topic, kind, i) ? 'visual' : 'orig';
@@ -90,10 +92,11 @@
   }
   function draw(topic, kind, used, cnt, catCnt) {
     const n = BANK.typeCount(topic, kind), order = shuffle(Array.from({ length: n }, (_, i) => i)).sort((a, b) => ((catCnt ? (catCnt[pCat(topic, kind, a)] || 0) - (catCnt[pCat(topic, kind, b)] || 0) : 0)) || ((cnt[tkey(topic, kind, a)] || 0) - (cnt[tkey(topic, kind, b)] || 0)) || (pTier(topic, kind, a) - pTier(topic, kind, b)));
-    for (let i = 0; i < 200 * n; i++) {
-      const p = seeded(topic, kind, order[Math.floor(i / 200)], Math.floor(Math.random() * 4294967296)), m = p;
-      if (!used.has(same(p))) { used.add(same(p)); const k = tkey(topic, kind, m.type); cnt[k] = (cnt[k] || 0) + 1; if (catCnt) { const c = pCat(topic, kind, m.type); catCnt[c] = (catCnt[c] || 0) + 1; } return p; }
-    }
+    const take = (p, y) => { used.add(same(p)); used.add(shape(p)); const k = tkey(topic, kind, y); cnt[k] = (cnt[k] || 0) + 1; if (catCnt) { const c = pCat(topic, kind, y); catCnt[c] = (catCnt[c] || 0) + 1; } return p; };
+    const roll = y => seeded(topic, kind, y, Math.floor(Math.random() * 4294967296));
+    /* 먼저 이 학습지에 없는 모양의 문제를 찾고, 없으면 숫자만 다른 문제라도 뽑음 */
+    for (const y of order) { const p = roll(y); if (!used.has(same(p)) && !used.has(shape(p))) return take(p, y); }
+    for (let i = 0; i < 200 * n; i++) { const y = order[Math.floor(i / 200)], p = roll(y); if (!used.has(same(p))) return take(p, y); }
     return null;
   }
   /* 주제마다 고르게 나눔. 한 주제의 문제가 바닥나면 다른 주제에서 채움 */
@@ -118,10 +121,10 @@
     if (innerWidth <= 860) document.querySelector('main').scrollIntoView();
   }
   function change(i, how) {
-    const used = new Set(sheet.items.map(same)), old = sheet.items[i], items = sheet.items.slice();
+    const used = new Set(sheet.items.flatMap(p => [same(p), shape(p)])), old = sheet.items[i], items = sheet.items.slice();
     if (how === 'del') items.splice(i, 1);
     else {
-      const cnt = {}; for (const q of sheet.items) { const k = tkey(q.topic, q.kind, q.type); cnt[k] = (cnt[k] || 0) + 1; }
+      const cnt = {}; for (const q of sheet.items) { const k = tkey(q.topic, q.kind, q.y ?? q.type); cnt[k] = (cnt[k] || 0) + 1; }
       const p = draw(old.topic, old.kind, used, cnt); if (!p) return say('이 주제에는 더 뽑을 다른 문제가 없습니다.'); items.splice(i, 1, p);
     }
     before = sheet.items; sheet.items = items; render(); say(how === 'del' ? '문제를 뺐습니다.' : '다른 문제로 바꿨습니다.');
@@ -159,6 +162,22 @@
   const kinds = () => KINDS.filter(k => sheet.items.some(p => p.kind === k));
   function blocks(fn) { const many = kinds().length > 1; let last = ''; return sheet.items.map((p, i) => { const b = [fn(p, i)]; if (many && p.kind !== last) b.unshift(el('div', 'sec', KIND[p.kind])); last = p.kind; return b; }); }
 
+  /* 삽화의 글자가 그림 칸 밖으로 나가면 칸을 그만큼 넓힘. 화면에 놓인 뒤에 재야 함 */
+  function fitPics(root) {
+    for (const s of root.querySelectorAll('svg')) {
+      const v = s.viewBox.baseVal, at = s.getScreenCTM(); if (!v || !v.width || !at) continue;
+      let x1 = v.x, y1 = v.y, x2 = v.x + v.width, y2 = v.y + v.height; const inv = at.inverse();
+      for (const t of s.querySelectorAll('text')) {
+        const r = t.getBBox(), m = t.getScreenCTM(); if (!r.width || !m) continue; const c = inv.multiply(m);
+        for (const [x, y] of [[r.x, r.y], [r.x + r.width, r.y], [r.x, r.y + r.height], [r.x + r.width, r.y + r.height]]) { const q = new DOMPoint(x, y).matrixTransform(c); x1 = Math.min(x1, q.x - 1); x2 = Math.max(x2, q.x + 1); y1 = Math.min(y1, q.y); y2 = Math.max(y2, q.y); }
+      }
+      const w = x2 - x1, h = y2 - y1; if (w - v.width < .5 && h - v.height < .5) continue;
+      const kw = w / v.width, kh = h / v.height, W = parseFloat(s.getAttribute('width')), H = parseFloat(s.getAttribute('height'));
+      s.setAttribute('viewBox', [x1, y1, w, h].map(n => n.toFixed(1)).join(' ')); if (W) s.setAttribute('width', (W * kw).toFixed(1)); if (H) s.setAttribute('height', (H * kh).toFixed(1));
+    }
+  }
+  window.fitPics = fitPics; // 검사(tests/pics.cjs)에서도 씀
+
   function pages(box, groups, cols, answer) {
     const m = $('measure'), done = []; let page, body, col, room;
     const title = sheet.title || sheet.auto;
@@ -177,7 +196,7 @@
     const used = c => Array.from(c.children).reduce((s, x) => { const cs = getComputedStyle(x); return s + x.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
     newPage();
     for (const g of groups) {
-      let c = body.children[col]; c.append(...g);
+      let c = body.children[col]; c.append(...g); g.forEach(fitPics);
       /* 마지막 문제 아래 풀이 공간은 조금 줄어도 되므로 여유 2mm 를 둠 */
       if (used(c) > room + 1 && c.children.length > g.length) {
         g.forEach(x => x.remove()); if (!answer) c.classList.add('full');
@@ -189,7 +208,7 @@
     box.replaceChildren(...done);
   }
   function render() {
-    $('empty').hidden = !!sheet; if (!sheet) return;
+    $('empty').hidden = !!sheet; document.body.classList.toggle('has-sheet', !!sheet); if (!sheet) return;
     pages($('pages-q'), blocks(itemEl), Number(set.cols), false);
     pages($('pages-a'), blocks(answerEl), 2, true);
     $('undo').hidden = !before; fit();

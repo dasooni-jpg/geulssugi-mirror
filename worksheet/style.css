@@ -97,14 +97,18 @@ main { flex: 1; min-width: 0; overflow: auto; }
 
 dialog { width: min(340px, calc(100vw - 32px)); border: 0; border-radius: 10px; padding: 20px; color: var(--ink); } dialog::backdrop { background: rgba(20,30,50,.45); }
 dialog h2 { margin: 0 0 8px; font-size: 18px; } dialog p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; } dialog > button { width: 100%; padding: 12px; margin-top: 8px; }
+#out-bar { display: contents; }
 @media (max-width: 860px) {
   body { display: block; height: auto; } #side { width: auto; border-right: 0; } main { overflow: visible; }
   #bar { padding: 8px 10px; } #bar button { padding: 9px 10px; } #info { flex-basis: 100%; order: -1; }
+  /* 휴대전화: PDF·인쇄 단추를 화면 아래에 크게 고정. 학습지를 만든 뒤에만 보임 */
+  #out-bar { display: none; } .has-sheet #out-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+  #bar #out-bar button { min-height: 58px; padding: 6px 4px; font-size: 16px; font-weight: 700; line-height: 1.25; } .has-sheet main { padding-bottom: 80px; }
 }
 @page { size: A4; margin: 0; }
 @media print {
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { display: block; height: auto; background: #fff; } main { overflow: visible; }
+  body { display: block; height: auto; background: #fff; } main { overflow: visible; padding: 0 !important; }
   #side, #bar, #empty, .tools, #measure, dialog { display: none !important; }
   .pages { padding: 0; zoom: 1; display: none !important; }
   .print-q #pages-q, .print-a #pages-a { display: block !important; }

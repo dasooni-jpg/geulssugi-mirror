@@ -87,9 +87,9 @@ async function main() {
   await p.locator('.unit li input').nth(1).check();
   await fill('basic', 10); await fill('hard', 10); await fill('top', 0); await fill('bug', 0);
   await p.click('#make'); await check(20, '유형 섞기');
-  /* 유형이 문항 수보다 많으므로 10문제에 적어도 4가지 유형이 섞여야 함 */
+  /* 유형이 문항 수보다 많으므로 10문제의 유형이 모두 달라야 함 */
   await p.click('#save');
-  { const n = await p.evaluate(() => new Set(JSON.parse(localStorage.getItem('worksheet.saved'))[0].items.filter(x => x.kind === 'hard').map(x => x.y)).size); assert.ok(types[1] >= 10 && n >= 4, '심화 유형이 여러 가지로 나와야 함: ' + n); }
+  { const n = await p.evaluate(() => new Set(JSON.parse(localStorage.getItem('worksheet.saved'))[0].items.filter(x => x.kind === 'hard').map(x => x.y)).size); assert.ok(types[1] >= 10 && n === 10, '심화 유형이 여러 가지로 나와야 함: ' + n); }
 
   /* 문제가 바닥나면 알려 줌 (같은 문제만 나오도록 잠깐 바꿔 봄) */
   await p.evaluate(() => { window.REAL = BANK; const one = {}; BANK = { ...BANK, makeProblem: (t, k, y) => one[t + k + y] ??= REAL.makeProblem(t, k, y) }; });
@@ -157,6 +157,8 @@ async function main() {
   await p.setViewportSize({ width: 390, height: 844 });
   await p.waitForTimeout(300); // 폭이 바뀐 뒤 종이 크기를 다시 맞출 때까지 기다림
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 391), '휴대전화에서 옆으로 밀림');
+  { const r = await p.evaluate(() => { const a = document.getElementById('out-bar').getBoundingClientRect(); scrollTo(0, 1e6); const last = [...document.querySelectorAll('#pages-q .page')].pop().getBoundingClientRect(); return { left: a.left, bottom: a.bottom, h: innerHeight, top: a.top, last: last.bottom, small: Math.min(...[...document.querySelectorAll('#out-bar button')].map(b => b.offsetHeight)) }; });
+    assert.ok(r.left === 0 && Math.abs(r.bottom - r.h) < 1 && r.small >= 56 && r.last <= r.top + 1, '아래 고정 단추: ' + JSON.stringify(r)); }
   await shot('phone');
   assert.deepEqual(errs, []);
   /* 전체 선택: 보이는 학기만 고르고, 다른 학기에서 고른 것은 그대로 */

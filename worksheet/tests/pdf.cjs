@@ -13,7 +13,7 @@ const root = path.join(__dirname, '..'), out = process.env.OUT, TYPE = { '.html'
   };
   const make = async p => { await p.locator('.unit:not(.all) > div input').nth(3).check(); await p.click('#make'); };
   const ready = p => p.waitForFunction(() => /다 만들었|못했습니다/.test(document.getElementById('pdf-text').textContent), null, { timeout: 40000 });
-  const p = await open(ua); await p.click('#pdf'); assert.match(await p.textContent('#info'), /먼저 학습지/);
+  const p = await open(ua); assert.equal(await p.isVisible('#pdf'), false, '휴대전화에서는 학습지를 만든 뒤에 단추가 보임');
   await p.fill('#title', '비율 1/2: "확인"'); await make(p); await p.click('#pdf');
   for (const part of ['qa', 'q', 'a']) {
     await p.click(`[data-part=${part}]`); await p.click('#pdf-make'); await ready(p); assert.match(await p.textContent('#pdf-text'), /다 만들었/);

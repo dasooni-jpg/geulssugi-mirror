@@ -23,7 +23,7 @@ const WV = 'Mozilla/5.0 (Linux; Android 15; SM-S921N; wv) AppleWebKit/537.36 (KH
   /* 크롬·사파리: 누르면 바로 인쇄 창 */
   for (const ua of [CHROME, IPHONE]) {
     const p = await open(ua, true); await make(p);
-    for (const [k, cls] of [['q', 'print-q'], ['a', 'print-a'], ['all', 'print-q print-a']]) { await p.click('#print-' + k); assert.equal(await p.evaluate(() => document.body.className.split(' ').sort().join(' ')), cls.split(' ').sort().join(' ')); }
+    for (const [k, cls] of [['q', 'print-q'], ['a', 'print-a'], ['all', 'print-q print-a']]) { await p.click('#print-' + k); assert.equal(await p.evaluate(() => document.body.className.split(' ').filter(x => x.startsWith('print')).sort().join(' ')), cls.split(' ').sort().join(' ')); }
     assert.equal(await p.evaluate(() => window.printed), 3); await p.waitForTimeout(1700); assert.equal(await shown(p), false); await p.context().close();
   }
   /* 인쇄가 안 되는 모르는 화면: 안내가 뜸 */
@@ -41,7 +41,7 @@ const WV = 'Mozilla/5.0 (Linux; Android 15; SM-S921N; wv) AppleWebKit/537.36 (KH
     const real = to.startsWith('kakao') ? decodeURIComponent(to.split('url=')[1]) : to.startsWith('intent') ? 'http://' + to.slice(9).split('#Intent;')[0] : to.slice(9);
     const r = await open(CHROME, true, real); await r.waitForFunction(() => window.printed === 1);
     assert.equal(await body(r), was, name + ': 옮긴 학습지가 같아야 함');
-    assert.equal(await r.evaluate(() => location.search), ''); assert.equal(await r.evaluate(() => document.body.className), 'print-a');
+    assert.equal(await r.evaluate(() => location.search), ''); assert.equal(await r.evaluate(() => document.body.className.replace('has-sheet', '').trim()), 'print-a');
     console.log(name, '통과, 주소', real.length + '자'); await p.context().close(); await r.context().close();
   }
   /* 잘못된 주소, 예전에 저장한(씨앗값 없는) 학습지 */

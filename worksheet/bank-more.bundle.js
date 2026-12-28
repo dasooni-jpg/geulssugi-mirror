@@ -33,6 +33,9 @@
     return wrap(w, h, b);
   }
 
+  // 막대 칸보다 긴 이름은 글자를 줄여 칸 안에 넣음 (가장 작게 9)
+  const fit = (label, pw) => { const len = [...String(label)].reduce((s, ch) => s + (/[가-힣]/.test(ch) ? .92 : ch === ' ' ? .28 : /[%㎏㎝]/.test(ch) ? .85 : .62), 0); return Math.max(9, Math.min(14, (pw - 5) / len)).toFixed(1); };
+
   /* 2. 테이프 다이어그램 (막대 모델) */
   function tape(parts, totalLabel) {
     // parts: [{w: ratio, label: string, fill?: string}]
@@ -49,7 +52,7 @@
       const pw = (usable * weights[i]) / sum;
       const fill = p.fill || (i === 0 ? CREAM : i === 1 ? SKY : MINT);
       b += `<rect x="${x.toFixed(1)}" y="${barY}" width="${pw.toFixed(1)}" height="${barH}" fill="${fill}" stroke="${INK}" stroke-width="1.8"/>`;
-      b += `<text x="${(x + pw / 2).toFixed(1)}" y="${barY + barH / 2 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${esc(p.label)}</text>`;
+      b += `<text x="${(x + pw / 2).toFixed(1)}" y="${barY + barH / 2 + 5}" text-anchor="middle" style="font-size:${fit(p.label, pw)}px" fill="${INK}">${esc(p.label)}</text>`;
       x += pw;
     });
     return wrap(W, barY + barH + 12, b);
@@ -690,7 +693,7 @@
     items.forEach((it, i) => {
       const pw = (bw * it.pct) / 100;
       b += `<rect x="${x.toFixed(1)}" y="6" width="${pw.toFixed(1)}" height="28" fill="${PAL[i % PAL.length]}" stroke="${INK}" stroke-width="1.6"/>`;
-      if (pw >= 34) b += `<text x="${(x + pw / 2).toFixed(1)}" y="24" text-anchor="middle" font-size="10.5" font-weight="700">${esc(it.label)}(${it.pct}%)</text>`;
+      if (pw >= 34) b += `<text x="${(x + pw / 2).toFixed(1)}" y="24" text-anchor="middle" style="font-size:${fit(`${it.label}(${it.pct}%)`, pw)}px">${esc(it.label)}(${it.pct}%)</text>`;
       x += pw;
     });
     for (let p = 0; p <= 100; p += 20) {

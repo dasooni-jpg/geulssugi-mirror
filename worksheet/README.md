@@ -18,6 +18,8 @@
 - 카카오톡·네이버 같은 앱 안 화면: 인쇄 기능이 없어, 만든 학습지를 휴대전화의 인터넷 앱으로 옮겨 인쇄 창을 띄움. 옮길 때 주소에는 문제 글 대신 주제·유형·씨앗값과 제목만 담음.
 - 2026-12-28 전에 저장한 학습지는 씨앗값이 없어 옮길 수 없음. 새로 만들어야 함.
 
+- 학습지를 만들면 [PDF]와 인쇄 단추 세 개가 화면 아래에 크게 고정됨.
+
 ## PDF 저장·공유
 - [PDF]를 누르고 모두·문제지·정답지 가운데 골라 [PDF 만들기]를 누름. 다 되면 [공유하기]나 [기기에 저장]을 누름. 공유를 지원하지 않는 브라우저에서는 [기기에 저장]만 보임.
 - 그 기기 안에서만 만들며 서버로 보내지 않음. 쪽마다 그림으로 넣으므로 PDF 안의 글자를 끌어 복사할 수는 없음.
@@ -46,6 +48,7 @@ node build-bank.mjs                          # bank/ 의 문제를 고쳤을 때
 node --test tests/bank.test.mjs tests/more.test.mjs tests/top.test.mjs tests/rounds.test.mjs   # 문제 정답을 다른 식으로 다시 계산
 node tests/browser.cjs                       # 화면·인쇄 넘침 검사
 node tests/phone-print.cjs                   # 휴대전화 인쇄 검사
+node tests/pics.cjs                          # 모든 삽화에서 글자가 잘리는지 검사
 node tests/pdf.cjs                           # PDF 저장·공유 검사 (먼저 build-cloudflare 로 묶고 방법A 파일 주소를 줘도 됨)
 cd .. && node build-cloudflare.mjs worksheet # 배포 묶음. 방법B 파일을 워커 worksheet 에 다시 올려야 실제 주소가 바뀜
 ```
