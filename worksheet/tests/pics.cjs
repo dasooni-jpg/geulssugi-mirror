@@ -1,15 +1,16 @@
-// 삽화 잘림 검사: 모든 주제·종류·유형의 그림에서 글자가 그림 칸 밖으로 나가는지, 글자끼리 겹치는지, 선이 글자를 가로지르는지 봄. node tests/pics.cjs
+// 삽화 잘림 검사: 모든 주제·종류·유형의 그림에서 글자가 그림 칸 밖으로 나가는지, 글자끼리 겹치는지, 선이 글자를 가로지르는지 봄. node tests/pics.cjs   (ONLY='g412c hard 20' R=200 처럼 한 유형만 여러 번 볼 수도 있음)
 const { chromium } = require('playwright'), path = require('path');
 const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
 (async () => {
   const b = await chromium.launch();
   const res = await Promise.all([3, 4, 5, 6].map(async grade => {
     const p = await b.newPage(); await p.goto('file://' + file);
-    return p.evaluate(async grade => {
+    return p.evaluate(async ([grade, only, R]) => {
       await document.fonts.load('700 16px Pretendard'); await document.fonts.load('600 14px Pretendard');
       const box = document.createElement('div'); box.className = 'page s-m'; box.style.height = 'auto'; box.style.width = '90mm'; document.getElementById('measure').append(box);
       let n = 0; const bad = [], cross = [];
-      for (const u of BANK.UNITS.filter(u => u.grade === grade)) for (const t of u.topics) for (const k of ['basic', 'hard', 'top', 'bug']) for (let y = 0; y < BANK.typeCount(t.id, k); y++) {
+      for (const u of BANK.UNITS.filter(u => u.grade === grade)) for (const t of u.topics) for (const k of ['basic', 'hard', 'top', 'bug']) for (let y = 0; y < BANK.typeCount(t.id, k); y++) for (let r = 0; r < R; r++) {
+        if (only && !new RegExp(only).test([t.id, k, y].join(' '))) break;
         const m = BANK.makeProblem(t.id, k, y), html = [m.text, ...(m.input.options || []), ...(m.solution || [])].join('<br>'); if (!html.includes('<svg')) continue;
         box.innerHTML = '<div class="item"><div class="txt">' + html + '</div></div>'; if (window.fitPics) window.fitPics(box);
         for (const s of box.querySelectorAll('svg')) {
@@ -31,7 +32,7 @@ const file = process.argv[2] || path.join(__dirname, '..', 'index.html');
         }
       }
       return { n, bad, cross };
-    }, grade);
+    }, [grade, process.env.ONLY || '', Number(process.env.R) || 1]);
   }));
   const n = res.reduce((s, r) => s + r.n, 0), bad = res.flatMap(r => r.bad), cross = res.flatMap(r => r.cross); await b.close();
   console.log(`그림 ${n}개 가운데 글자가 잘린 것 ${bad.length}개`); bad.slice(0, 12).forEach(x => console.log('  ' + x)); console.log(`글자가 겹치거나 선에 걸린 것 ${cross.length}개`); cross.slice(0, Number(process.env.MAX) || 12).forEach(x => console.log('  ' + x)); process.exit(bad.length || cross.length ? 1 : 0);

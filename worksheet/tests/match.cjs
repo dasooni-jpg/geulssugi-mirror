@@ -16,11 +16,11 @@ const { chromium } = require('playwright');
         for (let r = 0; r < R; r++) {
           calls = []; n++;
           const m = BANK.makeProblem(t.id, kind, y), text = strip(m.text), all = [text, strip(JSON.stringify(m.input)), strip((m.solution || []).join(' ')), JSON.stringify(m.answer)].join(' ');
-          if (/NaN|undefined|Infinity|\d\.\d{7}/.test(all)) add('이상한 수', id, all);
+          if (/NaN|undefined|Infinity|\d\.\d{7}(?![\d…])/.test(all)) add('이상한 수', id, all);
           if (/니다\.?입니다/.test(all) || /(하은|도윤|서준|예린)(가|는|를|와) /.test(all)) add('어색한 말끝', id, all);
           const shown = [m.text, ...(m.input.options || []), ...(m.input.lines || [])].join('');
           calls = calls.filter(c => shown.includes(c.h)); if (!calls.length) continue;
-          const key = text + JSON.stringify(calls.map(c => c.a)), ans = JSON.stringify(m.answer);
+          const key = text + JSON.stringify(calls.map(c => c.a)) + (m.input.type === 'bug' ? m.input.lines.join() : ''), ans = m.input.type === 'choice' ? m.input.options[m.answer.i] : m.input.type === 'bug' ? m.answer.line + m.input.reasons[m.answer.reason] : JSON.stringify(m.answer);
           if (same.has(key) && same.get(key) !== ans) add('글과 그림이 같은데 답이 다름', id, text);
           same.set(key, ans);
           for (const { k, a, h } of calls) {

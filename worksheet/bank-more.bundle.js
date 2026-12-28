@@ -419,12 +419,19 @@
     if (opts.top === '사각형' || (angs.includes('°') && angs.includes(','))) {
       // 각을 적는 사각형: 네 각의 크기대로 그리고 꼭짓점마다 하나씩 적음 (왼위, 오른위, 왼아래, 오른아래)
       const lab = opts.top === '사각형' ? [] : [...angs.split(', '), '?', '?'].slice(0, 4), d = lab.map(v => /^\d+°$/.test(v) ? parseInt(v, 10) : 0), [a, c, e] = lab.length && d[0] && d[1] && d[2] ? d : [100, 95, 85];
-      const BL = [66 * Math.cos(a * D), 66 * Math.sin(a * D)], u = [Math.cos((a + 180 + e) * D), Math.sin((a + 180 + e) * D)], v = [-Math.cos(c * D), Math.sin(c * D)];
-      const k = ((100 - BL[0]) * v[1] + BL[1] * v[0]) / (u[0] * v[1] - u[1] * v[0]);
-      const raw = [[0, 0], [100, 0], BL, [BL[0] + k * u[0], BL[1] + k * u[1]]], xs = raw.map(p => p[0]), ys = raw.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), z = Math.min(150 / (Math.max(...xs) - x0), 90 / (Math.max(...ys) - y0));
-      const p = raw.map(q => [100 + (q[0] - (x0 + Math.max(...xs)) / 2) * z, 59 + (q[1] - (y0 + Math.max(...ys)) / 2) * z]), mx = (p[0][0] + p[1][0] + p[2][0] + p[3][0]) / 4, my = (p[0][1] + p[1][1] + p[2][1] + p[3][1]) / 4;
+      // 왼쪽 변의 길이를 바꿔 가며, 가장 짧은 변이 가장 길어지는 모양을 고름 (한 변이 너무 짧으면 글자가 겹침)
+      const make = len => {
+        const BL = [len * Math.cos(a * D), len * Math.sin(a * D)], u = [Math.cos((a + 180 + e) * D), Math.sin((a + 180 + e) * D)], v = [-Math.cos(c * D), Math.sin(c * D)];
+        const k = ((100 - BL[0]) * v[1] + BL[1] * v[0]) / (u[0] * v[1] - u[1] * v[0]);
+        const raw = [[0, 0], [100, 0], BL, [BL[0] + k * u[0], BL[1] + k * u[1]]], xs = raw.map(p => p[0]), ys = raw.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), z = Math.min(150 / (Math.max(...xs) - x0), 90 / (Math.max(...ys) - y0));
+        const p = raw.map(q => [100 + (q[0] - (x0 + Math.max(...xs)) / 2) * z, 59 + (q[1] - (y0 + Math.max(...ys)) / 2) * z]), side = (i, j) => Math.hypot(p[i][0] - p[j][0], p[i][1] - p[j][1]);
+        return { p, k, s: Math.min(side(0, 1), side(1, 3) * 1.2, side(3, 2), side(2, 0) * 1.2) };
+      };
+      const p = [30, 40, 50, 60, 70, 80, 90, 100, 115, 130, 150].map(make).filter(m => m.k > 0).sort((m, n) => n.s - m.s)[0].p;
       b += `<polygon points="${[0, 1, 3, 2].map(i => p[i].map(n => n.toFixed(1)).join(',')).join(' ')}" fill="${CREAM}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
-      lab.forEach((t, i) => { const r = Math.hypot(mx - p[i][0], my - p[i][1]), q = 25 / r; b += `<text x="${(p[i][0] + (mx - p[i][0]) * q).toFixed(1)}" y="${(p[i][1] + (my - p[i][1]) * q + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700">${esc(t)}</text>`; });
+      // 글자는 각을 똑같이 나누는 방향으로, 각이 뾰족할수록 더 안쪽에 놓음
+      const NB = [[1, 2], [0, 3], [0, 3], [1, 2]];
+      lab.forEach((t, i) => { const un = j => { const x = p[j][0] - p[i][0], y = p[j][1] - p[i][1], r = Math.hypot(x, y); return [x / r, y / r]; }, [m, n] = NB[i].map(un), w = [m[0] + n[0], m[1] + n[1]], r = Math.hypot(...w), half = Math.acos(Math.max(-1, Math.min(1, m[0] * n[0] + m[1] * n[1]))) / 2, q = Math.max(17.5, Math.min(30, 14 / Math.sin(half))); b += `<text x="${(p[i][0] + w[0] / r * q).toFixed(1)}" y="${(p[i][1] + w[1] / r * q + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700">${esc(t)}</text>`; });
     } else if (kind === 'para' && one) {
       const o = 70 / Math.tan(one[1] * D), x = 100 - (108 + o) / 2;
       b += `<polygon points="${[[x + o, 22], [x + o + 108, 22], [x + 108, 92], [x, 92]].map(q => q.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="${MINT}" stroke="${INK}" stroke-width="2"/>`;
@@ -1671,7 +1678,7 @@
       return num(`${S.triangle({ kind: 'iso', angA: '㉠', angB: b + '°', angC: c + '°' })}삼각형의 세 각의 크기의 합을 이용하여 ㉠을 구하면 ${B}°`, a, `180° − (${b}° + ${c}°) = ${a}°`);
     }],
     hard: [() => {
-      const a = ri(70, 110), b = ri(70, 100), c = ri(60, 95), d = 360 - a - b - c;
+      let a, b, c, d; do { a = ri(70, 110); b = ri(70, 100); c = ri(60, 95); d = 360 - a - b - c; } while (d > 122); // ㉠이 너무 크면 그림에 글자를 놓을 자리가 없음
       return num(`${S.quad('trap', { top: `${a}°, ${b}°`, base: `${c}°, ㉠` })}사각형의 네 각의 크기의 합은 360°입니다. ㉠의 크기는 ${B}°`, d, `360° − (${a}° + ${b}° + ${c}°) = ${d}°`);
     }],
     top: [() => {
@@ -1777,7 +1784,7 @@
     top: [() => {
       const a = ri(35, 55), b = ri(35, 55), c = 180 - a - b;
       const ans = c > 90 ? 2 : c === 90 ? 1 : 0;
-      return choice(`${S.triangle({ kind: ans === 2 ? 'obtuse' : ans === 1 ? 'right' : 'iso', angB: a + '°', angC: b + '°' })}나머지 한 각의 크기를 구하여 이 삼각형을 분류하면?`,
+      return choice(`${S.triangle({ kind: ans === 2 ? 'obtuse' : 'iso', angB: a + '°', angC: b + '°' })}나머지 한 각의 크기를 구하여 이 삼각형을 분류하면?`,
         ['예각삼각형', '직각삼각형', '둔각삼각형', '정삼각형'], ans, `나머지 한 각 = 180° − (${a}° + ${b}°) = ${c}°`);
     }],
     bug: [() => bug(`${S.triangle({ kind: 'obtuse', angA: '110°', angB: '35°', angC: '35°' })}삼각형을 분류한 풀이입니다.`,
@@ -2566,7 +2573,7 @@
 
   E.g521b = {
     basic: [() => {
-      const n = ri(231, 689);
+      let n; do { n = ri(231, 689); } while (n % 100 === 0); // 딱 떨어지는 백이면 수직선을 그릴 수 없음
       const ans = Math.round(n / 100) * 100;
       return num(`${S.numberLine(Math.floor(n / 100) * 100, Math.ceil(n / 100) * 100, 10, { labels: [{ v: Math.floor(n / 100) * 100, text: String(Math.floor(n / 100) * 100) }, { v: Math.ceil(n / 100) * 100, text: String(Math.ceil(n / 100) * 100) }], marks: [{ v: n, label: String(n) }] })}${n}을 반올림하여 백의 자리까지 나타내면 ${B}`, ans, `십의 자리 숫자를 보고 반올림하면 ${ans}`);
     }],

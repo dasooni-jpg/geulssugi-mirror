@@ -177,7 +177,7 @@
     if (!want) return say('문항 수를 정하세요.');
     if (set.fit && !document.fonts.check('700 16px Pretendard')) return document.fonts.load('700 16px Pretendard').then(make, make); // 글꼴이 있어야 쪽수를 바르게 잼
     const used = new Set(), names = unitNames(), d = new Date();
-    sheet = { id: `${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, 'X')}`, when: d.getTime(), auto: names.length === 1 ? names[0] : names.length === 2 ? names.join(', ') : `${names[0]} 외 ${names.length - 1}단원`, title: set.title.trim(), items: [], fit: set.fit };
+    sheet = { id: `${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, 'X')}`, when: d.getTime(), auto: names.length === 1 ? names[0] : names.length === 2 ? names.join(', ') : `${names[0]} 외 ${names.length - 1}단원`, title: set.title.trim(), v: BANK.VERSION, items: [], fit: set.fit };
     const auto = set.fit && set.how === 'style', items = set.fit && !auto ? fitItems(used) : KINDS.flatMap(k => arrange(pool(k, set[k], used))); sheet = { ...sheet, items }; // fitItems 가 재는 동안 sheet 를 바꾸므로 다시 넣음
     const swapped = auto ? squeeze(used) : 0; if (auto) sheet.look = findLook();
     before = null; view('q'); render(); document.querySelector('main').scrollTop = 0;
@@ -348,8 +348,8 @@
 
   /* 학습지를 주소에 담음. 문제 글 대신 주제·유형·씨앗값만 담아 짧음. 예전에 저장한 학습지는 씨앗값이 없어 담지 못함 */
   function link() {
-    if (!/^http/.test(location.protocol) || !sheet.items.every(p => p.s != null)) return '';
-    const q = new URLSearchParams({ p: (job[0] ? 'q' : '') + (job[1] ? 'a' : '') + (job[2] ? 'f' : ''), id: sheet.id, t: sheet.title, u: sheet.auto, w: sheet.when, o: Object.keys(PICK).map(k => set[k]).join('') + SHOW.map(k => +set[k]).join(''), l: sheet.look ? sheet.look.size + sheet.look.f : '', f: sheet.fit || 0, n: sheet.items.map(p => [p.topic, KINDS.indexOf(p.kind), p.y, p.s.toString(36)].join('.')).join('_') });
+    if (!/^http/.test(location.protocol) || sheet.v !== BANK.VERSION || !sheet.items.every(p => p.s != null)) return ''; // 문제 은행이 바뀌면 같은 씨앗값이라도 다른 문제가 나오므로 옮기지 않음
+    const q = new URLSearchParams({ p: (job[0] ? 'q' : '') + (job[1] ? 'a' : '') + (job[2] ? 'f' : ''), v: sheet.v, id: sheet.id, t: sheet.title, u: sheet.auto, w: sheet.when, o: Object.keys(PICK).map(k => set[k]).join('') + SHOW.map(k => +set[k]).join(''), l: sheet.look ? sheet.look.size + sheet.look.f : '', f: sheet.fit || 0, n: sheet.items.map(p => [p.topic, KINDS.indexOf(p.kind), p.y, p.s.toString(36)].join('.')).join('_') });
     return `${location.origin}/?${q}`;
   }
   /* 주소에 담겨 온 학습지를 다시 만들고 인쇄 창을 띄움 */
@@ -357,6 +357,7 @@
     const q = new URLSearchParams(location.search); if (!q.get('n')) return;
     history.replaceState(null, '', location.pathname);
     try {
+      if (q.get('v') !== BANK.VERSION) throw new Error('문제 은행이 바뀜');
       const items = q.get('n').split('_').slice(0, 200).map(x => {
         const [topic, k, y, s] = x.split('.'), kind = KINDS[k], type = Number(y), seed = parseInt(s, 36);
         if (!BANK.isTopic(topic) || !kind || !(Number.isInteger(type) && type >= 0 && type < BANK.typeCount(topic, kind)) || !(seed >= 0)) throw new Error('잘못된 주소');
@@ -365,7 +366,7 @@
       if (!/^\d{4}-[A-Z0-9]{3}$/.test(q.get('id'))) throw new Error('잘못된 주소');
       const o = q.get('o') || ''; Object.keys(PICK).forEach((k, i) => { if (PICK[k].includes(o[i])) $(k).value = set[k] = o[i]; });
       SHOW.forEach((k, i) => { $(k).checked = set[k] = o[3 + i] === '1'; });
-      sheet = { id: q.get('id'), when: Number(q.get('w')) || Date.now(), auto: (q.get('u') || '').slice(0, 80), title: (q.get('t') || '').slice(0, 40), items };
+      sheet = { id: q.get('id'), when: Number(q.get('w')) || Date.now(), auto: (q.get('u') || '').slice(0, 80), title: (q.get('t') || '').slice(0, 40), v: BANK.VERSION, items };
       const l = /^([sml])(\d(?:\.\d+)?)$/.exec(q.get('l') || ''), f = Number(q.get('f')); if (Number.isInteger(f) && f > 0 && f <= FIT_MAX) { sheet.fit = f; if (l) sheet.look = { size: l[1], f: Math.min(4, Math.max(.3, Number(l[2]))) }; }
       set.title = $('title').value = sheet.title; keep();
     } catch (e) { sheet = null; return say('학습지를 옮기지 못했습니다. 다시 만들어 주세요.'); }
