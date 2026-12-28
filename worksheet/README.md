@@ -13,6 +13,10 @@
 
 인쇄 창에서 용지는 A4, 배율은 100%(기본값)로 둠. 그림 칸 색이 안 나오면 [배경 그래픽]을 켬.
 
+## 문제 구성과 쪽수
+- **문제 구성**: [짧은 문제 위주]는 기본형 8 : 삽화 2, [고르게]는 네 갈래를 똑같이(처음 값), [긴 문제 위주]는 수능형 4 : 문장제 4 : 삽화 1 : 기본형 1 쯤으로 뽑음. 비중은 `app.js` 의 `MIX` 에서 바꿈.
+- **문제지 쪽수**: 1~6쪽을 고르면 그 쪽수를 채울 만큼 뽑음. 이때 문항 수 칸은 기본·심화 비율로만 씀. 정답지 쪽수는 맞추지 않음.
+
 ## 휴대전화에서 인쇄
 - 크롬·삼성 인터넷·사파리: 인쇄 단추를 누르면 바로 인쇄 창이 뜸.
 - 카카오톡·네이버 같은 앱 안 화면: 인쇄 기능이 없어, 만든 학습지를 휴대전화의 인터넷 앱으로 옮겨 인쇄 창을 띄움. 옮길 때 주소에는 문제 글 대신 주제·유형·씨앗값과 제목만 담음.
@@ -48,6 +52,7 @@ node build-bank.mjs                          # bank/ 의 문제를 고쳤을 때
 node --test tests/bank.test.mjs tests/more.test.mjs tests/top.test.mjs tests/rounds.test.mjs   # 문제 정답을 다른 식으로 다시 계산
 node tests/browser.cjs                       # 화면·인쇄 넘침 검사
 node tests/phone-print.cjs                   # 휴대전화 인쇄 검사
+node tests/fit.cjs                           # 문제 구성·쪽수 맞추기 검사
 node tests/pics.cjs                          # 모든 삽화에서 글자가 잘리는지 검사
 node tests/pdf.cjs                           # PDF 저장·공유 검사 (먼저 build-cloudflare 로 묶고 방법A 파일 주소를 줘도 됨)
 cd .. && node build-cloudflare.mjs worksheet # 배포 묶음. 방법B 파일을 워커 worksheet 에 다시 올려야 실제 주소가 바뀜

@@ -6,16 +6,19 @@
   const KIND = { basic: '기본 문제', hard: '심화 문제', top: '최고 난도 문제', bug: '틀린 풀이 찾기' };
   const KINDS = Object.keys(KIND), MARK = ['①', '②', '③', '④', '⑤'];
   const PRESETS = [[15, 5, 0], [10, 10, 0], [20, 0, 0], [0, 10, 0], [10, 7, 3], [0, 0, 5]]; // 기본, 심화, 최고 난도
-  const SHORT = ['기본', '심화', '최고'];
+  const SHORT = ['기본', '심화', '최고'], NAME = { basic: '기본', hard: '심화', top: '최고 난도', bug: '틀린 풀이' };
   const MAX = { basic: 60, hard: 60, top: 60, bug: 20 };
+  /* 문제 구성: 갈래마다 뽑는 비중. 0 은 다른 갈래가 떨어졌을 때만 뽑음 */
+  const MIX = { short: { orig: 8, visual: 2, story: 0, suneung: 0 }, even: { orig: 1, visual: 1, story: 1, suneung: 1 }, long: { orig: 1, visual: 1, story: 4, suneung: 4 } };
+  const FIT_MAX = 6; // 정할 수 있는 가장 많은 쪽수
   const GAP = { s: { basic: 5, hard: 11, top: 18 }, m: { basic: 13, hard: 25, top: 38 }, l: { basic: 26, hard: 45, top: 62 } }; // 풀이 공간(mm)
   const KEY_SET = 'worksheet.set', KEY_SAVED = 'worksheet.saved', SAVE_MAX = 40;
   const ORDER = new Map(BANK.UNITS.flatMap(u => u.topics).map((t, i) => [t.id, i]));
 
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-  const set = Object.assign({ grade: 6, term: 1, topics: [], basic: 15, hard: 5, top: 0, bug: 0, title: '', space: 'm', cols: '2', size: 'm', order: 'unit', showTopic: false, showSol: true, showPic: true }, load(KEY_SET, {}));
-  set.topics = set.topics.filter(BANK.isTopic);
+  const set = Object.assign({ grade: 6, term: 1, topics: [], basic: 15, hard: 5, top: 0, bug: 0, title: '', space: 'm', cols: '2', size: 'm', order: 'unit', mix: 'even', fit: 0, showTopic: false, showSol: true, showPic: true }, load(KEY_SET, {}));
+  set.topics = set.topics.filter(BANK.isTopic); if (!MIX[set.mix]) set.mix = 'even'; if (!(Number.isInteger(set.fit) && set.fit >= 0 && set.fit <= FIT_MAX)) set.fit = 0;
   let sheet = null, before = null, opened = new Set();
   const keep = () => store(KEY_SET, set);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -69,7 +72,8 @@
       const x = btn(on.length > 1 ? on.map(o => o.join(' ')).join(' + ') : `${on[0][0]}만 ${on[0][1]}`, () => { [set.basic, set.hard, set.top] = v; set.bug = 0; keep(); drawCounts(); });
       x.setAttribute('aria-pressed', set.basic === v[0] && set.hard === v[1] && set.top === v[2] && !set.bug); return x;
     }));
-    $('total').textContent = `모두 ${set.basic + set.hard + set.top + set.bug}문제`;
+    const on = KINDS.filter(k => set[k]);
+    $('total').textContent = !set.fit ? `모두 ${set.basic + set.hard + set.top + set.bug}문제` : !on.length ? '문항 수를 정하세요.' : on.length > 1 ? `문제지 ${set.fit}쪽을 채울 만큼 뽑습니다. 위 문항 수는 비율(${on.map(k => `${NAME[k]} ${set[k]}`).join(' : ')})로만 씁니다.` : `문제지 ${set.fit}쪽을 채울 만큼 ${NAME[on[0]]} 문제를 뽑습니다.`;
   }
   const setCount = (k, v) => { set[k] = Math.max(0, Math.min(MAX[k], Math.round(Number(v)) || 0)); keep(); drawCounts(); };
 
@@ -91,7 +95,9 @@
     finally { Math.random = real; BANK.setRng(); }
   }
   function draw(topic, kind, used, cnt, catCnt) {
-    const n = BANK.typeCount(topic, kind), order = shuffle(Array.from({ length: n }, (_, i) => i)).sort((a, b) => ((catCnt ? (catCnt[pCat(topic, kind, a)] || 0) - (catCnt[pCat(topic, kind, b)] || 0) : 0)) || ((cnt[tkey(topic, kind, a)] || 0) - (cnt[tkey(topic, kind, b)] || 0)) || (pTier(topic, kind, a) - pTier(topic, kind, b)));
+    /* 비중에 견주어 덜 나온 갈래부터 */
+    const turn = y => { if (!catCnt) return 0; const c = pCat(topic, kind, y), w = MIX[set.mix][c], g = (catCnt[c] || 0) + 1; return w ? g / w : 1e6 + g; };
+    const n = BANK.typeCount(topic, kind), order = shuffle(Array.from({ length: n }, (_, i) => i)).sort((a, b) => (turn(a) - turn(b)) || ((cnt[tkey(topic, kind, a)] || 0) - (cnt[tkey(topic, kind, b)] || 0)) || (pTier(topic, kind, a) - pTier(topic, kind, b)));
     const take = (p, y) => { used.add(same(p)); used.add(shape(p)); const k = tkey(topic, kind, y); cnt[k] = (cnt[k] || 0) + 1; if (catCnt) { const c = pCat(topic, kind, y); catCnt[c] = (catCnt[c] || 0) + 1; } return p; };
     const roll = y => seeded(topic, kind, y, Math.floor(Math.random() * 4294967296));
     /* 먼저 이 학습지에 없는 모양의 문제를 찾고, 없으면 숫자만 다른 문제라도 뽑음 */
@@ -100,7 +106,7 @@
     return null;
   }
   /* 주제마다 고르게 나눔. 한 주제의 문제가 바닥나면 다른 주제에서 채움 */
-  function drawKind(kind, n, used) {
+  function pool(kind, n, used) {
     const cnt = {}, catCnt = { suneung: 0, story: 0, visual: 0, orig: 0 };
     const out = []; let live = shuffle(set.topics);
     while (out.length < n && live.length) {
@@ -108,16 +114,44 @@
       for (const t of live) { if (out.length >= n) break; const p = draw(t, kind, used, cnt, catCnt); if (p) { out.push(p); next.push(t); } }
       live = next;
     }
-    return set.order === 'mix' ? shuffle(out) : out.sort((a, b) => ORDER.get(a.topic) - ORDER.get(b.topic));
+    return out;
+  }
+  const arrange = list => set.order === 'mix' ? shuffle(list) : list.slice().sort((a, b) => ORDER.get(a.topic) - ORDER.get(b.topic));
+  /* n 문제를 문항 수 칸의 비율대로 종류별로 나눔 */
+  function split(n) {
+    const sum = KINDS.reduce((s, k) => s + set[k], 0), raw = KINDS.map(k => n * set[k] / sum), out = raw.map(Math.floor);
+    raw.map((r, i) => [r - out[i], i]).sort((x, y) => y[0] - x[0] || x[1] - y[1]).slice(0, n - out.reduce((s, x) => s + x, 0)).forEach(([, i]) => { out[i]++; }); return out;
+  }
+  /* 정한 쪽수를 채울 만큼 뽑음. 넉넉히 뽑아 놓고, 들어가는 가장 많은 문항 수를 반씩 좁혀 가며 찾음 */
+  function fitItems(used) {
+    const top = Math.min(180, set.fit * 30), pools = split(top).map((n, i) => n ? pool(KINDS[i], Math.min(n + 8, MAX[KINDS[i]] * 3), used) : []);
+    const pickN = n => split(n).map((c, i) => pools[i].slice(0, c)), flat = p => p.flatMap(arrange);
+    const ok = items => { sheet = { ...sheet, items }; const box = el('div'); pages(box, blocks(itemEl), Number(set.cols), false); return box.children.length <= set.fit; };
+    /* 한 쪽에 10문제쯤으로 어림해 시작하고, 재 본 쪽수에 맞춰 위아래로 좁힘 (많은 문제를 놓아 볼수록 느림) */
+    let lo = 1, hi = top, mid = Math.min(top, set.fit * 10); if (ok(flat(pickN(mid)))) { lo = mid; mid = Math.min(top, Math.ceil(mid * 1.5)); while (lo < top) { if (ok(flat(pickN(mid)))) { lo = mid; if (mid === top) break; mid = Math.min(top, Math.ceil(mid * 1.5)); } else { hi = mid - 1; break; } } } else hi = mid - 1;
+    while (lo < hi) { mid = Math.ceil((lo + hi) / 2); if (ok(flat(pickN(mid)))) lo = mid; else hi = mid - 1; }
+    /* 다음 문제가 길어 안 들어가면, 뒤에 뽑아 둔 것 가운데 들어가는 것으로 빈 곳을 채움 */
+    let best = pickN(lo);
+    for (let n = lo + 1; n <= lo + 3; n++) {
+      const want = split(n), i = want.findIndex((c, k) => c > best[k].length); if (i < 0) break;
+      const rest = pools[i].filter(p => !best[i].includes(p)).slice(0, 8); let hit = false;
+      for (const p of rest) { const next = best.map((b, k) => k === i ? [...b, p] : b); if (ok(flat(next))) { best = next; hit = true; break; } }
+      if (!hit) break;
+    }
+    return flat(best);
   }
   function make() {
     if (!set.topics.length) return say('단원을 먼저 고르세요.');
     const want = set.basic + set.hard + set.top + set.bug;
     if (!want) return say('문항 수를 정하세요.');
-    const used = new Set(), items = KINDS.flatMap(k => drawKind(k, set[k], used)), names = unitNames(), d = new Date();
-    sheet = { id: `${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, 'X')}`, when: d.getTime(), auto: names.length === 1 ? names[0] : names.length === 2 ? names.join(', ') : `${names[0]} 외 ${names.length - 1}단원`, title: set.title.trim(), items };
+    if (set.fit && !document.fonts.check('700 16px Pretendard')) return document.fonts.load('700 16px Pretendard').then(make, make); // 글꼴이 있어야 쪽수를 바르게 잼
+    const used = new Set(), names = unitNames(), d = new Date();
+    sheet = { id: `${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, 'X')}`, when: d.getTime(), auto: names.length === 1 ? names[0] : names.length === 2 ? names.join(', ') : `${names[0]} 외 ${names.length - 1}단원`, title: set.title.trim(), items: [], fit: set.fit };
+    const items = set.fit ? fitItems(used) : KINDS.flatMap(k => arrange(pool(k, set[k], used))); sheet = { ...sheet, items }; // fitItems 가 재는 동안 sheet 를 바꾸므로 다시 넣음
     before = null; view('q'); render(); document.querySelector('main').scrollTop = 0;
-    say(items.length < want ? `이 단원에서는 겹치지 않는 문제가 ${items.length}개까지 나옵니다.` : '');
+    const count = $('pages-q').children.length;
+    if (set.fit) say(`${count}쪽에 ${items.length}문제를 넣었습니다. (${KINDS.filter(k => items.some(p => p.kind === k)).map(k => `${NAME[k]} ${items.filter(p => p.kind === k).length}`).join(', ')})${count < set.fit ? ' 이 단원에서는 문제를 더 뽑을 수 없습니다.' : ''}`);
+    else say(items.length < want ? `이 단원에서는 겹치지 않는 문제가 ${items.length}개까지 나옵니다.` : '');
     if (innerWidth <= 860) document.querySelector('main').scrollIntoView();
   }
   function change(i, how) {
@@ -125,9 +159,10 @@
     if (how === 'del') items.splice(i, 1);
     else {
       const cnt = {}; for (const q of sheet.items) { const k = tkey(q.topic, q.kind, q.y ?? q.type); cnt[k] = (cnt[k] || 0) + 1; }
-      const p = draw(old.topic, old.kind, used, cnt); if (!p) return say('이 주제에는 더 뽑을 다른 문제가 없습니다.'); items.splice(i, 1, p);
+      const cats = {}; sheet.items.forEach((q, k) => { if (k !== i && q.kind === old.kind) { const c = pCat(q.topic, q.kind, q.y ?? q.type); cats[c] = (cats[c] || 0) + 1; } });
+      const p = draw(old.topic, old.kind, used, cnt, cats); if (!p) return say('이 주제에는 더 뽑을 다른 문제가 없습니다.'); items.splice(i, 1, p);
     }
-    before = sheet.items; sheet.items = items; render(); say(how === 'del' ? '문제를 뺐습니다.' : '다른 문제로 바꿨습니다.');
+    before = sheet.items; sheet.items = items; render(); say(how === 'del' ? '문제를 뺐습니다.' : '다른 문제로 바꿨습니다.'); if (how !== 'del') refit();
   }
 
   /* ── 종이에 놓기 ── */
@@ -213,6 +248,8 @@
     pages($('pages-a'), blocks(answerEl), 2, true);
     $('undo').hidden = !before; fit();
   }
+  /* 쪽수를 맞춘 뒤 모양이나 문제를 바꿔 쪽수가 달라지면 알려 줌 */
+  function refit() { const n = $('pages-q').children.length; if (sheet && sheet.fit && n !== sheet.fit) say(`바꾼 뒤 ${n}쪽이 됐습니다. ${sheet.fit}쪽에 맞추려면 [학습지 만들기]를 다시 누르세요.`); }
   function fit() { const w = document.querySelector('main').clientWidth, mm = 794; document.documentElement.style.setProperty('--zoom', Math.min(1.15, Math.max(.35, (w - 28) / mm)).toFixed(3)); }
   function view(v) { $('pages-q').hidden = v !== 'q'; $('pages-a').hidden = v !== 'a'; $('view-q').setAttribute('aria-pressed', v === 'q'); $('view-a').setAttribute('aria-pressed', v === 'a'); }
 
@@ -381,8 +418,10 @@
   /* ── 연결 ── */
   document.querySelectorAll('[data-step]').forEach(b => { const [k, d] = b.dataset.step.split(','); b.onclick = () => setCount(k, set[k] + Number(d)); });
   KINDS.forEach(k => { $('n-' + k).onchange = e => setCount(k, e.target.value); });
-  ['space', 'cols', 'size', 'order'].forEach(k => { $(k).value = set[k]; $(k).onchange = e => { set[k] = e.target.value; keep(); if (k === 'order') { if (sheet) say('문제 순서는 학습지를 새로 만들 때 적용됩니다.'); } else render(); }; });
-  ['showTopic', 'showSol', 'showPic'].forEach(k => { $(k).checked = set[k]; $(k).onchange = e => { set[k] = e.target.checked; keep(); render(); }; });
+  ['space', 'cols', 'size', 'order'].forEach(k => { $(k).value = set[k]; $(k).onchange = e => { set[k] = e.target.value; keep(); if (k === 'order') { if (sheet) say('문제 순서는 학습지를 새로 만들 때 적용됩니다.'); } else { render(); refit(); } }; });
+  ['showTopic', 'showSol', 'showPic'].forEach(k => { $(k).checked = set[k]; $(k).onchange = e => { set[k] = e.target.checked; keep(); render(); refit(); }; });
+  $('mix').value = set.mix; $('mix').onchange = e => { set.mix = e.target.value; keep(); if (sheet) say('문제 구성은 학습지를 새로 만들 때 적용됩니다.'); };
+  $('fit').value = set.fit; $('fit').onchange = e => { set.fit = Number(e.target.value); keep(); drawCounts(); if (sheet) say('쪽수는 학습지를 새로 만들 때 적용됩니다.'); };
   $('title').value = set.title; $('title').oninput = e => { set.title = e.target.value; keep(); if (sheet) { sheet.title = set.title.trim(); render(); } };
   $('make').onclick = make; $('save').onclick = save;
   $('undo').onclick = () => { sheet.items = before; before = null; render(); say('되돌렸습니다.'); };
