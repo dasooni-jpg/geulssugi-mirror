@@ -70,6 +70,8 @@
 
   /* 3. 묶음 그림 (나눗셈·곱셈) */
   function groups(groupCount, perGroup, rem = 0, itemKind = 'dot') {
+    // groupCount '…' = 묶음 수를 모름(묻는 중), perGroup '?' = 한 묶음 개수를 모름, rem '?' = 나머지를 모름
+    const open = groupCount === '…', ask = perGroup === '?'; if (open) groupCount = 4;
     const cols = Math.min(groupCount, 4);
     const rows = Math.ceil(groupCount / cols);
     const gw = 58, gh = 44, gap = 8, pad = 10;
@@ -85,7 +87,9 @@
     for (let g = 0; g < groupCount; g++) {
       const r = Math.floor(g / cols), c = g % cols;
       const x = pad + c * (gw + gap), y = pad + r * (gh + gap);
+      if (open && g === 2) { b += `<text x="${x + gw / 2}" y="${y + gh / 2 + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">…</text>`; continue; }
       b += `<rect x="${x}" y="${y}" width="${gw}" height="${gh}" rx="8" fill="${SKY}" stroke="${BLUE}" stroke-width="1.5" stroke-dasharray="4 2"/>`;
+      if (ask) { b += `<text x="${x + gw / 2}" y="${y + gh / 2 + 5}" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">?</text>`; continue; }
       const many = perGroup > 8, show = perGroup > 10 ? 0 : perGroup, area = many ? 32 : gh;
       const dc = many ? 5 : Math.min(show, 4), dr = Math.ceil(show / dc);
       for (let k = 0; k < show; k++) {
@@ -97,10 +101,11 @@
         b += `<text x="${x + gw / 2}" y="${show ? y + gh - 4 : y + gh / 2 + 5}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${perGroup}개</text>`;
       }
     }
-    if (rem > 0) {
+    if (rem === '?' || rem > 0) {
       const rx = pad + cols * (gw + gap) + 4;
       b += `<text x="${rx + 16}" y="${pad + 12}" text-anchor="middle" font-size="11" fill="${GRAY}">나머지</text>`;
-      for (let k = 0; k < Math.min(rem, 6); k++) {
+      if (rem === '?') b += `<text x="${rx + 16}" y="${pad + 32}" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">?</text>`;
+      else for (let k = 0; k < Math.min(rem, 8); k++) {
         const cx = rx + 10 + (k % 2) * 14, cy = pad + 24 + Math.floor(k / 2) * 13;
         b += drawDot(cx, cy, '#ffaaa5');
       }
@@ -239,7 +244,16 @@
   }
 
   /* 8. 눈금 비커 (들이) */
+  /* 이름에 적힌 양을 mL 로 읽음 ('2L 400mL', '3과 1/2 L', '7.6 L') */
+  const readMl = t => {
+    const m = String(t).match(/(\d+) ?L (\d+) ?mL|(\d+)[과와] (\d+)\/(\d+) ?L|(\d+)\/(\d+) ?L|([\d.]+) ?mL|([\d.]+) ?L/); if (!m) return null;
+    return { ml: m[1] ? +m[1] * 1000 + +m[2] : m[3] ? (+m[3] + m[4] / m[5]) * 1000 : m[6] ? m[6] / m[7] * 1000 : m[8] ? +m[8] : +m[9] * 1000, inL: !m[8] };
+  };
   function beaker(maxMl, valMl, label = '') {
+    // 그림의 물 높이와 눈금은 이름에 적힌 양과 맞춤. 무게(g)이거나 양을 못 읽으면 눈금 숫자를 적지 않음
+    const amt = readMl(label), named = label && /\d/.test(label), bare = named && (!amt || /\dg/.test(label)); let useL = false;
+    if (bare) { maxMl = 1000; valMl = 620; }
+    else if (amt) { valMl = amt.ml; if (valMl > maxMl) { maxMl = [1000, 2000, 4000, 8000, 12000, 20000, 40000, 100000].find(v => v >= valMl) || valMl; useL = amt.inL; } }
     const wide = label ? textLen(label) * 11.5 : 0, inside = wide <= 48, W = Math.max(128, inside ? 0 : Math.ceil(wide) + 10), H = inside ? 112 : 126;
     const bx = 26 + (W - 128) / 2, by = 14, bw = 68, bh = 84;
     const fillH = Math.max(4, Math.min(bh - 4, (valMl / maxMl) * (bh - 10)));
@@ -248,9 +262,9 @@
     const steps = maxMl === 250 ? 5 : 4;
     for (let i = 1; i <= steps; i++) {
       const ly = by + bh - (i / steps) * (bh - 10);
-      const mv = Math.round((maxMl * i) / steps);
+      const mv = useL ? (maxMl * i) / steps / 1000 + 'L' : Math.round((maxMl * i) / steps) + 'mL';
       b += `<line x1="${bx}" y1="${ly.toFixed(1)}" x2="${bx + 14}" y2="${ly.toFixed(1)}" stroke="${INK}" stroke-width="1.4"/>`;
-      b += `<text x="${bx + bw + 5}" y="${(ly + 4).toFixed(1)}" font-size="10" fill="${INK}">${mv}mL</text>`;
+      if (!bare) b += `<text x="${bx + bw + 5}" y="${(ly + 4).toFixed(1)}" font-size="10" fill="${INK}">${mv}</text>`;
     }
     if (label) b += `<text x="${inside ? bx + 41 : W / 2}" y="${inside ? by + bh - Math.max(8, fillH / 2) + 4 : by + bh + 19}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${esc(label)}</text>`;
     return wrap(W, H, b);
@@ -258,17 +272,21 @@
 
   /* 9. 저울 (무게) */
   function scale(maxKg, valG, label = '') {
+    // 바늘은 이름에 적힌 무게를 가리키고, 저울 끝 눈금은 그 무게보다 크게 함
+    const w = String(label).match(/(\d+) ?kg(?: (\d+) ?g)?|(\d+) ?g/); if (w) valG = w[3] ? +w[3] : +w[1] * 1000 + +(w[2] || 0);
+    if (valG >= maxKg * 1000) maxKg = Math.floor(valG / 1000) + 1;
+    const per = maxKg > 4 ? 5 : 10, skip = maxKg > 6 ? 2 : 1;
     const W = 120, H = label ? 122 : 112, cx = 60, cy = 66, r = 36;
     const deg = ((valG / (maxKg * 1000)) * 360 - 90) * Math.PI / 180;
     let b = `<rect x="34" y="10" width="52" height="8" rx="3" fill="${GOLD}" stroke="${INK}" stroke-width="1.8"/>`;
     b += `<rect x="55" y="18" width="10" height="12" fill="${GRID}" stroke="${INK}" stroke-width="1.5"/>`;
     b += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="2.2"/>`;
-    for (let i = 0; i < maxKg * 4; i++) {
-      const a = (i * (360 / (maxKg * 4)) - 90) * Math.PI / 180;
-      const major = i % 4 === 0;
-      b += `<line x1="${(cx + (r - (major ? 8 : 4)) * Math.cos(a)).toFixed(1)}" y1="${(cy + (r - (major ? 8 : 4)) * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 1) * Math.cos(a)).toFixed(1)}" y2="${(cy + (r - 1) * Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="${major ? 1.7 : 0.9}"/>`;
-      if (major && i > 0) {
-        b += `<text x="${(cx + (r - 18) * Math.cos(a)).toFixed(1)}" y="${(cy + (r - 15) * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" style="font-size:8.5px" font-weight="700" fill="${INK}">${i / 4}kg</text>`;
+    for (let i = 0; i < maxKg * per; i++) {
+      const a = (i * (360 / (maxKg * per)) - 90) * Math.PI / 180;
+      const major = i % per === 0, half = per === 10 && i % 5 === 0;
+      b += `<line x1="${(cx + (r - (major ? 8 : half ? 6 : 4)) * Math.cos(a)).toFixed(1)}" y1="${(cy + (r - (major ? 8 : half ? 6 : 4)) * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 1) * Math.cos(a)).toFixed(1)}" y2="${(cy + (r - 1) * Math.sin(a)).toFixed(1)}" stroke="${INK}" stroke-width="${major ? 1.7 : per === 10 ? 0.7 : 0.9}"/>`;
+      if (major && i > 0 && (i / per) % skip === 0) {
+        b += `<text x="${(cx + (r - 18) * Math.cos(a)).toFixed(1)}" y="${(cy + (r - 15) * Math.sin(a) + 4).toFixed(1)}" text-anchor="middle" style="font-size:8.5px" font-weight="700" fill="${INK}">${i / per}kg</text>`;
       }
     }
     b += `<text x="${cx}" y="${cy - r + 16}" text-anchor="middle" font-size="10" font-weight="700" fill="${INK}">0</text>`;
@@ -345,10 +363,30 @@
     // opts: { kind: 'iso'|'eq'|'right'|'obtuse'|'area', base, height, side, angA, angB, angC }
     const W = 196, H = 118;
     const k = opts.kind || 'iso', sideW = k === 'right' && opts.side ? Math.ceil(textLen(opts.side) * 12.5) + 12 : 0;
+    const angled = k === 'obtuse' && !!(opts.angA || opts.angB || opts.angC);
     let pts, hx, hy, bx = Math.max(34, sideW), by = 92, bw = 118; if (textLen(opts.height || '') > 3.2 && k !== 'right' && k !== 'obtuse') { bx = 23; bw = 150; }
-    if (k === 'right') { pts = [[bx, 22], [bx, by], [bx + bw, by]]; hx = bx; hy = 22; }
-    else if (k === 'obtuse') { pts = [[bx + 92, 22], [bx, by], [bx + 76, by]]; hx = bx + 92; hy = 22; }
-    else { pts = [[bx + bw / 2, 20], [bx, by], [bx + bw, by]]; hx = bx + bw / 2; hy = 20; }
+    if (k === 'eq') { bx = 56; bw = 84; }
+    if (k === 'right') {
+      const n = v => parseFloat(v) || 0, c = /^\d+°$/.test(opts.angC || '') ? n(opts.angC) : /^\d+°$/.test(opts.angA || '') ? 90 - n(opts.angA) : 0, ratio = c ? 1 / Math.tan(c * Math.PI / 180) : n(opts.side) && n(opts.base) ? n(opts.base) / n(opts.side) : 0;
+      if (ratio) bw = Math.max(62, Math.min(136, 70 * ratio));
+      pts = [[bx, 22], [bx, by], [bx + bw, by]]; hx = bx; hy = 22; }
+    else if (k === 'obtuse' && !angled) { pts = [[bx + 92, 22], [bx, by], [bx + 76, by]]; hx = bx + 92; hy = 22; }
+    /* 두 변이 같다고 볼 근거(정삼각형, 옆변 길이, 같은 두 밑각, 꼭지각과 밑각 하나)가 있을 때만 이등변으로 그림 */
+    const deg = v => /^\d+°$/.test(v || '') ? parseInt(v, 10) : null, plain = k !== 'right' && (k !== 'obtuse' || angled);
+    let dA = deg(opts.angA), dB = deg(opts.angB), dC = deg(opts.angC);
+    const equal = k === 'eq' || !!opts.side || (!!opts.angB && opts.angB === opts.angC) || (!!opts.angA && !!opts.angB && !opts.angC && !(dA && dB && dA + 2 * dB !== 180));
+    if (equal && k !== 'eq') { if (dA) dB = (180 - dA) / 2; dC = dB; }
+    dB = dB ?? (dA && dC ? 180 - dA - dC : null); dC = dC ?? (dA && dB ? 180 - dA - dB : null);
+    let slB = 1, slC = 1, th = 72;
+    if (plain) {
+      const cot = d => 1 / Math.tan(d * Math.PI / 180), sum = dB && dC ? cot(dB) + cot(dC) : 0;
+      if (dB && dC && dB + dC < 90) { bx = 20; bw = 156; } // 꼭지각이 둔각이면 옆으로 넓게
+      else if (sum > 0 && 76 * sum < bw) { bw = Math.max(opts.angB && opts.angC ? 78 : 62, 76 * sum); bx = 93 - bw / 2; } // 꼭지각이 작으면 좁게
+      if (sum > 0) th = Math.max(31, Math.min(76, bw / sum));
+      let at = equal ? .5 : sum > 0 ? Math.max(.2, Math.min(.8, cot(dB) / sum)) : .34;
+      if (!equal && Math.abs(at - .5) < .06) at = at > .5 ? .56 : .44;
+      hx = bx + bw * at; hy = by - th; pts = [[hx, hy], [bx, by], [bx + bw, by]]; slB = th / (bw * at); slC = th / (bw * (1 - at));
+    }
     const pStr = pts.map(p => p.join(',')).join(' ');
     let b = `<polygon points="${pStr}" fill="${opts.fill || SKY}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
     if (k === 'right') {
@@ -358,9 +396,7 @@
       b += `<polyline points="${hx},${by - 9} ${hx + 9},${by - 9} ${hx + 9},${by}" fill="none" stroke="${BLUE}" stroke-width="1.2"/>`;
       b += `<text x="${hx + 6}" y="${by - 13}" font-size="12" font-weight="700" fill="${BLUE}">${esc(opts.height)}</text>`;
     }
-    /* 같은 변 표시는 적힌 각도가 이등변삼각형과 맞을 때만 */
-    const deg = v => /^\d+°$/.test(v || '') ? parseInt(v, 10) : null, dA = deg(opts.angA), dB = deg(opts.angB), dC = deg(opts.angC), equal = !(dB && dC && dB !== dC) && !(dA && (dB || dC) && dA + 2 * (dB || dC) !== 180);
-    if ((k === 'iso' || k === 'eq') && equal) {
+    if (plain && equal) {
       const m1x = (pts[0][0] + pts[1][0]) / 2, m1y = (pts[0][1] + pts[1][1]) / 2;
       const m2x = (pts[0][0] + pts[2][0]) / 2, m2y = (pts[0][1] + pts[2][1]) / 2;
       b += `<line x1="${m1x - 5}" y1="${m1y - 2}" x2="${m1x + 5}" y2="${m1y + 2}" stroke="${INK}" stroke-width="1.8"/>`;
@@ -369,7 +405,7 @@
     if (opts.base) b += `<text x="${(pts[1][0] + pts[2][0]) / 2}" y="${by + 18}" text-anchor="middle" font-size="12" font-weight="700">${esc(opts.base)}</text>`;
     if (opts.side) b += `<text x="${(pts[0][0] + pts[1][0]) / 2 - (sideW ? 6 : 10)}" y="${(pts[0][1] + pts[1][1]) / 2}" text-anchor="end" font-size="12" font-weight="700">${esc(opts.side)}</text>`;
     // 각도: 변에 닿지 않게 꼭짓점에서 안쪽으로 들여 놓음
-    const at = k === 'right' ? { A: [bx + 5, 50, 'start'], B: [bx + 16, by - 7, 'start'], C: [bx + bw - 28, by - 6, 'end'] } : k === 'obtuse' ? { A: [102, 62, 'middle'], B: [bx + 23, by - 6, 'start'], C: [bx + 74, by - 6, 'end'] } : { A: [pts[0][0], pts[0][1] + 34, 'middle'], B: [bx + 16, by - 6, 'start'], C: [bx + bw - 16, by - 6, 'end'] };
+    const at = k === 'right' ? { A: [bx + 5, 60, 'start'], B: [bx + 16, by - 7, 'start'], C: [bx + bw - 28, by - 6, 'end'] } : k === 'obtuse' && !angled ? { A: [102, 62, 'middle'], B: [bx + 23, by - 6, 'start'], C: [bx + 74, by - 6, 'end'] } : { A: [pts[0][0] + (bx + bw / 2 - pts[0][0]) * .47, pts[0][1] + Math.min(34, th * .47 + 3), 'middle'], B: [bx + Math.max(12, 17 / slB + 2), by - 6, 'start'], C: [bx + bw - Math.max(12, 17 / slC + 2), by - 6, 'end'] };
     const ang = (v, [x, y, end], extra) => v ? `<text x="${x}" y="${y}" text-anchor="${end}" ${extra}>${esc(v)}</text>` : '';
     b += ang(opts.angA, at.A, `font-size="12" font-weight="800" fill="${BLUE}"`) + ang(opts.angB, at.B, 'font-size="11" font-weight="700"') + ang(opts.angC, at.C, 'font-size="11" font-weight="700"');
     return wrap(W, H, b);
@@ -379,19 +415,34 @@
     // kind: 'para'|'trap'|'rhom'
     const W = 200, H = 118;
     let b = '';
-    if (kind === 'para') {
+    const angs = [opts.top, opts.base].filter(Boolean).join(', '), one = /각 ?(\d+)°/.exec(opts.base || ''), D = Math.PI / 180;
+    if (opts.top === '사각형' || (angs.includes('°') && angs.includes(','))) {
+      // 각을 적는 사각형: 네 각의 크기대로 그리고 꼭짓점마다 하나씩 적음 (왼위, 오른위, 왼아래, 오른아래)
+      const lab = opts.top === '사각형' ? [] : [...angs.split(', '), '?', '?'].slice(0, 4), d = lab.map(v => /^\d+°$/.test(v) ? parseInt(v, 10) : 0), [a, c, e] = lab.length && d[0] && d[1] && d[2] ? d : [100, 95, 85];
+      const BL = [66 * Math.cos(a * D), 66 * Math.sin(a * D)], u = [Math.cos((a + 180 + e) * D), Math.sin((a + 180 + e) * D)], v = [-Math.cos(c * D), Math.sin(c * D)];
+      const k = ((100 - BL[0]) * v[1] + BL[1] * v[0]) / (u[0] * v[1] - u[1] * v[0]);
+      const raw = [[0, 0], [100, 0], BL, [BL[0] + k * u[0], BL[1] + k * u[1]]], xs = raw.map(p => p[0]), ys = raw.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), z = Math.min(150 / (Math.max(...xs) - x0), 90 / (Math.max(...ys) - y0));
+      const p = raw.map(q => [100 + (q[0] - (x0 + Math.max(...xs)) / 2) * z, 59 + (q[1] - (y0 + Math.max(...ys)) / 2) * z]), mx = (p[0][0] + p[1][0] + p[2][0] + p[3][0]) / 4, my = (p[0][1] + p[1][1] + p[2][1] + p[3][1]) / 4;
+      b += `<polygon points="${[0, 1, 3, 2].map(i => p[i].map(n => n.toFixed(1)).join(',')).join(' ')}" fill="${CREAM}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+      lab.forEach((t, i) => { const r = Math.hypot(mx - p[i][0], my - p[i][1]), q = 25 / r; b += `<text x="${(p[i][0] + (mx - p[i][0]) * q).toFixed(1)}" y="${(p[i][1] + (my - p[i][1]) * q + 4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700">${esc(t)}</text>`; });
+    } else if (kind === 'para' && one) {
+      const o = 70 / Math.tan(one[1] * D), x = 100 - (108 + o) / 2;
+      b += `<polygon points="${[[x + o, 22], [x + o + 108, 22], [x + 108, 92], [x, 92]].map(q => q.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="${MINT}" stroke="${INK}" stroke-width="2"/>`;
+      b += `<path d="M${(x + 14).toFixed(1)} 92 A14 14 0 0 0 ${(x + 14 * Math.cos(one[1] * D)).toFixed(1)} ${(92 - 14 * Math.sin(one[1] * D)).toFixed(1)}" fill="none" stroke="${BLUE}" stroke-width="1.4"/>`;
+      b += `<text x="${(x + 19).toFixed(1)}" y="86" font-size="12" font-weight="700">${one[1]}°</text>`;
+    } else if (kind === 'para') {
       const pts = [[54, 22], [164, 22], [136, 92], [26, 92]];
       b += `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${MINT}" stroke="${INK}" stroke-width="2"/>`;
-      b += `<line x1="54" y1="22" x2="54" y2="92" stroke="${BLUE}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-      b += `<polyline points="54,83 63,83 63,92" fill="none" stroke="${BLUE}" stroke-width="1.2"/>`;
+      if (opts.height) b += `<line x1="54" y1="22" x2="54" y2="92" stroke="${BLUE}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      if (opts.height) b += `<polyline points="54,83 63,83 63,92" fill="none" stroke="${BLUE}" stroke-width="1.2"/>`;
       if (opts.base) b += `<text x="84" y="109" text-anchor="middle" font-size="12" font-weight="700">${esc(opts.base)}</text>`;
       if (opts.height) b += `<text x="60" y="60" font-size="12" font-weight="700" fill="${BLUE}">${esc(opts.height)}</text>`;
       if (opts.side) b += `<text x="160" y="60" font-size="12" font-weight="700">${esc(opts.side)}</text>`;
     } else if (kind === 'trap') {
       const pts = [[62, 22], [134, 22], [164, 92], [32, 92]];
       b += `<polygon points="${pts.map(p => p.join(',')).join(' ')}" fill="${CREAM}" stroke="${INK}" stroke-width="2"/>`;
-      b += `<line x1="62" y1="22" x2="62" y2="92" stroke="${BLUE}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-      b += `<polyline points="62,83 71,83 71,92" fill="none" stroke="${BLUE}" stroke-width="1.2"/>`;
+      if (opts.height) b += `<line x1="62" y1="22" x2="62" y2="92" stroke="${BLUE}" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      if (opts.height) b += `<polyline points="62,83 71,83 71,92" fill="none" stroke="${BLUE}" stroke-width="1.2"/>`;
       if (opts.top) b += `<text x="98" y="16" text-anchor="middle" font-size="12" font-weight="700">${esc(opts.top)}</text>`;
       if (opts.base) b += `<text x="98" y="109" text-anchor="middle" font-size="12" font-weight="700">${esc(opts.base)}</text>`;
       if (opts.height) b += `<text x="68" y="60" font-size="12" font-weight="700" fill="${BLUE}">${esc(opts.height)}</text>`;
@@ -414,7 +465,7 @@
     const W = 136, H = 126, cx = 68, cy = 58, r = 42;
     const pts = [];
     for (let i = 0; i < n; i++) {
-      const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+      const a = -Math.PI / 2 - (n === 4 ? Math.PI / 4 : 0) + (2 * Math.PI * i) / n;
       pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
     }
     let b = `<polygon points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${SKY}" stroke="${INK}" stroke-width="2"/>`;
@@ -440,10 +491,11 @@
       if (labels.left) b += `<text x="40" y="74" text-anchor="end" font-size="11" font-weight="700">${esc(labels.left)}</text>`;
       if (labels.right) b += `<text x="147" y="74" font-size="11" font-weight="700" fill="${BLUE}">${esc(labels.right)}</text>`;
     } else {
-      // 점대칭 평행사변형 + 대칭의 중심
-      b += `<polygon points="56,20 156,20 130,94 30,94" fill="${CREAM}" stroke="${INK}" stroke-width="2"/>`;
-      b += `<line x1="56" y1="20" x2="130" y2="94" stroke="${GRID}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
-      b += `<line x1="156" y1="20" x2="30" y2="94" stroke="${GRID}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
+      // 점대칭 평행사변형(rect 면 직사각형) + 대칭의 중심
+      if (labels.rect) b += `<rect x="37" y="22" width="112" height="70" fill="${CREAM}" stroke="${INK}" stroke-width="2"/><path d="M37 22L149 92M149 22L37 92" stroke="${GRID}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
+      else b += `<polygon points="56,20 156,20 130,94 30,94" fill="${CREAM}" stroke="${INK}" stroke-width="2"/>`;
+      if (!labels.rect) b += `<line x1="56" y1="20" x2="130" y2="94" stroke="${GRID}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
+      if (!labels.rect) b += `<line x1="156" y1="20" x2="30" y2="94" stroke="${GRID}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
       b += `<circle cx="93" cy="57" r="4" fill="#d94f3d"/>`;
       b += `<text x="93" y="77" text-anchor="middle" font-size="11" font-weight="800" fill="#d94f3d">ㅇ</text>`;
       if (labels.top) b += `<text x="106" y="15" text-anchor="middle" font-size="11" font-weight="700">${esc(labels.top)}</text>`;
@@ -476,40 +528,20 @@
   function prismPyramid(kind, sides, label = '') {
     const W = 152, H = 124, cx = 76;
     let b = '';
-    const basePts = (cy, rx, ry) => {
-      const arr = [];
-      for (let i = 0; i < sides; i++) {
-        const a = Math.PI / 2 + (2 * Math.PI * i) / sides;
-        arr.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
-      }
-      return arr;
-    };
-    const bot = basePts(94, 42, 14);
-    if (kind === 'prism') {
-      const top = basePts(28, 42, 14);
-      b += `<polygon points="${bot.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${CREAM}" stroke="${GRAY}" stroke-width="1.3" stroke-dasharray="3 3"/>`;
-      for (let i = 0; i < sides; i++) {
-        const hidden = bot[i][1] < 94;
-        b += `<line x1="${top[i][0].toFixed(1)}" y1="${top[i][1].toFixed(1)}" x2="${bot[i][0].toFixed(1)}" y2="${bot[i][1].toFixed(1)}" stroke="${hidden ? GRAY : INK}" stroke-width="${hidden ? 1.2 : 1.9}" ${hidden ? 'stroke-dasharray="3 3"' : ''}/>`;
-      }
-      // 앞쪽 밑면 실선
-      for (let i = 0; i < sides; i++) {
-        const j = (i + 1) % sides;
-        if (bot[i][1] >= 90 || bot[j][1] >= 90) {
-          b += `<line x1="${bot[i][0].toFixed(1)}" y1="${bot[i][1].toFixed(1)}" x2="${bot[j][0].toFixed(1)}" y2="${bot[j][1].toFixed(1)}" stroke="${INK}" stroke-width="1.9"/>`;
-        }
-      }
-      b += `<polygon points="${top.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${SKY}" stroke="${INK}" stroke-width="2"/>`;
-    } else {
-      // 각뿔
-      const apex = [cx, 16];
-      b += `<polygon points="${bot.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="${CREAM}" stroke="${INK}" stroke-width="1.8"/>`;
-      for (let i = 0; i < sides; i++) {
-        const hidden = bot[i][1] < 92;
-        b += `<line x1="${apex[0]}" y1="${apex[1]}" x2="${bot[i][0].toFixed(1)}" y2="${bot[i][1].toFixed(1)}" stroke="${hidden ? GRAY : INK}" stroke-width="${hidden ? 1.2 : 1.9}" ${hidden ? 'stroke-dasharray="3 3"' : ''}/>`;
-      }
-      b += `<circle cx="${apex[0]}" cy="${apex[1]}" r="3" fill="${BLUE}"/>`;
+    // 앞뒤 모서리가 겹치지 않게 조금 돌려 놓고, 보이는 면에 닿은 모서리는 실선·가려진 모서리는 점선으로 그림
+    const basePts = (cy, rx, ry) => Array.from({ length: sides }, (_, i) => { const a = Math.PI / 2 + (Math.PI * (2 * i + .4)) / sides; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+    const bot = basePts(94, 42, 14), P = p => p.map(v => v.toFixed(1)).join(','), poly = pts => pts.map(P).join(' '), next = i => (i + 1) % sides, prev = i => (i + sides - 1) % sides;
+    const ln = (p, q, shown) => `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${shown ? INK : GRAY}" stroke-width="${shown ? 1.9 : 1.2}" stroke-linecap="round" ${shown ? '' : 'stroke-dasharray="3 3"'}/>`;
+    const apex = [cx, 16], top = basePts(28, 42, 14), up = i => kind === 'prism' ? top[i] : apex;
+    // 옆면 i(꼭짓점 i~i+1)가 앞을 보는지: 화면에서 도는 방향으로 판단
+    const seen = bot.map((p, i) => { const q = bot[next(i)], t = up(i); return (q[0] - p[0]) * (t[1] - p[1]) - (q[1] - p[1]) * (t[0] - p[0]) > 0; });
+    b += `<polygon points="${poly(bot)}" fill="${CREAM}"/>`;
+    for (const shown of [false, true]) for (let i = 0; i < sides; i++) {
+      if (seen[i] === shown) b += ln(bot[i], bot[next(i)], shown);
+      if ((seen[i] || seen[prev(i)]) === shown) b += ln(up(i), bot[i], shown);
     }
+    if (kind === 'prism') b += `<polygon points="${poly(top)}" fill="${SKY}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+    else b += `<circle cx="${apex[0]}" cy="${apex[1]}" r="3" fill="${BLUE}"/>`;
     if (label) b += `<text x="${cx}" y="${H - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="${INK}">${esc(label)}</text>`;
     return wrap(W, H, b);
   }
@@ -606,12 +638,16 @@
 
   function avgBars(items, avgLine = null) {
     // items: [{label, v}]
-    const maxV = Math.max(...items.map(i => i.v), 1);
+    const maxV = Math.max(...items.filter(i => !i.q).map(i => i.v), 1);
     const W = 230, H = 106, padL = 24, padB = 24, chartH = 66;
     const slot = (W - padL - 16) / items.length, bw = Math.min(34, Math.floor(slot) - 8), lineY = avgLine == null ? -99 : H - padB - (avgLine / maxV) * chartH;
     let b = `<line x1="${padL}" y1="${H - padB}" x2="${W - 10}" y2="${H - padB}" stroke="${INK}" stroke-width="1.8"/>`;
     items.forEach((it, idx) => {
       const x = +(padL + 5 + idx * slot + (slot - bw) / 2).toFixed(1);
+      if (it.q) { // 묻는 값: 높이를 알려 주지 않고 점선 칸에 ? 만 적음
+        b += `<rect x="${x}" y="${H - padB - 44}" width="${bw}" height="44" fill="#fff" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x + bw / 2}" y="${H - padB - 17}" text-anchor="middle" font-size="12" font-weight="800">?</text><text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="11">${esc(it.label)}</text>`;
+        return;
+      }
       const bh = (it.v / maxV) * chartH;
       const y = H - padB - bh;
       b += `<rect x="${x}" y="${y.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" fill="${PAL[idx % PAL.length]}" stroke="${INK}" stroke-width="1.5"/>`;
@@ -715,7 +751,17 @@
     return wrap(W, H, b);
   }
 
+  /* 오류 찾기용: 만든 문제 p 에서 바른 답과 틀린 답, 보여 줄 문제 글을 뽑음 */
+  function wrongAnswer(p, gap) {
+    const say = h => String(h).replace(/<span class="mx">(\d+)/g, '$1과 ').replace(/<span class="fr"><span class="n">(.*?)<\/span><span class="d">(.*?)<\/span><\/span>/g, '$2분의 $1').replace(/<[^>]+>/g, '').trim();
+    const { type, options } = p.input, a = p.answer;
+    if (type === 'num') return { ans: a.v, wrong: Number((a.v + (Number.isInteger(a.v) ? gap : gap / 10)).toFixed(6)), shown: p.text };
+    if (type === 'frac') return { ans: `${a.d}분의 ${a.n}`, wrong: `${a.d}분의 ${a.n + 1}`, shown: p.text };
+    return { ans: "'" + say(options[a.i]) + "'", wrong: "'" + say(options[a.i ? 0 : 1]) + "'", shown: `${p.text} (${options.join(' / ')})` };
+  }
+
   global.DARAM_SVG = {
+    wrongAnswer,
     numCards, tape, groups, numberLine, fracBar, fracPie, clock, ruler,
     beaker, scale, circle, rect, triangle, quad, polygon, symmetry,
     cuboid, prismPyramid, solidRound, isoCubes, spinner, avgBars,
@@ -1173,7 +1219,7 @@
     }],
     top: [() => {
       const d = ri(3, 5), q = ri(14, 24), add = ri(5, 15);
-      return num(`${S.tape([{ w: q, label: '?' }, { w: add, label: String(add) }], String(q + add))}${d * q} ÷ ${d}의 몫에 ${add}를 더한 전체 값은 ${B}`, q + add, `${d * q} ÷ ${d} = ${q}`, `${q} + ${add} = ${q + add}`);
+      return num(`${S.tape([{ w: q, label: '?' }, { w: add, label: String(add) }], '전체 ?')}${d * q} ÷ ${d}의 몫에 ${add}를 더한 전체 값은 ${B}`, q + add, `${d * q} ÷ ${d} = ${q}`, `${q} + ${add} = ${q + add}`);
     }],
     bug: [() => bug(`${S.tape([{ w: 1, label: '?' }, { w: 1, label: '?' }, { w: 1, label: '?' }], '78')}78 ÷ 3을 계산한 풀이입니다.`,
       ['십의 자리: 7 ÷ 3 = 2이고 나머지 1(10)', '일의 자리: 18 ÷ 3 = 6', '따라서 몫은 2 + 6 = 8입니다.'],
@@ -1398,7 +1444,7 @@
   E.g325c = {
     basic: [() => {
       const val = pick([500, 1000, 1500, 2000, 2500]);
-      return num(`${S.scale(4, val, val + 'g')}저울 바늘이 가리키는 무게는 ${B} g`, val, `저울 눈금은 ${val} g입니다.`);
+      return num(`${S.scale(4, val)}저울 바늘이 가리키는 무게는 ${B} g`, val, `저울 눈금은 ${val} g입니다.`);
     }],
     hard: [() => {
       const kg = ri(2, 5), g = ri(2, 8) * 100;
@@ -1483,7 +1529,7 @@
     }],
     top: [() => {
       const a = ri(20, 35), b = ri(15, 25), tot = 100;
-      return num(`${S.avgBars([{ label: '도서관', v: a }, { label: '과학실', v: b }, { label: '체육관', v: tot - a - b }])}전체 ${tot}명 중 체육관을 고른 학생은 도서관보다 ${B}명 더 많습니다.`, (tot - a - b) - a, `체육관: ${tot - a - b}명`, `${tot - a - b} − ${a} = ${tot - a - b - a}`);
+      return num(`${S.avgBars([{ label: '도서관', v: a }, { label: '과학실', v: b }, { label: '체육관', v: tot - a - b, q: true }])}전체 ${tot}명 중 체육관을 고른 학생은 도서관보다 ${B}명 더 많습니다.`, (tot - a - b) - a, `체육관: ${tot - a - b}명`, `${tot - a - b} − ${a} = ${tot - a - b - a}`);
     }],
     bug: [() => bug(`${S.avgBars([{ label: '가', v: 42 }, { label: '나', v: 28 }, { label: '다', v: 35 }])}그래프를 해석한 풀이입니다.`,
       ['가장 많은 곳은 가(42)입니다.', '가장 적은 곳은 나(28)입니다.', '가와 나의 차는 42 + 28 = 70입니다.'],
@@ -1932,7 +1978,7 @@
       const d1 = ri(6, 14);
       return num(`${S.quad('rhom', { d1: d1 + ' cm' })}마름모의 한 대각선이 ${d1} cm일 때, 대각선이 만나 나누어진 반쪽 길이는 ${B} cm`, d1 / 2, `대각선이 서로를 똑같이 둘로 나누므로 ${d1} ÷ 2 = ${d1 / 2}`);
     }],
-    top: [() => num(`${S.quad('rhom', { side: '정사각형' })}네 변의 길이가 모두 같고 네 각이 모두 직각인 사각형의 한 각의 크기는 ${B}°`, 90, '정사각형의 네 각은 모두 직각(90°)입니다.')],
+    top: [() => num(`${S.rect('', '', { square: true })}네 변의 길이가 모두 같고 네 각이 모두 직각인 사각형의 한 각의 크기는 ${B}°`, 90, '정사각형의 네 각은 모두 직각(90°)입니다.')],
     bug: [() => bug(`${S.quad('para', { base: '평행사변형' })}사각형 사이의 관계를 적은 풀이입니다.`,
       ['정사각형은 직사각형이라고 할 수 있습니다.', '정사각형은 마름모라고 할 수 있습니다.', '사다리꼴은 모두 평행사변형입니다.'],
       ['정사각형과 직사각형 관계가 틀렸습니다.', '정사각형과 마름모 관계가 틀렸습니다.', '평행사변형이 사다리꼴에 포함되며, 그 반대는 항상 성립하지 않습니다.'],
@@ -2110,7 +2156,7 @@
   E.g426b = {
     basic: [() => choice(`${S.symmetry('line', { left: '원본', right: '뒤집기' })}도형을 오른쪽으로 뒤집었을 때 변하는 것은?`,
       ['도형의 크기', '도형의 왼쪽과 오른쪽 방향', '도형의 변의 개수', '도형의 넓이'], 1, '오른쪽으로 뒤집으면 좌우 방향이 바뀝니다.')],
-    hard: [() => num(`${S.rect('밀기', '뒤집기')}도형을 오른쪽으로 2번 연속 뒤집으면 처음 모양과 같습니다. 4번 뒤집어도 처음과 같습니다. 처음과 반대가 되는 최소 뒤집기 횟수는 ${B}번`, 1, '홀수 번(1번) 뒤집으면 반대가 됩니다.')],
+    hard: [() => num(`${S.symmetry('line')}도형을 오른쪽으로 2번 연속 뒤집으면 처음 모양과 같습니다. 4번 뒤집어도 처음과 같습니다. 처음과 반대가 되는 최소 뒤집기 횟수는 ${B}번`, 1, '홀수 번(1번) 뒤집으면 반대가 됩니다.')],
     top: [() => choice(`${S.symmetry('line')}도형을 위로 한 번, 아래로 한 번 뒤집었을 때의 모양은?`,
       ['처음 모양과 같다', '좌우가 바뀐다', '상하가 바뀐다', '90° 돌아간다'], 0, '위로 뒤집고 다시 아래로 뒤집으면 처음 모양으로 돌아옵니다.')],
     bug: [() => bug(`${S.rect('가로 5cm', '세로 3cm')}도형을 오른쪽으로 4 cm 밀었을 때의 설명입니다.`,
@@ -2253,7 +2299,7 @@
     }],
     top: [() => {
       const g = ri(4, 7), a = g * 3, b = g * 5;
-      return num(`${S.groups(g, 3)}사탕 ${a}개와 초콜릿 ${b}개를 최대한 많은 학생에게 남김없이 똑같이 나누어 줄 때, 최대 ${B}명에게 줄 수 있습니다.`, g, `${a}와 ${b}의 최대공약수 = ${g}명`);
+      return num(`${S.groups('…', '?')}사탕 ${a}개와 초콜릿 ${b}개를 최대한 많은 학생에게 남김없이 똑같이 나누어 줄 때, 최대 ${B}명에게 줄 수 있습니다.`, g, `${a}와 ${b}의 최대공약수 = ${g}명`);
     }],
     bug: [() => bug(`${S.rect('18 cm', '24 cm')}18과 24의 최대공약수를 구한 풀이입니다.`,
       ['18과 24는 2로 나누면 9와 12가 됩니다.', '9와 12는 3으로 나누면 3과 4가 됩니다.', '최대공약수는 2 + 3 = 5입니다.'],
@@ -2336,7 +2382,7 @@
     }],
     top: [() => {
       const g = ri(4, 6), a = 5, b = 7;
-      return num(`${S.fracBar(b, a)}${fr(a * g, b * g)}을 기약분수로 약분할 때 분모와 분자를 나누는 최대공약수는 ${B}`, g, `${a * g}와 ${b * g}의 최대공약수는 ${g}`);
+      return num(`${S.fracBar(b * g, a * g)}${fr(a * g, b * g)}을 기약분수로 약분할 때 분모와 분자를 나누는 최대공약수는 ${B}`, g, `${a * g}와 ${b * g}의 최대공약수는 ${g}`);
     }],
     bug: [() => bug(`${S.fracBar(12, 8)}12분의 8을 기약분수로 나타낸 풀이입니다.`,
       ['분모와 분자를 2로 나누면 6분의 4입니다.', '더 이상 약분할 수 없으므로 기약분수는 6분의 4입니다.', '따라서 답은 6분의 4입니다.'],
@@ -2961,7 +3007,7 @@
     }],
     hard: [() => {
       const a = ri(4, 9), b = ri(5, 11);
-      return num(`${S.groups(2, a)}사과 ${a}개와 배 ${b}개가 있을 때, 전체 과일 수에 대한 사과 수의 비에서 기준량은 ${B}`, a + b, `전체 과일 수 = ${a} + ${b} = ${a + b}`);
+      return num(`${S.tape([{ w: a, label: `사과 ${a}개` }, { w: b, label: `배 ${b}개` }], '전체 과일')}사과 ${a}개와 배 ${b}개가 있을 때, 전체 과일 수에 대한 사과 수의 비에서 기준량은 ${B}`, a + b, `전체 과일 수 = ${a} + ${b} = ${a + b}`);
     }],
     top: [() => {
       const a = ri(3, 7), b = ri(4, 8);
@@ -3065,7 +3111,7 @@
     }],
     top: [() => {
       const s = ri(3, 7);
-      return num(`${S.cuboid(s + ' cm', s + ' cm', s + ' cm', { cube: true })}겉넓이가 ${6 * s * s} cm²인 정육면체의 한 모서리 길이는 ${B} cm`, s, `한 면 넓이 = ${s * s} cm² → 한 모서리 = ${s} cm`);
+      return num(`${S.cuboid('? cm', '', '', { cube: true })}겉넓이가 ${6 * s * s} cm²인 정육면체의 한 모서리 길이는 ${B} cm`, s, `한 면 넓이 = ${s * s} cm² → 한 모서리 = ${s} cm`);
     }],
     bug: [() => bug(`${S.cuboid('5 cm', '3 cm', '4 cm')}직육면체의 겉넓이를 구한 풀이입니다.`,
       ['서로 다른 세 면의 넓이는 15, 12, 20 cm²입니다.', '세 면의 합은 15 + 12 + 20 = 47 cm²입니다.', '따라서 겉넓이는 47 cm²입니다.'],
@@ -3080,7 +3126,7 @@
     }],
     hard: [() => {
       const v = ri(2, 6);
-      return num(`${S.cuboid(v + ' m³', '', '')}${v} m³는 ${B} cm³`, v * 1000000, `1 m³ = 1000000 cm³이므로 ${v * 1000000} cm³`);
+      return num(`${S.cuboid(v + ' m', '1 m', '1 m')}${v} m³는 ${B} cm³`, v * 1000000, `1 m³ = 1000000 cm³이므로 ${v * 1000000} cm³`);
     }],
     top: [() => {
       const w = ri(2, 4) * 100, d = 100, h = ri(2, 3) * 100;
@@ -3521,7 +3567,7 @@
       ['네 변의 길이가 모두 같고 네 각이 모두 직각입니다.', '마주 보는 두 변의 길이만 같습니다.', '직각이 2개뿐입니다.', '직사각형이 아닙니다.'], 0, '정사각형은 네 변이 같고 네 각이 모두 직각입니다.'),
     () => { const s = ri(4, 10); return num(`${S.rect((s * 4) + ' cm(둘레)', '', { square: true })}네 변의 길이의 합이 ${s * 4} cm인 정사각형의 한 변의 길이는 ${B} cm`, s, `${s * 4} ÷ 4 = ${s} cm`); },
     () => { const s = ri(4, 9); return num(`${S.rect(s + ' cm', s + ' cm', { square: true })}한 변이 ${s} cm인 정사각형 2개를 나란히 붙여 만든 직사각형의 네 변의 길이 합은 ${B} cm`, s * 6, `가로 ${s * 2} cm, 세로 ${s} cm → (${s * 2} + ${s}) × 2 = ${s * 6} cm`); },
-    () => { const w = ri(8, 14), h = ri(4, 7); return num(`${S.rect(w + ' cm', h + ' cm')}직사각형의 네 변의 합이 ${2 * (w + h)} cm이고 가로가 ${w} cm일 때, 세로는 ${B} cm`, h, `${2 * (w + h)} ÷ 2 − ${w} = ${h} cm`); },
+    () => { const w = ri(8, 14), h = ri(4, 7); return num(`${S.rect(w + ' cm', '?')}직사각형의 네 변의 합이 ${2 * (w + h)} cm이고 가로가 ${w} cm일 때, 세로는 ${B} cm`, h, `${2 * (w + h)} ÷ 2 − ${w} = ${h} cm`); },
     () => bug(`${S.rect('7 cm', '7 cm', { square: true })}정사각형과 직사각형의 관계 풀이입니다.`,
       ['정사각형은 네 각이 모두 직각입니다.', '네 각이 모두 직각인 사각형은 직사각형입니다.', '따라서 모든 직사각형은 정사각형입니다.'],
       ['정사각형 각 설명이 틀렸습니다.', '직사각형 뜻이 틀렸습니다.', '정사각형은 직사각형이지만, 가로와 세로가 다른 직사각형은 정사각형이 아닙니다.'],
@@ -3558,7 +3604,7 @@
 
   /* ── 3-1 5. 길이와 시간 ── */
   set('g315a',
-    () => { const cm = ri(3, 8), mm = ri(1, 9); return num(`${S.ruler(Math.min(cm, 5), mm, 0)}${cm} cm ${mm} mm는 모두 ${B} mm`, cm * 10 + mm, `${cm * 10 + mm} mm`); },
+    () => { const cm = ri(3, 8), mm = ri(1, 9); return num(`${S.ruler(cm, mm, 0)}${cm} cm ${mm} mm는 모두 ${B} mm`, cm * 10 + mm, `${cm * 10 + mm} mm`); },
     () => { const km = ri(2, 6), m = ri(1, 9) * 100; return choice(`${S.tape([{ w: km * 1000, label: km + ' km' }, { w: m, label: m + ' m' }], '전체')}${km} km ${m} m와 같은 길이는?`, [`${km * 100 + m} m`, `${km * 1000 + m} m`, `${km * 10 + m} m`, `${km + m} m`], 1, `1 km = 1000 m이므로 ${km * 1000 + m} m`); },
     () => { const a = ri(3, 6) * 10 + ri(2, 8), b = ri(2, 5) * 10 + ri(1, 7); return num(`${S.tape([{ w: a, label: a + ' mm' }, { w: b, label: b + ' mm' }], '? mm')}두 테이프를 이어 붙인 전체 길이는 ${B} mm`, a + b, `${a} + ${b} = ${a + b} mm`); },
     () => { const a = ri(2, 4) * 1000 + ri(2, 7) * 100, b = ri(1, 2) * 1000 + ri(3, 8) * 100; return num(`${S.dataTable(['구간', '집→공원', '공원→학교'], [['거리', a + ' m', b + ' m']])}집에서 학교까지의 거리는 모두 ${B} m`, a + b, `${a} + ${b} = ${a + b} m`); },
@@ -3633,10 +3679,10 @@
   /* ── 3-2 1~6단원 (20개 주제) ── */
   const g32List = [
     ['g321a', () => { const a = ri(125, 348), k = ri(3, 7); return num(`${S.dataTable(['하루', '일수'], [[a + '원', k + '일']])}매일 ${a}원씩 ${k}일 저금하면 모두 ${B}원`, a * k, `${a} × ${k} = ${a * k}`); }],
-    ['g321b', () => { const a = ri(14, 34), b = ri(12, 26); return num(`${S.rect(a + ' m', b + ' m')}가로 ${a}칸, 세로 ${b}칸인 주차장에 세울 수 있는 차는 모두 ${B}대`, a * b, `${a} × ${b} = ${a * b}`); }],
+    ['g321b', () => { const a = ri(14, 34), b = ri(12, 26); return num(`${S.rect(a + '칸', b + '칸')}가로 ${a}칸, 세로 ${b}칸인 주차장에 세울 수 있는 차는 모두 ${B}대`, a * b, `${a} × ${b} = ${a * b}`); }],
     ['g321c', () => { const a = ri(28, 49), b = ri(11, 21); return num(`${S.dataTable(['단가', '수량'], [[a + '원', b + '개']])}${a} × ${b}의 정확한 값은 ${B}`, a * b, `${a} × ${b} = ${a * b}`); }],
     ['g322a', () => { const d = ri(3, 6), q = ri(12, 24); return num(`${S.dataTable(['전체', '인원'], [[d * q + '장', d + '명']])}색종이 ${d * q}장을 ${d}명에게 똑같이 나누어 주면 한 명당 ${B}장`, q, `${d * q} ÷ ${d} = ${q}`); }],
-    ['g322b', () => { const d = ri(4, 8), q = ri(7, 14), r = ri(1, d - 1); return num(`${S.groups(Math.min(q, 4), d, r)}${d * q + r} ÷ ${d}의 몫은 ${B}`, q, `${d * q + r} ÷ ${d} = ${q} … ${r}`); }],
+    ['g322b', () => { const d = ri(4, 8), q = ri(7, 14), r = ri(1, d - 1); return num(`${S.groups('…', d, r)}${d * q + r} ÷ ${d}의 몫은 ${B}`, q, `${d * q + r} ÷ ${d} = ${q} … ${r}`); }],
     ['g322c', () => { const d = ri(3, 7), q = ri(104, 168); return num(`${S.tape([{ w: 1, label: '?' }, { w: 1, label: '…' }], `${d * q} (${d}등분)`)}${d * q} ÷ ${d}의 몫은 ${B}`, q, `${d * q} ÷ ${d} = ${q}`); }],
     ['g323a', () => { const r = ri(4, 13); return num(`${S.circle({ mode: 'r', rLabel: r + ' cm' })}그림과 같은 원의 반지름이 ${r} cm일 때, 지름과 반지름의 합은 ${B} cm`, r * 3, `지름 ${r * 2} + 반지름 ${r} = ${r * 3} cm`); }],
     ['g323b', () => { const r = ri(5, 12); return num(`${S.circle({ mode: 'd', dLabel: (r * 2) + ' cm' })}원의 중심에서 원 위의 한 점까지의 거리는 ${B} cm`, r, `지름 ÷ 2 = ${r} cm`); }],
@@ -3646,7 +3692,7 @@
     ['g324c', () => { const d = pick([5, 6, 7]), a = d + ri(1, d - 2), b = a + 1; return choice(`${S.fracBar(d, a, { wholes: 2 })}${S.fracBar(d, b, { wholes: 2 })}두 분수 중 더 작은 분수는?`, [fr(a, d), fr(b, d), '같다', '알 수 없다'], 0, `${fr(a, d)} < ${fr(b, d)}`); }],
     ['g324d', () => { const w = ri(2, 6), d = ri(2, 9); return num(`${S.numberLine(w, w + 1, 10, { labels: [{ v: w, text: String(w) }, { v: w + 1, text: String(w + 1) }], marks: [{ v: w + d / 10, label: '가' }] })}가가 나타내는 소수는 ${B}`, Number(`${w}.${d}`), `${w}.${d}`); }],
     ['g325a', () => { const L = ri(2, 5), ml = pick([250, 500, 750]); return num(`${S.beaker(1000, ml, `${L}L ${ml}mL`)}${L} L ${ml} mL는 ${B} mL`, L * 1000 + ml, `${L * 1000 + ml} mL`); }],
-    ['g325b', () => { const a = ri(4, 8) * 100, b = ri(3, 7) * 100; return num(`${S.beaker(1000, a, a + 'mL')}${S.beaker(1000, b, b + 'mL')}두 물의 양의 차는 ${B} mL`, Math.abs(a - b), `|${a} − ${b}| = ${Math.abs(a - b)} mL`); }],
+    ['g325b', () => { const a = ri(4, 8) * 100; let b = ri(3, 7) * 100; if (a === b) b -= 100; return num(`${S.beaker(1000, a, a + 'mL')}${S.beaker(1000, b, b + 'mL')}두 물의 양의 차는 ${B} mL`, Math.abs(a - b), `|${a} − ${b}| = ${Math.abs(a - b)} mL`); }],
     ['g325c', () => { const kg = ri(2, 6), g = ri(2, 8) * 100; return num(`${S.scale(4, 1500, `${kg}kg ${g}g`)}${kg} kg ${g} g은 ${B} g`, kg * 1000 + g, `${kg * 1000 + g} g`); }],
     ['g325d', () => { const a = ri(15, 28) * 100, b = ri(6, 12) * 100; return num(`${S.scale(4, a, a + 'g')}수박 ${a} g 중 ${b} g을 먹고 남은 무게는 ${B} g`, a - b, `${a} − ${b} = ${a - b} g`); }],
     ['g326a', () => { const a = ri(2, 5) * 10 + ri(2, 7), b = ri(2, 5) * 10 + ri(1, 6); return num(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }])}가와 나의 합계는 ${B}`, a + b, `${a} + ${b} = ${a + b}`); }],
@@ -3663,9 +3709,9 @@
       () => fn(),
       () => {
         const p = fn();
-        const ans = p.input.type === 'num' ? p.answer.v : (p.input.type === 'frac' ? `${p.answer.n}/${p.answer.d}` : '정답');
-        const wrong = p.input.type === 'num' ? p.answer.v + 10 : '오답';
-        return bug(`${S.dataTable(['검산 확인', '학생 답'], [['올바른 풀이 과정', String(wrong)]])}문제를 푼 학생의 풀이 과정입니다. (${p.solution[0] || ''})`,
+        // 문제와 그림을 그대로 보여 주고, 답만 틀리게 적은 학생 풀이로 만듦
+        const { ans, wrong, shown } = S.wrongAnswer(p, 10);
+        return bug(`${shown}<br>위 문제를 푼 학생의 풀이입니다.`,
           ['문제에 주어진 조건과 그림의 수치를 확인합니다.', '알맞은 식을 세워 차례대로 계산합니다.', `따라서 정답은 ${wrong}입니다.`],
           ['조건 확인이 틀렸습니다.', '식을 세우는 방법이 틀렸습니다.', `계산 결과가 틀렸으며 바른 답은 ${ans}입니다.`],
           2, 2, `바른 답은 ${ans}입니다. (${p.solution.join(' / ')})`);
@@ -3819,9 +3865,9 @@
       () => fn(),
       () => {
         const p = fn();
-        const ans = p.input.type === 'num' ? p.answer.v : (p.input.type === 'frac' ? `${p.answer.n}/${p.answer.d}` : '정답');
-        const wrong = p.input.type === 'num' ? p.answer.v + 5 : '오답';
-        return bug(`${S.dataTable(['검산 확인', '학생 답'], [['풀이 과정', String(wrong)]])}문제를 푼 학생의 풀이 과정입니다. (${p.solution[0] || ''})`,
+        // 문제와 그림을 그대로 보여 주고, 답만 틀리게 적은 학생 풀이로 만듦
+        const { ans, wrong, shown } = S.wrongAnswer(p, 5);
+        return bug(`${shown}<br>위 문제를 푼 학생의 풀이입니다.`,
           ['그림과 표에 주어진 조건을 정확히 읽습니다.', '단원 원리에 맞게 식을 세웁니다.', `계산하면 정답은 ${wrong}입니다.`],
           ['조건 읽기가 틀렸습니다.', '원리 적용이 틀렸습니다.', `계산 결과가 틀렸으며 바른 답은 ${ans}입니다.`],
           2, 2, `바른 답은 ${ans}입니다. (${p.solution.join(' / ')})`);
@@ -4299,12 +4345,12 @@
   const u313 = (id) => add(id,
     () => {
       const g = ri(4, 8), p = ri(4, 9), n1 = nm();
-      return num(`${S.groups(Math.min(g, 4), p)}체험 농장에서 직접 딴 귤이 바구니에 모두 ${g * p}개 담겨 있습니다. ${n1}네 가족과 친척들을 합쳐 모두 ${g}명에게 귤을 남김없이 똑같이 나누어 주려고 합니다. 한 사람이 받게 되는 귤은 모두 ${B}개인가요?`,
+      return num(`${S.groups(g, '?')}체험 농장에서 직접 딴 귤이 바구니에 모두 ${g * p}개 담겨 있습니다. ${n1}네 가족과 친척들을 합쳐 모두 ${g}명에게 귤을 남김없이 똑같이 나누어 주려고 합니다. 한 사람이 받게 되는 귤은 모두 ${B}개인가요?`,
         p, `${g * p} ÷ ${g} = ${p}개`);
     },
     () => {
       const g = ri(4, 7), p = ri(5, 9), eat = ri(4, 8), n1 = nm();
-      return num(`${S.groups(Math.min(g, 4), p)}${n1}가 제과제빵 체험에서 초코 쿠키를 모두 ${g * p + eat}개 구웠습니다. 집으로 돌아오는 길에 가족과 함께 ${eat}개를 맛있게 먹고, 남은 쿠키를 학교에 가져가 친한 친구 ${g}명에게 똑같이 나누어 주었습니다. 친구 한 명이 받은 쿠키는 모두 ${B}개인가요?`,
+      return num(`${S.groups(g, '?')}${n1}가 제과제빵 체험에서 초코 쿠키를 모두 ${g * p + eat}개 구웠습니다. 집으로 돌아오는 길에 가족과 함께 ${eat}개를 맛있게 먹고, 남은 쿠키를 학교에 가져가 친한 친구 ${g}명에게 똑같이 나누어 주었습니다. 친구 한 명이 받은 쿠키는 모두 ${B}개인가요?`,
         p, `남은 쿠키: ${g * p + eat} − ${eat} = ${g * p}개`, `한 명당: ${g * p} ÷ ${g} = ${p}개`);
     },
     () => {
@@ -4405,7 +4451,7 @@
 
   const u322 = (id) => add(id,
     () => { const d = ri(4, 7), q = ri(12, 22), n1 = nm(); return num(`${S.dataTable(['전체 공책', '나눌 학생'], [[d * q + '권', d + '명']])}학급 문구함에 새 공책이 모두 ${d * q}권 준비되어 있습니다. ${n1}네 모둠 학생 ${d}명이 한 학기 동안 사용할 공책을 남김없이 똑같이 나누어 가지려고 합니다. 한 사람이 몇 권씩 가질 수 있나요? ${B}권`, q, `${d * q} ÷ ${d} = ${q}권`); },
-    () => { const d = ri(5, 8), q = ri(7, 13), r = ri(1, d - 1); return num(`${S.groups(Math.min(q, 4), d, r)}급식실 조리사님께서 방울토마토 ${d * q + r}개를 깨끗이 씻어 한 접시에 ${d}개씩 똑같이 담아 식탁에 올리려고 합니다. 접시에 가득 채워 담고 난 뒤 한 접시를 채우지 못해 남는 방울토마토는 모두 ${B}개인가요?`, r, `${d * q + r} ÷ ${d} = ${q} … ${r}개`); },
+    () => { const d = ri(5, 8), q = ri(7, 13), r = ri(1, d - 1); return num(`${S.groups('…', d, '?')}급식실 조리사님께서 방울토마토 ${d * q + r}개를 깨끗이 씻어 한 접시에 ${d}개씩 똑같이 담아 식탁에 올리려고 합니다. 접시에 가득 채워 담고 난 뒤 한 접시를 채우지 못해 남는 방울토마토는 모두 ${B}개인가요?`, r, `${d * q + r} ÷ ${d} = ${q} … ${r}개`); },
     () => { const d = ri(4, 7), q = ri(105, 155), r = ri(1, d - 1); return num(`${S.tape([{ w: 4, label: `${d}명 × ${q}장` }, { w: 1, label: `남은 ${r}장` }], '처음 스티커 ?장')}칭찬 스티커를 모으는 활동에서 선생님이 학생 ${d}명에게 똑같이 ${q}장씩 나누어 주었더니 서랍에 ${r}장이 남았습니다. 나누어 주기 전에 선생님이 처음 가지고 계셨던 칭찬 스티커는 모두 ${B}장이었나요?`, d * q + r, `${d} × ${q} + ${r} = ${d * q + r}장`); },
     () => bug(`${S.groups(4, 6, 3)}사탕 27개를 한 봉지에 6개씩 포장하고 남는 사탕이 몇 개인지 구한 지혜의 풀이입니다.`,
       ['식은 27 ÷ 6입니다.', '6 × 3 = 18이므로 3봉지에 담을 수 있습니다.', '27 − 18 = 9이므로 남는 사탕은 9개입니다.', '검산하면 6 × 3 + 9 = 27이므로 맞습니다.'],
@@ -4659,7 +4705,7 @@
   u511('g511a'); u511('g511b'); u511('g511c');
 
   const u512 = (id) => add(id,
-    () => { const g = ri(4, 8), a = g * 3, b = g * 5, n1 = nm(); return num(`${S.groups(Math.min(g, 4), 3)}생일 답례품을 준비하는 ${n1}는 사탕 ${a}개와 젤리 ${b}개를 가지고 있습니다. 되도록 많은 친구들에게 사탕과 젤리를 각각 남김없이 똑같이 나누어 주려고 합니다. 최대 몇 명의 친구에게 나누어 줄 수 있나요? ${B}명`, g, `${a}와 ${b}의 최대공약수 = ${g}명`); },
+    () => { const g = ri(4, 8), a = g * 3, b = g * 5, n1 = nm(); return num(`${S.groups('…', '?')}생일 답례품을 준비하는 ${n1}는 사탕 ${a}개와 젤리 ${b}개를 가지고 있습니다. 되도록 많은 친구들에게 사탕과 젤리를 각각 남김없이 똑같이 나누어 주려고 합니다. 최대 몇 명의 친구에게 나누어 줄 수 있나요? ${B}명`, g, `${a}와 ${b}의 최대공약수 = ${g}명`); },
     () => { const a = pick([6, 8, 10]), b = pick([9, 12, 15]), L = lcm(a, b); return num(`${S.clock(9, 0)}환승역에서 1호선 열차는 ${a}분마다, 2호선 열차는 ${b}분마다 일정한 간격으로 출발합니다. 오늘 오전 9시 정각에 두 노선의 열차가 동시에 출발했다면, 두 열차가 처음으로 다시 동시에 출발하기까지는 몇 분을 기다려야 하나요? ${B}분`, L, `${a}와 ${b}의 최소공배수 = ${L}분`); },
     () => { const g = ri(4, 9), a = g * 2, b = g * 3; return num(`${S.rect(a + ' cm', b + ' cm')}가로가 ${a} cm, 세로가 ${b} cm인 직사각형 모양의 벽면에 타일을 자르거나 남기는 부분 없이 빈틈없이 채우려고 합니다. 정사각형 타일 중 가능한 한 가장 큰 타일을 사용한다면, 타일 한 변의 길이는 몇 cm로 해야 하나요? ${B} cm`, g, `최대공약수 = ${g} cm`); },
     () => bug(`${S.clock(8, 0)}12분마다 출발하는 A버스와 18분마다 출발하는 B버스가 오전 8시에 동시에 출발했습니다. 두 버스가 처음으로 다시 동시에 출발할 때까지 걸리는 시간을 구한 지혜의 풀이입니다.`,
@@ -5010,7 +5056,7 @@
   u312('g312a'); u312('g312b'); u312('g312c');
 
   const u313 = (id) => add(id,
-    () => { const d = ri(4, 8), q = ri(5, 9); return choice(`${S.groups(Math.min(d, 4), q)}구슬 ${d * q}개를 ${d}개의 상자에 똑같이 나누어 담는 활동을 하며 세 학생이 이야기를 나누고 있습니다. 바르게 말한 학생을 모두 고르면?${chat([['민수', `한 상자에 들어가는 구슬 수는 나눗셈식 ${d * q} ÷ ${d} = ${q}로 구할 수 있어.`], ['지혜', `이 나눗셈의 몫은 곱셈구구 ${d} × ${q} = ${d * q}을 이용하면 빠르게 찾을 수 있어.`], ['서준', `나눗셈의 몫은 언제나 나누어지는 수보다 더 큰 수가 나와.`]])}`, ['민수', '민수, 지혜', '지혜, 서준', '모두 옳다'], 1, '민수와 지혜가 옳습니다.'); },
+    () => { const d = ri(4, 8), q = ri(5, 9); return choice(`${S.groups(d, q)}구슬 ${d * q}개를 ${d}개의 상자에 똑같이 나누어 담는 활동을 하며 세 학생이 이야기를 나누고 있습니다. 바르게 말한 학생을 모두 고르면?${chat([['민수', `한 상자에 들어가는 구슬 수는 나눗셈식 ${d * q} ÷ ${d} = ${q}로 구할 수 있어.`], ['지혜', `이 나눗셈의 몫은 곱셈구구 ${d} × ${q} = ${d * q}을 이용하면 빠르게 찾을 수 있어.`], ['서준', `나눗셈의 몫은 언제나 나누어지는 수보다 더 큰 수가 나와.`]])}`, ['민수', '민수, 지혜', '지혜, 서준', '모두 옳다'], 1, '민수와 지혜가 옳습니다.'); },
     () => { const d = ri(4, 7), q = ri(5, 9); return choice(`${S.dataTable(['곱셈식', '계산 결과'], [[`${d} × ${q}`, d * q]])}곱셈과 나눗셈의 관계를 탐구하기 위해 표의 곱셈식을 보고 나눗셈식을 만들어 보았습니다. 〈보기〉 중 바르게 만든 식을 모두 고른 것은?${sbox('보기', [`ㄱ. 전체 ${d * q}을 ${d}로 나눈 식은 ${d * q} ÷ ${d} = ${q}입니다.`, `ㄴ. 전체 ${d * q}을 ${q}로 나눈 식은 ${d * q} ÷ ${q} = ${d}입니다.`, `ㄷ. ${d}를 ${q}로 나누면 전체 수인 ${d * q}가 됩니다.`])}`, ['ㄱ', 'ㄱ, ㄴ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 1, 'ㄱ, ㄴ이 옳습니다.'); },
     () => { const d = ri(4, 8), q = ri(5, 9); return num(`${S.tape([{ w: 1, label: '★' }, { w: 1, label: '…' }], `${d}묶음`)}암호 풀이 놀이에서 두 기호 ★과 ○가 나타내는 자연수를 찾으려고 합니다. 다음 〈조건〉을 모두 만족할 때 기호 ○가 나타내는 수는 얼마인가요?${sbox('조건', [`(가) ★을 ${d}번 똑같이 더하면 ${d * q}이 됩니다.`, '(나) ○는 ★보다 5만큼 더 큰 수입니다.', '(다) ★과 ○는 모두 자연수입니다.'])}${B}`, q + 5, `★ = ${d * q} ÷ ${d} = ${q}, ○ = ${q} + 5 = ${q + 5}`); },
     () => bug(`${S.groups(4, 6)}구슬 24개를 4명에게 나누어 줄 때와 6명에게 나누어 줄 때 한 명이 받는 개수를 비교한 탐구 풀이입니다.`,
@@ -5112,7 +5158,7 @@
   const u32Grp = (id) => add(id,
     () => choice(`${S.avgBars([{ label: '가', v: 34 }, { label: '나', v: 26 }, { label: '다', v: 40 }])}세 모둠의 독서량을 조사한 그래프를 보고 세 학생이 자료를 해석하고 있습니다. 바르게 해석한 학생을 모두 고르면?${chat([['민수', '다 모둠이 40권으로 세 모둠 중 가장 많이 읽었어.'], ['지혜', '세 모둠이 읽은 책은 모두 합쳐 정확히 100권이야.'], ['서준', '가 모둠과 나 모둠이 읽은 책의 차는 10권이야.']])}`, ['민수', '민수, 지혜', '지혜, 서준', '모두 옳다'], 1, '34 − 26 = 8권이므로 민수, 지혜만 옳습니다.'),
     () => choice(`${S.dataTable(['마을', '큰 그림(10상자)', '작은 그림(1상자)'], [['A 마을', '3개', '5개'], ['B 마을', '2개', '8개']])}두 마을의 사과 수확량을 그림그래프로 정리한 표입니다. 〈보기〉 중 옳은 해석을 모두 고른 것은?${sbox('보기', ['ㄱ. A 마을의 수확량은 10 × 3 + 5 = 35상자입니다.', 'ㄴ. B 마을의 수확량은 10 × 2 + 8 = 28상자입니다.', 'ㄷ. A 마을은 B 마을보다 7상자 더 많이 수확했습니다.'])}`, ['ㄱ', 'ㄱ, ㄴ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, 'ㄱ, ㄴ, ㄷ 모두 옳습니다.'),
-    () => { const a = ri(25, 35), b = ri(15, 25), tot = 90; return num(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: tot - a - b }])}세 학급의 봉사 활동 참여 학생 수에 대한 다음 〈조건〉을 모두 읽고, '다' 반의 참여 학생 수를 구하세요.${sbox('조건', [`(가) 가, 나, 다 세 반의 참여 학생은 모두 합쳐 ${tot}명입니다.`, `(나) 가 반은 ${a}명, 나 반은 ${b}명이 참여했습니다.`, '(다) 모든 학생은 한 반에만 속합니다.'])}${B}명`, tot - a - b, `${tot} − (${a} + ${b}) = ${tot - a - b}명`); },
+    () => { const a = ri(25, 35), b = ri(15, 25), tot = 90; return num(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: tot - a - b, q: true }])}세 학급의 봉사 활동 참여 학생 수에 대한 다음 〈조건〉을 모두 읽고, '다' 반의 참여 학생 수를 구하세요.${sbox('조건', [`(가) 가, 나, 다 세 반의 참여 학생은 모두 합쳐 ${tot}명입니다.`, `(나) 가 반은 ${a}명, 나 반은 ${b}명이 참여했습니다.`, '(다) 모든 학생은 한 반에만 속합니다.'])}${B}명`, tot - a - b, `${tot} − (${a} + ${b}) = ${tot - a - b}명`); },
     () => bug(`${S.avgBars([{ label: '사과', v: 32 }, { label: '배', v: 18 }, { label: '귤', v: 25 }])}과일 가게의 하루 판매량을 나타낸 그래프를 해석한 탐구 풀이입니다.`,
       ['사과는 32개, 배는 18개, 귤은 25개가 팔렸습니다.', '가장 많이 팔린 과일은 사과, 가장 적게 팔린 과일은 배입니다.', '세 과일의 전체 판매량은 32 + 18 + 25로 계산합니다.', '32 + 18 = 40이므로 전체 판매량은 40 + 25 = 65개입니다.'],
       ['그래프 읽기가 틀렸습니다.', '대소 비교가 틀렸습니다.', '32 + 18 = 50이므로 전체 판매량은 75개입니다.'],
@@ -5200,7 +5246,7 @@
   const u415 = (id) => add(id,
     () => choice(`${S.avgBars([{ label: '가', v: 20 }, { label: '나', v: 35 }, { label: '다', v: 25 }])}학급 조사 결과를 막대그래프로 그린 뒤 세 학생이 그래프의 특징과 내용을 이야기하고 있습니다. 바르게 말한 학생을 모두 고르면?${chat([['민수', '막대의 길이를 비교하면 나가 35로 가장 많다는 것을 한눈에 알 수 있어.'], ['지혜', '세 항목의 수량을 모두 더하면 20 + 35 + 25 = 80이야.'], ['서준', '막대그래프는 시간이 흐르면서 기온이 변하는 모습을 보는 데 가장 알맞아.']])}`, ['민수', '민수, 지혜', '지혜, 서준', '모두 옳다'], 1, '시간에 따른 변화는 꺾은선그래프가 알맞으므로 민수, 지혜만 옳습니다.'),
     () => choice(`${S.avgBars([{ label: '봄', v: 18 }, { label: '여름', v: 24 }, { label: '가을', v: 12 }, { label: '겨울', v: 16 }])}4학년 학생들이 좋아하는 계절을 조사한 막대그래프입니다. 〈보기〉 중 옳은 해석을 모두 고른 것은?${sbox('보기', ['ㄱ. 가장 많은 학생이 고른 계절은 여름(24명)입니다.', 'ㄴ. 여름을 고른 학생은 가을(12명)을 고른 학생의 정확히 2배입니다.', 'ㄷ. 조사에 참여한 학생은 모두 합쳐 70명입니다.'])}`, ['ㄱ', 'ㄱ, ㄴ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, 'ㄱ, ㄴ, ㄷ 모두 옳습니다.'),
-    () => { const a = ri(16, 26), b = ri(12, 22), tot = 75; return num(`${S.avgBars([{ label: '1반', v: a }, { label: '2반', v: b }, { label: '3반', v: tot - a - b }])}동아리 가입 현황에 대한 다음 〈조건〉을 모두 읽고, 3반 가입 학생 수를 구하세요.${sbox('조건', [`(가) 1반, 2반, 3반 전체 가입 학생은 ${tot}명입니다.`, `(나) 1반은 ${a}명, 2반은 ${b}명이 가입했습니다.`, '(다) 한 학생이 두 반에 중복으로 속하지 않습니다.'])}${B}명`, tot - a - b, `${tot} − (${a} + ${b}) = ${tot - a - b}명`); },
+    () => { const a = ri(16, 26), b = ri(12, 22), tot = 75; return num(`${S.avgBars([{ label: '1반', v: a }, { label: '2반', v: b }, { label: '3반', v: tot - a - b, q: true }])}동아리 가입 현황에 대한 다음 〈조건〉을 모두 읽고, 3반 가입 학생 수를 구하세요.${sbox('조건', [`(가) 1반, 2반, 3반 전체 가입 학생은 ${tot}명입니다.`, `(나) 1반은 ${a}명, 2반은 ${b}명이 가입했습니다.`, '(다) 한 학생이 두 반에 중복으로 속하지 않습니다.'])}${B}명`, tot - a - b, `${tot} − (${a} + ${b}) = ${tot - a - b}명`); },
     () => bug(`${S.avgBars([{ label: 'A', v: 15 }, { label: 'B', v: 30 }])}두 모둠의 독서량 막대그래프를 해석한 탐구 풀이입니다.`,
       ['A 모둠은 15권, B 모둠은 30권을 읽었습니다.', '30 ÷ 15 = 2이므로 B 모둠은 A 모둠의 2배를 읽었습니다.', '두 모둠의 독서량 합계는 45권입니다.', '그리고 B 모둠은 A 모둠보다 10권 더 많이 읽었습니다.'],
       ['수치 읽기가 틀렸습니다.', '배수 계산이 틀렸습니다.', '30 − 15 = 15권 더 많이 읽었습니다.'],
@@ -5543,7 +5589,7 @@
   const u616 = (id) => add(id,
     () => choice(`${S.cuboid('4 cm', '4 cm', '4 cm', { cube: true })}한 모서리가 4 cm인 정육면체 나무 블록을 살펴보며 세 학생이 부피와 겉넓이에 대해 토론했습니다. 바르게 말한 학생을 모두 고르면?${chat([['민수', '이 정육면체의 부피는 4 × 4 × 4 = 64 cm³야.'], ['지혜', '여섯 면이 모두 합동인 정사각형이므로 겉넓이는 4 × 4 × 6 = 96 cm²야.'], ['서준', '한 모서리의 길이를 2배로 늘리면 정육면체의 부피도 똑같이 2배가 돼.']])}`, ['민수', '민수, 지혜', '지혜, 서준', '모두 옳다'], 1, '모서리가 2배면 부피는 2×2×2=8배이므로 민수, 지혜만 옳습니다.'),
     () => choice(`${S.cuboid('5 cm', '4 cm', '3 cm')}가로 5 cm, 세로 4 cm, 높이 3 cm인 직육면체 상자를 분석한 〈보기〉 중 옳은 것을 모두 고른 것은?${sbox('보기', ['ㄱ. 상자의 부피는 5 × 4 × 3 = 60 cm³입니다.', 'ㄴ. 상자의 겉넓이는 (20 + 12 + 15) × 2 = 94 cm²입니다.', 'ㄷ. 부피 단위에서 1 m³는 1000000 cm³와 같은 크기입니다.'])}`, ['ㄱ', 'ㄱ, ㄴ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, 'ㄱ, ㄴ, ㄷ 모두 옳습니다.'),
-    () => { const s = ri(3, 6); return num(`${S.cuboid(s + ' cm', s + ' cm', s + ' cm', { cube: true })}다음 〈조건〉을 모두 만족하는 정육면체 모양 블록의 부피는 몇 cm³인가요?${sbox('조건', [`(가) 여섯 면의 넓이를 모두 더한 겉넓이가 ${6 * s * s} cm²입니다.`, `(나) 12개 모서리의 길이의 합이 ${12 * s} cm입니다.`, '(다) 한 모서리의 길이를 먼저 구한 뒤 세 번 곱해 부피를 구합니다.'])}${B} cm³`, s * s * s, `한 모서리 = ${s} cm → 부피 = ${s * s * s} cm³`); },
+    () => { const s = ri(3, 6); return num(`${S.cuboid('?', '', '', { cube: true })}다음 〈조건〉을 모두 만족하는 정육면체 모양 블록의 부피는 몇 cm³인가요?${sbox('조건', [`(가) 여섯 면의 넓이를 모두 더한 겉넓이가 ${6 * s * s} cm²입니다.`, `(나) 12개 모서리의 길이의 합이 ${12 * s} cm입니다.`, '(다) 한 모서리의 길이를 먼저 구한 뒤 세 번 곱해 부피를 구합니다.'])}${B} cm³`, s * s * s, `한 모서리 = ${s} cm → 부피 = ${s * s * s} cm³`); },
     () => bug(`${S.cuboid('6 cm', '5 cm', '4 cm')}직육면체의 가로, 세로, 높이를 모두 2배씩 늘렸을 때 부피가 어떻게 변하는지 구한 탐구 풀이입니다.`,
       ['원래 직육면체의 부피는 6 × 5 × 4 = 120 cm³입니다.', '가로, 세로, 높이를 모두 2배씩 늘리면 겉넓이는 2 × 2 = 4배가 됩니다.', '부피 역시 4배가 되므로 120 × 4 = 480 cm³입니다.', '따라서 새 직육면체의 부피는 480 cm³입니다.'],
       ['원래 부피 계산이 틀렸습니다.', '겉넓이 배수가 틀렸습니다.', '부피는 가로·세로·높이 세 방향이 모두 2배가 되어 2 × 2 × 2 = 8배(960 cm³)입니다.'],
@@ -5684,7 +5730,7 @@
 
   /* ── 3-1 3. 나눗셈 ── */
   const u313 = (id) => add(id,
-    () => { const g = ri(4, 8), p = ri(4, 9); return num(`${S.groups(Math.min(g, 4), p)}미술실에 물감이 모두 ${g * p}개 있습니다. 한 모둠에 ${p}개씩 똑같이 나누어 주면 몇 개 모둠에 나누어 줄 수 있나요? ${B}모둠`, g, `${g * p} ÷ ${p} = ${g}모둠`); },
+    () => { const g = ri(4, 8), p = ri(4, 9); return num(`${S.groups('…', p)}미술실에 물감이 모두 ${g * p}개 있습니다. 한 모둠에 ${p}개씩 똑같이 나누어 주면 몇 개 모둠에 나누어 줄 수 있나요? ${B}모둠`, g, `${g * p} ÷ ${p} = ${g}모둠`); },
     () => { const d = ri(4, 8), q = ri(5, 9), addN = ri(3, 7); return num(`${S.dataTable(['조건 1', '조건 2'], [[`□ ÷ ${d} = ${q}`, `□ + ${addN} = ?`]])}어떤 수를 ${d}로 나누었더니 몫이 ${q}이 되었습니다. 이 어떤 수에 ${addN}을 더하면 얼마가 되나요? ${B}`, d * q + addN, `어떤 수 = ${d * q}, ${d * q} + ${addN} = ${d * q + addN}`); },
     () => { const d = ri(4, 7), q1 = ri(5, 9), q2 = ri(3, 8); return num(`${S.tape([{ w: q1, label: `민수(${d * q1}÷${d})` }, { w: q2, label: `지혜(${d * q2}÷${d})` }], '합계')}민수는 구슬 ${d * q1}개를, 지혜는 구슬 ${d * q2}개를 가지고 있습니다. 두 사람의 구슬을 모두 합쳐서 ${d}개의 주머니에 똑같이 나누어 담으면 주머니 한 개에 몇 개씩 들어가나요? ${B}개`, q1 + q2, `전체 ${d * (q1 + q2)} ÷ ${d} = ${q1 + q2}개`); },
     () => bug(`${S.groups(4, 8)}사탕 32개를 4명에게 나누어 줄 때와 8명에게 나누어 줄 때의 몫의 차를 구한 도윤이의 풀이입니다.`,
@@ -5743,7 +5789,7 @@
   const u322 = (id) => add(id,
     () => { const d = ri(4, 8), q = ri(14, 26), r = ri(1, d - 1); return num(`${S.dataTable(['전체 구슬', '한 통', '통 수', '남음'], [[d * q + r, d, '㉠', '㉡']])}구슬 ${d * q + r}개를 한 통에 ${d}개씩 담을 때 가득 채운 통 수(㉠)와 남는 구슬 수(㉡)의 합은 얼마인가요? ${B}`, q + r, `몫 ${q} + 나머지 ${r} = ${q + r}`); },
     () => { const d = ri(5, 8), q = ri(16, 28), r = ri(2, d - 1); return num(`${S.tape([{ w: 4, label: `${d} × ${q}` }, { w: 1, label: String(r) }], '어떤 수 ?')}어떤 수를 ${d}로 나누었더니 몫이 ${q}, 나머지가 ${r}이 되었습니다. 이 어떤 수를 구하세요. ${B}`, d * q + r, `${d} × ${q} + ${r} = ${d * q + r}`); },
-    () => { const d = ri(4, 7), q = ri(12, 22), r = ri(1, d - 1); return num(`${S.groups(Math.min(d, 4), 5, r)}사탕 ${d * q + r}개를 ${d}명에게 똑같이 나누어 주려고 합니다. 남는 사탕 없이 모두 똑같이 나누어 주려면 사탕이 최소 몇 개 더 있어야 하나요? ${B}개`, d - r, `나머지 ${r}개에 ${d - r}개를 더 보태면 ${d}개가 되어 나누어떨어집니다.`); },
+    () => { const d = ri(4, 7), q = ri(12, 22), r = ri(1, d - 1); return num(`${S.groups(d, '?', '?')}사탕 ${d * q + r}개를 ${d}명에게 똑같이 나누어 주려고 합니다. 남는 사탕 없이 모두 똑같이 나누어 주려면 사탕이 최소 몇 개 더 있어야 하나요? ${B}개`, d - r, `나머지 ${r}개에 ${d - r}개를 더 보태면 ${d}개가 되어 나누어떨어집니다.`); },
     () => bug(`${S.dataTable(['전체', '인원'], [['53개', '6명']])}구슬 53개를 6명에게 남김없이 똑같이 나누어 주기 위해 최소 몇 개가 더 필요한지 구한 하은이의 풀이입니다.`,
       ['53 ÷ 6 = 8 … 5입니다.', '5개가 남았습니다.', '남은 5개만큼 그대로 더 있어야 나누어떨어집니다.', '따라서 5개가 더 필요합니다.'],
       ['53 ÷ 6 계산이 틀렸습니다.', '나머지가 5이므로 6개를 채우려면 6 − 5 = 1개만 더 있으면 됩니다.', '6개가 더 필요합니다.'],
@@ -5775,7 +5821,7 @@
 
   const u325 = (id) => add(id,
     () => { const a = ri(12, 18) * 100, b = ri(6, 9) * 100; return num(`${S.beaker(1000, 750, `${a}mL`)}물통 A에는 ${a} mL, 물통 B에는 ${b} mL의 물이 들어 있습니다. 물통 A에서 B로 몇 mL의 물을 옮겨 부어야 두 물통의 물의 양이 똑같아지나요? ${B} mL`, (a - b) / 2, `차이 ${a - b} mL의 절반 = ${(a - b) / 2} mL`); },
-    () => { const box = 250, one = 150, k = ri(4, 8); return num(`${S.scale(4, box + one * k, `전체 ${box + one * k}g`)}빈 상자의 무게가 ${box} g이고, 사과 1개의 무게가 ${one} g입니다. 상자에 사과를 ${k}개 담아 저울에 올리면 전체 무게는 몇 g인가요? ${B} g`, box + one * k, `${box} + ${one} × ${k} = ${box + one * k} g`); },
+    () => { const box = 250, one = 150, k = ri(4, 8); return num(`${S.scale(4, box, `빈 상자 ${box}g`)}빈 상자의 무게가 ${box} g이고, 사과 1개의 무게가 ${one} g입니다. 상자에 사과를 ${k}개 담아 저울에 올리면 전체 무게는 몇 g인가요? ${B} g`, box + one * k, `${box} + ${one} × ${k} = ${box + one * k} g`); },
     () => { const t = ri(2, 4), kg = ri(3, 8) * 100, load = ri(12, 18) * 100; return num(`${S.dataTable(['트럭 제한', '현재 짐'], [[`${t} t ${kg} kg`, `${load} kg`]])}최대 ${t} t ${kg} kg까지 실을 수 있는 트럭에 현재 ${load} kg의 짐을 실었습니다. 앞으로 몇 kg의 짐을 더 실을 수 있나요? ${B} kg`, t * 1000 + kg - load, `${t * 1000 + kg} − ${load} = ${t * 1000 + kg - load} kg`); },
     () => bug(`${S.beaker(1000, 800, '1600mL')}물 1600 mL와 1000 mL가 담긴 두 통의 양을 같게 만들려 한 민수의 풀이입니다.`,
       ['두 통의 물의 양 차이는 1600 − 1000 = 600 mL입니다.', '따라서 많은 통에서 적은 통으로 600 mL를 옮겨 붓습니다.', '그러면 두 통의 물의 양이 같아집니다.', '답은 600 mL입니다.'],
@@ -5787,7 +5833,7 @@
   const u326 = (id) => add(id,
     () => { const a = ri(20, 35), b = ri(25, 40), c = ri(15, 30), tot = a + b + c; return num(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: c }])}세 마을의 전체 수량이 ${tot}상자일 때, 가장 많은 마을의 수량에서 가장 적은 마을의 수량을 빼면 몇 상자인가요? ${B}상자`, Math.max(a, b, c) - Math.min(a, b, c), `${Math.max(a, b, c)} − ${Math.min(a, b, c)}`); },
     () => { const n = ri(3, 7) * 10 + ri(2, 8); return num(`${S.dataTable(['수량', '큰 그림(10)', '작은 그림(1)'], [[n, '㉠', '㉡']])}${n}개를 그림그래프로 나타낼 때 필요한 큰 그림 수와 작은 그림 수의 합은 몇 개인가요? ${B}개`, Math.floor(n / 10) + (n % 10), `${Math.floor(n / 10)} + ${n % 10} = ${Math.floor(n / 10) + (n % 10)}개`); },
-    () => { const a = ri(30, 50), b = ri(20, 40), goal = 120; return num(`${S.avgBars([{ label: '1월', v: a }, { label: '2월', v: b }, { label: '3월', v: goal - a - b }])}세 달 동안 목표량 ${goal}개를 달성하기 위해 1월에 ${a}개, 2월에 ${b}개를 모았습니다. 3월에 모아야 할 수량은 몇 개인가요? ${B}개`, goal - a - b, `${goal} − (${a} + ${b}) = ${goal - a - b}개`); },
+    () => { const a = ri(30, 50), b = ri(20, 40), goal = 120; return num(`${S.avgBars([{ label: '1월', v: a }, { label: '2월', v: b }, { label: '3월', v: goal - a - b, q: true }])}세 달 동안 목표량 ${goal}개를 달성하기 위해 1월에 ${a}개, 2월에 ${b}개를 모았습니다. 3월에 모아야 할 수량은 몇 개인가요? ${B}개`, goal - a - b, `${goal} − (${a} + ${b}) = ${goal - a - b}개`); },
     () => bug(`${S.dataTable(['마을', '큰 그림(100)', '작은 그림(10)'], [['가', '3개', '5개']])}큰 그림 1개가 100명, 작은 그림 1개가 10명인 그림그래프를 읽은 지혜의 풀이입니다.`,
       ['큰 그림 3개는 300명을 나타냅니다.', '작은 그림 5개는 5명을 나타냅니다.', '따라서 가 마을의 인원은 305명입니다.', '단위는 명입니다.'],
       ['큰 그림 계산이 틀렸습니다.', '작은 그림 1개가 10명이므로 5개는 50명(전체 350명)입니다.', '덧셈이 틀렸습니다.'],
@@ -5869,7 +5915,7 @@
   const u415 = (id) => add(id,
     () => { const v = [ri(15, 25), ri(20, 35), ri(12, 22), ri(18, 28)]; return num(`${S.avgBars([{ label: '1반', v: v[0] }, { label: '2반', v: v[1] }, { label: '3반', v: v[2] }, { label: '4반', v: v[3] }])}막대그래프에서 상위 두 반의 학생 수 합은 하위 두 반의 학생 수 합보다 몇 명 더 많은가요? ${B}명`, (() => { const s = [...v].sort((a, b) => a - b); return (s[2] + s[3]) - (s[0] + s[1]); })(), '상위 두 반 합 − 하위 두 반 합'); },
     () => { const step = 5, a = ri(4, 9) * step, b = ri(3, 8) * step; return num(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }])}눈금 한 칸이 ${step}명인 막대그래프에서 가와 나의 막대 길이의 차는 몇 칸인가요? ${B}칸`, Math.abs(a - b) / step, `|${a} − ${b}| ÷ ${step} = ${Math.abs(a - b) / step}칸`); },
-    () => { const a = ri(20, 30), b = ri(15, 25), tot = 100; return num(`${S.avgBars([{ label: 'A', v: a }, { label: 'B', v: b }, { label: 'C', v: tot - a - b }])}전체 ${tot}명 중 A와 B를 제외한 나머지가 모두 C일 때, C는 A보다 몇 명 더 많은가요? ${B}명`, (tot - a - b) - a, `C = ${tot - a - b}명, 차 = ${(tot - a - b) - a}명`); },
+    () => { const a = ri(20, 30), b = ri(15, 25), tot = 100; return num(`${S.avgBars([{ label: 'A', v: a }, { label: 'B', v: b }, { label: 'C', v: tot - a - b, q: true }])}전체 ${tot}명 중 A와 B를 제외한 나머지가 모두 C일 때, C는 A보다 몇 명 더 많은가요? ${B}명`, (tot - a - b) - a, `C = ${tot - a - b}명, 차 = ${(tot - a - b) - a}명`); },
     () => bug(`${S.avgBars([{ label: '축구', v: 25 }, { label: '피구', v: 15 }])}눈금 한 칸이 5명인 막대그래프를 읽은 도윤이의 풀이입니다.`,
       ['축구의 막대는 5칸, 피구의 막대는 3칸입니다.', '두 막대의 칸 수 차이는 5 − 3 = 2칸입니다.', '따라서 축구는 피구보다 2명 더 많습니다.', '단위는 명입니다.'],
       ['칸 수 세기가 틀렸습니다.', '칸 수 차이가 틀렸습니다.', '1칸이 5명이므로 2칸 차이는 2 × 5 = 10명입니다.'],
@@ -5932,7 +5978,7 @@
   u423('g423a'); u423('g423b'); u423('g423c'); u423('g423d');
 
   const u424 = (id) => add(id,
-    () => { const n = pick([5, 6, 8]), s = ri(6, 12); return num(`${S.polygon(n, false, s + ' cm')}한 변이 ${s} cm인 정${n}각형과 둘레가 같은 정사각형을 만들 때(한 변을 ${s * 4} cm로 확대), 정${n}각형 둘레를 4로 나눈 정사각형의 한 변은 몇 cm인가요? ${B} cm`, n * s, `${n * s * 4} ÷ 4 = ${n * s} cm`); },
+    () => { const n = pick([5, 6, 8]), s = ri(6, 12); return num(`${S.polygon(n, false, s * 4 + ' cm')}한 변이 ${s * 4} cm인 정${n}각형과 둘레가 같은 정사각형을 만들려고 합니다. 정사각형의 한 변은 몇 cm인가요? ${B} cm`, n * s, `${n * s * 4} ÷ 4 = ${n * s} cm`); },
     () => { const n = pick([6, 7, 8]); return num(`${S.polygon(n, true)}한 꼭짓점에서 그을 수 있는 대각선이 ${n - 3}개인 다각형의 전체 대각선 수와 변의 수의 합은 얼마인가요? ${B}`, (n * (n - 3)) / 2 + n, `대각선 ${(n * (n - 3)) / 2} + 변 ${n} = ${(n * (n - 3)) / 2 + n}`); },
     () => num(`${S.polygon(8, true)}정팔각형의 전체 대각선 수는 정오각형의 전체 대각선 수의 몇 배인가요? ${B}배`, 4, `정팔각형 20개 ÷ 정오각형 5개 = 4배`),
     () => bug(`${S.polygon(7, true)}칠각형의 전체 대각선 수를 구한 탐구 풀이입니다.`,
@@ -6185,7 +6231,7 @@
   const u614 = (id) => add(id,
     () => { const p = ri(4, 8) * 1000, dc = 20; return num(`${S.tape([{ w: 80, label: '판매가 ?' }, { w: 20, label: '할인 20%' }], `정가 ${p}원`)}정가 ${p}원인 운동화를 20% 할인하는 가게에서 2켤레를 사면 모두 몇 원을 내야 하나요? ${B}원`, p * 0.8 * 2, `1켤레 ${p * 0.8}원 × 2 = ${p * 1.6}원`); },
     () => { const sale = ri(4, 8) * 800; return num(`${S.tape([{ w: 80, label: `판매가 ${sale}원 (80%)` }, { w: 20, label: '할인 20%' }], '원래 정가 ?원')}정가의 20%를 할인하여 ${sale}원에 판매하는 책의 원래 정가는 몇 원이었나요? ${B}원`, (sale * 100) / 80, `${sale} ÷ 0.8 = ${(sale * 100) / 80}원`); },
-    () => num(`${S.beaker(100, 20, '소금 20g')}진하기가 10%인 소금물 200 g에 들어 있는 소금의 양은 몇 g인가요? ${B} g`, 20, `200 × 0.1 = 20 g`),
+    () => num(`${S.beaker(100, 20, '소금물 200g')}진하기가 10%인 소금물 200 g에 들어 있는 소금의 양은 몇 g인가요? ${B} g`, 20, `200 × 0.1 = 20 g`),
     () => bug(`${S.tape([{ w: 75, label: '판매가 6000원' }, { w: 25, label: '할인 25%' }], '원래 정가 ?')}25% 할인하여 6000원에 파는 물건의 원래 정가를 구한 풀이입니다.`,
       ['25% 할인했으므로 판매가는 정가의 75%(0.75)입니다.', '따라서 정가 = 6000 × 0.75 = 4500원입니다.', '원래 정가는 4500원이었습니다.', '검산 완료했습니다.'],
       ['75% 계산이 틀렸습니다.', '정가는 6000 ÷ 0.75 = 8000원이어야 합니다.', '할인율을 더해야 합니다.'],
@@ -6346,7 +6392,7 @@
 
   /* ── 3-1 3~6, 3-2 1~6단원 Wave 6 일괄 고퀄 구축 ── */
   const u313 = (id) => set(id,
-    () => { const g = ri(4, 8), p = ri(4, 9); return stNum(`${S.groups(Math.min(g, 4), p)}학교 도서관에서 신간 도서 ${g * p}권을 ${g}개 학급에 남김없이 똑같이 나누어 배부하려고 합니다. 한 학급당 받게 되는 새 책은 모두 몇 권인가요? ${B}권`, p, `${g * p} ÷ ${g} = ${p}권`); },
+    () => { const g = ri(4, 8), p = ri(4, 9); return stNum(`${S.groups(g, '?')}학교 도서관에서 신간 도서 ${g * p}권을 ${g}개 학급에 남김없이 똑같이 나누어 배부하려고 합니다. 한 학급당 받게 되는 새 책은 모두 몇 권인가요? ${B}권`, p, `${g * p} ÷ ${g} = ${p}권`); },
     () => { const d = ri(4, 9), q = ri(5, 9); return snNum(`${S.dataTable(['단계', '식'], [['1단계', `${d * q} ÷ ${d} = (가)`], ['2단계', `${d} × (가) = ${d * q}`]])}나눗셈의 몫을 곱셈구구로 구하는 과정입니다. 빈칸 (가)에 알맞은 수는?${sbox('풀이 과정', [`1단계: 나누는 수 ${d}의 단 곱셈구구를 떠올립니다.`, `2단계: ${d} × (가) = ${d * q}이 되는 수를 찾습니다.`])}${B}`, q, `${d} × ${q} = ${d * q}`); },
     () => { const d = ri(4, 7), q1 = ri(6, 9), q2 = ri(3, 5); return stNum(`${S.dataTable(['학생', '가진 스티커', '나눌 친구'], [['민수', d * q1 + '장', d + '명'], ['지혜', d * q2 + '장', d + '명']])}민수는 스티커 ${d * q1}장을, 지혜는 ${d * q2}장을 각각 ${d}명의 친구에게 똑같이 나누어 주었습니다. 민수에게 받은 친구는 지혜에게 받은 친구보다 몇 장 더 많이 받았나요? ${B}장`, q1 - q2, `${q1} − ${q2} = ${q1 - q2}장`); },
     () => snChoice(`${S.groups(4, 6)}24 ÷ 4 = 6에 대한 〈보기〉의 해석 중 옳은 것을 모두 고른 것은?${sbox('보기', ['ㄱ. 24개를 4묶음으로 똑같이 나누면 한 묶음에 6개씩입니다.', 'ㄴ. 24개에서 4개씩 6번 덜어 내면 0이 됩니다.', 'ㄷ. 곱셈식 4 × 6 = 24와 관계가 있습니다.'])}`, ['ㄱ', 'ㄱ, ㄴ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, 'ㄱ, ㄴ, ㄷ 모두 옳습니다.'),
@@ -6404,7 +6450,7 @@
     ['g321b', () => { const a = ri(16, 28), b = ri(14, 24); return stNum(`${S.rect(a + '석', b + '줄')}공연장 객석이 한 줄에 ${a}석씩 모두 ${b}줄 배치되어 있습니다. 이 공연장에 앉을 수 있는 최대 관객은 몇 명인가요? ${B}명`, a * b, `${a} × ${b} = ${a * b}명`); }, () => { const a = ri(15, 25), b = ri(12, 18); return snNum(`${S.rect(a + ' m', b + ' m')}두 자리 수 곱셈의 풀이 과정입니다. (가)에 알맞은 수는?${sbox('풀이 과정', [`1단계: ${a} × ${b % 10} = ${a * (b % 10)}`, `2단계: ${a} × 10 = ${a * 10}`, '3단계: 두 값을 더하면 (가)입니다.'])}${B}`, a * b, `${a * b}`); }],
     ['g321c', () => { const a = ri(22, 34), b = ri(14, 22), dc = 200; return stNum(`${S.dataTable(['단가', '수량', '할인'], [[a * 10 + '원', b + '개', dc + '원']])}한 개에 ${a * 10}원인 간식을 ${b}개 사고 ${dc}원을 할인받았을 때 내야 할 금액은 몇 원인가요? ${B}원`, a * 10 * b - dc, `${a * 10 * b} − ${dc} = ${a * 10 * b - dc}원`); }, () => { const a = ri(28, 32), b = ri(18, 22); return snNum(`${S.dataTable(['어림', '정확한 값'], [[`${a} × ${b}`, '(가)']])}어림과 정확한 계산을 비교하는 과정입니다. 정확한 값 (가)는?${sbox('풀이 과정', [`1단계: ${a}은 약 30, ${b}는 약 20이므로 어림값은 600입니다.`, `2단계: 정확히 계산한 ${a} × ${b} = (가)입니다.`])}${B}`, a * b, `${a * b}`); }],
     ['g322a', () => { const d = ri(3, 6), q = ri(14, 26); return stNum(`${S.tape([{ w: 1, label: '?' }, { w: 1, label: '…' }], `${d * q}장 (${d}명)`)}색종이 ${d * q}장을 모둠원 ${d}명에게 똑같이 나누어 주면 한 명이 몇 장씩 받나요? ${B}장`, q, `${d * q} ÷ ${d} = ${q}장`); }, () => { const d = ri(3, 5), q = ri(14, 24); return snNum(`${S.dataTable(['나눗셈', '몫'], [[`${d * q} ÷ ${d}`, '(가)']])}두 자리 수 나눗셈의 풀이 과정입니다. (가)에 알맞은 수는?${sbox('풀이 과정', [`1단계: 십의 자리와 일의 자리를 차례로 ${d}로 나눕니다.`, `2단계: 검산식 ${d} × (가) = ${d * q}이 성립합니다.`])}${B}`, q, `${q}`); }],
-    ['g322b', () => { const d = ri(4, 8), q = ri(7, 13), r = ri(1, d - 1); return stNum(`${S.groups(Math.min(q, 4), d, r)}구슬 ${d * q + r}개를 한 상자에 ${d}개씩 가득 채워 담으면 남는 구슬은 몇 개인가요? ${B}개`, r, `몫 ${q}, 나머지 ${r}개`); }, () => { const d = ri(5, 8), q = ri(6, 12), r = ri(2, d - 1); return snNum(`${S.dataTable(['식', '검산'], [[`${d * q + r} ÷ ${d}`, `${d} × ${q} + (가) = ${d * q + r}`]])}나눗셈 검산 과정입니다. 빈칸 (가)에 알맞은 나머지는?${sbox('풀이 과정', [`1단계: ${d} × ${q} = ${d * q}입니다.`, `2단계: ${d * q + r} − ${d * q} = (가)입니다.`])}${B}`, r, `${r}`); }],
+    ['g322b', () => { const d = ri(4, 8), q = ri(7, 13), r = ri(1, d - 1); return stNum(`${S.groups('…', d, '?')}구슬 ${d * q + r}개를 한 상자에 ${d}개씩 가득 채워 담으면 남는 구슬은 몇 개인가요? ${B}개`, r, `몫 ${q}, 나머지 ${r}개`); }, () => { const d = ri(5, 8), q = ri(6, 12), r = ri(2, d - 1); return snNum(`${S.dataTable(['식', '검산'], [[`${d * q + r} ÷ ${d}`, `${d} × ${q} + (가) = ${d * q + r}`]])}나눗셈 검산 과정입니다. 빈칸 (가)에 알맞은 나머지는?${sbox('풀이 과정', [`1단계: ${d} × ${q} = ${d * q}입니다.`, `2단계: ${d * q + r} − ${d * q} = (가)입니다.`])}${B}`, r, `${r}`); }],
     ['g322c', () => { const d = ri(3, 6), q = ri(112, 168); return stNum(`${S.dataTable(['전체', '상자 수'], [[d * q + '개', d + '상자']])}농장에서 딴 배 ${d * q}개를 ${d}개의 큰 상자에 똑같이 나누어 담으면 한 상자에 몇 개씩 들어가나요? ${B}개`, q, `${d * q} ÷ ${d} = ${q}개`); }, () => { const d = ri(3, 6), q = ri(105, 155); return snNum(`${S.tape([{ w: 1, label: '(가)' }, { w: 1, label: '…' }], `${d * q} (${d}등분)`)}세 자리 수 나눗셈의 풀이 과정입니다. 몫 (가)는?${sbox('풀이 과정', [`1단계: 백의 자리부터 차례대로 ${d}로 나눕니다.`, `2단계: ${d} × (가) = ${d * q}이 성립합니다.`])}${B}`, q, `${q}`); }],
     ['g323a', () => { const r = ri(5, 13); return stNum(`${S.circle({ mode: 'r', rLabel: r + ' cm' })}반지름이 ${r} cm인 원 모양 시계판의 지름은 몇 cm인가요? ${B} cm`, r * 2, `${r} × 2 = ${r * 2} cm`); }, () => { const r = ri(4, 11); return snNum(`${S.circle({ mode: 'd', dLabel: '(가)' })}원의 성질을 이용해 지름을 구하는 과정입니다. (가)는?${sbox('풀이 과정', [`1단계: 원의 중심에서 원 위까지의 반지름이 ${r} cm입니다.`, '2단계: 지름은 반지름의 2배이므로 (가) cm입니다.'])}${B} cm`, r * 2, `${r * 2} cm`); }],
     ['g323b', () => { const r = ri(4, 10); return stNum(`${S.circle({ mode: 'sqIn', rLabel: r + ' cm' })}가로 ${r * 6} cm, 세로 ${r * 2} cm인 종이에 반지름 ${r} cm인 원을 겹치지 않게 최대 몇 개 그릴 수 있나요? ${B}개`, 3, `지름 ${r * 2} cm → 가로로 3개`); }, () => { const r = ri(5, 12); return snNum(`${S.circle({ mode: 'd', dLabel: (r * 2) + ' cm' })}컴퍼스로 원을 그리는 과정입니다. 벌려야 할 길이 (가)는?${sbox('풀이 과정', [`1단계: 그리려는 원의 지름이 ${r * 2} cm입니다.`, '2단계: 컴퍼스는 반지름만큼 벌려야 하므로 (가) cm입니다.'])}${B} cm`, r, `${r} cm`); }],
@@ -6419,7 +6465,7 @@
     ['g325d', () => { const box = 200, a = ri(14, 24) * 100; return stNum(`${S.scale(4, box + a, `전체 ${box + a}g`)}빈 바구니 무게가 ${box} g일 때 과일만의 무게는 몇 g인가요? ${B} g`, a, `${box + a} − ${box} = ${a} g`); }, () => { const a = ri(15, 25) * 100, b = ri(5, 9) * 100; return snNum(`${S.tape([{ w: b, label: b + 'g' }, { w: a - b, label: '(가)' }], a + 'g')}무게 뺄셈 과정입니다. 남은 무게 (가)는?${sbox('풀이 과정', [`1단계: 전체 무게는 ${a} g입니다.`, `2단계: ${b} g을 쓰고 남은 무게는 (가) g입니다.`])}${B} g`, a - b, `${a - b} g`); }],
     ['g326a', () => { const a = ri(20, 40), b = ri(15, 35), c = ri(10, 30); return stNum(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: c }])}세 마을의 전체 수량은 모두 몇 상자인가요? ${B}상자`, a + b + c, `${a + b + c}상자`); }, () => { const a = ri(2, 5) * 10 + ri(2, 8); return snNum(`${S.dataTable(['큰 그림(10)', '작은 그림(1)'], [[Math.floor(a / 10) + '개', (a % 10) + '개']])}그림그래프를 읽는 과정입니다. 수량 (가)는?${sbox('풀이 과정', [`1단계: 큰 그림 ${Math.floor(a / 10)}개 = ${Math.floor(a / 10) * 10}`, `2단계: 작은 그림 ${a % 10}개를 더하면 (가)입니다.`])}${B}`, a, `${a}`); }],
     ['g326b', () => { const n = ri(3, 7) * 10 + ri(2, 8); return stNum(`${S.dataTable(['수량', '큰 그림(10)', '작은 그림(1)'], [[n + '개', '?', '?']])}${n}개를 나타낼 때 큰 그림과 작은 그림은 모두 합쳐 몇 개 필요한가요? ${B}개`, Math.floor(n / 10) + (n % 10), `${Math.floor(n / 10) + (n % 10)}개`); }, () => { const n = ri(3, 8) * 10 + ri(1, 7); return snNum(`${S.dataTable(['수량', '큰 그림(10)'], [[n + '개', '(가)개']])}그림그래프 그리기 과정입니다. 큰 그림 수 (가)는?${sbox('풀이 과정', [`1단계: ${n}의 십의 자리 숫자를 확인합니다.`, '2단계: 필요한 큰 그림(10)은 (가)개입니다.'])}${B}개`, Math.floor(n / 10), `${Math.floor(n / 10)}개`); }],
-    ['g326c', () => { const a = ri(35, 55), b = ri(15, 30), c = ri(20, 35); return stNum(`${S.avgBars([{ label: '1반', v: a }, { label: '2반', v: b }, { label: '3반', v: c }])}가장 많은 반과 가장 적은 반의 차는 몇 명인가요? ${B}명`, Math.max(a, b, c) - Math.min(a, b, c), `${Math.max(a, b, c) - Math.min(a, b, c)}명`); }, () => { const a = ri(20, 35), b = ri(25, 40), tot = 100; return snNum(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: tot - a - b }])}그래프 해석 과정입니다. 전체가 ${tot}일 때 다의 값 (가)는?${sbox('풀이 과정', [`1단계: 가와 나의 합은 ${a + b}입니다.`, `2단계: ${tot} − ${a + b} = (가)입니다.`])}${B}`, tot - a - b, `${tot - a - b}`); }]
+    ['g326c', () => { const a = ri(35, 55), b = ri(15, 30), c = ri(20, 35); return stNum(`${S.avgBars([{ label: '1반', v: a }, { label: '2반', v: b }, { label: '3반', v: c }])}가장 많은 반과 가장 적은 반의 차는 몇 명인가요? ${B}명`, Math.max(a, b, c) - Math.min(a, b, c), `${Math.max(a, b, c) - Math.min(a, b, c)}명`); }, () => { const a = ri(20, 35), b = ri(25, 40), tot = 100; return snNum(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: tot - a - b, q: true }])}그래프 해석 과정입니다. 전체가 ${tot}일 때 다의 값 (가)는?${sbox('풀이 과정', [`1단계: 가와 나의 합은 ${a + b}입니다.`, `2단계: ${tot} − ${a + b} = (가)입니다.`])}${B}`, tot - a - b, `${tot - a - b}`); }]
   ];
 
   for (const [id, b1, b2] of g32Map) {
@@ -7132,7 +7178,7 @@
       ],
       stT: [
         () => { const s = ri(4, 8); return mkNum(`${S.rect(s * 3 + ' cm', s + ' cm')}한 변이 ${s} cm인 정사각형 3개를 한 줄로 이어 붙여 만든 직사각형의 둘레는 몇 cm인가요? ${B} cm`, s * 8, `(${s * 3} + ${s}) × 2 = ${s * 8} cm`, { story: true }); },
-        () => { const n = ri(3, 6), m = ri(2, 5); return mkNum(`${S.rect('6 cm', '4 cm')}${S.triangle({ kind: 'right' })}책상 위에 정사각형 ${n}개와 직각삼각형 ${m}개가 놓여 있습니다. 이 도형들에 있는 직각은 모두 합쳐 몇 개인가요? ${B}개`, n * 4 + m, `${n} × 4 + ${m} = ${n * 4 + m}개`, { story: true }); }
+        () => { const n = ri(3, 6), m = ri(2, 5); return mkNum(`${S.rect('', '', { square: true })}${S.triangle({ kind: 'right' })}책상 위에 정사각형 ${n}개와 직각삼각형 ${m}개가 놓여 있습니다. 이 도형들에 있는 직각은 모두 합쳐 몇 개인가요? ${B}개`, n * 4 + m, `${n} × 4 + ${m} = ${n * 4 + m}개`, { story: true }); }
       ],
       stBg: [
         () => mkBug(`${S.geoLine('ray', 'ㄱ', 'ㄴ')}반직선 ㄱㄴ과 반직선 ㄴㄱ을 비교한 풀이입니다.`,
@@ -7201,7 +7247,7 @@
         ['사탕', '개', '봉지'], ['쿠키', '개', '접시'], ['색연필', '자루', '통'], ['귤', '개', '상자']
       ].map(([item, u, box]) => () => {
         const d = ri(3, 8), q = ri(4, 9);
-        return mkNum(`${S.groups(Math.min(d, 4), q)}${item} ${d * q}${u}를 ${d}개의 ${box}에 똑같이 나누어 담았습니다. 한 ${box}에 담긴 ${item}은 몇 ${u}인가요? ${B}${u}`, q, `${d * q} ÷ ${d} = ${q}${u}`, { story: true });
+        return mkNum(`${S.groups(d, '?')}${item} ${d * q}${u}를 ${d}개의 ${box}에 똑같이 나누어 담았습니다. 한 ${box}에 담긴 ${item}은 몇 ${u}인가요? ${B}${u}`, q, `${d * q} ÷ ${d} = ${q}${u}`, { story: true });
       }),
       stH: [
         () => { const d = ri(4, 8), q = ri(5, 9), extra = ri(3, 7); return mkNum(`${S.dataTable(['처음 개수', '나누는 인원', '추가'], [[d * q + '개', d + '명', extra + '개']])}딱지 ${d * q}장을 친구 ${d}명이 똑같이 나누어 가진 뒤, 민수가 집에 있던 ${extra}장을 더 보탰습니다. 민수가 가진 딱지는 모두 몇 장인가요? ${B}장`, q + extra, `${d * q} ÷ ${d} + ${extra} = ${q + extra}장`, { story: true }); },
@@ -7250,7 +7296,7 @@
           3, 2, '27 ÷ 3 = 9입니다.', { suneung: true })
       ],
       viB: [
-        () => { const d = ri(3, 7), q = ri(4, 9); return mkNum(`${S.groups(Math.min(d, 4), q)}전체 ${d * q}개를 ${d}묶음으로 나누면 한 묶음은 몇 개인가요? ${B}개`, q, `${q}개`); },
+        () => { const d = ri(3, 7), q = ri(4, 9); return mkNum(`${S.groups(d, '?')}전체 ${d * q}개를 ${d}묶음으로 나누면 한 묶음은 몇 개인가요? ${B}개`, q, `${q}개`); },
         () => { const d = ri(4, 8), q = ri(3, 8); return mkNum(`${S.tape([{ w: 1, label: '?' }, { w: 1, label: '…' }], `${d * q} (${d}칸)`)}테이프 1칸의 값은 얼마인가요? ${B}`, q, `${d * q} ÷ ${d} = ${q}`); },
         () => { const d = ri(3, 9), q = ri(4, 9); return mkNum(`${S.dataTable(['나누어지는 수', '나누는 수'], [[d * q, d]])}표의 두 수로 만든 나눗셈의 몫은? ${B}`, q, `${q}`); }
       ],
@@ -7364,7 +7410,7 @@
       stH: [
         () => { const a = ri(1200, 1800), b = ri(900, 1500); return mkNum(`${S.tape([{ w: a, label: a + ' m' }, { w: b, label: b + ' m' }], '왕복/합계')}공원을 향해 ${a} m 걷고, 다시 도서관까지 ${b} m 걸었습니다. 전체 거리는 1 km보다 몇 m 더 긴가요? ${B} m`, a + b - 1000, `${a + b} − 1000 = ${a + b - 1000} m`, { story: true }); },
         () => { const s1 = ri(35, 50), s2 = ri(25, 45); return mkNum(`${S.dataTable(['1회', '2회'], [['1분 ' + s1 + '초', '1분 ' + s2 + '초']])}달리기 1회 기록이 1분 ${s1}초, 2회 기록이 1분 ${s2}초일 때 두 기록의 합은 모두 몇 초인가요? ${B}초`, 120 + s1 + s2, `120 + ${s1} + ${s2} = ${120 + s1 + s2}초`, { story: true }); },
-        () => { const mm1 = ri(55, 85), mm2 = ri(35, 55); return mkNum(`${S.ruler(6, 5, 0)}길이 ${mm1} mm인 크레파스와 ${mm2} mm인 지우개를 일렬로 놓으면 전체 길이는 몇 mm인가요? ${B} mm`, mm1 + mm2, `${mm1 + mm2} mm`, { story: true }); },
+        () => { const mm1 = ri(55, 85), mm2 = ri(35, 55); return mkNum(`${S.ruler(Math.floor(mm1 / 10), mm1 % 10, 0)}길이 ${mm1} mm인 크레파스와 ${mm2} mm인 지우개를 일렬로 놓으면 전체 길이는 몇 mm인가요? ${B} mm`, mm1 + mm2, `${mm1 + mm2} mm`, { story: true }); },
         () => { const km = 3, used = ri(1250, 2150); return mkNum(`${S.tape([{ w: used, label: used + ' m 이동' }, { w: 3000 - used, label: '남음 ?' }], '3 km')}전체 ${km} km 마라톤 코스 중 ${used} m를 달렸다면 결승선까지 몇 m가 남았나요? ${B} m`, 3000 - used, `3000 − ${used} = ${3000 - used} m`, { story: true }); }
       ],
       stT: [
@@ -7414,7 +7460,7 @@
       ],
       viH: [
         () => { const m1 = ri(15, 35), m2 = ri(20, 40); return mkNum(`${S.clock(1, m1)}1시 ${m1}분에서 ${m2}분 전은 몇 분인가요(0시 또는 1시)? 총 분 단위로 계산해 1시 ${m1}분 + ${m2}분의 합(분)은? ${B}분`, 60 + m1 + m2, `${60 + m1 + m2}분`); },
-        () => { const mm = ri(45, 95); return mkNum(`${S.ruler(5, 0, 0)}10 cm에서 ${mm} mm를 빼면 몇 mm인가요? ${B} mm`, 100 - mm, `${100 - mm} mm`); }
+        () => { const mm = ri(45, 95); return mkNum(`${S.ruler(10, 0, 0)}10 cm에서 ${mm} mm를 빼면 몇 mm인가요? ${B} mm`, 100 - mm, `${100 - mm} mm`); }
       ],
       viT: [
         () => { const a = ri(1500, 2500); return mkNum(`${S.tape([{ w: a, label: a + ' m' }, { w: 4000 - a, label: '?' }], '4 km')}물음표의 길이는 몇 m인가요? ${B} m`, 4000 - a, `${4000 - a} m`); }
@@ -7537,7 +7583,7 @@
       ids: ['g322a', 'g322b', 'g322c'],
       makeStory: (idx) => {
         if (idx === 0) return () => { const d = ri(3, 7), q = ri(14, 28); return mkNum(`${S.tape([{ w: 1, label: '?' }, { w: 1, label: '…' }], `${d * q}개 (${d}상자)`)}과자 ${d * q}개를 ${d}상자에 똑같이 나누어 담으면 한 상자에 몇 개씩 들어가나요? ${B}개`, q, `${q}개`, { story: true }); };
-        if (idx === 1) return () => { const d = ri(5, 8), q = ri(8, 15), r = ri(1, d - 1); return mkNum(`${S.groups(4, d, r)}구슬 ${d * q + r}개를 한 봉지에 ${d}개씩 가득 채워 담으면 남는 구슬은 몇 개인가요? ${B}개`, r, `몫 ${q}, 나머지 ${r}개`, { story: true }); };
+        if (idx === 1) return () => { const d = ri(5, 8), q = ri(8, 15), r = ri(1, d - 1); return mkNum(`${S.groups('…', d, '?')}구슬 ${d * q + r}개를 한 봉지에 ${d}개씩 가득 채워 담으면 남는 구슬은 몇 개인가요? ${B}개`, r, `몫 ${q}, 나머지 ${r}개`, { story: true }); };
         if (idx === 2) return () => { const d = ri(3, 6), q = ri(110, 175); return mkNum(`${S.dataTable(['전체', '상자 수'], [[d * q + '개', d + '상자']])}배 ${d * q}개를 ${d}개의 상자에 똑같이 나누어 담으면 한 상자에 몇 개씩인가요? ${B}개`, q, `${q}개`, { story: true }); };
         return () => { const d = ri(4, 7), q = ri(9, 15), r = ri(2, d - 1); return mkNum(`${S.dataTable(['나누는 수', '몫', '나머지'], [[d, q, r]])}어떤 수를 ${d}로 나누었더니 몫이 ${q}, 나머지가 ${r}이었습니다. 어떤 수는 얼마인가요? ${B}`, d * q + r, `${d} × ${q} + ${r} = ${d * q + r}`, { story: true }); };
       },
@@ -7574,7 +7620,7 @@
     {
       ids: ['g324a', 'g324b', 'g324c', 'g324d'],
       makeStory: (idx) => {
-        if (idx === 0) return () => { const d = pick([4, 5, 6]), k = ri(3, 6), n = ri(2, d - 1); return mkNum(`${S.groups(Math.min(d, 4), k)}구슬 ${d * k}개의 ${fr(n, d)}만큼 친구에게 나누어 주었습니다. 나누어 준 구슬은 몇 개인가요? ${B}개`, k * n, `${d * k} ÷ ${d} × ${n} = ${k * n}개`, { story: true }); };
+        if (idx === 0) return () => { const d = pick([4, 5, 6]), k = ri(3, 6), n = ri(2, d - 1); return mkNum(`${S.groups(d, k)}구슬 ${d * k}개의 ${fr(n, d)}만큼 친구에게 나누어 주었습니다. 나누어 준 구슬은 몇 개인가요? ${B}개`, k * n, `${d * k} ÷ ${d} × ${n} = ${k * n}개`, { story: true }); };
         if (idx === 1) return () => { const d = pick([4, 5, 6]), w = ri(2, 4), n = ri(1, d - 1); return mkFrac(`${S.fracBar(d, n)}대분수 ${w}과 ${fr(n, d)}을 가분수로 나타내면? ${B}`, w * d + n, d, `${fr(w * d + n, d)}`, { story: true }); };
         if (idx === 2) return () => { const d = pick([5, 6, 7]), q = ri(2, 4), r = ri(1, d - 1); return mkNum(`${S.dataTable(['가분수', fr(d * q + r, d)])}가분수 ${fr(d * q + r, d)}을 대분수로 바꿀 때, 자연수 부분과 분자의 합은? ${B}`, q + r, `${q} + ${r} = ${q + r}`, { story: true }); };
         return () => { const d = pick([5, 6, 8]), k = ri(3, 5), n = ri(1, d - 1); return mkNum(`${S.tape([{ w: n, label: `사용 ${n}/${d}` }, { w: d - n, label: '남음 ?' }], `${d * k}개`)}사과 ${d * k}개 중 ${fr(n, d)}을 먹고 남은 사과는 몇 개인가요? ${B}개`, k * (d - n), `${k * (d - n)}개`, { story: true }); };
@@ -7615,7 +7661,7 @@
         if (idx === 0) return () => { const a = ri(20, 40), b = ri(15, 35), c = ri(10, 30); return mkNum(`${S.avgBars([{ label: '사과', v: a }, { label: '배', v: b }, { label: '포도', v: c }])}세 과일의 전체 수량은 모두 몇 상자인가요? ${B}상자`, a + b + c, `${a + b + c}상자`, { story: true }); };
         if (idx === 1) return () => { const n = ri(3, 8) * 10 + ri(2, 7); return mkNum(`${S.dataTable(['큰 그림(10)', '작은 그림(1)'], [[Math.floor(n / 10) + '개', (n % 10) + '개']])}그림그래프에서 큰 그림은 10개, 작은 그림은 1개를 나타냅니다. 이 마을의 전체 수량은 몇 개인가요? ${B}개`, n, `${n}개`, { story: true }); };
         if (idx === 2) return () => { const a = ri(35, 55), b = ri(15, 28), c = ri(20, 34); return mkNum(`${S.avgBars([{ label: '1반', v: a }, { label: '2반', v: b }, { label: '3반', v: c }])}가장 많은 반과 가장 적은 반의 차는 몇 명인가요? ${B}명`, Math.max(a, b, c) - Math.min(a, b, c), `${Math.max(a, b, c) - Math.min(a, b, c)}명`, { story: true }); };
-        return () => { const tot = 100, a = ri(25, 40), b = ri(20, 35); return mkNum(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: tot - a - b }])}전체 ${tot}명 중 가(${a}명)와 나(${b}명)를 제외한 다는 몇 명인가요? ${B}명`, tot - a - b, `${tot - a - b}명`, { story: true }); };
+        return () => { const tot = 100, a = ri(25, 40), b = ri(20, 35); return mkNum(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: tot - a - b, q: true }])}전체 ${tot}명 중 가(${a}명)와 나(${b}명)를 제외한 다는 몇 명인가요? ${B}명`, tot - a - b, `${tot - a - b}명`, { story: true }); };
       },
       makeSuneung: (idx) => {
         if (idx === 0) return () => { const n = ri(4, 8) * 10 + ri(1, 8); return mkNum(tag + `${S.dataTable(['수량', n + '개'])}그림그래프에 필요한 그림 수를 구하는 과정입니다. 전체 그림 수 (가)는?${sbox('풀이 과정', [`1단계: 큰 그림(10)은 ${Math.floor(n / 10)}개, 작은 그림(1)은 ${n % 10}개 필요합니다.`, '2단계: 두 개수를 더하면 모두 (가)개입니다.'])}${B}개`, Math.floor(n / 10) + (n % 10), `${Math.floor(n / 10) + (n % 10)}개`, { suneung: true }); };
@@ -7781,7 +7827,7 @@
         if (i === 0) return () => { const a = ri(15, 30), b = ri(18, 32), c = ri(12, 26); return mkNum(`${S.avgBars([{ label: '축구', v: a }, { label: '농구', v: b }, { label: '배드민턴', v: c }])}세 종목을 선택한 학생은 모두 몇 명인가요? ${B}명`, a + b + c, `${a + b + c}명`, { story: true }); };
         if (i === 1) return () => { const step = 5, a = ri(4, 9) * step; return mkNum(`${S.avgBars([{ label: '1반', v: a }, { label: '2반', v: a - 10 }])}눈금 한 칸이 ${step}명일 때, 1반(${a}명)의 막대는 몇 칸인가요? ${B}칸`, a / step, `${a / step}칸`, { story: true }); };
         if (i === 2) return () => { const a = ri(25, 45), b = ri(10, 22), c = ri(18, 35); return mkNum(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: c }])}가장 긴 막대와 가장 짧은 막대의 값의 차는? ${B}`, Math.max(a, b, c) - Math.min(a, b, c), `${Math.max(a, b, c) - Math.min(a, b, c)}`, { story: true }); };
-        return () => { const tot = 100, a = ri(25, 38), b = ri(22, 34); return mkNum(`${S.avgBars([{ label: 'A', v: a }, { label: 'B', v: b }, { label: 'C', v: tot - a - b }])}전체 ${tot}명 중 C 항목의 학생 수는 몇 명인가요? ${B}명`, tot - a - b, `${tot - a - b}명`, { story: true }); };
+        return () => { const tot = 100, a = ri(25, 38), b = ri(22, 34); return mkNum(`${S.avgBars([{ label: 'A', v: a }, { label: 'B', v: b }, { label: 'C', v: tot - a - b, q: true }])}전체 ${tot}명 중 C 항목의 학생 수는 몇 명인가요? ${B}명`, tot - a - b, `${tot - a - b}명`, { story: true }); };
       },
       i => {
         if (i === 0) return () => { const step = 4, a = ri(5, 9) * step, b = ri(3, 7) * step; return mkNum(tag + `${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }])}막대그래프 눈금 칸 수 합 풀이 과정입니다. (가)는?${sbox('풀이 과정', [`1단계: 두 항목의 합은 ${a + b}입니다.`, `2단계: 눈금 한 칸이 ${step}이므로 ${a + b} ÷ ${step} = (가)칸입니다.`])}${B}칸`, (a + b) / step, `${(a + b) / step}칸`, { suneung: true }); };
@@ -8040,7 +8086,7 @@
         if (i === 0) return () => { const k = ri(3, 8); return mkNum(`${S.fracBar(7, 4)}${fr(4, 7)}과 크기가 같은 분수 중 분모와 분자의 합이 ${11 * k}인 분수의 분자는? ${B}`, 4 * k, `${4 * k}`, { story: true }); };
         if (i === 1) return () => { const d = 20, n = pick([3, 7, 9, 11, 13, 17]); return mkNum(`${S.numberLine(0, 1, 10, { labels: [{ v: 0, text: '0' }, { v: 1, text: '1' }], marks: [{ v: n / d, label: `${n}/${d}` }] })}${fr(n, d)}을 소수로 나타내면? ${B}`, n / d, `${n / d}`, { story: true }); };
         if (i === 2) return () => mkFrac(`${S.dataTable(['민수', fr(5, 6), '지혜', fr(3, 4)])}두 분수 ${fr(5, 6)}와 ${fr(3, 4)}를 통분해 차를 구하면? ${B}`, 1, 12, `${fr(10, 12)} − ${fr(9, 12)} = ${fr(1, 12)}`, { story: true });
-        return () => { const g = ri(3, 7); return mkFrac(`${S.fracBar(5, 3)}${fr(3 * g, 5 * g)}을 기약분수로 약분하면? ${B}`, 3, 5, `${fr(3, 5)}`, { story: true }); };
+        return () => { const g = ri(3, 7); return mkFrac(`${S.fracBar(5 * g, 3 * g)}${fr(3 * g, 5 * g)}을 기약분수로 약분하면? ${B}`, 3, 5, `${fr(3, 5)}`, { story: true }); };
       },
       i => {
         if (i === 0) return () => { const k = ri(4, 8); return mkNum(tag + `${S.fracBar(5, 2)}크기가 같은 분수 풀이 과정입니다. 분자 (가)는?${sbox('풀이 과정', [`1단계: ${fr(2, 5)}의 분모와 분자에 똑같이 ${k}를 곱합니다.`, `2단계: 분모가 ${5 * k}일 때 분자는 (가)가 됩니다.`])}${B}`, 2 * k, `2 × ${k} = ${2 * k}`, { suneung: true }); };
@@ -8135,7 +8181,7 @@
       i => {
         if (i === 0) return () => { const s = ri(12, 24); return mkNum(tag + `${S.symmetry('line')}선대칭도형 넓이 풀이 과정입니다. 전체 넓이 (가)는?${sbox('풀이 과정', [`1단계: 대칭축 한쪽 넓이가 ${s} cm²입니다.`, '2단계: 양쪽이 합동이므로 전체 넓이는 2배인 (가) cm²입니다.'])}${B} cm²`, s * 2, `${s * 2} cm²`, { suneung: true }); };
         if (i === 1) return () => mkChoice(tag + `${S.symmetry('point')}선대칭·점대칭도형 〈보기〉 중 옳은 것을 모두 고른 것은?${sbox('보기', ['ㄱ. 직사각형, 마름모, 정사각형은 모두 선대칭이자 점대칭도형입니다.', 'ㄴ. 정삼각형은 선대칭도형이지만 점대칭도형은 아닙니다.', 'ㄷ. 점대칭도형은 180° 돌리면 완전히 겹칩니다.'])}`, ['ㄱ', 'ㄱ, ㄴ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, 'ㄱ, ㄴ, ㄷ 모두 옳습니다.', { suneung: true });
-        if (i === 2) return () => { const p = ri(6, 11) * 4; return mkNum(tag + `${S.symmetry('point', { top: '9 cm' })}다음 〈조건〉을 만족시키는 점대칭 직사각형의 세로 길이는?${sbox('조건', [`(가) 둘레가 ${p} cm입니다.`, `(나) 가로가 ${p / 4 + 2} cm입니다.`, '(다) 세로 = (둘레 ÷ 2) − 가로입니다.'])}${B} cm`, p / 4 - 2, `${p / 4 - 2} cm`, { suneung: true }); };
+        if (i === 2) return () => { const p = ri(6, 11) * 4; return mkNum(tag + `${S.symmetry('point', { top: `${p / 4 + 2} cm`, rect: true })}다음 〈조건〉을 만족시키는 점대칭 직사각형의 세로 길이는?${sbox('조건', [`(가) 둘레가 ${p} cm입니다.`, `(나) 가로가 ${p / 4 + 2} cm입니다.`, '(다) 세로 = (둘레 ÷ 2) − 가로입니다.'])}${B} cm`, p / 4 - 2, `${p / 4 - 2} cm`, { suneung: true }); };
         return () => mkBug(tag + `${S.quad('para', { base: '9 cm', side: '5 cm' })}평행사변형의 대칭성에 대한 두 학생의 대화입니다.`,
           ['민수: 평행사변형은 대각선 교점으로 180° 돌리면 겹치므로 점대칭도형입니다.', '지혜: 대각선을 따라 접어도 완전히 겹치므로 선대칭도형입니다.', '민수: 일반 평행사변형은 접었을 때 꼭짓점이 맞지 않습니다.', '결론: 지혜의 말이 맞습니다.'],
           ['180° 회전이 틀렸습니다.', '일반 평행사변형은 선대칭도형이 아니므로 민수가 맞습니다.', '점대칭도형이 아닙니다.'],
@@ -8609,7 +8655,7 @@
   function build3Unit(kindKey) {
     if (kindKey === 'div1') return {
       st: [
-        () => { const d = ri(3, 8), q = ri(4, 9); return mkNum(`${S.groups(Math.min(d, 4), q)}초콜릿 ${d * q}개를 친구 ${d}명에게 똑같이 나누어 주면 한 명이 몇 개씩 받나요? ${B}개`, q, `${d * q} ÷ ${d} = ${q}개`, { story: true }); },
+        () => { const d = ri(3, 8), q = ri(4, 9); return mkNum(`${S.groups(d, '?')}초콜릿 ${d * q}개를 친구 ${d}명에게 똑같이 나누어 주면 한 명이 몇 개씩 받나요? ${B}개`, q, `${d * q} ÷ ${d} = ${q}개`, { story: true }); },
         () => { const d = ri(4, 9), q = ri(4, 8); return mkNum(`${S.tape([{ w: 1, label: '?' }, { w: 1, label: '…' }], `${d * q} cm (${d}등분)`)}색테이프 ${d * q} cm를 ${d}도막으로 똑같이 자르면 한 도막은 몇 cm인가요? ${B} cm`, q, `${q} cm`, { story: true }); },
         () => { const d = ri(4, 8), q = ri(5, 9); return mkNum(`${S.dataTable(['전체', '1일 양'], [[d * q + '쪽', d + '쪽']])}동화책 ${d * q}쪽을 매일 ${d}쪽씩 읽으면 며칠 만에 다 읽나요? ${B}일`, q, `${q}일`, { story: true }); },
         () => { const d = ri(4, 8), q = ri(5, 9), add = ri(3, 7); return mkNum(`${S.dataTable(['전체', '인원', '추가'], [[d * q + '장', d + '명', add + '장']])}색종이 ${d * q}장을 ${d}명이 똑같이 나눈 뒤 지수가 ${add}장을 더 받았습니다. 지수가 가진 색종이는 몇 장인가요? ${B}장`, q + add, `${q} + ${add} = ${q + add}장`, { story: true }); },
@@ -8635,7 +8681,7 @@
           3, 2, '45 ÷ 5 = 9입니다.', { suneung: true })
       ],
       vi: [
-        () => { const d = ri(3, 8), q = ri(4, 9); return mkNum(`${S.groups(Math.min(d, 4), q)}전체 ${d * q}개를 ${d}묶음으로 나누면 한 묶음은? ${B}개`, q, `${q}개`); },
+        () => { const d = ri(3, 8), q = ri(4, 9); return mkNum(`${S.groups(d, '?')}전체 ${d * q}개를 ${d}묶음으로 나누면 한 묶음은? ${B}개`, q, `${q}개`); },
         () => { const d = ri(4, 8), q = ri(5, 9); return mkNum(`${S.tape([{ w: 1, label: '?' }, { w: 1, label: '…' }], `${d * q} (${d}칸)`)}테이프 2칸의 합은? ${B}`, q * 2, `${q * 2}`); },
         () => { const d = ri(4, 9), q = ri(4, 9); return mkNum(`${S.dataTable(['나누는 수', d, '몫', q])}나누어지는 수는? ${B}`, d * q, `${d * q}`); },
         () => { const q = ri(5, 9); return mkNum(`${S.dataTable(['가', `${q * 5} ÷ 5`, '나', `${q * 8} ÷ 8`])}두 몫의 곱은? ${B}`, q * q, `${q * q}`); }
@@ -8720,7 +8766,7 @@
       st: [
         () => { const d = pick([6, 8, 10]), a = ri(1, d - 2); return mkFrac(`${S.fracBar(d, a)}피자 ${d}조각 중 ${a}조각을 먹고 남은 양은 전체의 얼마인가요? ${B}`, d - a, d, `${fr(d - a, d)}`, { story: true }); },
         () => { const n = ri(12, 36); return mkNum(`${S.numberLine(0, 4, 4, { labels: [{ v: 0, text: '0' }, { v: 2, text: '2' }, { v: 4, text: '4' }] })}0.1이 ${n}개인 소수는 얼마인가요? ${B}`, n / 10, `${(n / 10).toFixed(1)}`, { story: true }); },
-        () => { const d = pick([4, 5, 6]), k = ri(3, 6), n = ri(2, d - 1); return mkNum(`${S.groups(Math.min(d, 4), k)}구슬 ${d * k}개의 ${fr(n, d)}은 몇 개인가요? ${B}개`, k * n, `${k * n}개`, { story: true }); },
+        () => { const d = pick([4, 5, 6]), k = ri(3, 6), n = ri(2, d - 1); return mkNum(`${S.groups(d, k)}구슬 ${d * k}개의 ${fr(n, d)}은 몇 개인가요? ${B}개`, k * n, `${k * n}개`, { story: true }); },
         () => { const d = pick([4, 5, 6]), w = ri(2, 4), n = ri(1, d - 1); return mkFrac(`${S.fracBar(d, n)}대분수 ${w}과 ${fr(n, d)}을 가분수로 나타내면? ${B}`, w * d + n, d, `${fr(w * d + n, d)}`, { story: true }); },
         () => { const w = ri(2, 6), d = ri(1, 9); return mkNum(`${S.ruler(w, d, 0)}${w} cm ${d} mm를 cm 단위의 소수로 쓰면? ${B} cm`, Number(`${w}.${d}`), `${w}.${d} cm`, { story: true }); },
         () => { const d = pick([5, 6, 8]), k = ri(3, 5), n = ri(1, d - 1); return mkNum(`${S.tape([{ w: n, label: `사용 ${n}/${d}` }, { w: d - n, label: '남음 ?' }], `${d * k}개`)}사과 ${d * k}개 중 ${fr(n, d)}을 먹고 남은 사과는 몇 개인가요? ${B}개`, k * (d - n), `${k * (d - n)}개`, { story: true }); },
@@ -8754,7 +8800,7 @@
     if (kindKey === 'div2') return {
       st: [
         () => { const d = ri(3, 7), q = ri(14, 28); return mkNum(`${S.tape([{ w: 1, label: '?' }, { w: 1, label: '…' }], `${d * q}개 (${d}상자)`)}과자 ${d * q}개를 ${d}상자에 똑같이 나누면 한 상자에 몇 개인가요? ${B}개`, q, `${q}개`, { story: true }); },
-        () => { const d = ri(5, 8), q = ri(8, 14), r = ri(1, d - 1); return mkNum(`${S.groups(4, d, r)}구슬 ${d * q + r}개를 ${d}개씩 담고 남는 구슬은 몇 개인가요? ${B}개`, r, `몫 ${q}, 나머지 ${r}개`, { story: true }); },
+        () => { const d = ri(5, 8), q = ri(8, 14), r = ri(1, d - 1); return mkNum(`${S.groups('…', d, '?')}구슬 ${d * q + r}개를 ${d}개씩 담고 남는 구슬은 몇 개인가요? ${B}개`, r, `몫 ${q}, 나머지 ${r}개`, { story: true }); },
         () => { const d = ri(3, 6), q = ri(110, 170); return mkNum(`${S.dataTable(['전체', d * q + '개', '상자', d + '개'])}배 ${d * q}개를 ${d}상자에 나누면 한 상자에 몇 개인가요? ${B}개`, q, `${q}개`, { story: true }); },
         () => { const d = ri(4, 7), q = ri(9, 15), r = ri(2, d - 1); return mkNum(`${S.dataTable(['나누는 수', d, '몫', q, '나머지', r])}어떤 수를 ${d}로 나눈 몫이 ${q}, 나머지가 ${r}일 때 어떤 수는? ${B}`, d * q + r, `${d * q + r}`, { story: true }); },
         () => { const d = ri(4, 7), q = ri(12, 22), r = ri(1, d - 1); return mkNum(`${S.tape([{ w: 4, label: `${d}명씩` }, { w: 1, label: `남음 ${r}` }], `${d * q + r}명`)}학생 ${d * q + r}명이 ${d}명씩 모두 타려면 최소 몇 대가 필요한가요? ${B}대`, q + 1, `${q + 1}대`, { story: true }); },
@@ -8780,7 +8826,7 @@
       ],
       vi: [
         () => { const d = ri(3, 6), q = ri(14, 24); return mkNum(`${S.tape([{ w: 1, label: '?' }, { w: 1, label: '…' }], `${d * q} (${d}등분)`)}한 칸의 값은? ${B}`, q, `${q}`); },
-        () => { const d = ri(4, 8), q = ri(7, 13), r = ri(1, d - 1); return mkNum(`${S.groups(4, d, r)}${d * q + r} ÷ ${d}의 나머지는? ${B}`, r, `${r}`); },
+        () => { const d = ri(4, 8), q = ri(7, 13), r = ri(1, d - 1); return mkNum(`${S.groups('…', d, '?')}${d * q + r} ÷ ${d}의 나머지는? ${B}`, r, `${r}`); },
         () => { const d = ri(3, 6), q = ri(105, 145); return mkNum(`${S.dataTable(['나누어지는 수', d * q, '나누는 수', d])}몫은? ${B}`, q, `${q}`); },
         () => { const d = ri(4, 7), q = ri(12, 19), r = ri(2, d - 1); return mkNum(`${S.dataTable(['나누는 수', d, '몫', q, '나머지', r])}나누어지는 수는? ${B}`, d * q + r, `${d * q + r}`); }
       ]
@@ -8862,7 +8908,7 @@
         () => { const a = ri(20, 40), b = ri(15, 35), c = ri(12, 30); return mkNum(`${S.avgBars([{ label: '사과', v: a }, { label: '배', v: b }, { label: '포도', v: c }])}세 과일의 전체 수량은 몇 상자인가요? ${B}상자`, a + b + c, `${a + b + c}상자`, { story: true }); },
         () => { const n = ri(3, 8) * 10 + ri(2, 7); return mkNum(`${S.dataTable(['큰 그림(10)', Math.floor(n / 10) + '개', '작은 그림(1)', (n % 10) + '개'])}그림그래프가 나타내는 전체 수량은? ${B}개`, n, `${n}개`, { story: true }); },
         () => { const a = ri(35, 55), b = ri(15, 28), c = ri(20, 34); return mkNum(`${S.avgBars([{ label: '1반', v: a }, { label: '2반', v: b }, { label: '3반', v: c }])}가장 많은 반과 가장 적은 반의 차는 몇 명인가요? ${B}명`, Math.max(a, b, c) - Math.min(a, b, c), `${Math.max(a, b, c) - Math.min(a, b, c)}명`, { story: true }); },
-        () => { const tot = 100, a = ri(25, 38), b = ri(22, 34); return mkNum(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: tot - a - b }])}전체 ${tot}명 중 다 항목은 몇 명인가요? ${B}명`, tot - a - b, `${tot - a - b}명`, { story: true }); },
+        () => { const tot = 100, a = ri(25, 38), b = ri(22, 34); return mkNum(`${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: tot - a - b, q: true }])}전체 ${tot}명 중 다 항목은 몇 명인가요? ${B}명`, tot - a - b, `${tot - a - b}명`, { story: true }); },
         () => { const n = ri(3, 7) * 10 + ri(2, 8); return mkNum(`${S.dataTable(['수량', n + '개', '큰 그림(10)', '?'])}${n}개를 나타낼 때 필요한 큰 그림과 작은 그림의 합은? ${B}개`, Math.floor(n / 10) + (n % 10), `${Math.floor(n / 10) + (n % 10)}개`, { story: true }); },
         () => { const a = ri(25, 40), b = ri(15, 25); return mkNum(`${S.avgBars([{ label: '남학생', v: a }, { label: '여학생', v: b }])}남학생과 여학생의 차는 몇 명인가요? ${B}명`, a - b, `${a - b}명`, { story: true }); },
         () => { const a = ri(20, 30), b = a + 10, c = a + 20; return mkNum(`${S.avgBars([{ label: '월', v: a }, { label: '화', v: b }, { label: '수', v: c }])}3일간 총합은 얼마인가요? ${B}`, a + b + c, `${a + b + c}`, { story: true }); },
@@ -8870,7 +8916,7 @@
       ],
       sn: [
         () => { const n = ri(4, 8) * 10 + ri(1, 8); return mkNum(tag + `${S.dataTable(['수량', n + '개'])}그림그래프 그림 수 풀이 과정입니다. 합 (가)는?${sbox('풀이 과정', [`1단계: 큰 그림(10)은 ${Math.floor(n / 10)}개, 작은 그림(1)은 ${n % 10}개입니다.`, '2단계: 두 개수를 더하면 (가)개입니다.'])}${B}개`, Math.floor(n / 10) + (n % 10), `${Math.floor(n / 10) + (n % 10)}개`, { suneung: true }); },
-        () => { const a = ri(20, 35), b = ri(25, 40), tot = 100; return mkNum(tag + `${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: tot - a - b }])}그래프 해석 대화입니다. 빈칸 (가)는?${sbox('학생들의 대화', [`민수: 전체 ${tot}명 중 가와 나를 합하면 ${a + b}명이야.`, '지혜: 그러면 다는 (가)명이 되겠네!'])}${B}명`, tot - a - b, `${tot - a - b}명`, { suneung: true }); },
+        () => { const a = ri(20, 35), b = ri(25, 40), tot = 100; return mkNum(tag + `${S.avgBars([{ label: '가', v: a }, { label: '나', v: b }, { label: '다', v: tot - a - b, q: true }])}그래프 해석 대화입니다. 빈칸 (가)는?${sbox('학생들의 대화', [`민수: 전체 ${tot}명 중 가와 나를 합하면 ${a + b}명이야.`, '지혜: 그러면 다는 (가)명이 되겠네!'])}${B}명`, tot - a - b, `${tot - a - b}명`, { suneung: true }); },
         () => mkChoice(tag + `${S.avgBars([{ label: '가', v: 30 }, { label: '나', v: 45 }, { label: '다', v: 25 }])}자료 해석 〈보기〉 중 옳은 것을 모두 고른 것은?${sbox('보기', ['ㄱ. 나가 45로 가장 많습니다.', 'ㄴ. 나와 다의 차는 20입니다.', 'ㄷ. 세 항목의 합계는 100입니다.'])}`, ['ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, 'ㄱ, ㄴ, ㄷ 모두 옳습니다.', { suneung: true }),
         () => mkChoice(tag + `${S.dataTable(['큰 그림(10)', '5개', '작은 그림(1)', '4개'])}그림그래프에 대한 〈보기〉 중 옳은 것을 모두 고른 것은?${sbox('보기', ['ㄱ. 큰 그림 5개는 50을 나타냅니다.', 'ㄴ. 전체 수량은 54입니다.', 'ㄷ. 수량을 한눈에 비교하기 편리합니다.'])}`, ['ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, 'ㄱ, ㄴ, ㄷ 모두 옳습니다.', { suneung: true }),
         () => { const a = ri(22, 34), b = ri(18, 28); return mkNum(tag + `${S.avgBars([{ label: '찬성', v: a }, { label: '반대', v: b }])}다음 〈조건〉을 만족하는 전체 조사 인원은?${sbox('조건', [`(가) 찬성은 ${a}명, 반대는 ${b}명입니다.`, '(나) 모든 학생이 한 번씩만 응답했습니다.'])}${B}명`, a + b, `${a + b}명`, { suneung: true }); },
@@ -9233,12 +9279,12 @@
         3, 1, '3과 2분의 1입니다.', { suneung: true })
     ],
     [['g523a', 'g523b', 'g523c'],
-      () => { const a = ri(6, 12), b = ri(5, 10); return mkNum(`${S.symmetry('line', { left: a + ' cm', right: a + ' cm' })}선대칭도형의 전체 둘레는 몇 cm인가요? ${B} cm`, 2 * (a + b), `${2 * (a + b)} cm`, { story: true }); },
+      () => { const a = ri(6, 12), b = ri(5, 10); return mkNum(`${S.symmetry('line', { left: a + ' cm', right: a + ' cm' })}선대칭도형의 한쪽 테두리 합이 ${a + b} cm일 때 전체 둘레는 몇 cm인가요? ${B} cm`, 2 * (a + b), `${2 * (a + b)} cm`, { story: true }); },
       () => { const a = ri(50, 75), b = ri(45, 70); return mkNum(`${S.triangle({ kind: 'iso', angA: '?', angB: a + '°', angC: b + '°' })}합동인 삼각형의 나머지 한 각은? ${B}°`, 180 - a - b, `${180 - a - b}°`, { story: true }); },
       () => { const n = pick([4, 6, 8]); return mkNum(`${S.polygon(n, false)}정${n}각형의 대칭축은 몇 개인가요? ${B}개`, n, `${n}개`, { story: true }); },
       () => { const s = ri(12, 24); return mkNum(tag + `${S.symmetry('line')}선대칭도형 넓이 과정입니다. 전체 넓이 (가)는?${sbox('풀이 과정', [`1단계: 대칭축 한쪽 넓이가 ${s} cm²입니다.`, '2단계: 양쪽이 합동이므로 전체 넓이는 (가) cm²입니다.'])}${B} cm²`, s * 2, `${s * 2} cm²`, { suneung: true }); },
       () => mkChoice(tag + `${S.symmetry('point')}대칭도형 〈보기〉 중 옳은 것을 모두 고른 것은?${sbox('보기', ['ㄱ. 정사각형은 선대칭이자 점대칭도형입니다.', 'ㄴ. 정삼각형은 점대칭도형은 아닙니다.', 'ㄷ. 점대칭도형은 180° 돌리면 완전히 겹칩니다.'])}`, ['ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, 'ㄱ, ㄴ, ㄷ 모두 옳습니다.', { suneung: true }),
-      () => { const p = ri(6, 11) * 4; return mkNum(tag + `${S.symmetry('point', { top: '9 cm' })}다음 〈조건〉을 만족하는 직사각형의 세로는?${sbox('조건', [`(가) 둘레가 ${p} cm입니다.`, `(나) 가로의 길이가 ${p / 4 + 2} cm입니다.`])}${B} cm`, p / 4 - 2, `${p / 4 - 2} cm`, { suneung: true }); },
+      () => { const p = ri(6, 11) * 4; return mkNum(tag + `${S.symmetry('point', { top: `${p / 4 + 2} cm`, rect: true })}다음 〈조건〉을 만족하는 직사각형의 세로는?${sbox('조건', [`(가) 둘레가 ${p} cm입니다.`, `(나) 가로의 길이가 ${p / 4 + 2} cm입니다.`])}${B} cm`, p / 4 - 2, `${p / 4 - 2} cm`, { suneung: true }); },
       () => mkBug(tag + `${S.quad('para', { base: '9 cm', side: '5 cm' })}평행사변형 대칭성 대화입니다.`,
         ['민수: 평행사변형은 점대칭도형입니다.', '지혜: 대각선으로 접으면 겹치므로 선대칭도형이기도 합니다.', '민수: 일반 평행사변형은 접었을 때 꼭짓점이 맞지 않습니다.', '결론: 지혜의 말이 맞습니다.'],
         ['180° 회전이 틀렸습니다.', '일반 평행사변형은 선대칭도형이 아니므로 민수가 맞습니다.', '점대칭이 아닙니다.'],
@@ -9557,7 +9603,7 @@
     () => { const d = ri(6, 9), q1 = ri(5, 8), q2 = ri(3, 6); return stNum(`${S.dataTable(['간식', '딸기 우유', '초코 우유'], [['개수', d * q1 + '개', d * q2 + '개']])}체험학습 간식으로 딸기 우유 ${d * q1}개와 초코 우유 ${d * q2}개를 ${d}개의 모둠에 각각 남김없이 똑같이 나누어 주었습니다. 한 모둠이 받은 우유는 모두 합쳐 몇 개인가요? ${B}개`, q1 + q2, `한 모둠당 ${q1} + ${q2} = ${q1 + q2}개입니다.`); },
     () => { const cuts = ri(4, 7), q = ri(5, 9); return stNum(`${S.tape([{ w: 1, label: '?' }, { w: 1, label: '…' }], `전체 ${(cuts + 1) * q} m (가위질 ${cuts}번)`)}길이가 ${(cuts + 1) * q} m인 긴 리본을 한 줄로 곧게 펴 놓고 일정한 간격으로 가위질을 ${cuts}번 하여 똑같은 길이의 도막들로 나누었습니다. 만들어진 리본 한 도막의 길이는 몇 m인가요? ${B} m`, q, `${cuts}번 자르면 ${cuts + 1}도막이 되므로 ${(cuts + 1) * q} ÷ ${cuts + 1} = ${q} m입니다.`); },
     () => { const a = ri(4, 8), b = ri(6, 9); return stNum(`${S.dataTable(['원래 식', `□ ÷ ${a}`, '잘못한 식', `□ − ${a} = ${a * b - a}`])}어떤 자연수를 ${a}로 나누어야 할 것을 잘못하여 ${a}를 뺐더니 ${a * b - a}가 되었습니다. 바르게 나누었을 때의 몫은 얼마인가요? ${B}`, b, `어떤 수는 ${a * b}이므로 ${a * b} ÷ ${a} = ${b}입니다.`); },
-    () => { const d = ri(5, 8), q = ri(6, 9); return snNum(`${S.groups(4, q)}모둠 활동 대화를 읽고 처음 준비한 구슬 수를 구하세요.${sbox('학생들의 대화', [`민수: 처음 구슬을 ${d}명이 남김없이 똑같이 나누어 가졌어.`, `지혜: 내가 받은 구슬에서 2개를 동생에게 주었더니 ${q - 2}개가 남았어.`, '도윤: 지혜가 처음 받은 개수에 인원수를 곱하면 처음 구슬 수가 나오네!'], 'chat')}${B}개`, d * q, `1인당 ${q}개이므로 처음 구슬은 ${d * q}개입니다.`); },
+    () => { const d = ri(5, 8), q = ri(6, 9); return snNum(`${S.groups(d, '?')}모둠 활동 대화를 읽고 처음 준비한 구슬 수를 구하세요.${sbox('학생들의 대화', [`민수: 처음 구슬을 ${d}명이 남김없이 똑같이 나누어 가졌어.`, `지혜: 내가 받은 구슬에서 2개를 동생에게 주었더니 ${q - 2}개가 남았어.`, '도윤: 지혜가 처음 받은 개수에 인원수를 곱하면 처음 구슬 수가 나오네!'], 'chat')}${B}개`, d * q, `1인당 ${q}개이므로 처음 구슬은 ${d * q}개입니다.`); },
     () => snChoice(`${S.dataTable(['나눗셈', '36 ÷ 4, 36 ÷ 6, 36 ÷ 9'])}36을 여러 수로 나누는 규칙 〈보기〉 중 옳은 것을 모두 고른 것은?${sbox('보기', ['ㄱ. 36 ÷ 4의 몫은 9이고 36 ÷ 9의 몫은 4입니다.', 'ㄴ. 나누어지는 수가 같을 때 나누는 수가 커지면 몫은 작아집니다.', 'ㄷ. 세 나눗셈식의 몫의 합은 19입니다.'])}`, ['ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, '9 + 6 + 4 = 19로 모두 참입니다.'),
     () => snNum(`${S.dataTable(['단서', '두 자리 자연수 □'])}다음 〈조건〉을 모두 만족하는 자연수 □를 구하세요.${sbox('조건', ['(가) □는 6으로도 나누어떨어지고 8로도 나누어떨어집니다.', '(나) □ ÷ 6의 몫과 □ ÷ 8의 몫을 더하면 14입니다.'])}${B}`, 48, '48 ÷ 6 = 8, 48 ÷ 8 = 6으로 합이 14가 되므로 48입니다.'),
     () => snBug(`${S.groups(4, 8)}사탕 32개를 나누어 주는 풀이입니다.`, ['32 ÷ 4 = 8이므로 4명에게 나누면 1명당 8개입니다.', '8명에게 나누면 1명당 4개입니다.', '나누는 인원이 2배가 되면 1명당 개수는 절반이 됩니다.', '따라서 16명에게 나누면 1명당 16개입니다.'], ['32 ÷ 4가 틀렸습니다.', '절반 설명이 틀렸습니다.', '32 ÷ 16 = 2개입니다.'], 3, 2, '32 ÷ 16 = 2개입니다.'),
@@ -9615,7 +9661,7 @@
 
   // 3-2-2 나눗셈
   unit(['g322a', 'g322b', 'g322c'],
-    () => { const d = ri(5, 8), q = ri(12, 18), r = ri(2, d - 1); return stNum(`${S.groups(4, d, r)}수확한 방울토마토 ${d * q + r}개를 한 팩에 ${d}개씩 가득 담아 판매하려고 합니다. 남은 토마토에 몇 개를 더 보태야 한 팩을 더 가득 채울 수 있나요? ${B}개`, d - r, `나머지가 ${r}개이므로 ${d} − ${r} = ${d - r}개가 더 필요합니다.`); },
+    () => { const d = ri(5, 8), q = ri(12, 18), r = ri(2, d - 1); return stNum(`${S.groups('…', d, '?')}수확한 방울토마토 ${d * q + r}개를 한 팩에 ${d}개씩 가득 담아 판매하려고 합니다. 남은 토마토에 몇 개를 더 보태야 한 팩을 더 가득 채울 수 있나요? ${B}개`, d - r, `나머지가 ${r}개이므로 ${d} − ${r} = ${d - r}개가 더 필요합니다.`); },
     () => { const d = ri(6, 8), q = ri(14, 22), r = ri(1, d - 1); return stNum(`${S.tape([{ w: 4, label: `${d}명씩 ${q}모둠` }, { w: 1, label: `남음 ${r}명` }], `전체 ${d * q + r}명`)}전교생 ${d * q + r}명이 한 테이블에 ${d}명씩 앉아 급식을 먹으려고 합니다. 모든 학생이 자리에 앉으려면 테이블은 최소 몇 개가 필요한가요? ${B}개`, q + 1, `몫이 ${q}이고 ${r}명이 남으므로 테이블은 ${q + 1}개 필요합니다.`); },
     () => { const d = ri(4, 7), q = ri(115, 165); return stNum(`${S.dataTable(['전체 길이', d * q + ' cm', '상자 수', d + '개'])}길이가 ${d * q} cm인 포장 테이프를 남김없이 똑같이 나누어 ${d}개의 선물 상자를 묶었습니다. 상자 2개를 묶는 데 사용한 테이프는 모두 몇 cm인가요? ${B} cm`, q * 2, `1상자당 ${q} cm이므로 2상자는 ${q * 2} cm입니다.`); },
     () => { const d = ri(6, 9), q = ri(8, 13); return snNum(`${S.dataTable(['식', `□ ÷ ${d} = ${q} … ★`])}나머지가 있는 나눗셈 대화입니다. □가 될 수 있는 가장 큰 자연수는?${sbox('학생들의 대화', [`민수: □를 ${d}로 나누었더니 몫이 ${q}이고 나머지가 생겼어.`, `지혜: 나머지는 나누는 수 ${d}보다 항상 작아야 해.`, '도윤: 나머지가 가장 클 때 검산식으로 □를 구해 보자!'], 'chat')}${B}`, d * q + d - 1, `최대 나머지는 ${d - 1}이므로 ${d} × ${q} + ${d - 1} = ${d * q + d - 1}입니다.`); },
@@ -9663,7 +9709,7 @@
 
   // 3-2-6 자료의 정리
   unit(['g326a', 'g326b', 'g326c'],
-    () => { const tot = 120, a = ri(32, 44), b = ri(28, 38); return stNum(`${S.avgBars([{ label: '동화', v: a }, { label: '과학', v: b }, { label: '역사', v: tot - a - b }])}3학년 학생 ${tot}명이 가장 좋아하는 책 분야를 한 가지씩 골랐습니다. 동화가 ${a}명, 과학이 ${b}명이고 나머지는 모두 역사를 골랐을 때, 역사를 고른 학생을 그림그래프(큰 그림 10명, 작은 그림 1명)로 나타내면 큰 그림과 작은 그림은 합쳐 모두 몇 개 필요한가요? ${B}개`, Math.floor((tot - a - b) / 10) + ((tot - a - b) % 10), `역사는 ${tot - a - b}명이므로 큰 그림 ${Math.floor((tot - a - b) / 10)}개 + 작은 그림 ${(tot - a - b) % 10}개입니다.`); },
+    () => { const tot = 120, a = ri(32, 44), b = ri(28, 38); return stNum(`${S.avgBars([{ label: '동화', v: a }, { label: '과학', v: b }, { label: '역사', v: tot - a - b, q: true }])}3학년 학생 ${tot}명이 가장 좋아하는 책 분야를 한 가지씩 골랐습니다. 동화가 ${a}명, 과학이 ${b}명이고 나머지는 모두 역사를 골랐을 때, 역사를 고른 학생을 그림그래프(큰 그림 10명, 작은 그림 1명)로 나타내면 큰 그림과 작은 그림은 합쳐 모두 몇 개 필요한가요? ${B}개`, Math.floor((tot - a - b) / 10) + ((tot - a - b) % 10), `역사는 ${tot - a - b}명이므로 큰 그림 ${Math.floor((tot - a - b) / 10)}개 + 작은 그림 ${(tot - a - b) % 10}개입니다.`); },
     () => { const a = ri(36, 48), b = a - 14, c = ri(25, 34); return stNum(`${S.avgBars([{ label: '1마을', v: a }, { label: '2마을', v: b }, { label: '3마을', v: c }])}세 마을의 사과 수확량을 조사하여 나타낸 그래프에서 1마을은 ${a}상자, 2마을은 ${b}상자, 3마을은 ${c}상자를 수확했습니다. 1마을과 2마을의 사과 상자 수가 똑같아지려면 1마을에서 2마을로 사과를 몇 상자 옮겨 주어야 하나요? ${B}상자`, 7, `두 마을의 수확량 차가 ${a} − ${b} = 14상자이므로 절반인 7상자를 옮기면 같아집니다.`); },
     () => { const big = ri(4, 7), sm = ri(3, 8); return stNum(`${S.dataTable(['마을', '큰 사과(10상자)', '작은 사과(1상자)'], [['햇살마을', big + '개', sm + '개'], ['푸른마을', (big - 1) + '개', (sm + 4) + '개']])}그림그래프에서 큰 사과는 10상자, 작은 사과는 1상자를 나타냅니다. 햇살마을과 푸른마을의 사과 수확량의 합은 모두 몇 상자인가요? ${B}상자`, (big * 10 + sm) + ((big - 1) * 10 + sm + 4), `햇살 ${big * 10 + sm} + 푸른 ${(big - 1) * 10 + sm + 4} = ${2 * big * 10 - 10 + 2 * sm + 4}상자입니다.`); },
     () => { const a = ri(24, 34), d = ri(8, 16); return snNum(`${S.avgBars([{ label: '강아지', v: a + d }, { label: '고양이', v: a }])}반려동물 선호도 표를 해석하는 대화입니다. 두 동물을 고른 학생은 모두 합쳐 몇 명인가요?${sbox('학생들의 대화', [`민수: 고양이를 고른 학생은 큰 그림(10명) ${Math.floor(a / 10)}개와 작은 그림(1명) ${a % 10}개로 나타냈어.`, `지혜: 강아지를 고른 학생은 고양이보다 ${d}명 더 많대.`, '도윤: 고양이 인원부터 읽은 뒤 강아지 인원을 구해 합해 보자!'], 'chat')}${B}명`, 2 * a + d, `고양이 ${a}명, 강아지 ${a + d}명이므로 합은 ${2 * a + d}명입니다.`); },
@@ -9725,7 +9771,7 @@
   // 4-2-6 평면도형의 이동 (점의 이동·밀기·뒤집기·돌리기)
   unit(['g426a', 'g426b', 'g426c'],
     () => { const r = ri(4, 8), d = ri(3, 7); return stNum(`${S.dataTable(['1단계', `오른쪽 ${r}cm`, '2단계', `아래쪽 ${d}cm`])}모눈종이 위의 도형 조각을 오른쪽으로 ${r} cm, 아래쪽으로 ${d} cm 밀었더니 목표 지점에 도착했습니다. 다시 똑같은 경로를 거꾸로 따라 처음 자리까지 되돌아왔다면 도형이 이동한 왕복 거리는 모두 몇 cm인가요? ${B} cm`, 2 * (r + d), `편도 이동 거리가 ${r} + ${d} = ${r + d} cm이므로 왕복 거리는 ${2 * (r + d)} cm입니다.`); },
-    () => { const k = ri(5, 9); return stNum(`${S.clock(12, 15)}화살표 모양 카드를 처음에 위쪽(12시 방향)을 가리키도록 놓은 뒤, 시계 방향으로 90°씩 ${k}번 연속 돌렸습니다. 이것은 처음 상태에서 시계 방향으로 최소 몇 도(0° 이상 360° 미만) 돌린 것과 모양이 같나요? ${B}°`, (k % 4) * 90, `4번마다 360°가 되어 처음 모양으로 돌아오므로 ${k} ÷ 4의 나머지 ${k % 4}번 × 90° = ${(k % 4) * 90}°입니다.`); },
+    () => { const k = ri(5, 9); return stNum(`${S.clock(12, 0)}화살표 모양 카드를 처음에 위쪽(12시 방향)을 가리키도록 놓은 뒤, 시계 방향으로 90°씩 ${k}번 연속 돌렸습니다. 이것은 처음 상태에서 시계 방향으로 최소 몇 도(0° 이상 360° 미만) 돌린 것과 모양이 같나요? ${B}°`, (k % 4) * 90, `4번마다 360°가 되어 처음 모양으로 돌아오므로 ${k} ÷ 4의 나머지 ${k % 4}번 × 90° = ${(k % 4) * 90}°입니다.`); },
     () => { const x1 = ri(2, 4), y1 = ri(2, 4), dx = ri(3, 6), dy = ri(2, 5); return stNum(`${S.dataTable(['출발 위치', `가로 ${x1}칸, 세로 ${y1}칸`, '도착 위치', `가로 ${x1 + dx}칸, 세로 ${y1 + dy}칸`])}모눈종이 위의 말(★)을 오른쪽으로 몇 칸, 위쪽으로 몇 칸 밀어 출발 위치에서 도착 위치로 옮겼습니다. 오른쪽으로 움직인 칸 수와 위쪽으로 움직인 칸 수의 합은 모두 몇 칸인가요? ${B}칸`, dx + dy, `오른쪽으로 ${dx}칸, 위쪽으로 ${dy}칸 이동했으므로 합은 ${dx + dy}칸입니다.`); },
     () => snNum(`${S.clock(12, 30)}도형 뒤집기와 돌리기를 비교하는 대화입니다. 빈칸 (가)에 알맞은 각도를 구하세요.${sbox('학생들의 대화', ['민수: 모양 조각을 시계 방향으로 90°씩 3번 돌렸더니 270° 돌아갔어.', '지혜: 한 바퀴가 360°니까 시계 반대 방향으로 한 번만 돌려도 똑같은 모양이 나와!', '도윤: 시계 반대 방향으로 (가)° 돌린 것과 똑같구나!'], 'chat')}${B}°`, 90, '360° − 270° = 90°입니다.'),
     () => snChoice(`${S.symmetry('line')}평면도형의 밀기·뒤집기·돌리기에 대한 〈보기〉 중 옳은 것을 모두 고른 것은?${sbox('보기', ['ㄱ. 도형을 어느 방향으로 밀어도 모양과 크기, 방향은 변하지 않습니다.', 'ㄴ. 도형을 오른쪽으로 연속 2번 뒤집으면 처음 도형과 모양이 같습니다.', 'ㄷ. 시계 방향으로 180° 돌린 모양과 시계 반대 방향으로 180° 돌린 모양은 서로 같습니다.'])}`, ['ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, '세 성질 모두 참입니다.'),
@@ -9737,7 +9783,7 @@
   // 4-1-5 막대그래프
   unit(['g415a', 'g415b', 'g415c'],
     () => { const st = 5, c1 = ri(4, 7), c2 = ri(5, 8), c3 = ri(3, 6); return stNum(`${S.avgBars([{ label: '배드민턴', v: c1 * st }, { label: '줄넘기', v: c2 * st }, { label: '피구', v: c3 * st }])}눈금 한 칸이 ${st}명을 나타내는 희망 체육 종목 막대그래프에서 배드민턴은 ${c1}칸, 줄넘기는 ${c2}칸, 피구는 ${c3}칸으로 그려졌습니다. 조사에 참여한 세 종목 학생은 모두 몇 명인가요? ${B}명`, (c1 + c2 + c3) * st, `전체 ${c1 + c2 + c3}칸 × ${st}명 = ${(c1 + c2 + c3) * st}명입니다.`); },
-    () => { const a = ri(28, 38), b = ri(32, 42), c = 36, tot = a + b + c; return stNum(`${S.avgBars([{ label: '과학관', v: a }, { label: '박물관', v: b }, { label: '식물원', v: c }])}4학년 학생 ${tot}명을 대상으로 현장 학습 희망 장소를 한 곳씩 조사했더니 과학관이 ${a}명, 박물관이 ${b}명이었고 나머지 학생은 모두 식물원을 골랐습니다. 눈금 한 칸이 3명을 나타내는 막대그래프에서 식물원 막대는 모두 몇 칸으로 그려야 하나요? ${B}칸`, 12, `식물원을 고른 학생은 ${tot} − (${a} + ${b}) = 36명이므로 36 ÷ 3 = 12칸입니다.`); },
+    () => { const a = ri(28, 38), b = ri(32, 42), c = 36, tot = a + b + c; return stNum(`${S.avgBars([{ label: '과학관', v: a }, { label: '박물관', v: b }, { label: '식물원', v: c, q: true }])}4학년 학생 ${tot}명을 대상으로 현장 학습 희망 장소를 한 곳씩 조사했더니 과학관이 ${a}명, 박물관이 ${b}명이었고 나머지 학생은 모두 식물원을 골랐습니다. 눈금 한 칸이 3명을 나타내는 막대그래프에서 식물원 막대는 모두 몇 칸으로 그려야 하나요? ${B}칸`, 12, `식물원을 고른 학생은 ${tot} − (${a} + ${b}) = 36명이므로 36 ÷ 3 = 12칸입니다.`); },
     () => { const a = ri(24, 36), d = ri(4, 8) * 2; return stNum(`${S.avgBars([{ label: '1반', v: a + d }, { label: '2반', v: a }])}재활용 캔 모으기 막대그래프에서 1반은 ${a + d}개, 2반은 ${a}개를 모았습니다. 두 반의 막대 높이가 똑같아지도록 하려면 1반이 모은 캔 중 몇 개를 2반 상자로 옮겨 주어야 하나요? ${B}개`, d / 2, `두 반의 개수 차가 ${d}개이므로 절반인 ${d / 2}개를 옮기면 같아집니다.`); },
     () => { const st = 4, k1 = ri(6, 9), k2 = ri(3, 5); return snNum(`${S.avgBars([{ label: '가', v: k1 * st }, { label: '나', v: k2 * st }])}막대그래프 눈금을 해석하는 대화입니다. 가 항목은 나 항목보다 몇 명 더 많나요?${sbox('학생들의 대화', [`민수: 세로 눈금 5칸이 20명을 나타내니까 작은 눈금 1칸은 ${st}명이야.`, `지혜: 가 막대는 ${k1}칸이고, 나 막대는 ${k2}칸까지 올라가 있어.`, '도윤: 칸 수 차이에 한 칸의 인원수를 곱하면 바로 구할 수 있네!'], 'chat')}${B}명`, (k1 - k2) * st, `(${k1} − ${k2}) × ${st} = ${(k1 - k2) * st}명입니다.`); },
     () => snChoice(`${S.avgBars([{ label: '사과', v: 30 }, { label: '딸기', v: 45 }, { label: '포도', v: 25 }])}막대그래프의 특징과 해석 〈보기〉 중 옳은 것을 모두 고른 것은?${sbox('보기', ['ㄱ. 막대의 길이를 보고 딸기를 좋아하는 학생이 가장 많다는 것을 한눈에 알 수 있습니다.', 'ㄴ. 딸기와 포도의 학생 수 차이는 20명입니다.', 'ㄷ. 세 과일을 고른 전체 학생은 100명입니다.'])}`, ['ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, '모두 참입니다.'),
@@ -10055,7 +10101,7 @@
     () => { const g = [[3, 1, 2], [1, 2, 1]]; return stNum(`${S.isoCubes(g)}위 그림의 쌓기나무 모형(숨은 나무 없음)에서 1층(바닥)에 놓인 쌓기나무 개수와 2층 이상에 놓인 쌓기나무 개수의 차는 몇 개인가요? ${B}개`, 2, `1층은 6개, 2층(3개)+3층(1개)=4개이므로 차는 6 − 4 = 2개입니다.`); },
     () => snNum(`${S.isoCubes([[2, 1], [1, 1]])}위·앞·옆 모양으로 쌓기나무 개수의 범위를 추론하는 대화입니다. 가능한 최대 개수와 최소 개수의 합을 구하세요.${sbox('학생들의 대화', ['민수: 위에서 본 모양은 2×2 정사각형 4칸 모두에 쌓기나무가 놓여 있어.', '지혜: 앞에서 본 모양은 왼쪽 줄 2층, 오른쪽 줄 2층이고, 옆에서 본 모양도 앞줄 2층, 뒷줄 2층이야!', '도윤: 이 조건을 만족하는 최대 개수(모두 2층)와 최소 개수(대각선 두 칸만 2층, 나머지 두 칸은 1층)를 더해 보자!'], 'chat')}${B}개`, 8 + 6, '최대 8개([[2,2],[2,2]]), 최소 6개([[2,1],[1,2]])이므로 합은 14개입니다.'),
     () => snChoice(`${S.isoCubes([[3, 1], [2, 2]])}그림과 같이 2×2 바닥의 각 자리에 왼쪽 뒷줄 3층·오른쪽 뒷줄 1층, 왼쪽 앞줄 2층·오른쪽 앞줄 2층으로 쌓은 모형 〈보기〉 중 옳은 것을 모두 고른 것은?${sbox('보기', ['ㄱ. 사용된 전체 쌓기나무는 모두 8개입니다.', 'ㄴ. 앞에서 본 모양의 칸 수는 왼쪽 줄 최고 높이 3과 오른쪽 줄 최고 높이 2의 합인 5칸입니다.', 'ㄷ. 오른쪽 옆에서 본 모양의 칸 수도 뒷줄 최고 높이 3과 앞줄 최고 높이 2의 합인 5칸입니다.'])}`, ['ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'], 3, '8개, 앞 5칸, 옆 5칸으로 모두 참입니다.'),
-    () => snNum(`${S.isoCubes([[2, 2], [2, 2]])}다음 〈조건〉을 모두 만족하는 작은 쌓기나무 중 겉면에 페인트가 <b>전혀 칠해지지 않은</b> 쌓기나무는 몇 개인가요?${sbox('조건', ['(가) 작은 쌓기나무 27개를 빈틈없이 쌓아 3×3×3 크기의 큰 정육면체를 만들었습니다.', '(나) 큰 정육면체의 바깥 여섯 면 전체에 파란색 페인트를 칠한 뒤 다시 27개로 분리했습니다.'])}${B}개`, 1, '3×3×3 정육면체의 정가운데 한가운데 있는 1개만 바깥에 드러나지 않아 페인트가 전혀 묻지 않습니다.'),
+    () => snNum(`${S.isoCubes([[3, 3, 3], [3, 3, 3], [3, 3, 3]])}다음 〈조건〉을 모두 만족하는 작은 쌓기나무 중 겉면에 페인트가 <b>전혀 칠해지지 않은</b> 쌓기나무는 몇 개인가요?${sbox('조건', ['(가) 작은 쌓기나무 27개를 빈틈없이 쌓아 3×3×3 크기의 큰 정육면체를 만들었습니다.', '(나) 큰 정육면체의 바깥 여섯 면 전체에 파란색 페인트를 칠한 뒤 다시 27개로 분리했습니다.'])}${B}개`, 1, '3×3×3 정육면체의 정가운데 한가운데 있는 1개만 바깥에 드러나지 않아 페인트가 전혀 묻지 않습니다.'),
     () => snBug(`${S.isoCubes([[3, 1], [2, 1]])}앞에서 본 모양의 칸 수를 구한 답안입니다.`, ['네 자리에 쌓인 높이는 각각 3층, 1층, 2층, 1층입니다.', '왼쪽 줄 최고 높이는 3층, 오른쪽 줄 최고 높이는 1층입니다.', '앞에서 보면 앞줄과 뒷줄 나무가 겹치지 않고 따로 다 보입니다.', '따라서 앞에서 본 모양의 칸 수는 3 + 1 + 2 + 1 = 7칸입니다.'], ['자리별 높이가 틀렸습니다.', '앞에서 보면 같은 줄의 낮은 나무는 높은 나무에 가려지므로 3 + 1 = 4칸만 보입니다.', '위에서 본 모양입니다.'], 3, 1, '가려지므로 3 + 1 = 4칸입니다.'),
     () => snBug(`${S.isoCubes([[2, 1], [1, 2]])}위·앞·옆 모양만으로 개수를 단정한 대화입니다.`, ['민수: 위에서 본 모양에 각 자리의 층수 숫자가 적혀 있으면 전체 개수는 딱 1가지로 정해져.', '지혜: 위, 앞, 옆에서 본 모양 3가지만 주어져도 항상 전체 개수는 무조건 1가지로만 정해져.', '민수: 3×3 모양에서는 위·앞·옆 모양이 같아도 가운데 칸 높이가 달라져 개수가 여러 가지일 수 있어.', '결론: 지혜 말대로 언제나 1가지뿐이야.'], ['숫자 도면 설명이 틀렸습니다.', '위·앞·옆 모양만으로는 가능한 개수가 여러 가지일 수 있으므로 민수가 맞습니다.', '개수를 구할 수 없습니다.'], 3, 1, '위·앞·옆 모양이 같아도 개수가 다른 경우가 존재합니다.')
   );
@@ -10139,9 +10185,11 @@
       if (tagTok) return tagTok;
       let t = txtTok;
       // (a) 받침 있는 2글자 학생 이름 뒤 '가' -> '이가' (예: 하은가 -> 하은이가, 민준가 -> 민준이가)
-      t = t.replace(/(하은|도윤|서준|민준|예준|시윤|지훈|다은|채원|지안|서연|도현|유진|수빈|민성|현준|서현|지원)가(?=\s)/g, '$1이가');
-      t = t.replace(/(하은|도윤|서준|민준|예준|시윤|지훈|다은|채원|지안|서연|도현|유진|수빈|민성|현준|서현|지원)는(?=\s)/g, '$1이는');
-      t = t.replace(/(하은|도윤|서준|민준|예준|시윤|지훈|다은|채원|지안|서연|도현|유진|수빈|민성|현준|서현|지원)를(?=\s)/g, '$1이를');
+      t = t.replace(/(하은|도윤|서준|민준|예준|시윤|지훈|다은|채원|지안|서연|도현|유진|수빈|민성|현준|서현|지원|예린)가(?=\s)/g, '$1이가');
+      t = t.replace(/(하은|도윤|서준|민준|예준|시윤|지훈|다은|채원|지안|서연|도현|유진|수빈|민성|현준|서현|지원|예린)는(?=\s)/g, '$1이는');
+      t = t.replace(/(하은|도윤|서준|민준|예준|시윤|지훈|다은|채원|지안|서연|도현|유진|수빈|민성|현준|서현|지원|예린)를(?=\s)/g, '$1이를');
+      t = t.replace(/(하은|도윤|서준|민준|예준|시윤|지훈|다은|채원|지안|서연|도현|유진|수빈|민성|현준|서현|지원|예린)[와과](?=\s)/g, '$1이와');
+      t = t.replace(/\d+\.\d{9,}/g, v => String(Number(Number(v).toFixed(6)))); // 220.00000000000003 같은 계산 꼬리 없앰
 
       // (b) 숫자 바로 뒤 조사 교정 (예: 36를 -> 36을, 12과 -> 12와, 49이 -> 49가, 3는 -> 3은, 424이 -> 424가)
       // 단, "3시", "3분", "3개" 같은 단위 명사는 제외하고 실제 조사 위치(뒤에 공백/구두점/문장 끝 또는 '되')만 교정
@@ -10436,6 +10484,7 @@
     const { topicId, kind, type, isSuneung, isStory } = meta;
     const baseSeed = hashStr(`${topicId}:${kind}`);
     const out = Object.assign({}, problem);
+    if (out.answer && typeof out.answer.v === 'number') out.answer = Object.assign({}, out.answer, { v: Number(out.answer.v.toFixed(6)) });
 
     // 1. 축약 표현 자연스럽게 다듬기 + 〈조건〉 스포일러 제거
     out.text = smoothTelegraphicPhrases(out.text);
@@ -10514,12 +10563,12 @@
       } else if (isSuneung) {
         out.solution = [
           '제시된 그림(표)과 조건의 핵심 단서를 단계별로 연결하여 식을 세웁니다.',
-          `차례대로 추론해 계산하면 ${core}입니다.`
+          `차례대로 추론해 계산하면 ${/니다\.?$/.test(core) ? core : core + '입니다.'}`
         ];
       } else {
         out.solution = [
           '문제의 조건과 그림(표)에서 주어진 수량을 정리하여 알맞은 식을 세웁니다.',
-          `차례대로 계산하면 ${core}입니다.`
+          `차례대로 계산하면 ${/니다\.?$/.test(core) ? core : core + '입니다.'}`
         ];
       }
     }
