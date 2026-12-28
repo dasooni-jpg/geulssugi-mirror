@@ -33,6 +33,7 @@ const WV = 'Mozilla/5.0 (Linux; Android 15; SM-S921N; wv) AppleWebKit/537.36 (KH
   const cases = [['카카오톡', WV + ' KAKAOTALK 25.9.0', /^kakaotalk:\/\/web\/openExternal\?url=/], ['네이버', WV + ' NAVER(inapp; search; 2000; 12.10.0)', /^intent:\/\//], ['아이폰 네이버', IPHONE + ' NAVER(inapp; search; 2000; 12.10.0)', /^x-safari-http/]];
   for (const [name, ua, want] of cases) {
     const p = await open(ua, false); await p.selectOption('#size', 'l'); await p.fill('#title', '비와 비율 <b>확인</b> & 1#2'); await p.uncheck('#showPic');
+    if (name === '네이버') { await p.selectOption('#mix', 'short'); await p.selectOption('#fit', '2'); await p.selectOption('#how', 'style'); }
     await make(p); const was = await body(p);
     await p.click('#print-a'); await p.waitForTimeout(300);
     assert.equal(await shown(p), true, name); assert.equal(await p.evaluate(() => window.printed), 0);

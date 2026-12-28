@@ -21,6 +21,13 @@
   </section>
 
   <section>
+    <h2>자주 쓰는 설정</h2>
+    <ul id="kits"></ul>
+    <div class="kit"><input id="kit-name" type="text" maxlength="20" placeholder="예: 아침활동 1쪽" aria-label="설정 이름"><button type="button" id="kit-save">지금 설정 저장</button></div>
+    <p class="note" id="kit-note" role="status"></p>
+  </section>
+
+  <section>
     <h2>2. 문항 수</h2>
     <div class="presets" id="presets"></div>
     <div class="count"><label for="n-basic">기본 문제</label><div class="step"><button type="button" data-step="basic,-1" aria-label="기본 문제 줄이기">−</button><input id="n-basic" type="number" inputmode="numeric" min="0" max="60"><button type="button" data-step="basic,1" aria-label="기본 문제 늘리기">+</button></div></div>
@@ -29,6 +36,7 @@
     <div class="count"><label for="n-bug">틀린 풀이 찾기</label><div class="step"><button type="button" data-step="bug,-1" aria-label="틀린 풀이 찾기 줄이기">−</button><input id="n-bug" type="number" inputmode="numeric" min="0" max="20"><button type="button" data-step="bug,1" aria-label="틀린 풀이 찾기 늘리기">+</button></div></div>
     <label class="field pick">문제 구성<select id="mix"><option value="short">짧은 문제 위주</option><option value="even">고르게</option><option value="long">긴 문제 위주</option></select></label>
     <label class="field">문제지 쪽수<select id="fit"><option value="0">문항 수대로</option><option value="1">1쪽에 맞추기</option><option value="2">2쪽에 맞추기</option><option value="3">3쪽에 맞추기</option><option value="4">4쪽에 맞추기</option><option value="5">5쪽에 맞추기</option><option value="6">6쪽에 맞추기</option></select></label>
+    <label class="field" id="how-row">맞추는 방법<select id="how"><option value="count">문항 수를 바꿔서</option><option value="style">모양을 바꿔서 (문항 수 그대로)</option></select></label>
     <p class="note" id="total"></p>
   </section>
 

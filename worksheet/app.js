@@ -12,13 +12,14 @@
   const MIX = { short: { orig: 8, visual: 2, story: 0, suneung: 0 }, even: { orig: 1, visual: 1, story: 1, suneung: 1 }, long: { orig: 1, visual: 1, story: 4, suneung: 4 } };
   const FIT_MAX = 6; // 정할 수 있는 가장 많은 쪽수
   const GAP = { s: { basic: 5, hard: 11, top: 18 }, m: { basic: 13, hard: 25, top: 38 }, l: { basic: 26, hard: 45, top: 62 } }; // 풀이 공간(mm)
+  const KEY_KIT = 'worksheet.kits', KIT_MAX = 20;
   const KEY_SET = 'worksheet.set', KEY_SAVED = 'worksheet.saved', SAVE_MAX = 40;
   const ORDER = new Map(BANK.UNITS.flatMap(u => u.topics).map((t, i) => [t.id, i]));
 
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-  const set = Object.assign({ grade: 6, term: 1, topics: [], basic: 15, hard: 5, top: 0, bug: 0, title: '', space: 'm', cols: '2', size: 'm', order: 'unit', mix: 'even', fit: 0, showTopic: false, showSol: true, showPic: true }, load(KEY_SET, {}));
-  set.topics = set.topics.filter(BANK.isTopic); if (!MIX[set.mix]) set.mix = 'even'; if (!(Number.isInteger(set.fit) && set.fit >= 0 && set.fit <= FIT_MAX)) set.fit = 0;
+  const set = Object.assign({ grade: 6, term: 1, topics: [], basic: 15, hard: 5, top: 0, bug: 0, title: '', space: 'm', cols: '2', size: 'm', order: 'unit', mix: 'even', fit: 0, how: 'count', showTopic: false, showSol: true, showPic: true }, load(KEY_SET, {}));
+  set.topics = set.topics.filter(BANK.isTopic); if (!MIX[set.mix]) set.mix = 'even'; if (!(Number.isInteger(set.fit) && set.fit >= 0 && set.fit <= FIT_MAX)) set.fit = 0; if (set.how !== 'style') set.how = 'count';
   let sheet = null, before = null, opened = new Set();
   const keep = () => store(KEY_SET, set);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -73,9 +74,39 @@
       x.setAttribute('aria-pressed', set.basic === v[0] && set.hard === v[1] && set.top === v[2] && !set.bug); return x;
     }));
     const on = KINDS.filter(k => set[k]);
-    $('total').textContent = !set.fit ? `모두 ${set.basic + set.hard + set.top + set.bug}문제` : !on.length ? '문항 수를 정하세요.' : on.length > 1 ? `문제지 ${set.fit}쪽을 채울 만큼 뽑습니다. 위 문항 수는 비율(${on.map(k => `${NAME[k]} ${set[k]}`).join(' : ')})로만 씁니다.` : `문제지 ${set.fit}쪽을 채울 만큼 ${NAME[on[0]]} 문제를 뽑습니다.`;
+    $('how-row').hidden = !set.fit; drawKits();
+    $('total').textContent = !set.fit ? `모두 ${set.basic + set.hard + set.top + set.bug}문제` : !on.length ? '문항 수를 정하세요.' : set.how === 'style' ? `모두 ${on.reduce((s, k) => s + set[k], 0)}문제를 문제지 ${set.fit}쪽에 넣습니다. 풀이 공간은 저절로 정하고, 자리가 모자라면 글자도 줄입니다.` : on.length > 1 ? `문제지 ${set.fit}쪽을 채울 만큼 뽑습니다. 위 문항 수는 비율(${on.map(k => `${NAME[k]} ${set[k]}`).join(' : ')})로만 씁니다.` : `문제지 ${set.fit}쪽을 채울 만큼 ${NAME[on[0]]} 문제를 뽑습니다.`;
   }
   const setCount = (k, v) => { set[k] = Math.max(0, Math.min(MAX[k], Math.round(Number(v)) || 0)); keep(); drawCounts(); };
+
+  /* ── 자주 쓰는 설정 ── 단원과 제목은 빼고 이름을 붙여 이 브라우저에 저장함 */
+  const LAYOUT = { space: ['s', 'm', 'l'], cols: ['1', '2'], size: ['s', 'm', 'l'], order: ['unit', 'mix'], mix: Object.keys(MIX), how: ['count', 'style'] }, FLAG = ['showTopic', 'showSol', 'showPic'];
+  const KIT = [...KINDS, 'fit', ...Object.keys(LAYOUT), ...FLAG];
+  const kits = () => { const a = load(KEY_KIT, []); return Array.isArray(a) ? a.filter(k => k && typeof k.name === 'string' && k.set) : []; };
+  const kitSay = t => { $('kit-note').textContent = t; };
+  function drawKits() {
+    const all = kits();
+    $('kits').replaceChildren(...all.map(k => {
+      const li = el('li'), b = btn(k.name, () => useKit(k)), x = btn('삭제', () => { store(KEY_KIT, kits().filter(v => v.name !== k.name)); drawKits(); kitSay(`'${k.name}' 설정을 지웠습니다.`); });
+      b.className = 'open'; b.setAttribute('aria-pressed', KIT.every(i => k.set[i] === set[i])); x.setAttribute('aria-label', `${k.name} 설정 삭제`); li.append(b, x); return li;
+    }));
+    if (!all.length) kitSay('문항 수·구성·쪽수·모양을 정한 뒤 이름을 붙여 저장하면, 다음부터 한 번에 고를 수 있습니다. 단원과 제목은 저장하지 않습니다.');
+  }
+  function saveKit() {
+    const name = $('kit-name').value.trim(); if (!name) { kitSay('설정 이름을 적으세요.'); return $('kit-name').focus(); }
+    const all = kits(), at = all.findIndex(k => k.name === name), kit = { name, set: Object.fromEntries(KIT.map(k => [k, set[k]])) };
+    if (at < 0 && all.length >= KIT_MAX) return kitSay(`설정은 ${KIT_MAX}개까지 저장합니다. 안 쓰는 것을 지우세요.`);
+    if (at < 0) all.push(kit); else all[at] = kit;
+    if (!store(KEY_KIT, all)) return kitSay('이 브라우저에는 저장할 수 없습니다.');
+    $('kit-name').value = ''; drawKits(); kitSay(at < 0 ? `'${name}' 설정을 저장했습니다.` : `'${name}' 설정을 지금 값으로 바꿔 저장했습니다.`);
+  }
+  function useKit(k) {
+    KINDS.forEach(i => { const n = Math.round(Number(k.set[i])); if (n >= 0) set[i] = Math.min(MAX[i], n); });
+    Object.keys(LAYOUT).forEach(i => { if (LAYOUT[i].includes(k.set[i])) set[i] = k.set[i]; }); FLAG.forEach(i => { if (typeof k.set[i] === 'boolean') set[i] = k.set[i]; });
+    if (Number.isInteger(k.set.fit) && k.set.fit >= 0 && k.set.fit <= FIT_MAX) set.fit = k.set.fit;
+    keep(); showSet(); drawCounts(); if (sheet) restyle(); kitSay(`'${k.name}' 설정으로 바꿨습니다. ${set.topics.length ? '[학습지 만들기]를 누르세요.' : '단원을 고르고 [학습지 만들기]를 누르세요.'}`);
+  }
+  const showSet = () => { [...Object.keys(LAYOUT), 'fit'].forEach(k => { $(k).value = set[k]; }); FLAG.forEach(k => { $(k).checked = set[k]; }); };
 
   /* ── 문제 뽑기 ── */
   /* 같은 문제인지 가리는 글. 보기 차례만 다른 것은 같은 문제로 봄 */
@@ -147,10 +178,12 @@
     if (set.fit && !document.fonts.check('700 16px Pretendard')) return document.fonts.load('700 16px Pretendard').then(make, make); // 글꼴이 있어야 쪽수를 바르게 잼
     const used = new Set(), names = unitNames(), d = new Date();
     sheet = { id: `${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${Math.random().toString(36).slice(2, 5).toUpperCase().padEnd(3, 'X')}`, when: d.getTime(), auto: names.length === 1 ? names[0] : names.length === 2 ? names.join(', ') : `${names[0]} 외 ${names.length - 1}단원`, title: set.title.trim(), items: [], fit: set.fit };
-    const items = set.fit ? fitItems(used) : KINDS.flatMap(k => arrange(pool(k, set[k], used))); sheet = { ...sheet, items }; // fitItems 가 재는 동안 sheet 를 바꾸므로 다시 넣음
+    const auto = set.fit && set.how === 'style', items = set.fit && !auto ? fitItems(used) : KINDS.flatMap(k => arrange(pool(k, set[k], used))); sheet = { ...sheet, items }; // fitItems 가 재는 동안 sheet 를 바꾸므로 다시 넣음
+    const swapped = auto ? squeeze(used) : 0; if (auto) sheet.look = findLook();
     before = null; view('q'); render(); document.querySelector('main').scrollTop = 0;
     const count = $('pages-q').children.length;
-    if (set.fit) say(`${count}쪽에 ${items.length}문제를 넣었습니다. (${KINDS.filter(k => items.some(p => p.kind === k)).map(k => `${NAME[k]} ${items.filter(p => p.kind === k).length}`).join(', ')})${count < set.fit ? ' 이 단원에서는 문제를 더 뽑을 수 없습니다.' : ''}`);
+    if (auto) say(lookSay(count) + (swapped ? ` 자리가 모자라 긴 문제 ${swapped}개를 짧은 문제로 바꿨습니다.` : '') + (items.length < want ? ` 겹치지 않는 문제가 ${items.length}개까지 나옵니다.` : ''));
+    else if (set.fit) say(`${count}쪽에 ${items.length}문제를 넣었습니다. (${KINDS.filter(k => items.some(p => p.kind === k)).map(k => `${NAME[k]} ${items.filter(p => p.kind === k).length}`).join(', ')})${count < set.fit ? ' 이 단원에서는 문제를 더 뽑을 수 없습니다.' : ''}`);
     else say(items.length < want ? `이 단원에서는 겹치지 않는 문제가 ${items.length}개까지 나옵니다.` : '');
     if (innerWidth <= 860) document.querySelector('main').scrollIntoView();
   }
@@ -162,13 +195,15 @@
       const cats = {}; sheet.items.forEach((q, k) => { if (k !== i && q.kind === old.kind) { const c = pCat(q.topic, q.kind, q.y ?? q.type); cats[c] = (cats[c] || 0) + 1; } });
       const p = draw(old.topic, old.kind, used, cnt, cats); if (!p) return say('이 주제에는 더 뽑을 다른 문제가 없습니다.'); items.splice(i, 1, p);
     }
-    before = sheet.items; sheet.items = items; render(); say(how === 'del' ? '문제를 뺐습니다.' : '다른 문제로 바꿨습니다.'); if (how !== 'del') refit();
+    before = sheet.items; sheet.items = items; restyle(); say(how === 'del' ? '문제를 뺐습니다.' : '다른 문제로 바꿨습니다.'); if (how !== 'del') refit();
   }
 
   /* ── 종이에 놓기 ── */
   const MIXED = (n, d) => { const w = Math.floor(n / d), r = n % d; return BANK.mx(w, r, d); };
   const paper = html => html.replace(/<span class="blank">\?<\/span>/g, '<span class="blank"></span>');
   const list = (cls, arr) => `<ul class="${cls}${arr.every(o => o.includes('class="pic"')) ? ' pics' : ''}">${arr.map((o, i) => `<li><span>${MARK[i]}&nbsp;</span><span>${o}</span></li>`).join('')}</ul>`;
+  /* 풀이 공간(mm). 모양을 저절로 맞춘 학습지(sheet.look)는 '보통'에 배율 f 를 곱함 */
+  const gapOf = (kind, typed) => { const l = sheet.look; if (!l) return typed ? GAP[set.space][kind] : 7; return typed ? Math.min(90, GAP.m[kind] * l.f) : Math.min(40, Math.max(3, 7 * l.f)); };
   function itemEl(p, i) {
     const e = el('div', 'item'), typed = p.input.type === 'num' || p.input.type === 'frac';
     let h = paper(p.text);
@@ -176,7 +211,7 @@
     if (typed && !h.includes('class="blank')) h += ' <span class="blank"></span>';
     if (p.input.type === 'choice') h += list('opts', p.input.options);
     if (p.input.type === 'bug') h += `<ol class="lines">${p.input.lines.map((l, k) => `<li>${k + 1}번째 줄&nbsp; ${l}</li>`).join('')}</ol><p class="ask">처음으로 틀린 줄은 <span class="blank"></span>번째 줄이고, 까닭은 <span class="blank"></span></p>${list('opts', p.input.reasons)}`;
-    e.style.setProperty('--gap', (typed ? GAP[set.space][p.kind] : 7) + 'mm');
+    e.style.setProperty('--gap', gapOf(p.kind, typed) + 'mm');
     e.append(el('span', 'no', i + 1 + '.'));
     const t = el('div', 'txt', h); if (set.showTopic) t.prepend(el('span', 'topic', BANK.topicName(p.topic))); e.append(t);
     const tools = el('div', 'tools'); tools.append(btn('다른 문제로', () => change(i, 'new')), btn('빼기', () => change(i, 'del')));
@@ -217,7 +252,7 @@
     const m = $('measure'), done = []; let page, body, col, room;
     const title = sheet.title || sheet.auto;
     const newPage = () => {
-      page = el('div', `page s-${set.size}`);
+      page = el('div', `page s-${sheet.look ? sheet.look.size : set.size}`);
       if (!done.length) {
         const h = el('div', 'head'), t = el('h3'); t.textContent = title + (answer ? ` (정답${set.showSol ? '과 풀이' : ''})` : ''); h.append(t);
         if (!answer) h.append(el('div', 'who', `<span><u></u> 학년 &nbsp;<u></u> 반 &nbsp;<u></u> 번 &nbsp; 이름 <u class="name"></u></span><span>맞힌 문제 <u></u> / ${sheet.items.length}</span>`));
@@ -248,8 +283,43 @@
     pages($('pages-a'), blocks(answerEl), 2, true);
     $('undo').hidden = !before; fit();
   }
+  /* 문항 수는 그대로 두고 정한 쪽수에 들어가는 가장 넉넉한 모양을 찾음. 고른 글자 크기부터 해 보고, 풀이 공간이 너무 좁아질 때만 글자를 줄임 */
+  function findLook() {
+    const size = ['l', 'm', 's'], sizes = size.slice(size.indexOf(set.size)), was = sheet.look, box = el('div');
+    const ok = (size, f) => { sheet.look = { size, f }; pages(box, blocks(itemEl), Number(set.cols), false); return box.children.length <= sheet.fit; };
+    const widest = (size, lo, hi) => { if (ok(size, hi)) return { size, f: hi }; while (hi - lo > .02) { const m = Math.round((lo + hi) * 500) / 1000; if (ok(size, m)) lo = m; else hi = m; } return { size, f: lo }; };
+    let out = null;
+    for (const s of sizes) if (ok(s, .6)) { out = widest(s, .6, 4); break; }
+    if (!out) out = ok('s', .3) ? widest('s', .3, .6) : { size: 's', f: .3 };
+    sheet.look = was; return out;
+  }
+  /* 가장 좁게 해도 안 들어가면, 가장 긴 문제부터 같은 주제·종류의 짧은 문제로 바꿈. 바꾼 문제 수를 돌려줌 */
+  function squeeze(used) {
+    const box = el('div'), fits = f => { sheet.look = { size: 's', f }; pages(box, blocks(itemEl), Number(set.cols), false); return box.children.length <= sheet.fit; };
+    if (fits(.3)) return 0;
+    const page = el('div', 'page s-s'), body = el('div', 'body' + (set.cols === '2' ? ' two' : '')), col = el('div', 'col'); body.append(col); if (set.cols === '2') body.append(el('div', 'col')); page.append(body); $('measure').append(page);
+    const tall = p => { const e = itemEl(p, 0); col.replaceChildren(e); fitPics(e); return e.offsetHeight; };
+    const list = sheet.items.map(p => ({ p, h: tall(p), done: false, first: p })); let tries = 0;
+    while (tries++ < 80) {
+      const x = list.filter(i => !i.done).sort((m, n) => n.h - m.h)[0]; if (!x) break;
+      x.done = true; let best = null;
+      for (let i = 0; i < 6; i++) { const p = draw(x.p.topic, x.p.kind, used, {}); if (!p) break; const h = tall(p); if (h < x.h * .85 && (!best || h < best.h)) best = { p, h }; }
+      if (!best) continue;
+      x.p = best.p; x.h = best.h; sheet.items = list.map(i => i.p); if (fits(.45)) break;
+    }
+    page.remove(); return list.filter(i => i.p !== i.first).length;
+  }
+  function lookSay(n) {
+    const l = sheet.look, c = sheet.items.length;
+    if (n > sheet.fit) return `${c}문제는 ${sheet.fit}쪽에 다 들어가지 않습니다. 가장 좁게 해도 ${n}쪽입니다. 문항 수를 줄이거나 [문제 구성]을 짧은 문제 위주로 바꿔 보세요.`;
+    if (n < sheet.fit) return `${c}문제는 풀이 공간을 가장 넓게 해도 ${n}쪽입니다.`;
+    return `${n}쪽에 ${c}문제를 넣었습니다. (글자 ${{ s: '작게', m: '보통', l: '크게' }[l.size]}, 풀이 공간 ${l.f < .5 ? '아주 좁게' : l.f < .85 ? '좁게' : l.f < 1.3 ? '보통' : l.f < 2.2 ? '넓게' : '아주 넓게'})`;
+  }
+  /* 다시 그림. 모양을 저절로 맞춘 학습지는 쪽수가 지켜지도록 모양을 다시 찾음 */
+  function restyle() { if (sheet && sheet.look && sheet.items.length) sheet.look = findLook(); render(); }
+
   /* 쪽수를 맞춘 뒤 모양이나 문제를 바꿔 쪽수가 달라지면 알려 줌 */
-  function refit() { const n = $('pages-q').children.length; if (sheet && sheet.fit && n !== sheet.fit) say(`바꾼 뒤 ${n}쪽이 됐습니다. ${sheet.fit}쪽에 맞추려면 [학습지 만들기]를 다시 누르세요.`); }
+  function refit() { const n = $('pages-q').children.length; if (sheet && sheet.look) return say(lookSay(n)); if (sheet && sheet.fit && n !== sheet.fit) say(`바꾼 뒤 ${n}쪽이 됐습니다. ${sheet.fit}쪽에 맞추려면 [학습지 만들기]를 다시 누르세요.`); }
   function fit() { const w = document.querySelector('main').clientWidth, mm = 794; document.documentElement.style.setProperty('--zoom', Math.min(1.15, Math.max(.35, (w - 28) / mm)).toFixed(3)); }
   function view(v) { $('pages-q').hidden = v !== 'q'; $('pages-a').hidden = v !== 'a'; $('view-q').setAttribute('aria-pressed', v === 'q'); $('view-a').setAttribute('aria-pressed', v === 'a'); }
 
@@ -279,7 +349,7 @@
   /* 학습지를 주소에 담음. 문제 글 대신 주제·유형·씨앗값만 담아 짧음. 예전에 저장한 학습지는 씨앗값이 없어 담지 못함 */
   function link() {
     if (!/^http/.test(location.protocol) || !sheet.items.every(p => p.s != null)) return '';
-    const q = new URLSearchParams({ p: (job[0] ? 'q' : '') + (job[1] ? 'a' : '') + (job[2] ? 'f' : ''), id: sheet.id, t: sheet.title, u: sheet.auto, w: sheet.when, o: Object.keys(PICK).map(k => set[k]).join('') + SHOW.map(k => +set[k]).join(''), n: sheet.items.map(p => [p.topic, KINDS.indexOf(p.kind), p.y, p.s.toString(36)].join('.')).join('_') });
+    const q = new URLSearchParams({ p: (job[0] ? 'q' : '') + (job[1] ? 'a' : '') + (job[2] ? 'f' : ''), id: sheet.id, t: sheet.title, u: sheet.auto, w: sheet.when, o: Object.keys(PICK).map(k => set[k]).join('') + SHOW.map(k => +set[k]).join(''), l: sheet.look ? sheet.look.size + sheet.look.f : '', f: sheet.fit || 0, n: sheet.items.map(p => [p.topic, KINDS.indexOf(p.kind), p.y, p.s.toString(36)].join('.')).join('_') });
     return `${location.origin}/?${q}`;
   }
   /* 주소에 담겨 온 학습지를 다시 만들고 인쇄 창을 띄움 */
@@ -296,6 +366,7 @@
       const o = q.get('o') || ''; Object.keys(PICK).forEach((k, i) => { if (PICK[k].includes(o[i])) $(k).value = set[k] = o[i]; });
       SHOW.forEach((k, i) => { $(k).checked = set[k] = o[3 + i] === '1'; });
       sheet = { id: q.get('id'), when: Number(q.get('w')) || Date.now(), auto: (q.get('u') || '').slice(0, 80), title: (q.get('t') || '').slice(0, 40), items };
+      const l = /^([sml])(\d(?:\.\d+)?)$/.exec(q.get('l') || ''), f = Number(q.get('f')); if (Number.isInteger(f) && f > 0 && f <= FIT_MAX) { sheet.fit = f; if (l) sheet.look = { size: l[1], f: Math.min(4, Math.max(.3, Number(l[2]))) }; }
       set.title = $('title').value = sheet.title; keep();
     } catch (e) { sheet = null; return say('학습지를 옮기지 못했습니다. 다시 만들어 주세요.'); }
     const p = q.get('p') || 'qa'; view(p.includes('q') ? 'q' : 'a'); render(); $('bar').scrollIntoView();
@@ -418,13 +489,15 @@
   /* ── 연결 ── */
   document.querySelectorAll('[data-step]').forEach(b => { const [k, d] = b.dataset.step.split(','); b.onclick = () => setCount(k, set[k] + Number(d)); });
   KINDS.forEach(k => { $('n-' + k).onchange = e => setCount(k, e.target.value); });
-  ['space', 'cols', 'size', 'order'].forEach(k => { $(k).value = set[k]; $(k).onchange = e => { set[k] = e.target.value; keep(); if (k === 'order') { if (sheet) say('문제 순서는 학습지를 새로 만들 때 적용됩니다.'); } else { render(); refit(); } }; });
-  ['showTopic', 'showSol', 'showPic'].forEach(k => { $(k).checked = set[k]; $(k).onchange = e => { set[k] = e.target.checked; keep(); render(); refit(); }; });
-  $('mix').value = set.mix; $('mix').onchange = e => { set.mix = e.target.value; keep(); if (sheet) say('문제 구성은 학습지를 새로 만들 때 적용됩니다.'); };
+  ['space', 'cols', 'size', 'order'].forEach(k => { $(k).value = set[k]; $(k).onchange = e => { set[k] = e.target.value; keep(); drawKits(); if (k === 'order') { if (sheet) say('문제 순서는 학습지를 새로 만들 때 적용됩니다.'); } else { restyle(); refit(); } }; });
+  ['showTopic', 'showSol', 'showPic'].forEach(k => { $(k).checked = set[k]; $(k).onchange = e => { set[k] = e.target.checked; keep(); drawKits(); restyle(); refit(); }; });
+  $('mix').value = set.mix; $('mix').onchange = e => { set.mix = e.target.value; keep(); drawKits(); if (sheet) say('문제 구성은 학습지를 새로 만들 때 적용됩니다.'); };
   $('fit').value = set.fit; $('fit').onchange = e => { set.fit = Number(e.target.value); keep(); drawCounts(); if (sheet) say('쪽수는 학습지를 새로 만들 때 적용됩니다.'); };
-  $('title').value = set.title; $('title').oninput = e => { set.title = e.target.value; keep(); if (sheet) { sheet.title = set.title.trim(); render(); } };
+  $('how').value = set.how; $('how').onchange = e => { set.how = e.target.value; keep(); drawCounts(); if (sheet) say('맞추는 방법은 학습지를 새로 만들 때 적용됩니다.'); };
+  $('kit-save').onclick = saveKit; $('kit-name').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) saveKit(); };
+  $('title').value = set.title; $('title').oninput = e => { set.title = e.target.value; keep(); if (sheet) { sheet.title = set.title.trim(); restyle(); } };
   $('make').onclick = make; $('save').onclick = save;
-  $('undo').onclick = () => { sheet.items = before; before = null; render(); say('되돌렸습니다.'); };
+  $('undo').onclick = () => { sheet.items = before; before = null; restyle(); say('되돌렸습니다.'); };
   $('view-q').onclick = () => view('q'); $('view-a').onclick = () => view('a');
   $('print-q').onclick = () => print(true, false); $('print-a').onclick = () => print(false, true); $('print-all').onclick = () => print(true, true);
   document.body.classList.add('print-q'); window.addEventListener('resize', fit);
