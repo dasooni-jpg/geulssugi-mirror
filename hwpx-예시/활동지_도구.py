@@ -13,7 +13,7 @@ GREEN, INK, GRAY, PALE = "#2F5D46", "#222222", "#8A938D", "#EEF3EF"
 # ── 글자·문단·테두리 정의 ──────────────────────────
 CH = {  # 이름: (크기 pt, 색, 굵게)
     "title": (20, INK, 1), "sub": (10, GRAY, 0), "num": (15, "#FFFFFF", 1), "head": (13, GREEN, 1),
-    "q": (11.5, INK, 1), "t": (11, INK, 0), "s": (9.5, GRAY, 0), "gap": (4, INK, 0), "big": (12, GREEN, 1),
+    "q": (11.5, INK, 1), "t": (11, INK, 0), "s": (9.5, GRAY, 0), "gap": (4, INK, 0), "big": (12, GREEN, 1), "n": (9.5, INK, 0),
 }
 PA = {"l": ("LEFT", 140), "c": ("CENTER", 140), "r": ("RIGHT", 140), "g": ("LEFT", 100)}
 N, T, D = ("NONE", 0.1, "#000000"), ("SOLID", 0.12, "#AEB8B1"), ("SOLID", 0.4, GREEN)
@@ -113,9 +113,13 @@ def hwpx(out, title, CONTENT):
     sec = re.sub(r"<hp:margin header[^>]*/>", f'<hp:margin header="0" footer="0" gutter="0" left="{round(15*MM)}" right="{round(15*MM)}" top="{round(12*MM)}" bottom="{round(10*MM)}"/>', sec, count=1)
     col = re.search(r"<hp:ctrl>.*?</hp:ctrl>", base, re.S).group()
     root = re.search(r"<hs:sec[^>]*>", base).group()
-    parts = []
+    parts, nextpage = [], False
     for x in CONTENT:
-        parts.append(p([("gap", "")], "g") if x == "gap" else table(*x))
+        if x == "page":  # 다음 것부터 새 쪽
+            nextpage = True; continue
+        part = p([("gap", "")], "g") if x == "gap" else table(*x)
+        if nextpage: part = part.replace('pageBreak="0"', 'pageBreak="1"', 1); nextpage = False
+        parts.append(part)
     # 쪽 설정을 첫 문단에 넣음
     parts[0] = parts[0].replace(f'<hp:run charPrIDRef="{ch["gap"]}">', f'<hp:run charPrIDRef="{ch["gap"]}">{sec}{col}</hp:run><hp:run charPrIDRef="{ch["gap"]}">', 1)
     tmp = Path(tempfile.mkdtemp())  # 여러 장을 한꺼번에 만들어도 겹치지 않게 따로 둠
@@ -161,6 +165,7 @@ def docx(out, title, CONTENT):
 
     for x in CONTENT:
         if x == "gap": spacer(6); continue
+        if x == "page": d.paragraphs[-1].paragraph_format.keep_with_next = False; d.add_page_break(); d.paragraphs[-1].paragraph_format.line_spacing = Pt(1); d.paragraphs[-1].paragraph_format.space_after = Pt(0); continue
         widths, rows = x
         t = d.add_table(rows=len(rows), cols=len(widths)); t.autofit = False
         for c, w in enumerate(widths): t.columns[c].width = Mm(w)
