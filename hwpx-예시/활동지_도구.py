@@ -197,7 +197,7 @@ def docx(out, title, CONTENT):
 
 def make(folder, place, content):
     """folder 에 <여행지>-탐험-활동지.hwpx 와 -백업.docx 를 만듦"""
-    title, name = place + " 탐험 활동지", place + "-탐험-활동지"
+    title, name = place + " 탐험 활동지", place.replace(" ", "-") + "-탐험-활동지"
     top = ([90, 90], [(13, [dict(b="under", ps=[([("title", title)], "l")], pad=1),
                             dict(b="under", ps=[([("t", "(      )번   별명 (                )")], "r")], pad=1, va="BOTTOM")])])
     hwpx(Path(folder) / (name + ".hwpx"), title, [top, "gap", *content])
