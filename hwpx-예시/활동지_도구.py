@@ -198,7 +198,8 @@ def docx(out, title, CONTENT):
 def make(folder, place, content):
     """folder 에 <여행지>-탐험-활동지.hwpx 와 -백업.docx 를 만듦"""
     title, name = place + " 탐험 활동지", place.replace(" ", "-") + "-탐험-활동지"
-    top = ([90, 90], [(13, [dict(b="under", ps=[([("title", title)], "l")], pad=1),
+    a = 90 if len(title) < 14 else 102  # 여행지 이름이 길면 제목 칸을 넓힘
+    top = ([a, W - a], [(13, [dict(b="under", ps=[([("title", title)], "l")], pad=1),
                             dict(b="under", ps=[([("t", "(      )번   별명 (                )")], "r")], pad=1, va="BOTTOM")])])
     hwpx(Path(folder) / (name + ".hwpx"), title, [top, "gap", *content])
     docx(Path(folder) / (name + "-백업.docx"), title, [top, "gap", *content])
