@@ -1,5 +1,5 @@
 # 여행지 활동지(A4 한 장)를 hwpx 와 docx 백업본으로 만드는 공용 도구. 각 폴더의 만들기.py 가 불러 씀
-import copy, re, subprocess, sys
+import copy, re, subprocess, sys, tempfile
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parent / ".claude/skills/hwpx"
@@ -118,7 +118,7 @@ def hwpx(out, title, CONTENT):
         parts.append(p([("gap", "")], "g") if x == "gap" else table(*x))
     # 쪽 설정을 첫 문단에 넣음
     parts[0] = parts[0].replace(f'<hp:run charPrIDRef="{ch["gap"]}">', f'<hp:run charPrIDRef="{ch["gap"]}">{sec}{col}</hp:run><hp:run charPrIDRef="{ch["gap"]}">', 1)
-    tmp = HERE / "_build"; tmp.mkdir(exist_ok=True)
+    tmp = Path(tempfile.mkdtemp())  # 여러 장을 한꺼번에 만들어도 겹치지 않게 따로 둠
     (tmp / "header.xml").write_text(header(), encoding="utf-8")
     (tmp / "section0.xml").write_text('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + root + "".join(parts) + "</hs:sec>", encoding="utf-8")
     run = lambda *a: subprocess.run([sys.executable, str(SKILL / "scripts" / a[0]), *map(str, a[1:])], check=True)
